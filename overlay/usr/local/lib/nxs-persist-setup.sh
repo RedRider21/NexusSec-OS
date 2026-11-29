@@ -160,6 +160,10 @@ nxs_parent_disk() {
 # SEMPRE sul supporto di avvio: /media/<dev>/boot/modloop-*). Su un sistema
 # installato (niente modloop su /media) e' il disco della radice.
 nxs_boot_disk() {
+	# 2026-11-29: dopo la copia in RAM (nxs-toram) il modloop punta alla RAM e
+	# il disco di avvio non si ricava piu' (persistenza sulla chiavetta data per
+	# "estranea"). Lo si ricorda al primo calcolo, fatto all'avvio.
+	if [ -s /run/nxs/boot-disk ]; then cat /run/nxs/boot-disk; return 0; fi
 	_src=""
 	for _bf in /sys/block/loop*/loop/backing_file; do
 		[ -r "$_bf" ] || continue
@@ -170,7 +174,12 @@ nxs_boot_disk() {
 		esac
 	done
 	[ -n "$_src" ] || _src="$(findmnt -no SOURCE / 2>/dev/null | head -1)"
-	case "$_src" in /dev/*) nxs_parent_disk "$_src" ;; esac
+	case "$_src" in
+		/dev/*) _d="$(nxs_parent_disk "$_src")"
+		        [ -n "$_d" ] && [ "$(id -u)" = 0 ] && mkdir -p /run/nxs 2>/dev/null && \
+		            echo "$_d" > /run/nxs/boot-disk 2>/dev/null
+		        echo "$_d" ;;
+	esac
 }
 
 # Sceglie la NXSDATA in chiaro da montare: SOLO sul disco di avvio (o ovunque

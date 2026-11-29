@@ -494,8 +494,12 @@ def prova_arm(iso, cartella):
     vm.schermata("desktop")
     # ARM e' EMULATA (lenta): il terminale ci mette molto ad aprirsi e i tasti
     # mandati troppo presto andavano persi (comando monco -> falso KO, 2026-11-22)
-    vm.terminale(attesa=45)
-    vm.scrivi(_cmd_esito("echo DESKTOP-OK; uname -m"), pausa=0.2)
+    vm.terminale(attesa=75)
+    # 2026-11-29: il terminale mostra prima il logo (nxs-fetch): i primi tasti
+    # si perdevano ("xs-findlabel"). Invio di riscaldamento, poi il comando.
+    vm.scrivi("\n", pausa=0.2)
+    time.sleep(15)
+    vm.scrivi(_cmd_esito("echo DESKTOP-OK; uname -m"), pausa=0.25)
     time.sleep(20)
     vm.schermata("esito")
     vm.chiudi()
