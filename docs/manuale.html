@@ -95,7 +95,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
 </div>
 <div class="wrap">
 <header class="hero">
-  <p class="eyebrow"><span data-lang="it">NexusSec OS · Manuale utente · edition 2026.11</span><span data-lang="en">NexusSec OS · User manual · edition 2026.11</span></p>
+  <p class="eyebrow"><span data-lang="it">NexusSec OS · Manuale utente · edition 2026.08</span><span data-lang="en">NexusSec OS · User manual · edition 2026.08</span></p>
   <h1><span data-lang="it">Manuale di NexusSec OS</span><span data-lang="en">NexusSec OS manual</span></h1>
   <p data-lang="it">Distro Linux live per x86_64, ARM64 (aarch64) e Raspberry Pi 4/5 (microSD), per la cybersecurity, basata su Alpine (musl · apk ·
   OpenRC). Desktop Openbox con pannello e Centro di Controllo nativi in Python
@@ -246,34 +246,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   accompanies the desktop's preparation; when it finishes the
   <strong>profile selector</strong> appears, where you choose the working mode. From there
   the desktop starts with the bottom panel.</p>
-  <div class="note"><strong><span data-lang="it">Finestra di benvenuto.</span><span data-lang="en">Welcome window.</span></strong> <span data-lang="it">Al primo
-  accesso, sopra il selettore di profilo, si apre la <strong>finestra di benvenuto</strong>
-  (stile Linux Mint, <code>nxs-welcome</code>) in 5 lingue, con quattro schede:
-  <em>Primi passi</em> (profilo, Centro di Controllo, lingua, manuale),
-  <em>Licenze</em> (NexusSec è AGPL-3.0; i programmi dell'arsenale <strong>non sono
-  inclusi</strong> nell'immagine: si scaricano al momento dalle fonti dei loro autori,
-  alle loro licenze), <em>Uso responsabile</em> e <em>Informazioni</em>. Si disattiva
-  con la spunta <em>Mostra all'avvio</em> e si richiama dal menu. I testi delle licenze
-  sono anche in <code>/usr/share/doc/nexussec/</code>.</span><span data-lang="en">At the first
-  login, above the profile selector, the <strong>welcome window</strong> opens
-  (Linux Mint style, <code>nxs-welcome</code>) in 5 languages, with four tabs:
-  <em>First steps</em> (profile, Control Center, language, manual),
-  <em>Licenses</em> (NexusSec is AGPL-3.0; the arsenal programs are <strong>not
-  included</strong> in the image: they are downloaded on the fly from their authors'
-  sources, under their licenses), <em>Responsible use</em> and <em>About</em>. Turn it off
-  with the <em>Show at startup</em> checkbox and reopen it from the menu. The license texts
-  are also in <code>/usr/share/doc/nexussec/</code>.</span></div>
-  <div class="note"><strong><span data-lang="it">Esci e rientra.</span><span data-lang="en">Log out and back in.</span></strong> <span data-lang="it">Con
-  <em>Esci</em> non si finisce più sulla console testuale: compare il <strong>login
-  grafico</strong> in stile Linux Mint (barra sottile in alto con tastiera, rete,
-  batteria, data/ora e spegnimento; sfondo del profilo; riquadro compatto con nome
-  utente e password). Rientrando non si ripetono splash, benvenuto e selettore.
-  Credenziali della live: <code>nexus</code> / <code>nexus</code>.</span><span data-lang="en">With
-  <em>Log out</em> you no longer land on the text console: the Linux Mint–style
-  <strong>graphical login</strong> appears (thin top bar with keyboard, network,
-  battery, date/time and power; profile wallpaper; compact box with user name and
-  password). Logging back in does not repeat splash, welcome and selector.
-  Live credentials: <code>nexus</code> / <code>nexus</code>.</span></div>
   <div class="note"><span data-lang="it">La sessione fa autologin sull'utente <code>nexus</code>
   (gruppo wheel, <code>doas</code> per i privilegi) e avvia X con Openbox. Xorg
   gira con diritti di root per funzionare su qualsiasi driver (VirtualBox, VMware,
@@ -302,32 +274,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   it stays almost idle. It is <em>best-effort</em>: if the kernel lacks the
   <code>zram</code> module, boot continues with no consequences
   (script <code>/etc/local.d/zram.start</code>).</span></div>
-  <div class="note"><strong><span data-lang="it">Avvio rapido e copia in RAM (dalla v2026.11.23).</span><span data-lang="en">Fast boot and copy to RAM (since v2026.11.23).</span></strong> <span data-lang="it">All'avvio scorre il
-  testo di Linux, poi compare la splash animata e il desktop. A desktop pronto,
-  in sottofondo e a bassa priorità, il sistema si copia in RAM e viene
-  scambiato a caldo: un fumetto al centro dello schermo avvisa che la chiavetta
-  si può togliere (o che va lasciata, se la persistenza è su di essa). Serve RAM
-  sufficiente (in pratica da 4 GB). Parametri di avvio: <code>nxs_toram=yes</code>
-  copia già all'avvio, <code>nxs_toram=no</code> non copia mai.</span><span data-lang="en">At boot the Linux
-  text scrolls, then the animated splash and the desktop appear. Once the
-  desktop is ready the system is copied to RAM in the background at low priority
-  and swapped in live: a notice in the middle of the screen says you can remove
-  the stick (or must keep it, if the persistence lives on it). Needs enough RAM
-  (about 4 GB). Boot parameters: <code>nxs_toram=yes</code> copies at boot,
-  <code>nxs_toram=no</code> never copies.</span></div>
-  <div class="note"><strong><span data-lang="it">Fast-boot (dalla v2026.11.22).</span><span data-lang="en">Fast-boot (since v2026.11.22).</span></strong> <span data-lang="it">La ISO
-  x86_64 contiene il sistema <strong>già installato</strong> in un unico file
-  compresso (<code>nxs-rootfs.squashfs</code>) invece di ~600 pacchetti da
-  installare a ogni avvio: la ISO è più piccola e a desktop pronto restano
-  <strong>circa 700 MB di RAM in più</strong>. Con almeno 4 GB di RAM il file
-  compresso viene copiato in RAM all'avvio (programmi veloci, chiavetta
-  libera); il parametro di avvio <code>nxs_toram=no</code> lo evita,
-  <code>nxs_toram=yes</code> lo forza.</span><span data-lang="en">The x86_64
-  ISO ships the system <strong>already installed</strong> in a single compressed
-  file (<code>nxs-rootfs.squashfs</code>) instead of ~600 packages installed at
-  every boot: the ISO is smaller and about <strong>700 MB more RAM</strong> is
-  free once the desktop is up. With at least 4 GB of RAM the compressed file is
-  copied to RAM in the background after boot (see below).</span></div>
 </section>
 
 <section id="profili">
@@ -513,93 +459,18 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
 
 <section id="browser">
   <h2><span class="n">07</span> <span data-lang="it">Browser stealth</span><span data-lang="en">Stealth browser</span></h2>
-  <p data-lang="it"><code>nxs-browser</code> è il browser integrato (WebKit), con l'interfaccia e le
-  funzioni di Firefox. Di default naviga in modo <strong>anonimo</strong> (traffico via Tor, IP
-  nascosto) e <strong>senza lasciare tracce</strong> locali (cookie, cronologia e cache solo in
-  RAM). Il pulsante <em>Stealth</em> nella barra passa al volo alla navigazione normale.</p>
-  <p data-lang="en"><code>nxs-browser</code> is the built-in browser (WebKit), with Firefox's
-  interface and features. By default it browses <strong>anonymously</strong> (traffic via Tor,
-  hidden IP) and <strong>without leaving local traces</strong> (cookies, history and cache in RAM
-  only). The <em>Stealth</em> button in the bar switches to normal browsing on the fly.</p>
-  <div class="note"><strong><span data-lang="it">«Stealth ON» e «Stealth (no Tor)».</span><span data-lang="en">«Stealth ON» and «Stealth (no Tor)».</span></strong>
-  <span data-lang="it"><em>Stealth ON</em>: anonimato completo, via Tor e senza tracce.
-  <em>Stealth (no Tor)</em>: nessuna traccia locale, ma Tor non risponde e le pagine vedono l'IP
-  reale; il browser accende Tor da solo e, appena è pronto, ricollega le schede anonime.</span>
-  <span data-lang="en"><em>Stealth ON</em>: full anonymity, via Tor and without traces.
-  <em>Stealth (no Tor)</em>: no local traces, but Tor isn't answering and pages see the real IP;
-  the browser starts Tor by itself and reconnects the anonymous tabs as soon as it is ready.</span></div>
-  <h3><span data-lang="it">Funzioni</span><span data-lang="en">Features</span></h3>
-  <ul>
-    <li data-lang="it"><strong>Traduci pagina</strong> (pulsante dopo Stealth, come in Chrome): si
-      illumina quando la pagina è in una lingua diversa dalla tua; traduce sul posto mantenendo
-      l'impaginazione, <em>Mostra originale</em> la ripristina. Servizio Google (predefinito) o
-      LibreTranslate, anche su un server proprio; in modalità anonima la richiesta passa via Tor.</li>
-    <li data-lang="en"><strong>Translate page</strong> (button after Stealth, as in Chrome): it lights
-      up when the page is in a language other than yours; translates in place keeping the layout,
-      <em>Show original</em> restores it. Google service (default) or LibreTranslate, even on your
-      own server; in anonymous mode the request goes through Tor.</li>
-    <li data-lang="it"><strong>Download</strong>: pulsante nella barra con la percentuale; pannello con
-      avanzamento, velocità, tempo residuo, <em>Annulla</em>, <em>Apri</em>, <em>Mostra nella
-      cartella</em>. Cartella scelta nelle Impostazioni, oppure «chiedi ogni volta».</li>
-    <li data-lang="en"><strong>Downloads</strong>: bar button with the percentage; panel with progress,
-      speed, time left, <em>Cancel</em>, <em>Open</em>, <em>Show in folder</em>. Folder chosen in
-      Settings, or «always ask».</li>
-    <li data-lang="it"><strong>Lucchetto</strong>: stato della connessione, certificato (intestatario,
-      emittente, validità, eventuali problemi) e <strong>permessi del sito</strong> (microfono e
-      fotocamera, notifiche, posizione: Chiedi / Consenti / Blocca). Alla prima richiesta un sito
-      chiede con «Ricorda la scelta»; in modalità anonima è tutto negato.</li>
-    <li data-lang="en"><strong>Padlock</strong>: connection state, certificate (subject, issuer,
-      validity, any problems) and <strong>site permissions</strong> (microphone and camera,
-      notifications, location: Ask / Allow / Block). On the first request a site asks with «Remember
-      the choice»; in anonymous mode everything is denied.</li>
-    <li data-lang="it"><strong>Solo HTTPS</strong>: i link <code>http://</code> si provano in
-      <code>https://</code>; se il sito non lo supporta una pagina lo spiega e permette di
-      continuare. Esclusi indirizzi IP e reti locali (laboratorio).</li>
-    <li data-lang="en"><strong>HTTPS-only</strong>: <code>http://</code> links are tried over
-      <code>https://</code>; if the site doesn't support it a page explains and lets you continue.
-      IP addresses and local networks (lab) are excluded.</li>
-    <li data-lang="it"><strong>Antitracciamento</strong>: blocca i tracker di analisi, pubblicità e
-      social caricati da altri siti (elenco curato da NexusSec). Popup automatici bloccati.</li>
-    <li data-lang="en"><strong>Tracking protection</strong>: blocks analytics, advertising and social
-      trackers loaded by other sites (list curated by NexusSec). Automatic pop-ups blocked.</li>
-    <li data-lang="it"><strong>Cronologia</strong> (solo navigazione normale) con suggerimenti mentre
-      scrivi nella barra indirizzi, insieme ai preferiti; finestra Cronologia con ricerca.</li>
-    <li data-lang="en"><strong>History</strong> (normal browsing only) with suggestions while typing
-      in the address bar, together with bookmarks; History window with search.</li>
-    <li data-lang="it"><strong>Trova nella pagina</strong>, <strong>stampa / salva come PDF</strong>
-      (preselezionata «Stampa su file»), <strong>salva pagina</strong>, <strong>sorgente</strong>,
-      <strong>riapri scheda chiusa</strong>, <strong>silenzia scheda</strong> (altoparlante sulla
-      scheda che suona), <strong>riordino delle schede</strong> trascinandole,
-      <strong>ripristino della sessione</strong> all'avvio (opzionale, non per le schede anonime).</li>
-    <li data-lang="en"><strong>Find in page</strong>, <strong>print / save as PDF</strong>
-      («Print to file» preselected), <strong>save page</strong>, <strong>source</strong>,
-      <strong>reopen closed tab</strong>, <strong>mute tab</strong> (speaker on the playing tab),
-      <strong>tab reordering</strong> by dragging, <strong>session restore</strong> at startup
-      (optional, not for anonymous tabs).</li>
-    <li data-lang="it"><strong>Impostazioni</strong> (menu ☰): pagina iniziale, motore di ricerca,
-      cartella download, tema scuro, modalità anonima, solo HTTPS, antitracciamento, cronologia,
-      servizio di traduzione, cancella dati di navigazione.</li>
-    <li data-lang="en"><strong>Settings</strong> (☰ menu): home page, search engine, download folder,
-      dark theme, anonymous mode, HTTPS-only, tracking protection, history, translation service,
-      clear browsing data.</li>
-  </ul>
-  <h3><span data-lang="it">Scorciatoie</span><span data-lang="en">Shortcuts</span></h3>
-  <table>
-    <thead><tr><th><span data-lang="it">Tasti</span><span data-lang="en">Keys</span></th><th><span data-lang="it">Azione</span><span data-lang="en">Action</span></th></tr></thead>
-    <tbody>
-      <tr><td class="k">Ctrl+T · Ctrl+W</td><td><span data-lang="it">nuova scheda · chiudi scheda</span><span data-lang="en">new tab · close tab</span></td></tr>
-      <tr><td class="k">Ctrl+Maiusc+T</td><td><span data-lang="it">riapri l'ultima scheda chiusa</span><span data-lang="en">reopen the last closed tab (Ctrl+Shift+T)</span></td></tr>
-      <tr><td class="k">Ctrl+Tab · Ctrl+Maiusc+Tab</td><td><span data-lang="it">scheda successiva · precedente</span><span data-lang="en">next · previous tab</span></td></tr>
-      <tr><td class="k">Ctrl+L · F6</td><td><span data-lang="it">barra indirizzi</span><span data-lang="en">address bar</span></td></tr>
-      <tr><td class="k">Ctrl+R · F5 · Ctrl+Maiusc+R</td><td><span data-lang="it">ricarica · ricarica senza cache</span><span data-lang="en">reload · reload without cache</span></td></tr>
-      <tr><td class="k">Alt+← · Alt+→ · Alt+Home</td><td><span data-lang="it">indietro · avanti · pagina iniziale</span><span data-lang="en">back · forward · home page</span></td></tr>
-      <tr><td class="k">Ctrl+F · F3 · Maiusc+F3</td><td><span data-lang="it">trova · successivo · precedente</span><span data-lang="en">find · next · previous</span></td></tr>
-      <tr><td class="k">Ctrl+D · Ctrl+H · Ctrl+J</td><td><span data-lang="it">aggiungi preferito · cronologia · download</span><span data-lang="en">add bookmark · history · downloads</span></td></tr>
-      <tr><td class="k">Ctrl+P · Ctrl+S · Ctrl+U</td><td><span data-lang="it">stampa/PDF · salva pagina · sorgente</span><span data-lang="en">print/PDF · save page · source</span></td></tr>
-      <tr><td class="k">Ctrl + + · Ctrl + − · Ctrl+0</td><td><span data-lang="it">zoom</span><span data-lang="en">zoom</span></td></tr>
-      <tr><td class="k">F11 · F12</td><td><span data-lang="it">schermo intero · strumenti sviluppatore</span><span data-lang="en">full screen · developer tools</span></td></tr>
-    </tbody>
-  </table>
+  <p data-lang="it"><code>nxs-browser</code> è il browser integrato: di default naviga in modo
+  <strong>anonimo</strong> (traffico via Tor, IP nascosto) e <strong>senza lasciare
+  tracce</strong> locali (cookie, cronologia e cache solo in RAM). Un interruttore
+  in barra passa al volo alla navigazione normale. Interfaccia a schede con
+  preferiti che mostrano la favicon reale dei siti, tema scuro coerente col resto
+  del sistema.</p>
+  <p data-lang="en"><code>nxs-browser</code> is the built-in browser: by default it browses
+  <strong>anonymously</strong> (traffic via Tor, hidden IP) and <strong>without leaving
+  local traces</strong> (cookies, history and cache in RAM only). A bar switch
+  toggles to normal browsing on the fly. Tabbed interface with
+  bookmarks that show sites' real favicon, dark theme consistent with the rest
+  of the system.</p>
 </section>
 
 <section id="persistenza">
@@ -618,46 +489,52 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
       container storage, configuration, loot and the apk cache are redirected to it.
       <span class="tag">destructive operation</span> — it asks for explicit
       confirmation before formatting.</span></li>
-    <li><span data-lang="it"><strong>Installazione su disco</strong> (dalla v2026.11.22): icona
-      <em>Installa su disco</em> sul desktop (<code>nxs-installer</code>). Procedura
-      guidata: controllo della chiavetta, scelta del disco (quello di avvio e quelli
-      in uso non compaiono), passphrase dei dati, riepilogo con conferma esplicita
-      della cancellazione, avanzamento a passi. Non serve Internet: viene copiato il
-      sistema già pronto della chiavetta, poi le impronte dei file copiati sono
-      verificate. Avvia PC con <strong>BIOS</strong> e <strong>UEFI</strong>.</span><span data-lang="en"><strong>Disk installation</strong> (since v2026.11.22): the
-      <em>Install to disk</em> desktop icon (<code>nxs-installer</code>). A guided
-      procedure: stick check, disk choice (the boot disk and disks in use are not
-      listed), data passphrase, summary with explicit erase confirmation, step-by-step
-      progress. No Internet needed: the ready-made system on the stick is copied and
-      the copied files are verified by hash. Boots <strong>BIOS</strong> and
-      <strong>UEFI</strong> PCs.</span></li>
+    <li><span data-lang="it"><strong>Installazione su disco (immutabile)</strong>: icona <em>Installa su disco</em>
+      (<code>nxs-installer</code>, da terminale <code>nxs-install-disco</code>). Funziona senza Internet. Sul disco:
+      due <strong>slot di sistema A/B</strong> in sola lettura, la partizione di avvio e una parte
+      <strong>dati cifrata LUKS</strong> (home, strumenti, container, loot) sbloccata all'accensione.</span><span data-lang="en"><strong>Disk installation (immutable)</strong>: <em>Install to disk</em> icon
+      (<code>nxs-installer</code>, from a terminal <code>nxs-install-disco</code>). Works without Internet. On disk:
+      two read-only <strong>A/B system slots</strong>, the boot partition and an <strong>encrypted LUKS data</strong>
+      part (home, tools, containers, loot) unlocked at power-on.</span></li>
   </ol>
-  <p data-lang="it">Il disco installato è <strong>immutabile</strong>: il sistema sta in una
-  partizione in <strong>sola lettura</strong> e torna pulito a ogni avvio; i tuoi dati,
-  gli strumenti scaricati (container, pip, pacchetti dei menu), il loot e le reti
-  salvate stanno in una partizione <strong>cifrata LUKS</strong> sbloccata con la
-  passphrase all'accensione. Una seconda partizione di sistema è riservata agli
-  aggiornamenti futuri (A/B). Da terminale: <code>nxs-install-disco --dischi</code>
-  (elenco) e <code>nxs-install-disco --disco /dev/sdX</code>.</p>
-  <p data-lang="en">The installed disk is <strong>immutable</strong>: the system lives in a
-  <strong>read-only</strong> partition and is clean at every boot; your data, downloaded
-  tools (containers, pip, menu packages), loot and saved networks live in a
-  <strong>LUKS-encrypted</strong> partition unlocked with the passphrase at power-on. A
-  second system partition is reserved for future (A/B) updates. From a terminal:
-  <code>nxs-install-disco --dischi</code> (list) and
-  <code>nxs-install-disco --disco /dev/sdX</code>.</p>
-  <div class="note"><strong><span data-lang="it">Password dell'utente (dalla v2026.11.28).</span><span data-lang="en">User password (since v2026.11.28).</span></strong>
-  <span data-lang="it">L'installatore chiede anche la password dell'utente (di serie è la
-  stessa passphrase dei dati). Sul sistema installato non esiste <code>nexus/nexus</code>:
-  la password vale per l'accesso, la console (Ctrl+Alt+F2) e lo sblocco dello schermo, e
-  si applica dopo lo sblocco dei dati (ne viene salvato solo l'hash, nella parte cifrata).
-  Si cambia da <em>Impostazioni → Gestione utenti</em> e resta anche dopo il riavvio.
-  L'utente <code>root</code> è bloccato: si amministra con <code>doas</code>.</span><span data-lang="en">The installer also asks for the user password (by default the same
-  passphrase as the data). The installed system has no <code>nexus/nexus</code>: the
-  password is used to log in, for the console (Ctrl+Alt+F2) and to unlock the screen, and
-  it is applied after the data is unlocked (only its hash is stored, in the encrypted
-  part). Change it from <em>Settings → User management</em>; it survives reboots. The
-  <code>root</code> account is locked: administration goes through <code>doas</code>.</span></div>
+  <h3><span data-lang="it">Aggiornare il sistema installato (A/B)</span><span data-lang="en">Updating the installed system (A/B)</span></h3>
+  <p data-lang="it">In grafica: <strong>Centro di Controllo → Aggiornamenti</strong> (cerca e installa da Internet,
+  da una chiavetta, o torna alla versione precedente). Da terminale <code>nxs-update online</code> scarica l'ultima
+  versione, verifica che sia <strong>firmata con la chiave di release NexusSec</strong> e la installa.</p>
+  <p data-lang="en">Graphically: <strong>Control Center → Updates</strong> (check and install from the Internet, from a
+  USB stick, or go back to the previous version). From a terminal <code>nxs-update online</code> downloads the latest
+  version, verifies that it is <strong>signed with the NexusSec release key</strong> and installs it.</p>
+  <p data-lang="it">Il sistema non si aggiorna pacchetto per pacchetto: si <strong>sostituisce intero</strong>.
+  <code>nxs-update da /dev/sdX</code> (chiavetta con la nuova NexusSec) o <code>nxs-update da file.iso</code> scrive la
+  nuova versione nello <strong>slot libero</strong>, la verifica (impronte + dm-verity) e lascia intatto quello in uso.
+  Al riavvio la nuova versione è <em>in prova</em>: se l'avvio riesce si conferma da sola; se non parte per
+  <strong>3 volte</strong>, GRUB <strong>torna da solo alla versione precedente</strong>. I dati cifrati restano quelli.
+  <code>nxs-update stato</code> mostra slot e versioni; <code>nxs-update torna-indietro</code> torna all'altra versione;
+  dal menu di GRUB c'è anche la voce «altra versione».</p>
+  <p data-lang="en">The system is not updated package by package: it is <strong>replaced as a whole</strong>.
+  <code>nxs-update da /dev/sdX</code> (USB stick with the new NexusSec) or <code>nxs-update da file.iso</code> writes the
+  new version into the <strong>free slot</strong>, verifies it (hashes + dm-verity) and leaves the running one untouched.
+  On reboot the new version is <em>on trial</em>: if boot succeeds it confirms itself; if it fails to start
+  <strong>3 times</strong>, GRUB <strong>goes back to the previous version by itself</strong>. Encrypted data stays the same.
+  <code>nxs-update stato</code> shows slots and versions; <code>nxs-update torna-indietro</code> switches back;
+  the GRUB menu also has an "other version" entry.</p>
+  <h3><span data-lang="it">Integrità: dm-verity e Secure Boot</span><span data-lang="en">Integrity: dm-verity and Secure Boot</span></h3>
+  <p data-lang="it"><strong>dm-verity</strong>: ogni blocco del sistema viene verificato dal kernel mentre lo legge,
+  contro un albero di hash; un sistema alterato o rovinato <strong>non si avvia</strong> (e dopo 3 tentativi si torna
+  all'altro slot). <strong>Secure Boot</strong>: lo <em>shim</em> firmato Microsoft avvia il GRUB di NexusSec, firmato con
+  la chiave NexusSec; GRUB verifica la firma di configurazione, kernel, initramfs e della radice dm-verity, e con
+  Secure Boot attivo accetta solo il kernel firmato. <strong>Una volta sola</strong>, al primo avvio con Secure Boot
+  attivo, compare <em>MokManager</em>: scegli <em>Enroll key from disk</em> → partizione NXSEFI →
+  <code>NexusSec-SecureBoot.cer</code> → <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Senza Secure Boot tutto
+  funziona come prima (le firme GPG e dm-verity restano attive).</p>
+  <p data-lang="en"><strong>dm-verity</strong>: every system block is verified by the kernel as it is read, against a
+  hash tree; an altered or corrupted system <strong>does not boot</strong> (and after 3 attempts the other slot is used).
+  <strong>Secure Boot</strong>: the Microsoft-signed <em>shim</em> starts NexusSec's GRUB, signed with the NexusSec key;
+  GRUB verifies the signature of the configuration, kernel, initramfs and dm-verity root, and with Secure Boot on it
+  only accepts the signed kernel. <strong>Only once</strong>, at the first boot with Secure Boot on, <em>MokManager</em>
+  appears: choose <em>Enroll key from disk</em> → NXSEFI partition → <code>NexusSec-SecureBoot.cer</code> →
+  <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Without Secure Boot everything works as before (GPG signatures and
+  dm-verity stay active).</p>
   <div class="note warn"><span data-lang="it">La persistenza formatta una partizione: assicurati di aver
   scelto il disco giusto. <code>nxs-persist status</code> mostra lo stato senza
   toccare nulla.</span><span data-lang="en">Persistence formats a partition: make sure you have
@@ -707,9 +584,13 @@ apk add foremost medusa bulk-extractor</code></pre>
   rivedi subito l'ultimo stato, anche offline): terremoti (USGS), voli (OpenSky),
   vulcani (Smithsonian GVP), incendi (NASA EONET), cavi sottomarini (TeleGeography),
   ISS, <strong>satelliti</strong> (TLE CelesTrak, orbite calcolate live con
-  satellite.js), <strong>telecamere del traffico</strong> keyless (TfL Londra,
-  Caltrans, Ontario, Digitraffic, NZTA) e <strong>navi AIS</strong> mondiali in
-  streaming (aisstream, chiave gratuita; senza chiave, Digitraffic Nord Europa). Dal 2026-11 anche, tutti gratuiti e senza chiave: <strong>allerte disastri</strong>
+  satellite.js), <strong>telecamere del traffico</strong> keyless (~10 000: TfL Londra,
+  Caltrans, DGT Spagna, Open Data Hub Alto Adige/Alpi e A22 Autobrennero, Islanda,
+  Digitraffic, Hong Kong, NZTA, Singapore) e <strong>navi AIS</strong> mondiali in
+  streaming (aisstream, chiave gratuita; senza chiave, Digitraffic Nord Europa). Gruppo
+  <strong>Meteo e aria</strong> senza chiavi: meteo mondiale (Open-Meteo), radar pioggia (RainViewer),
+  qualità dell'aria (CAMS). <strong>Chiavi facoltative</strong> in Impostazioni (con guida e Verifica):
+  NASA FIRMS (incendi satellitari) e YouTube (video per luogo); restano sul computer, mai inviate alla pagina. Dal 2026-11 anche, tutti gratuiti e senza chiave: <strong>allerte disastri</strong>
   (GDACS, UE/ONU), <strong>tempeste e altri eventi</strong> (NASA EONET), <strong>allerte meteo USA</strong>
   (NOAA NWS), <strong>aurora</strong> e indice Kp (NOAA SWPC), <strong>radioattività</strong> (Safecast, CC0),
   <strong>blackout Internet</strong> per Paese (IODA), <strong>attacchi ransomware</strong> (ransomware.live),
@@ -732,9 +613,13 @@ apk add foremost medusa bulk-extractor</code></pre>
   you immediately see the last state, even offline): earthquakes (USGS), flights (OpenSky),
   volcanoes (Smithsonian GVP), wildfires (NASA EONET), submarine cables (TeleGeography),
   ISS, <strong>satellites</strong> (CelesTrak TLE, orbits computed live with
-  satellite.js), keyless <strong>traffic cameras</strong> (TfL London,
-  Caltrans, Ontario, Digitraffic, NZTA) and worldwide <strong>AIS ships</strong> in
-  streaming (aisstream, free key; without a key, Digitraffic Northern Europe). Since 2026-11 also, all free and keyless: <strong>disaster alerts</strong>
+  satellite.js), keyless <strong>traffic cameras</strong> (~10,000: TfL London,
+  Caltrans, DGT Spain, Open Data Hub South Tyrol/Alps and A22 Brenner motorway, Iceland,
+  Digitraffic, Hong Kong, NZTA, Singapore) and worldwide <strong>AIS ships</strong> in
+  streaming (aisstream, free key; without a key, Digitraffic Northern Europe). Keyless
+  <strong>Weather and air</strong> group: worldwide weather (Open-Meteo), rain radar (RainViewer),
+  air quality (CAMS). <strong>Optional keys</strong> in Settings (with guide and Check):
+  NASA FIRMS (satellite fires) and YouTube (videos by place); they stay on the computer, never sent to the page. Since 2026-11 also, all free and keyless: <strong>disaster alerts</strong>
   (GDACS, EU/UN), <strong>storms and other events</strong> (NASA EONET), <strong>US weather alerts</strong>
   (NOAA NWS), <strong>aurora</strong> and Kp index (NOAA SWPC), <strong>radiation</strong> (Safecast, CC0),
   <strong>Internet outages</strong> by country (IODA), <strong>ransomware attacks</strong> (ransomware.live),
@@ -890,43 +775,21 @@ apk add foremost medusa bulk-extractor</code></pre>
       modo <strong>trasparente</strong> (TransPort 9040 + DNSPort 5353) e attiva un <strong>kill-switch</strong>
       nftables: ciò che non passa da Tor viene <strong>bloccato</strong> (niente leak se Tor cade); UDP e IPv6
       disattivati. Il kill-switch si applica solo dopo che Tor è attivo (fail-safe). Stile AnonSurf/Tails.</li>
+    <li data-lang="it"><strong>Bridge Tor integrati</strong> (reti che bloccano Tor): Centro di Controllo → Privacy →
+      <em>Bridge</em>, pulsanti <strong>obfs4 / snowflake / meek</strong>, o <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
+      Sono i bridge ufficiali di Tor Browser e il trasporto <strong>lyrebird</strong> è incluso nella distro: funzionano
+      <strong>senza scaricare nulla</strong>. Si possono incollare anche bridge propri (obfs4, webtunnel, snowflake).
+      Valgono per la modalità anonima e per il Tor di browser e HORUS.</li>
     <li data-lang="en"><strong>Global Anonymous mode</strong> (<code>nxs-anon on|off</code>, "Anonymous — all via Tor"
       switch): routes <strong>all</strong> system TCP traffic and DNS through Tor <strong>transparently</strong>
       (TransPort 9040 + DNSPort 5353) and enables an nftables <strong>kill-switch</strong>: anything not going through
       Tor is <strong>blocked</strong> (no leak if Tor drops); UDP and IPv6 disabled. The kill-switch applies only after
       Tor is up (fail-safe). AnonSurf/Tails style.</li>
-    <li data-lang="it"><strong>Novità della modalità anonima (dalla v2026.11.28.1)</strong>: le connessioni
-      aperte <em>prima</em> dell'attivazione non escono più in chiaro (vengono chiuse e le app si ricollegano via
-      Tor); <strong>Nuova identità</strong> (<code>nxs-anon newnym</code>) e <strong>Verifica anonimato</strong>
-      (<code>nxs-anon check</code>: uscita reale da Tor con l'IP visibile, DNS, IPv6, kill-switch) dal pannello;
-      <strong>Anonimo a ogni avvio</strong> (<code>nxs-anon boot on</code>, serve la persistenza);
-      <strong>bridge obfs4/webtunnel</strong> per le reti che bloccano Tor (Centro di Controllo → <em>Bridge Tor…</em>,
-      righe da bridges.torproject.org).</li>
-    <li data-lang="en"><strong>What's new in anonymous mode (since v2026.11.28.1)</strong>: connections opened
-      <em>before</em> activation no longer leave in clear (they are closed and apps reconnect through Tor);
-      <strong>New identity</strong> (<code>nxs-anon newnym</code>) and <strong>Check anonymity</strong>
-      (<code>nxs-anon check</code>: real Tor exit with the visible IP, DNS, IPv6, kill-switch) from the panel;
-      <strong>Anonymous at every boot</strong> (<code>nxs-anon boot on</code>, needs persistence);
-      <strong>obfs4/webtunnel bridges</strong> for networks that block Tor (Control Center → <em>Tor bridges…</em>,
-      lines from bridges.torproject.org).</li>
-    <li data-lang="it"><strong>Password di amministratore da una finestrella</strong> (dalla v2026.11.28.1): quando
-      <code>doas</code> richiede la password e l'azione parte dalla grafica, compare la finestrella
-      "Autorizzazione richiesta" con il comando da autorizzare. Sul sistema installato la password è quella
-      dell'utente; spegnere, Wi-Fi, luminosità ed elenco dischi restano immediati.</li>
-    <li data-lang="en"><strong>Administrator password from a small window</strong> (since v2026.11.28.1): when
-      <code>doas</code> needs the password and the action starts from the desktop, an "Authorization required" window
-      shows the command to authorize. On the installed system it is the user's password; shutdown, Wi-Fi,
-      brightness and the disk list stay immediate.</li>
-    <li data-lang="it"><strong>Verificare le immagini scaricate</strong>: dalla v2026.11.28.1 il file delle impronte è
-      firmato con la chiave <a href="nexussec-release-key.asc">NexusSec OS Release Signing Key</a>
-      (<code>AFA3 88D5 E411 BE57 5422 1E12 C3C4 D5BF A5DD A9BE</code>):
-      <code>gpg --import nexussec-release-key.asc</code>, poi
-      <code>gpg --verify SHA256SUMS-…txt.asc SHA256SUMS-…txt</code> e <code>sha256sum -c SHA256SUMS-…txt</code>.</li>
-    <li data-lang="en"><strong>Verifying downloaded images</strong>: since v2026.11.28.1 the checksum file is signed
-      with the <a href="nexussec-release-key.asc">NexusSec OS Release Signing Key</a>
-      (<code>AFA3 88D5 E411 BE57 5422 1E12 C3C4 D5BF A5DD A9BE</code>):
-      <code>gpg --import nexussec-release-key.asc</code>, then
-      <code>gpg --verify SHA256SUMS-…txt.asc SHA256SUMS-…txt</code> and <code>sha256sum -c SHA256SUMS-…txt</code>.</li>
+    <li data-lang="en"><strong>Built-in Tor bridges</strong> (networks that block Tor): Control Center → Privacy →
+      <em>Bridges</em>, <strong>obfs4 / snowflake / meek</strong> buttons, or <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
+      They are Tor Browser's official bridges and the <strong>lyrebird</strong> transport is included in the distro: they work
+      <strong>without downloading anything</strong>. Your own bridges (obfs4, webtunnel, snowflake) can be pasted too.
+      They apply to anonymous mode and to the Tor used by the browser and HORUS.</li>
     <li data-lang="it"><strong>Rimozione metadati (MAT2)</strong> (<code>nxs-metadata show|clean|gui</code>): ripulisce
       EXIF e metadati da immagini/PDF/documenti creando copie <code>*.cleaned</code> (gli originali non si toccano).
       Anche come azione <strong>tasto destro</strong> nel file manager.</li>
@@ -970,11 +833,11 @@ apk add foremost medusa bulk-extractor</code></pre>
       wizards) and low battery. <strong>Power management</strong> (acpid): lid → lock screen, power button →
       clean shutdown, low-battery warning.</li>
     <li data-lang="it"><strong>Login grafico (greeter)</strong> — <code>nxs-greeter</code>: opzionale per il
-      sistema installato (<code>nxs-harden greeter on</code>), compare DOPO la splash; al logout (anche sulla live) si torna al greeter, in stile Linux Mint.
+      sistema installato (<code>nxs-harden greeter on</code>), compare DOPO la splash; al logout si torna al greeter.
       La live resta con autologin (fallback tty2, nessun lockout). Autentica shadow via l'helper setuid
       <code>nxs-chkpwd</code> (Alpine non usa PAM), quindi funziona anche con <code>doas</code> protetto.</li>
     <li data-lang="en"><strong>Graphical login (greeter)</strong> — <code>nxs-greeter</code>: optional for the
-      installed system (<code>nxs-harden greeter on</code>), shown AFTER the splash; logout (on the live too) returns to the greeter, Linux Mint style.
+      installed system (<code>nxs-harden greeter on</code>), shown AFTER the splash; logout returns to the greeter.
       The live keeps autologin (tty2 fallback, no lockout). Authenticates shadow via the setuid helper
       <code>nxs-chkpwd</code> (Alpine has no PAM), so it works even with a password-protected <code>doas</code>.</li>
   </ul>
@@ -1000,9 +863,7 @@ nxs-tool kali &lt;pkg&gt;         # esegue un pacchetto Kali qualsiasi (containe
 nxs-tool kali-list          # tool installati nell'ambiente Kali condiviso
 
 nxs-profile                 # selettore grafico dei profili
-nxs-persist status          # stato della persistenza su disco
-nxs-installer               # installazione su disco (grafica)
-nxs-install-disco --dischi  # dischi su cui si puo' installare</code></pre>
+nxs-persist status          # stato della persistenza su disco</code></pre>
   <pre data-lang="en"><code>nxs-tool profiles           # list the profiles
 nxs-tool profile pentest    # activate a profile
 nxs-tool list               # list the profile's tools
@@ -1034,7 +895,7 @@ nxs-persist status          # disk persistence status</code></pre>
     <tbody>
       <tr><td class="k">nxs-control-center</td><td><span data-lang="it">Apre il <strong>Centro di Controllo</strong> (impostazioni di sistema).</span><span data-lang="en">Opens the <strong>Control Center</strong> (system settings).</span></td></tr>
       <tr><td class="k">nxs-panel</td><td><span data-lang="it">Avvia il pannello inferiore (menu start + tray + applet). Ne parte <strong>uno per monitor</strong>.</span><span data-lang="en">Starts the bottom panel (start menu + tray + applets). <strong>One per monitor</strong> is launched.</span></td></tr>
-      <tr><td class="k">nxs-lang</td><td><span data-lang="it"><strong>Lingua dell'interfaccia</strong> (it/en/fr/es/de). <code>get</code> · <code>list</code> · <code>set &lt;codice&gt;</code> (salva in <code>~/.config/nxs/lang</code> e riavvia pannello, servizio delle finestre e icone del desktop → cambio <strong>al volo</strong>). Anche dall'applet del pannello, dalla voce <strong>Lingua</strong> del menu e dal Centro di Controllo. Tutta l'interfaccia è tradotta (Centro di Controllo e viste, pannello, Browser, Dischi, Casi forensi, Profilo operativo); l'italiano è la lingua sorgente con fallback lingua→inglese→italiano. I registri della catena di custodia dei Casi restano in italiano di proposito (valore probatorio).</span><span data-lang="en"><strong>Interface language</strong> (it/en/fr/es/de). <code>get</code> · <code>list</code> · <code>set &lt;code&gt;</code> (saves to <code>~/.config/nxs/lang</code> and restarts the panel, the window service and the desktop icons → <strong>on-the-fly</strong> switch). Also from the panel applet, the <strong>Language</strong> menu entry and the Control Center. The whole interface is translated (Control Center and views, panel, Browser, Disks, Forensic cases, Operational profile); Italian is the source language with language→English→Italian fallback. The Forensic cases chain-of-custody logs stay in Italian by design (evidentiary value).</span></td></tr>
+      <tr><td class="k">nxs-lang</td><td><span data-lang="it"><strong>Lingua dell'interfaccia</strong> (it/en/fr/es/de). <code>get</code> · <code>list</code> · <code>set &lt;codice&gt;</code> (salva in <code>~/.config/nxs/lang</code> e riavvia il pannello). Anche dal menu, voce <strong>Lingua</strong>. L'italiano è la lingua sorgente; le voci non ancora tradotte ripiegano su inglese e poi italiano.</span><span data-lang="en"><strong>Interface language</strong> (it/en/fr/es/de). <code>get</code> · <code>list</code> · <code>set &lt;code&gt;</code> (saves to <code>~/.config/nxs/lang</code> and restarts the panel). Also from the menu, <strong>Language</strong> entry. Italian is the source language; not-yet-translated entries fall back to English and then Italian.</span></td></tr>
       <tr><td class="k">nxs-terminal</td><td><span data-lang="it">Apre il terminale (lxterminal, ripiego xterm a tema Nebula).</span><span data-lang="en">Opens the terminal (lxterminal, Nebula-themed xterm fallback).</span></td></tr>
       <tr><td class="k">nxs-term <span class="tag">cmd</span></td><td><span data-lang="it">Esegue un comando dentro un terminale in modo affidabile (usato dai menu).</span><span data-lang="en">Runs a command inside a terminal reliably (used by the menus).</span></td></tr>
       <tr><td class="k">nxs-python</td><td><span data-lang="it">Apre una shell Python 3.</span><span data-lang="en">Opens a Python 3 shell.</span></td></tr>
@@ -1047,7 +908,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-datetime</td><td><span data-lang="it">Ora, data e fuso orario di sistema.<br><code>set-datetime "AAAA-MM-GG hh:mm"</code> · <code>set-tz ZONA</code> · <code>get-tz</code></span><span data-lang="en">System time, date and time zone.<br><code>set-datetime "YYYY-MM-DD hh:mm"</code> · <code>set-tz ZONE</code> · <code>get-tz</code></span></td></tr>
       <tr><td class="k">nxs-shutdown</td><td><span data-lang="it">Spegni / riavvia / esci. Se il supporto è scrivibile fa prima <code>lbu commit</code>, salvando la configurazione.<br><code>poweroff</code> · <code>reboot</code> · <code>logout</code></span><span data-lang="en">Shut down / reboot / log out. If the medium is writable it first runs <code>lbu commit</code>, saving the configuration.<br><code>poweroff</code> · <code>reboot</code> · <code>logout</code></span></td></tr>
       <tr><td class="k">nxs-boot-splash</td><td><span data-lang="it">Splash di avvio a schermo intero (interno: primo processo dell'autostart).</span><span data-lang="en">Full-screen boot splash (internal: first autostart process).</span></td></tr>
-      <tr><td class="k">nxs-welcome</td><td><span data-lang="it"><strong>Finestra di benvenuto</strong> (primi passi, licenze, uso responsabile, informazioni) in 5 lingue; segue il cambio lingua a finestra aperta.<br><code>--auto</code> come all'avvio: non si apre se è stata disattivata (<code>~/.config/nxs/welcome.off</code>).</span><span data-lang="en"><strong>Welcome window</strong> (first steps, licenses, responsible use, about) in 5 languages; follows language changes while open.<br><code>--auto</code> as at startup: does not open if it was turned off (<code>~/.config/nxs/welcome.off</code>).</span></td></tr>
+      <tr><td class="k">nxs-welcome</td><td><span data-lang="it">Messaggio di benvenuto nel terminale iniziale (interno).</span><span data-lang="en">Welcome message in the initial terminal (internal).</span></td></tr>
     </tbody>
   </table>
 
@@ -1068,7 +929,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-clipboard</td><td><span data-lang="it"><strong>Gestore appunti</strong> con cronologia (Python/GTK). Popup con gli ultimi testi copiati; selezionane uno per ricopiarlo. Scorciatoia <strong>Super+V</strong>.<br><code>daemon</code> (in autostart) · <code>menu</code> · <code>clear</code></span><span data-lang="en"><strong>Clipboard manager</strong> with history (Python/GTK). Popup of recent copied texts; pick one to re-copy. Shortcut <strong>Super+V</strong>.<br><code>daemon</code> (autostart) · <code>menu</code> · <code>clear</code></span></td></tr>
       <tr><td class="k">nxs-keys</td><td><span data-lang="it"><strong>Editor scorciatoie</strong> di Openbox (rc.xml): modifica solo le scorciatoie "esegui comando", applica al volo. GUI in Centro di Controllo → Scorciatoie da tastiera (cattura la combinazione, aggiungi/rimuovi).<br><code>list</code> · <code>add &lt;tasto&gt; &lt;comando&gt;</code> · <code>set &lt;vecchio&gt; &lt;nuovo&gt; &lt;comando&gt;</code> · <code>remove &lt;tasto&gt;</code></span><span data-lang="en"><strong>Shortcut editor</strong> for Openbox (rc.xml): edits only the "run command" shortcuts, applied live. GUI in Control Center → Keyboard shortcuts (capture the combo, add/remove).<br><code>list</code> · <code>add &lt;key&gt; &lt;cmd&gt;</code> · <code>set &lt;old&gt; &lt;new&gt; &lt;cmd&gt;</code> · <code>remove &lt;key&gt;</code></span></td></tr>
       <tr><td class="k">nxs-session</td><td><span data-lang="it"><strong>Dialogo grafico di fine sessione</strong>: Blocca / Esci / Riavvia / Spegni (menu → "Esci / Spegni…").</span><span data-lang="en"><strong>Graphical session dialog</strong>: Lock / Log out / Reboot / Shut down (menu → "Log out / Shut down…").</span></td></tr>
-      <tr><td class="k">nxs-greeter</td><td><span data-lang="it"><strong>Login grafico</strong> (GTK) in stile Linux Mint: barra superiore (host, tastiera, rete, batteria, data/ora, menu Riavvia/Spegni), sfondo del profilo attivo, riquadro con nome utente, cambio utente / <em>Altro utente…</em>, password con mostra/nascondi e avviso Bloc Maiusc; colori del profilo. Compare al <strong>logout</strong> (anche sulla live) e, sul sistema installato, dopo la splash con <code>nxs-harden greeter on</code>; autentica shadow via l'helper setuid <code>nxs-chkpwd</code> (Alpine non usa PAM). <code>--windowed</code> per provarlo in finestra.</span><span data-lang="en"><strong>Graphical login</strong> (GTK), Linux Mint style: top bar (host, keyboard, network, battery, date/time, Restart/Shut down menu), active profile wallpaper, box with user name, user switch / <em>Other user…</em>, password with show/hide and Caps Lock warning; profile colors. Shown at <strong>logout</strong> (on the live too) and, on the installed system, after the splash with <code>nxs-harden greeter on</code>; authenticates shadow via the setuid helper <code>nxs-chkpwd</code> (Alpine has no PAM). <code>--windowed</code> to try it in a window.</span></td></tr>
+      <tr><td class="k">nxs-greeter</td><td><span data-lang="it"><strong>Login grafico</strong> (GTK): logo esagonale, sfondo honeycomb nel colore del tema, mostra/nascondi password, Riavvia/Spegni. Opzionale, per il sistema installato: si abilita con <code>nxs-harden greeter on</code> e compare DOPO la splash; autentica shadow via l'helper setuid <code>nxs-chkpwd</code> (Alpine non usa PAM). La live resta con autologin (fallback tty2).</span><span data-lang="en"><strong>Graphical login</strong> (GTK): hexagon logo, honeycomb background in the theme color, show/hide password, Reboot/Shutdown. Optional, for the installed system: enable with <code>nxs-harden greeter on</code>, shown AFTER the splash; authenticates shadow via the setuid helper <code>nxs-chkpwd</code> (Alpine has no PAM). The live keeps autologin (tty2 fallback).</span></td></tr>
     </tbody>
   </table>
 
@@ -1088,18 +949,17 @@ nxs-persist status          # disk persistence status</code></pre>
   <table>
     <thead><tr><th><span data-lang="it">Comando</span><span data-lang="en">Command</span></th><th><span data-lang="it">Cosa fa</span><span data-lang="en">What it does</span></th></tr></thead>
     <tbody>
-      <tr><td class="k">nxs-screens</td><td><span data-lang="it">Monitor e risoluzioni via <code>xrandr</code>.<br><code>outputs</code> · <code>modes NOME</code> · <code>mirror</code> duplica · <code>extend</code> estende · <code>only NOME</code> · <code>mode NOME LxA</code> · <code>primary NOME</code><br><code>autostart</code> · <code>policy</code> · <code>get-policy</code>/<code>set-policy mirror|extend</code> comportamento automatico · <code>lid</code> stato del coperchio<br><code>rotation [NOME]</code> orientamento attuale · <code>rotate NOME normal|left|right|inverted</code> ruota lo schermo (touch e penna seguono la rotazione). Anche da Centro di Controllo → Schermi → <strong>Orientamento</strong>.</span><span data-lang="en">Monitors and resolutions via <code>xrandr</code>.<br><code>outputs</code> · <code>modes NAME</code> · <code>mirror</code> duplicate · <code>extend</code> extend · <code>only NAME</code> · <code>mode NAME WxH</code> · <code>primary NAME</code><br><code>autostart</code> · <code>policy</code> · <code>get-policy</code>/<code>set-policy mirror|extend</code> automatic behavior · <code>lid</code> lid state<br><code>rotation [NAME]</code> current orientation · <code>rotate NAME normal|left|right|inverted</code> rotates the screen (touch and pen follow the rotation). Also from Control Center → Screens → <strong>Orientation</strong>.</span></td></tr>
+      <tr><td class="k">nxs-screens</td><td><span data-lang="it">Monitor e risoluzioni via <code>xrandr</code>.<br><code>outputs</code> · <code>modes NOME</code> · <code>mirror</code> duplica · <code>extend</code> estende · <code>only NOME</code> · <code>mode NOME LxA</code> · <code>primary NOME</code><br><code>autostart</code> · <code>policy</code> · <code>get-policy</code>/<code>set-policy mirror|extend</code> comportamento automatico · <code>lid</code> stato del coperchio</span><span data-lang="en">Monitors and resolutions via <code>xrandr</code>.<br><code>outputs</code> · <code>modes NAME</code> · <code>mirror</code> duplicate · <code>extend</code> extend · <code>only NAME</code> · <code>mode NAME WxH</code> · <code>primary NAME</code><br><code>autostart</code> · <code>policy</code> · <code>get-policy</code>/<code>set-policy mirror|extend</code> automatic behavior · <code>lid</code> lid state</span></td></tr>
       <tr><td class="k">nxs-screens-watch</td><td><span data-lang="it">Demone che <strong>riallinea gli schermi da solo</strong> quando colleghi o scolleghi un monitor, o chiudi il coperchio. Parte dall'autostart.<br>Senza di lui un monitor collegato dopo l'avvio resta spento (ci si vede solo la splash del kernel), perché un output <em>connesso ma senza CRTC</em> non viene mai disegnato da X.</span><span data-lang="en">Daemon that <strong>realigns the screens on its own</strong> when you plug or unplug a monitor, or close the lid. Started from autostart.<br>Without it a monitor connected after boot stays off (you only see the kernel splash), because an output <em>connected but without a CRTC</em> is never drawn by X.</span></td></tr>
       <tr><td class="k">nxs-brightness</td><td><span data-lang="it">Luminosità dello schermo.<br><code>get</code> · <code>set VALORE</code> · <code>up</code>/<code>down</code> <span class="tag">passo%</span></span><span data-lang="en">Screen brightness.<br><code>get</code> · <code>set VALUE</code> · <code>up</code>/<code>down</code> <span class="tag">step%</span></span></td></tr>
       <tr><td class="k">nxs-battery</td><td><span data-lang="it">Batteria e alimentazione da <code>/sys/class/power_supply</code>.<br><code>status</code> · <code>info</code></span><span data-lang="en">Battery and power from <code>/sys/class/power_supply</code>.<br><code>status</code> · <code>info</code></span></td></tr>
       <tr><td class="k">nxs-screensaver</td><td><span data-lang="it">Salvaschermo animato (GTK3 + Cairo). Accetta il nome dell'animazione, es. <code>nxs-screensaver nebula</code>.</span><span data-lang="en">Animated screensaver (GTK3 + Cairo). Accepts the animation name, e.g. <code>nxs-screensaver nebula</code>.</span></td></tr>
       <tr><td class="k">nxs-screensaver-idle</td><td><span data-lang="it">Avvia il salvaschermo dopo N minuti di inattività (<code>xautolock</code>).<br><code>start</code> · <code>stop</code> · <code>restart</code> — configurazione in <code>~/.config/nxs/screensaver.conf</code></span><span data-lang="en">Starts the screensaver after N minutes of inactivity (<code>xautolock</code>).<br><code>start</code> · <code>stop</code> · <code>restart</code> — configuration in <code>~/.config/nxs/screensaver.conf</code></span></td></tr>
       <tr><td class="k">nxs-lxappearance</td><td><span data-lang="it">Configuratore del tema GTK (wrapper di <code>lxappearance</code>).</span><span data-lang="en">GTK theme configurator (wrapper for <code>lxappearance</code>).</span></td></tr>
-      <tr><td class="k">nxs-theme</td><td><span data-lang="it"><strong>Famiglia del tema finestre</strong> (decorazione Openbox).<br><code>get</code> · <code>list</code> · <code>themes</code> elenca i temi Openbox installati · <code>set mac-scuro|mac|core|retro|cards</code> (seguono il colore del profilo; predefinito <code>mac-scuro</code>) · <code>set raw:NOME</code> un tema qualsiasi, fisso (es. <code>raw:1977-Black</code>) · <code>apply</code>. Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Window theme family</strong> (Openbox decoration).<br><code>get</code> · <code>list</code> · <code>themes</code> lists installed Openbox themes · <code>set mac-scuro|mac|core|retro|cards</code> (follow the profile's color; default <code>mac-scuro</code>) · <code>set raw:NAME</code> any fixed theme (e.g. <code>raw:1977-Black</code>) · <code>apply</code>. Also from <strong>Coordinated appearance</strong>.</span></td></tr>
-      <tr><td class="k">nxs-panel-theme</td><td><span data-lang="it"><strong>Skin</strong> (colori di barra, menu, popup e dell'interno delle finestre NexusSec), indipendente dal profilo; da <strong>Aspetto coordinato</strong> cambia insieme anche tema delle finestre, sfondo e icone.<br><code>list</code> (segna l'attiva con *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (riavvia il pannello). Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Skin</strong> (colors of the bar, menus, popups and the inside of NexusSec windows), independent of the profile; from <strong>Coordinated appearance</strong> it also changes window theme, wallpaper and icons.<br><code>list</code> (marks the active one with *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (restarts the panel). Also from <strong>Coordinated appearance</strong>.</span></td></tr>
+      <tr><td class="k">nxs-theme</td><td><span data-lang="it"><strong>Famiglia del tema finestre</strong> (decorazione Openbox).<br><code>get</code> · <code>list</code> · <code>themes</code> elenca i temi Openbox installati · <code>set core|retro|cards</code> (seguono il colore del profilo) · <code>set raw:NOME</code> un tema qualsiasi, fisso (es. <code>raw:NexusSec-Arc-Dark</code>) · <code>apply</code>. Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Window theme family</strong> (Openbox decoration).<br><code>get</code> · <code>list</code> · <code>themes</code> lists installed Openbox themes · <code>set core|retro|cards</code> (follow the profile's color) · <code>set raw:NAME</code> any fixed theme (e.g. <code>raw:NexusSec-Arc-Dark</code>) · <code>apply</code>. Also from <strong>Coordinated appearance</strong>.</span></td></tr>
+      <tr><td class="k">nxs-panel-theme</td><td><span data-lang="it"><strong>Skin del pannello</strong> (colori di barra, menu e popup), indipendente dal profilo.<br><code>list</code> (segna l'attiva con *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (riavvia il pannello). Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Panel skin</strong> (bar, menu and popup colors), independent of the profile.<br><code>list</code> (marks the active one with *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (restarts the panel). Also from <strong>Coordinated appearance</strong>.</span></td></tr>
       <tr><td class="k">nxs-wallpaper</td><td><span data-lang="it"><strong>Sfondo del desktop</strong> come voce a sé, indipendente da profilo e skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|percorso&gt;</code> (es. <code>skin-hud</code>, <code>skin-black</code>, o un file) · <code>reset</code> torna allo sfondo del profilo. Anche da Centro di Controllo → <strong>Sfondo</strong>.</span><span data-lang="en"><strong>Desktop wallpaper</strong> as its own entry, independent of profile and skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|path&gt;</code> (e.g. <code>skin-hud</code>, <code>skin-black</code>, or a file) · <code>reset</code> back to the profile's wallpaper. Also from the Control Center → <strong>Wallpaper</strong>.</span></td></tr>
-      <tr><td class="k">nxs-viewer</td><td><span data-lang="it"><strong>Visualizzatore di immagini</strong>: si apre col doppio clic su un'immagine; zoom, adatta, ruota, scorrimento tra le immagini della cartella, imposta come sfondo.</span><span data-lang="en"><strong>Image viewer</strong>: opens with a double click on an image; zoom, fit, rotate, browse the images in the folder, set as wallpaper.</span></td></tr>
-      <tr><td class="k">nxs-prompt</td><td><span data-lang="it"><strong>Stile del prompt</strong> del terminale.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (vale sui nuovi terminali). Cornici e nome utente prendono il <strong>colore del profilo</strong> attivo.</span><span data-lang="en"><strong>Terminal prompt style</strong>.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (applies to new terminals). Frames and user name take the active <strong>profile color</strong>.</span></td></tr>
+      <tr><td class="k">nxs-prompt</td><td><span data-lang="it"><strong>Stile del prompt</strong> del terminale.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (vale sui nuovi terminali).</span><span data-lang="en"><strong>Terminal prompt style</strong>.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (applies to new terminals).</span></td></tr>
     </tbody>
   </table>
 
@@ -1113,7 +973,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-launcherd</td><td><span data-lang="it">Demone <strong>launcher "caldo"</strong> (interno, dalla v2026.09.09): precarica gi/GTK + i moduli del desktop una volta e apre le app, saltando il costo di import a ogni avvio. Parte dall'autostart; se non gira, i comandi ricadono sull'avvio normale.</span><span data-lang="en"><strong>Warm launcher</strong> daemon (internal, since v2026.09.09): preloads gi/GTK + the desktop modules once and opens the apps, skipping the import cost on every launch. Started from autostart; if it isn't running, commands fall back to normal startup.</span></td></tr>
       <tr><td class="k">nxs-launch <span class="tag">app</span></td><td><span data-lang="it">Client leggero del demone (interno): chiede a <code>nxs-launcherd</code> di aprire un'app (<code>cc</code> · <code>profile</code> · <code>screensaver</code>) con avvio rapido; fallback all'avvio normale se il demone non risponde.</span><span data-lang="en">Lightweight client of the daemon (internal): asks <code>nxs-launcherd</code> to open an app (<code>cc</code> · <code>profile</code> · <code>screensaver</code>) with fast startup; falls back to normal startup if the daemon doesn't answer.</span></td></tr>
       <tr><td class="k">nxs-wizard</td><td><span data-lang="it">Procedure guidate. Senza argomenti apre la GUI.<br><code>list</code> · <code>run NOME</code></span><span data-lang="en">Guided procedures. With no arguments it opens the GUI.<br><code>list</code> · <code>run NAME</code></span></td></tr>
-      <tr><td class="k">nxs-browser</td><td><span data-lang="it">Browser integrato stile Firefox: Tor di default e nessuna traccia locale, traduzione delle pagine, download, solo HTTPS, antitracciamento, permessi per sito (vedi <a href="#browser">Browser</a>). Accetta un indirizzo o un file da aprire.</span><span data-lang="en">Firefox-style built-in browser: Tor by default and no local traces, page translation, downloads, HTTPS-only, tracking protection, per-site permissions (see <a href="#browser">Browser</a>). Accepts an address or a file to open.</span></td></tr>
+      <tr><td class="k">nxs-browser</td><td><span data-lang="it">Browser stealth integrato (Tor di default, nessuna traccia locale).</span><span data-lang="en">Built-in stealth browser (Tor by default, no local traces).</span></td></tr>
       <tr><td class="k">nxs-horus</td><td><span data-lang="it"><strong>HORUS</strong>, l'Occhio OSINT/GEOINT globale: mappa mondiale con feed in tempo reale, GEOINT/SOCMINT/ricognizione, correlazioni e <strong>grafo relazioni</strong> (con arricchimento IP/dominio), fascicoli d'indagine ri-editabili con timeline ed export CSV/STIX/PDF, e news a 360° (DuckDuckGo + Google News). In più: <strong>mappa offline</strong> (cache tile IndexedDB + precarico mondo a basso zoom dalle Impostazioni), <strong>schermate</strong> allegabili al dossier e <strong>bundle ZIP</strong> completo (HTML+JSON+CSV+STIX+schermate); l'OSINT su numeri (PhoneInfoga) è esposto solo su <code>127.0.0.1:5000</code>. Vedi la sezione 10.</span><span data-lang="en"><strong>HORUS</strong>, the global OSINT/GEOINT eye: world map with real-time feeds, GEOINT/SOCMINT/recon, correlations and a <strong>relationship graph</strong> (with IP/domain enrichment), re-editable investigation dossiers with a timeline and CSV/STIX/PDF export, and 360° news (DuckDuckGo + Google News). Plus: <strong>offline map</strong> (IndexedDB tile cache + low-zoom world preload from the Settings), <strong>screenshots</strong> attachable to the dossier and a full <strong>ZIP bundle</strong> (HTML+JSON+CSV+STIX+screenshots); phone-number OSINT (PhoneInfoga) is exposed only on <code>127.0.0.1:5000</code>. See section 10.</span></td></tr>
       <tr><td class="k">nxs-ai</td><td><span data-lang="it"><strong>Assistente IA</strong> (consulente): risponde su comandi e tool, spiega gli output e <strong>propone i comandi</strong> — non li esegue. Backend <strong>selezionabile</strong> dal Centro di Controllo: <strong>locale</strong> (<code>ollama</code>, offline) o <strong>cloud</strong> (endpoint compatibile OpenAI, anche un proprio AIos, con consenso). Conosce il catalogo reale. Nulla si scarica da solo.<br><code>nxs-ai "domanda"</code> · <code>nxs-ai</code> conversazione · <code>&lt;comando&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "obiettivo"</code> genera una procedura · <strong>Super+A</strong> spotlight. Con l'esecuzione confermata (opt-in dal CC) puoi eseguire un comando proposto in sandbox, con conferma; i comandi distruttivi sono sempre bloccati.</span><span data-lang="en"><strong>AI assistant</strong> (advisor): answers about commands and tools, explains output and <strong>proposes commands</strong> — it does not run them. <strong>Selectable</strong> backend from Control Center: <strong>local</strong> (<code>ollama</code>, offline) or <strong>cloud</strong> (OpenAI-compatible endpoint, incl. your own AIos, with consent). It knows the real catalog. Nothing is downloaded automatically.<br><code>nxs-ai "question"</code> · <code>nxs-ai</code> chat · <code>&lt;command&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "goal"</code> generates a procedure · <strong>Super+A</strong> spotlight. With confirmed execution (opt-in from CC) you can run a proposed command in a sandbox, on confirmation; destructive commands are always blocked.</span></td></tr>
       <tr><td class="k">nxs-ai-sandbox</td><td><span data-lang="it">Sandbox <code>bubblewrap</code> per l'agente AI: root in sola lettura, home isolata, rete esclusa di default. Usata dall'esecuzione confermata (Fase 2).<br><code>nxs-ai-sandbox [--net] [--workspace CARTELLA] -- COMANDO</code></span><span data-lang="en"><code>bubblewrap</code> sandbox for the AI agent: read-only root, isolated home, network excluded by default. Used by confirmed execution (Phase 2).<br><code>nxs-ai-sandbox [--net] [--workspace FOLDER] -- COMMAND</code></span></td></tr>
@@ -1198,7 +1058,7 @@ nxs-persist status          # disk persistence status</code></pre>
 </div>
 
 <footer class="wrap">
-  <span data-lang="it">NexusSec OS — manuale utente, edition 2026.11 · Vetrina, download e repository:</span><span data-lang="en">NexusSec OS — user manual, edition 2026.11 · Showcase, downloads and repository:</span>
+  <span data-lang="it">NexusSec OS — manuale utente, edition 2026.08 · Vetrina, download e repository:</span><span data-lang="en">NexusSec OS — user manual, edition 2026.08 · Showcase, downloads and repository:</span>
   <code>github.com/RedRider21/NexusSec-OS</code>
 </footer>
 </div>
