@@ -497,8 +497,19 @@ ricorrenti su **musl + gcc 15**:
   aperte prima uscivano in chiaro): esce solo l'utente tor + loopback + DHCP,
   il TCP resto -> `reject with tcp reset`. ControlPort 9052 + cookie per
   `newnym`; `check`; `boot on` (flag in ~/.config/nxs/anon-boot, applicato da
-  `nxs_persist_setup`); bridge in ~/.config/nxs/tor-bridges (lyrebird a
-  richiesta). `nxs-firewall` NON tocca nulla se esiste /run/nxs-anon.on (prima
+  `nxs_persist_setup`); bridge in ~/.config/nxs/tor-bridges.
+- **Bridge Tor integrati (2026-11-29)**: `nxs-tor-pt` (helper unico per
+  nxs-anon E nxs-tor) = find/install/lines/torrc/builtin. Elenco ufficiale in
+  `share/nexussec/tor-bridges-builtin.txt` (aggiornarlo prima di ogni release con
+  `build/aggiorna-bridge-builtin.py`, API Moat). lyrebird 0.8 serve obfs4,
+  webtunnel, meek_lite E snowflake (come Tor Browser). Il .apk ORIGINALE Alpine
+  (firmato) sta in `out/extra-apks/<arch>/` (non in git) e finisce in
+  `/var/lib/nexussec-pt/` via `NXS_EXTRA_APKS` di genapkovl; install offline con
+  `apk add --no-network FILE`; nel fast-boot x86_64 e' preinstallato.
+  Eccezione doas nopass `nxs-tor-pt install`. Snowflake usa UDP+DNS diretti
+  dell'utente tor: gia' permessi dal kill-switch (skuid tor accept). sed con
+  alternanza: SEMPRE `sed -E` (BRE `\|` non va con musl). Collaudo:
+  `--solo bridges` (offline). `nxs-firewall` NON tocca nulla se esiste /run/nxs-anon.on (prima
   il suo flush all'avvio cancellava il kill-switch). pkill nel root-script:
   pattern `[t]or -f ...` (il testo dello script e' nell'argv di sh -c).
   Collaudo: `collaudo-iso.py ISO --solo anon` (serve rete nella VM).

@@ -1180,7 +1180,7 @@
   "v.priv.anon_boot": "Anonimo a ogni avvio",
   "v.priv.anon_boot_desc": "Attiva da sola la modalità anonima a ogni avvio (dopo lo sblocco dei dati). Serve la persistenza o il sistema installato per ricordare la scelta.",
   "v.priv.bridges": "Bridge Tor…",
-  "v.priv.bridges_desc": "Per le reti che bloccano Tor. Incolla qui le righe dei bridge (obfs4 o webtunnel) prese da bridges.torproject.org, una per riga. Lascia vuoto per non usarli. Al primo uso viene installato il trasporto lyrebird.",
+  "v.priv.bridges_desc": "Per le reti che bloccano Tor. Scegli i bridge integrati ufficiali (gli stessi di Tor Browser, funzionano anche senza scaricare nulla) oppure incolla qui le righe prese da bridges.torproject.org (obfs4, webtunnel, snowflake), una per riga. Lascia vuoto per non usarli. Valgono per la modalità anonima e per il Tor di browser e HORUS.",
   "v.priv.hdr": "<b>Privacy e anonimato</b>",
   "v.priv.mac": "MAC casuale a ogni avvio",
   "v.priv.mac_desc": "MAC casuale locally-administered: l'hardware non e' tracciabile fra reti.",
@@ -1599,5 +1599,9 @@
   "wel.g6.t": "Conserva il tuo lavoro",
   "wel.g6.d": "La live riparte pulita a ogni avvio. Per conservare strumenti, dati e impostazioni crea la persistenza cifrata sulla chiavetta (Centro di Controllo) oppure installa NexusSec sul disco: sistema in sola lettura e dati cifrati.",
   "wel.g6.b": "Installa su disco",
-  "wel.guide.end": "Questa finestra si riapre dal menu del tasto destro sul desktop, alla voce «Benvenuto e licenze». Il manuale completo è nella scheda Primi passi."
+  "wel.guide.end": "Questa finestra si riapre dal menu del tasto destro sul desktop, alla voce «Benvenuto e licenze». Il manuale completo è nella scheda Primi passi.",
+  "v.priv.bridges_builtin": "Integrati:",
+  "v.priv.bridges_tip_obfs4": "obfs4: il più usato, traffico che non sembra Tor",
+  "v.priv.bridges_tip_snowflake": "snowflake: passa da volontari via WebRTC, utile dove obfs4 è bloccato",
+  "v.priv.bridges_tip_meek": "meek: si maschera da traffico verso una CDN, lento ma difficile da bloccare"
 }

@@ -72,6 +72,14 @@ podman run --rm --network none --arch "$PARCH" -e GRUPPI="$GRUPPI" -e ARCH="$ARC
   # servizio: messagebus, polkitd...). Sovrascriverli rompe dbus & co.
   tar xzf /w/apkovl.tar.gz -C "$R" --exclude=etc/passwd --exclude=etc/group \
       --exclude=etc/shadow
+  # pacchetti extra firmati Alpine inclusi nell apkovl (lyrebird per i bridge
+  # Tor): nel fast-boot si preinstallano, cosi sono pronti senza attese
+  for f in "$R"/var/lib/nexussec-pt/*.apk; do
+    [ -e "$f" ] || continue
+    apk add --root "$R" --no-network --allow-untrusted --arch "$ARCH" \
+        --repositories-file /dev/null "$f" >>/w/apk.log 2>&1 \
+      && echo "  preinstallato: ${f##*/}" || echo "  ATTENZIONE: ${f##*/} non installato"
+  done
   chroot "$R" /bin/sh -c "adduser -D -h /home/nexus -s /bin/sh -u 1000 nexus 2>/dev/null || true
     for g in $GRUPPI; do addgroup nexus \$g 2>/dev/null || true; done
     passwd -l root >/dev/null 2>&1 || true; passwd -d nexus >/dev/null 2>&1 || true"

@@ -3149,8 +3149,10 @@ def _run_priv_term(inner: str, title: str = "NexusSec"):
 
 
 def _anon_bridges_dialog():
-    """Bridge Tor (obfs4/webtunnel) per le reti che bloccano Tor: si incollano le
-    righe prese da bridges.torproject.org; le salva `nxs-anon bridges set`."""
+    """Bridge Tor per le reti che bloccano Tor: integrati ufficiali (obfs4,
+    snowflake, meek) con un clic, oppure righe incollate da
+    bridges.torproject.org; le salva `nxs-anon bridges set` (valgono anche per
+    nxs-tor: browser e HORUS)."""
     dlg = Gtk.Dialog(title=_t("v.priv.bridges"), modal=True)
     dlg.add_buttons(_t("v.cancel"), Gtk.ResponseType.CANCEL, "OK", Gtk.ResponseType.OK)
     box = dlg.get_content_area(); box.set_spacing(8); box.set_border_width(12)
@@ -3165,6 +3167,26 @@ def _anon_bridges_dialog():
     except OSError:
         cur = ""
     tv.get_buffer().set_text(cur)
+    # Bridge ufficiali integrati (quelli di Tor Browser, 2026-11-29): un clic
+    # riempie il campo; lyrebird e' nella live, quindi funzionano senza rete.
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    lab = Gtk.Label(label=_t("v.priv.bridges_builtin")); lab.set_xalign(0)
+    row.pack_start(lab, False, False, 0)
+
+    def _fill(_w, tipo):
+        try:
+            out = subprocess.run(["nxs-tor-pt", "builtin", tipo], capture_output=True,
+                                 text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError):
+            out = ""
+        if out.strip():
+            tv.get_buffer().set_text("# builtin:%s\n%s" % (tipo, out))
+    for tipo in ("obfs4", "snowflake", "meek"):
+        bt = Gtk.Button(label=tipo)
+        bt.set_tooltip_text(_t("v.priv.bridges_tip_" + tipo))
+        bt.connect("clicked", _fill, tipo)
+        row.pack_start(bt, False, False, 0)
+    box.pack_start(row, False, False, 0)
     sw.add(tv); box.pack_start(sw, True, True, 0)
     dlg.show_all()
     if dlg.run() == Gtk.ResponseType.OK:

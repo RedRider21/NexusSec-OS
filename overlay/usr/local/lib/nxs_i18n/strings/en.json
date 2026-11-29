@@ -1180,7 +1180,7 @@
   "v.priv.anon_boot": "Anonymous at every boot",
   "v.priv.anon_boot_desc": "Turns anonymous mode on by itself at every boot (after the data is unlocked). Needs persistence or an installed system to remember the choice.",
   "v.priv.bridges": "Tor bridges…",
-  "v.priv.bridges_desc": "For networks that block Tor. Paste the bridge lines (obfs4 or webtunnel) from bridges.torproject.org here, one per line. Leave empty to not use them. The lyrebird transport is installed on first use.",
+  "v.priv.bridges_desc": "For networks that block Tor. Choose the official built-in bridges (the same as Tor Browser, they work without downloading anything) or paste here the lines from bridges.torproject.org (obfs4, webtunnel, snowflake), one per line. Leave empty to not use them. They apply to anonymous mode and to the Tor used by the browser and HORUS.",
   "v.priv.hdr": "<b>Privacy and anonymity</b>",
   "v.priv.mac": "Random MAC at each boot",
   "v.priv.mac_desc": "Locally-administered random MAC: hardware can't be tracked across networks.",
@@ -1599,5 +1599,9 @@
   "wel.g6.t": "Keep your work",
   "wel.g6.d": "The live system starts clean every time. To keep tools, data and settings, create encrypted persistence on the USB stick (Control Center) or install NexusSec on disk: read-only system and encrypted data.",
   "wel.g6.b": "Install to disk",
-  "wel.guide.end": "You can reopen this window from the desktop right-click menu (Welcome and licenses). The full manual is in the Getting started tab."
+  "wel.guide.end": "You can reopen this window from the desktop right-click menu (Welcome and licenses). The full manual is in the Getting started tab.",
+  "v.priv.bridges_builtin": "Built-in:",
+  "v.priv.bridges_tip_obfs4": "obfs4: the most used, traffic that does not look like Tor",
+  "v.priv.bridges_tip_snowflake": "snowflake: goes through volunteers via WebRTC, useful where obfs4 is blocked",
+  "v.priv.bridges_tip_meek": "meek: disguised as traffic to a CDN, slow but hard to block"
 }

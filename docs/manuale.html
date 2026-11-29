@@ -733,11 +733,21 @@ apk add foremost medusa bulk-extractor</code></pre>
       modo <strong>trasparente</strong> (TransPort 9040 + DNSPort 5353) e attiva un <strong>kill-switch</strong>
       nftables: ciò che non passa da Tor viene <strong>bloccato</strong> (niente leak se Tor cade); UDP e IPv6
       disattivati. Il kill-switch si applica solo dopo che Tor è attivo (fail-safe). Stile AnonSurf/Tails.</li>
+    <li data-lang="it"><strong>Bridge Tor integrati</strong> (reti che bloccano Tor): Centro di Controllo → Privacy →
+      <em>Bridge</em>, pulsanti <strong>obfs4 / snowflake / meek</strong>, o <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
+      Sono i bridge ufficiali di Tor Browser e il trasporto <strong>lyrebird</strong> è incluso nella distro: funzionano
+      <strong>senza scaricare nulla</strong>. Si possono incollare anche bridge propri (obfs4, webtunnel, snowflake).
+      Valgono per la modalità anonima e per il Tor di browser e HORUS.</li>
     <li data-lang="en"><strong>Global Anonymous mode</strong> (<code>nxs-anon on|off</code>, "Anonymous — all via Tor"
       switch): routes <strong>all</strong> system TCP traffic and DNS through Tor <strong>transparently</strong>
       (TransPort 9040 + DNSPort 5353) and enables an nftables <strong>kill-switch</strong>: anything not going through
       Tor is <strong>blocked</strong> (no leak if Tor drops); UDP and IPv6 disabled. The kill-switch applies only after
       Tor is up (fail-safe). AnonSurf/Tails style.</li>
+    <li data-lang="en"><strong>Built-in Tor bridges</strong> (networks that block Tor): Control Center → Privacy →
+      <em>Bridges</em>, <strong>obfs4 / snowflake / meek</strong> buttons, or <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
+      They are Tor Browser's official bridges and the <strong>lyrebird</strong> transport is included in the distro: they work
+      <strong>without downloading anything</strong>. Your own bridges (obfs4, webtunnel, snowflake) can be pasted too.
+      They apply to anonymous mode and to the Tor used by the browser and HORUS.</li>
     <li data-lang="it"><strong>Rimozione metadati (MAT2)</strong> (<code>nxs-metadata show|clean|gui</code>): ripulisce
       EXIF e metadati da immagini/PDF/documenti creando copie <code>*.cleaned</code> (gli originali non si toccano).
       Anche come azione <strong>tasto destro</strong> nel file manager.</li>

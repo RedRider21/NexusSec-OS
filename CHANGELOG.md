@@ -15,6 +15,13 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Telecamere senza chiave da **~8 000 a ~10 000**: nuove reti **DGT Spagna** (~1 980), **Italia**: Open Data Hub Alto Adige/Trentino/Alpi (~1 300, licenza CC0) e **A22 Autobrennero**, **Vegagerðin Islanda** (~500), **TD Hong Kong** (~1 000).
 - Tolta **Ontario 511**: ora richiede una chiave sviluppatore (come tutte le reti 511 nordamericane).
 
+#### Bridge Tor integrati (funzionano senza scaricare nulla)
+- Nuovi pulsanti **obfs4 / snowflake / meek** nella finestra *Bridge* (Centro di Controllo → Privacy) e comando `nxs-anon bridges builtin <tipo>`: sono i bridge **ufficiali di Tor Browser**.
+- Il trasporto **lyrebird** (pacchetto Alpine originale, firmato) è ora **dentro la distro** (preinstallato nella ISO x86_64): i bridge funzionano anche dove Tor è bloccato fin dal primo collegamento, senza dover prima scaricare nulla in chiaro.
+- Oltre a obfs4 e webtunnel ora sono accettati anche **snowflake** e **meek**.
+- I bridge valgono anche per il Tor di **browser e HORUS** (`nxs-tor`), non solo per la modalità anonima.
+- Corretto: `nxs-anon bridges set` usciva con errore quando la modalità anonima era spenta.
+
 #### Logo nel terminale
 - Il logo di `nxs-fetch` è ora l'**emblema vero** (esagono esterno, esagono interno e N) a colori pieni e con i bordi sfumati, nel colore del profilo attivo. Sulla console testuale resta il logo semplice.
 

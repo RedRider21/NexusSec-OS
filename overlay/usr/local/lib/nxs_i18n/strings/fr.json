@@ -1180,7 +1180,7 @@
   "v.priv.anon_boot": "Anonyme à chaque démarrage",
   "v.priv.anon_boot_desc": "Active tout seul le mode anonyme à chaque démarrage (après le déverrouillage des données). Nécessite la persistance ou un système installé pour mémoriser le choix.",
   "v.priv.bridges": "Ponts Tor…",
-  "v.priv.bridges_desc": "Pour les réseaux qui bloquent Tor. Collez ici les lignes des ponts (obfs4 ou webtunnel) obtenues sur bridges.torproject.org, une par ligne. Laissez vide pour ne pas les utiliser. Le transport lyrebird est installé à la première utilisation.",
+  "v.priv.bridges_desc": "Pour les réseaux qui bloquent Tor. Choisissez les ponts intégrés officiels (les mêmes que Tor Browser, ils fonctionnent sans rien télécharger) ou collez ici les lignes obtenues sur bridges.torproject.org (obfs4, webtunnel, snowflake), une par ligne. Laissez vide pour ne pas les utiliser. Ils valent pour le mode anonyme et pour le Tor du navigateur et de HORUS.",
   "v.priv.hdr": "<b>Confidentialité et anonymat</b>",
   "v.priv.mac": "MAC aléatoire à chaque démarrage",
   "v.priv.mac_desc": "MAC aléatoire à administration locale : le matériel n'est pas traçable entre réseaux.",
@@ -1599,5 +1599,9 @@
   "wel.g6.t": "Conservez votre travail",
   "wel.g6.d": "Le système live repart propre à chaque démarrage. Pour garder outils, données et réglages, créez une persistance chiffrée sur la clé (Centre de contrôle) ou installez NexusSec sur le disque : système en lecture seule et données chiffrées.",
   "wel.g6.b": "Installer sur le disque",
-  "wel.guide.end": "Cette fenêtre se rouvre depuis le menu du clic droit sur le bureau (Bienvenue et licences). Le manuel complet est dans l'onglet Premiers pas."
+  "wel.guide.end": "Cette fenêtre se rouvre depuis le menu du clic droit sur le bureau (Bienvenue et licences). Le manuel complet est dans l'onglet Premiers pas.",
+  "v.priv.bridges_builtin": "Intégrés :",
+  "v.priv.bridges_tip_obfs4": "obfs4 : le plus utilisé, un trafic qui ne ressemble pas à Tor",
+  "v.priv.bridges_tip_snowflake": "snowflake : passe par des bénévoles via WebRTC, utile là où obfs4 est bloqué",
+  "v.priv.bridges_tip_meek": "meek : se déguise en trafic vers un CDN, lent mais difficile à bloquer"
 }

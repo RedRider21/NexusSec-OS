@@ -34,8 +34,13 @@
 #   nxs-anon check                     verifica: uscita Tor, DNS, IPv6, kill-switch
 #   nxs-anon boot on|off|status        attiva la modalita' a ogni avvio (serve la
 #                                      persistenza: la scelta sta in ~/.config/nxs)
-#   nxs-anon bridges set|clear|status  bridge obfs4/webtunnel per reti che bloccano
-#                                      Tor (set: righe "Bridge" da STDIN)
+#   nxs-anon bridges set|clear|status|show
+#                                      bridge per reti che bloccano Tor (set: righe
+#                                      "Bridge" da STDIN; obfs4/webtunnel/snowflake/meek)
+#   nxs-anon bridges builtin [obfs4|snowflake|meek]
+#                                      usa i bridge UFFICIALI integrati (quelli di
+#                                      Tor Browser): funzionano offline, lyrebird
+#                                      e' incluso nella live
 #
 # NB: richiede root (nftables + Tor come utente 'tor'). Sul live e' immediato
 # (doas nopass); su sistema hardenizzato doas chiede la password.
@@ -74,10 +79,7 @@ port_up() { netstat -ltn 2>/dev/null | grep -q "127\.0\.0\.1:$1[[:space:]]"; }
 is_on() { [ -e "$STATE" ] && port_up "$TRANS_PORT"; }
 
 # righe dei bridge (solo "Bridge ..." valide); vuoto se non configurati
-_bridge_lines() {
-  [ -r "$BRIDGES" ] || return 0
-  sed -n 's/^[[:space:]]*\(Bridge[[:space:]].*\)$/\1/p; s/^[[:space:]]*\(obfs4[[:space:]].*\)$/Bridge \1/p; s/^[[:space:]]*\(webtunnel[[:space:]].*\)$/Bridge \1/p' "$BRIDGES"
-}
+_bridge_lines() { nxs-tor-pt lines "$BRIDGES"; }
 
 # --- genera lo script eseguito come root (unico salto di privilegi) ----------
 _root_on() {
@@ -94,15 +96,12 @@ if ! command -v tor >/dev/null 2>&1; then apk add --no-cache tor >/dev/null 2>&1
 id "$TOR_USER" >/dev/null 2>&1 || { echo "utente '$TOR_USER' assente"; exit 1; }
 TORUID=\$(id -u "$TOR_USER")
 mkdir -p "$DATADIR"; chown "$TOR_USER":"$TOR_USER" "$DATADIR"; chmod 700 "$DATADIR"
-# 1b) bridge: serve il trasporto (lyrebird, ex obfs4proxy), installato a richiesta
+# 1b) bridge: serve il trasporto lyrebird (obfs4/webtunnel/meek/snowflake). Il
+#     pacchetto e' nella live: si installa OFFLINE (nxs-tor-pt), rete solo in ripiego.
 PT=""
 if [ -n "$(printf '%s' "$bl" | head -c1)" ]; then
-  for b in lyrebird obfs4proxy; do command -v \$b >/dev/null 2>&1 && { PT=\$(command -v \$b); break; }; done
-  if [ -z "\$PT" ]; then
-    apk add --no-cache lyrebird >/dev/null 2>&1 || apk add --no-cache obfs4proxy >/dev/null 2>&1 || true
-    for b in lyrebird obfs4proxy; do command -v \$b >/dev/null 2>&1 && { PT=\$(command -v \$b); break; }; done
-  fi
-  [ -n "\$PT" ] || { echo "bridge configurati ma lyrebird/obfs4proxy non installabile: NON attivo"; exit 1; }
+  PT=\$(/usr/local/bin/nxs-tor-pt install) || { echo "bridge configurati ma lyrebird non installabile: NON attivo"; exit 1; }
+  case "\$PT" in */lyrebird) PTT="obfs4,webtunnel,meek_lite,snowflake" ;; *) PTT="obfs4,meek_lite" ;; esac
 fi
 # 2) torrc trasparente + timeout ottimizzati (come nxs-tor)
 cat > "$TORRC" <<TORRC_EOF
@@ -128,7 +127,7 @@ KeepalivePeriod 60
 TORRC_EOF
 if [ -n "\$PT" ]; then
   { echo "UseBridges 1"
-    echo "ClientTransportPlugin obfs4,webtunnel exec \$PT"
+    echo "ClientTransportPlugin \$PTT exec \$PT"
     cat <<'BRIDGE_EOF'
 $bl
 BRIDGE_EOF
@@ -308,10 +307,19 @@ do_bridges() {
          n="$(_bridge_lines | grep -c . || true)"
          echo "Bridge salvati: $n."
          [ "$n" -gt 0 ] || echo "Nessuna riga valida (servono righe 'obfs4 ...' o 'Bridge obfs4 ...')."
-         is_on && echo "Spegni e riaccendi la modalita' anonima per usarli." ;;
+         if is_on; then echo "Spegni e riaccendi la modalita' anonima per usarli."; fi ;;
+    builtin) t="${2:-obfs4}"
+         righe="$(nxs-tor-pt builtin "$t")" || return 1
+         mkdir -p "$CONF"; umask 077
+         { echo "# builtin:$t (bridge ufficiali di Tor Browser, inclusi in NexusSec)"
+           printf '%s\n' "$righe"; } > "$BRIDGES.new"
+         mv "$BRIDGES.new" "$BRIDGES"
+         echo "Bridge integrati '$t' attivati: $(_bridge_lines | grep -c . || true)."
+         if is_on; then echo "Spegni e riaccendi la modalita' anonima per usarli."; fi ;;
+    show) [ -r "$BRIDGES" ] && cat "$BRIDGES" ;;
     clear) rm -f "$BRIDGES"; echo "Bridge rimossi." ;;
     status) n="$(_bridge_lines | grep -c . || true)"; echo "$n" ;;
-    *) echo "uso: nxs-anon bridges set|clear|status" >&2; return 2 ;;
+    *) echo "uso: nxs-anon bridges set|clear|status|show|builtin [obfs4|snowflake|meek]" >&2; return 2 ;;
   esac
 }
 
@@ -323,6 +331,6 @@ case "${1:-status}" in
   newnym)  do_newnym ;;
   check)   do_check ;;
   boot)    do_boot "${2:-status}" ;;
-  bridges) do_bridges "${2:-status}" ;;
-  *) echo "uso: nxs-anon {on|off|status|toggle|newnym|check|boot on|off|status|bridges set|clear|status}" >&2; exit 2 ;;
+  bridges) do_bridges "${2:-status}" "${3:-}" ;;
+  *) echo "uso: nxs-anon {on|off|status|toggle|newnym|check|boot on|off|status|bridges set|clear|status|show|builtin}" >&2; exit 2 ;;
 esac

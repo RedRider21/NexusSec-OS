@@ -1,0 +1,89 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# nxs-tor-pt - bridge e "pluggable transport" (lyrebird) di Tor, condivisi da
+# nxs-anon (modalita' anonima globale) e nxs-tor (SOCKS 9050 di browser/HORUS).
+#
+# lyrebird serve TUTTI i trasporti dei bridge: obfs4, webtunnel, meek_lite e
+# snowflake (come in Tor Browser). Il pacchetto Alpine ORIGINALE (firmato da
+# Alpine) e' incluso nella live in /var/lib/nexussec-pt/: si installa SENZA
+# rete, cosi' i bridge funzionano anche dove Tor e' bloccato fin dall'inizio.
+#
+# Uso:
+#   nxs-tor-pt find               percorso del trasporto (esce 1 se assente)
+#   nxs-tor-pt install            (root) installa lyrebird: prima offline, poi rete
+#   nxs-tor-pt lines [FILE]       righe "Bridge ..." valide del file dei bridge
+#   nxs-tor-pt torrc [FILE]       righe torrc (UseBridges, ClientTransportPlugin,
+#                                 Bridge) se ci sono bridge E il trasporto c'e'
+#   nxs-tor-pt builtin TIPO       bridge ufficiali integrati (obfs4|snowflake|meek)
+#   nxs-tor-pt types              tipi integrati disponibili
+set -eu
+
+BUILTIN=/usr/local/share/nexussec/tor-bridges-builtin.txt
+PTDIR=/var/lib/nexussec-pt
+DEFAULT_FILE="${NXS_CONF_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/nxs}/tor-bridges"
+
+pt_find() {
+  for b in lyrebird obfs4proxy; do
+    p="$(command -v "$b" 2>/dev/null)" && { echo "$p"; return 0; }
+  done
+  return 1
+}
+
+pt_install() {
+  pt_find && return 0
+  [ "$(id -u)" = 0 ] || { echo "nxs-tor-pt install: serve root" >&2; return 1; }
+  # 1) offline dal pacchetto incluso (apk verifica la firma Alpine con /etc/apk/keys)
+  for f in "$PTDIR"/lyrebird-*.apk; do
+    [ -e "$f" ] || continue
+    apk add --no-network --no-cache "$f" >/dev/null 2>&1 && break
+  done
+  # 2) dalla rete (repo community), se il primo non e' bastato
+  pt_find >/dev/null || apk add --no-cache lyrebird >/dev/null 2>&1 \
+    || apk add --no-cache obfs4proxy >/dev/null 2>&1 || true
+  pt_find || { echo "nxs-tor-pt: lyrebird non installabile" >&2; return 1; }
+}
+
+# righe valide: "Bridge <tipo> ..." oppure "<tipo> ..." (aggiunge "Bridge")
+bridge_lines() {
+  f="${1:-$DEFAULT_FILE}"
+  [ -r "$f" ] || return 0
+  # -E: l'alternanza \| in BRE non esiste con la regex di musl (busybox sed)
+  sed -nE 's/^[[:space:]]*(Bridge[[:space:]]+[a-z_0-9]+[[:space:]].*)$/\1/p;
+s/^[[:space:]]*((obfs4|webtunnel|snowflake|meek_lite)[[:space:]].*)$/Bridge \1/p' "$f"
+}
+
+# trasporti gestiti dal binario trovato (obfs4proxy non conosce snowflake/webtunnel)
+pt_transports() {
+  case "$(basename "$1")" in
+    lyrebird) echo "obfs4,webtunnel,meek_lite,snowflake" ;;
+    *) echo "obfs4,meek_lite" ;;
+  esac
+}
+
+torrc_lines() {
+  bl="$(bridge_lines "${1:-}")"
+  [ -n "$bl" ] || return 0
+  pt="$(pt_find)" || { echo "nxs-tor-pt: bridge configurati ma lyrebird assente" >&2; return 1; }
+  echo "UseBridges 1"
+  echo "ClientTransportPlugin $(pt_transports "$pt") exec $pt"
+  printf '%s\n' "$bl"
+}
+
+builtin() {
+  [ -r "$BUILTIN" ] || { echo "nxs-tor-pt: elenco integrato assente" >&2; return 1; }
+  t="${1:-obfs4}"
+  out="$(awk -v t="[$t]" '/^\[/{on=($0==t); next} on && NF && !/^#/' "$BUILTIN")"
+  [ -n "$out" ] || { echo "nxs-tor-pt: nessun bridge integrato di tipo '$t'" >&2; return 1; }
+  printf '%s\n' "$out"
+}
+
+case "${1:-}" in
+  find)    pt_find ;;
+  install) pt_install ;;
+  lines)   bridge_lines "${2:-}" ;;
+  torrc)   torrc_lines "${2:-}" ;;
+  builtin) builtin "${2:-obfs4}" ;;
+  types)   [ -r "$BUILTIN" ] && sed -n 's/^\[\(.*\)\]$/\1/p' "$BUILTIN" ;;
+  *) echo "uso: nxs-tor-pt find|install|lines [FILE]|torrc [FILE]|builtin TIPO|types" >&2; exit 2 ;;
+esac

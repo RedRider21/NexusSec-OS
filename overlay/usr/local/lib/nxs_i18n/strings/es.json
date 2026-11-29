@@ -1180,7 +1180,7 @@
   "v.priv.anon_boot": "Anónimo en cada arranque",
   "v.priv.anon_boot_desc": "Activa solo el modo anónimo en cada arranque (tras desbloquear los datos). Necesita persistencia o el sistema instalado para recordar la elección.",
   "v.priv.bridges": "Puentes Tor…",
-  "v.priv.bridges_desc": "Para las redes que bloquean Tor. Pega aquí las líneas de los puentes (obfs4 o webtunnel) de bridges.torproject.org, una por línea. Déjalo vacío para no usarlos. El transporte lyrebird se instala en el primer uso.",
+  "v.priv.bridges_desc": "Para las redes que bloquean Tor. Elige los puentes integrados oficiales (los mismos de Tor Browser, funcionan sin descargar nada) o pega aquí las líneas de bridges.torproject.org (obfs4, webtunnel, snowflake), una por línea. Déjalo vacío para no usarlos. Valen para el modo anónimo y para el Tor del navegador y de HORUS.",
   "v.priv.hdr": "<b>Privacidad y anonimato</b>",
   "v.priv.mac": "MAC aleatoria en cada arranque",
   "v.priv.mac_desc": "MAC aleatoria de administración local: el hardware no es rastreable entre redes.",
@@ -1599,5 +1599,9 @@
   "wel.g6.t": "Conserva tu trabajo",
   "wel.g6.d": "El sistema live arranca limpio cada vez. Para conservar herramientas, datos y ajustes crea la persistencia cifrada en el USB (Centro de control) o instala NexusSec en el disco: sistema de solo lectura y datos cifrados.",
   "wel.g6.b": "Instalar en el disco",
-  "wel.guide.end": "Esta ventana se vuelve a abrir desde el menú del clic derecho en el escritorio (Bienvenida y licencias). El manual completo está en la pestaña Primeros pasos."
+  "wel.guide.end": "Esta ventana se vuelve a abrir desde el menú del clic derecho en el escritorio (Bienvenida y licencias). El manual completo está en la pestaña Primeros pasos.",
+  "v.priv.bridges_builtin": "Integrados:",
+  "v.priv.bridges_tip_obfs4": "obfs4: el más usado, tráfico que no parece Tor",
+  "v.priv.bridges_tip_snowflake": "snowflake: pasa por voluntarios vía WebRTC, útil donde obfs4 está bloqueado",
+  "v.priv.bridges_tip_meek": "meek: se disfraza de tráfico hacia una CDN, lento pero difícil de bloquear"
 }

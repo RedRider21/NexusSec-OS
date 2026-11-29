@@ -17,6 +17,8 @@ Prove (ognuna con esito OK/KO):
   estranea    una seconda chiavetta con NXSDATA in chiaro viene IGNORATA
   anon        modalita' anonima: connessioni aperte prima tagliate, uscita
               Tor, DNS, IPv6, kill-switch, nuova identita', spegnimento
+  bridges     bridge Tor integrati SENZA rete: lyrebird presente nella ISO,
+              torrc valido per obfs4/snowflake/meek, Tor avvia il trasporto
   arm         (solo con --arm) avvio aarch64 in UEFI (AAVMF), lento: ~15 min
 
 Come legge i risultati: la live, dal suo terminale, scrive le righe di esito
@@ -625,6 +627,37 @@ def prova_doaspw(iso, cartella):
     return esiti, out
 
 
+def prova_bridges(iso, cartella):
+    """Bridge Tor integrati (2026-11-29). Si SPEGNE la rete della VM: lyrebird
+    deve esserci gia' (fast-boot) o installarsi dal pacchetto incluso, e per
+    ogni tipo integrato il torrc generato deve essere valido. In fine Tor viene
+    avviato con snowflake e deve agganciare il trasporto (log "Managed proxy")."""
+    ris = _disco_risultati(cartella, "bridges")
+    vm = VM("bridges", _qemu_x86(iso, False, cartella, "bridges", dischi=[ris]), cartella)
+    time.sleep(ATTESA_BOOT)
+    vm.terminale()
+    cmd = ("for i in $(ls /sys/class/net | grep -v lo); do doas ip link set $i down; done; "
+           "echo RETE-SPENTA; doas nxs-tor-pt install && echo PT-OK; "
+           "for t in obfs4 snowflake meek; do nxs-anon bridges builtin $t >/dev/null; "
+           "{ echo SocksPort 127.0.0.1:9151; echo DataDirectory /tmp/tb; "
+           "nxs-tor-pt torrc; } > /tmp/torrc.$t; "
+           "tor --verify-config -f /tmp/torrc.$t 2>&1 | grep -q 'Configuration was valid' "
+           "&& echo VALIDO-$t; done; mkdir -p /tmp/tb; "
+           "timeout 20 tor -f /tmp/torrc.snowflake 2>&1 | grep -q 'Managed proxy' "
+           "&& echo PROXY-OK; nxs-anon bridges clear")
+    vm.scrivi(_cmd_esito(cmd), pausa=0.08)
+    time.sleep(60)
+    vm.schermata("bridges-esito")
+    vm.chiudi()
+    out = _leggi_risultati(ris)
+    esiti = {
+        "br-pt": "RETE-SPENTA" in out and "PT-OK" in out,
+        "br-torrc": all(("VALIDO-" + t) in out for t in ("obfs4", "snowflake", "meek")),
+        "br-proxy": "PROXY-OK" in out,
+    }
+    return esiti, out
+
+
 def main():
     ap = argparse.ArgumentParser(description="Collaudo automatico di una ISO NexusSec")
     ap.add_argument("iso", help="ISO x86_64 da collaudare")
@@ -654,6 +687,8 @@ def main():
         e, o = prova_doaspw(a.iso, cartella); esiti.update(e); log.append(("DOAS-PASSWORD", o))
     if "anon" in solo:
         e, o = prova_anon(a.iso, cartella); esiti.update(e); log.append(("ANONIMATO", o))
+    if "bridges" in solo:
+        e, o = prova_bridges(a.iso, cartella); esiti.update(e); log.append(("BRIDGE", o))
     if "installa" in solo:
         e, o = prova_installa(a.iso, cartella); esiti.update(e); log.append(("INSTALLA", o))
     if a.arm:

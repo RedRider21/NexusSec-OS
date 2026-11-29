@@ -24,6 +24,15 @@ trap cleanup EXIT
 # 1) Inietta l'intero overlay del repo (usr/local, home/nexus, etc/local.d).
 cp -a "$OVERLAY"/. "$tmp"/
 
+# 1-bis) Pacchetti Alpine ORIGINALI (firmati da Alpine) da installare OFFLINE a
+# richiesta, es. lyrebird per i bridge Tor (nxs-tor-pt install). NXS_EXTRA_APKS =
+# cartella con gli .apk della STESSA architettura (out/extra-apks/<arch>).
+if [ -n "${NXS_EXTRA_APKS:-}" ] && ls "$NXS_EXTRA_APKS"/*.apk >/dev/null 2>&1; then
+  mkdir -p "$tmp/var/lib/nexussec-pt"
+  cp -f "$NXS_EXTRA_APKS"/*.apk "$tmp/var/lib/nexussec-pt/"
+  echo "[apkovl] pacchetti extra: $(ls "$NXS_EXTRA_APKS"/*.apk | xargs -n1 basename | tr '\n' ' ')" >&2
+fi
+
 # 1a) CRITICO: rimuovi ogni bytecode Python (__pycache__/*.pyc). I .pyc stale
 # hanno lo stesso mtime dei .py (build deterministica) e Python li usa AL POSTO
 # dei .py aggiornati -> il sistema esegue codice VECCHIO (es. lo stile finestre

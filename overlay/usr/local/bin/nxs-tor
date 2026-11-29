@@ -80,10 +80,20 @@ LearnCircuitBuildTimeout 1
 MaxCircuitDirtiness 600
 KeepalivePeriod 60
 EOF
+  # Bridge (2026-11-29): gli stessi di nxs-anon (~/.config/nxs/tor-bridges), cosi'
+  # anche browser e HORUS passano dove Tor e' bloccato. lyrebird si installa
+  # offline dal pacchetto incluso (root solo per quello: eccezione nopass doas).
+  if [ -n "$(nxs-tor-pt lines "$CONF_DIR/tor-bridges" 2>/dev/null | head -c1)" ]; then
+    nxs-tor-pt find >/dev/null 2>&1 || priv /usr/local/bin/nxs-tor-pt install >/dev/null 2>&1 || true
+    if ! nxs-tor-pt torrc "$CONF_DIR/tor-bridges" >> "$DATADIR/torrc"; then
+      echo "nxs-tor: bridge configurati ma lyrebird non disponibile." >&2
+      echo "off"; return 1
+    fi
+  fi
   tor -f "$DATADIR/torrc" >/dev/null 2>&1 || true
   # attesa bootstrap: la 9050 apre in fretta anche prima del 100%
   i=0
-  while [ "$i" -lt 30 ]; do
+  while [ "$i" -lt 60 ]; do
     if port_up; then echo "on"; return 0; fi
     sleep 1; i=$((i+1))
   done

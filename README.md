@@ -1076,6 +1076,14 @@ e un interruttore nell'applet **Autoprotezione** del pannello.
   **bloccato** (niente leak se Tor cade); UDP e IPv6 disattivati. Fail-safe: il
   kill-switch si applica **solo** dopo che Tor è confermato attivo; `nft -f` è
   atomico. Stile AnonSurf/Tails.
+- **Bridge Tor integrati** (per le reti che bloccano Tor) — Centro di Controllo →
+  Privacy → *Bridge*, pulsanti **obfs4 / snowflake / meek**, oppure
+  `nxs-anon bridges builtin obfs4|snowflake|meek`. Sono i bridge **ufficiali di
+  Tor Browser** e il trasporto **lyrebird** (pacchetto Alpine originale, firmato)
+  è **dentro la distro**: funzionano **senza scaricare nulla**, anche dove Tor è
+  bloccato fin dal primo collegamento. Si possono incollare anche bridge propri
+  da bridges.torproject.org (obfs4, webtunnel, snowflake). Valgono sia per la
+  modalità anonima sia per il Tor di browser e HORUS (`nxs-tor`).
 - **Rimozione metadati (MAT2)** — `nxs-metadata show|clean|gui`: ripulisce EXIF e
   metadati da immagini/PDF/documenti creando copie `*.cleaned` (gli originali non
   si toccano). Anche come azione **tasto destro** nel file manager e voce di menu.
@@ -1365,7 +1373,9 @@ pacchetti restano identici byte per byte. Nessun download, nessun container.
 7z e -o/tmp/vecchio OLD.iso nexussec.apkovl.tar.gz
 mkdir -p /tmp/ovl && cp -a overlay/. /tmp/ovl/
 tar xzf /tmp/vecchio/nexussec.apkovl.tar.gz -C /tmp/ovl var
-(cd /tmp/out && NXS_OVERLAY=/tmp/ovl NXS_REPO_ROOT=$PWD/.. sh build-alpine/genapkovl-nexussec.sh nexussec)
+# NXS_EXTRA_APKS: pacchetti Alpine firmati da includere (lyrebird per i bridge Tor)
+(cd /tmp/out && NXS_OVERLAY=/tmp/ovl NXS_REPO_ROOT=$PWD/.. \
+   NXS_EXTRA_APKS=$PWD/../out/extra-apks/ARCH sh build-alpine/genapkovl-nexussec.sh nexussec)
 python3 build-alpine/remaster-apkovl.py OLD.iso alpine-nexussec-AAMMGG-ARCH.iso \
         /tmp/out/nexussec.apkovl.tar.gz VECCHIADATA NUOVADATA
 ```
