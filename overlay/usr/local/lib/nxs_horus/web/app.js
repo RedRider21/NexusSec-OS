@@ -531,6 +531,23 @@ const FEEDS = [
   { id: "radiation", group: "Disastri e clima", nome: "Radioattività", color: "#2ec27e",
     desc: "Safecast - sensori in tempo reale (µSv/h), dati CC0",
     render: renderUniform("#2ec27e") },
+  // Meteo e aria (2026-11-29): Open-Meteo e RainViewer, gratuiti e senza chiave
+  { id: "meteo", group: "Meteo e aria", nome: "Meteo (temperatura e vento)", color: "#f9c74f",
+    desc: "Open-Meteo - temperatura, vento, pioggia e cielo in tutto il mondo (ogni ora)",
+    render: renderUniform("#f9c74f") },
+  { id: "radar", group: "Meteo e aria", nome: "Radar pioggia", color: "#4cc9f0",
+    desc: "RainViewer - precipitazioni in corso (ultima immagine, ogni 10 minuti)",
+    render(data, layer) {
+      layer.clearLayers();
+      if (!data || !data.tiles) return 0;
+      // RainViewer serve i tasselli fino allo zoom 7: oltre si ingrandiscono
+      L.tileLayer(data.tiles, { opacity: 0.65, maxNativeZoom: 7, maxZoom: 16,
+        attribution: "Radar &copy; RainViewer" }).addTo(layer);
+      return 1;
+    } },
+  { id: "aria", group: "Meteo e aria", nome: "Qualità dell'aria", color: "#2ec27e",
+    desc: "Open-Meteo Air Quality (CAMS) - indice europeo, PM2.5, PM10, ozono, NO2",
+    render: renderUniform("#2ec27e") },
   { id: "outages", group: "Cyber e Internet", nome: "Blackout Internet", color: "#ffb000",
     desc: "IODA (Georgia Tech) - interruzioni e censure per Paese, ultime 24h",
     render: renderUniform("#ffb000") },
@@ -567,7 +584,7 @@ const VIEWS = {
   cyber: { nome: "Cyber", layers: ["attackers", "c2", "ransomware", "outages", "tor", "cables"],
     on: ["attackers", "c2", "ransomware", "outages"] },
   disastri: { nome: "Disastri e clima", layers: ["quakes", "volcano", "fires", "gdacs", "events",
-    "nws", "aurora", "radiation"], on: ["quakes", "volcano", "gdacs", "events", "nws"] },
+    "nws", "aurora", "radiation", "meteo", "radar", "aria"], on: ["quakes", "volcano", "gdacs", "events", "nws"] },
   trasporti: { nome: "Spazio e trasporti", layers: ["flights", "ships", "iss", "satellites",
     "starlink", "launches", "fireballs", "airports", "cameras", "cables"],
     on: ["flights", "ships", "iss", "satellites", "launches"] },
@@ -748,6 +765,9 @@ const STREAM = {
   volcano: { live: false, interval: 3600 },
   fires:   { live: false, interval: 900 },
   cables:  { live: false, interval: 86400 },
+  meteo:   { live: false, interval: 3600 },
+  aria:    { live: false, interval: 3 * 3600 },
+  radar:   { live: false, interval: 600 },
   cameras: { live: false, interval: 300 },
   // Layer OSM GLOBALI (punti fissi): scaricati una volta a livello mondiale e
   // tenuti in IndexedDB (persistono tra sessioni). Refresh raro (12h).

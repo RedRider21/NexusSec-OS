@@ -14,6 +14,14 @@ verificate una per una (licenza + endpoint vivo).
     airports   OurAirports (pubblico dominio): aeroporti grandi e medi
     events     NASA EONET (pubblico dominio): tempeste, alluvioni, frane, ...
     nws        NOAA NWS (pubblico dominio): allerte meteo gravi negli USA
+    meteo      Open-Meteo (CC BY 4.0, senza chiave): temperatura, vento,
+               pioggia e cielo su una griglia mondiale (equivalente di base di
+               Ventusky), 2026-11-29
+    aria       Open-Meteo Air Quality (CC BY 4.0, dati CAMS/Copernicus):
+               indice europeo e USA, PM2.5, PM10, ozono, NO2 nel mondo (al
+               posto di WAQI/OpenAQ, che ora vogliono una chiave)
+    radar      RainViewer (gratuito con attribuzione): radar pioggia mondiale,
+               ultima immagine, sovrapposto alla mappa
 
 Scartate di proposito: PeeringDB (il regolamento vieta la "mappatura"),
 gpsjam (nessuna licenza dichiarata), World Port Index (servizio in 503),
@@ -49,6 +57,7 @@ TTL = {
     "aurora": 1800, "radiation": 3600, "fireballs": 21600,
     "launches": 3600, "airports": 7 * 86400, "events": 1800, "nws": 600,
     "kev": 3 * 3600, "attackers": 1800, "c2": 1800, "cyber": 900,
+    "meteo": 3600, "aria": 3 * 3600, "radar": 600,
 }
 
 # Colori di gravita' condivisi.
@@ -698,11 +707,133 @@ def _cyber(fetch, cd):
     return out
 
 
+# ---------------------------------------------------------------------------
+# Meteo e aria (2026-11-29): Open-Meteo accetta fino a 1000 punti in una sola
+# richiesta. Griglia mondiale (lat -50..70 ogni 10, lon ogni 15 = 312 punti):
+# una richiesta ogni ora per layer, ben dentro i limiti del servizio gratuito.
+# ---------------------------------------------------------------------------
+def _griglia():
+    return [(la, lo) for la in range(-50, 71, 10) for lo in range(-180, 180, 15)]
+
+
+def _om_multi(fetch, base, params):
+    pts = _griglia()
+    url = (base + "?latitude=" + ",".join(str(p[0]) for p in pts) +
+           "&longitude=" + ",".join(str(p[1]) for p in pts) + "&" + params)
+    data = fetch(url, timeout=60)
+    if isinstance(data, dict):            # un solo punto: risposta non in lista
+        data = [data]
+    return data
+
+
+_CIELO = [(0, "sereno"), (1, "poco nuvoloso"), (2, "parzialmente nuvoloso"),
+          (3, "coperto"), (45, "nebbia"), (51, "pioviggine"), (61, "pioggia"),
+          (66, "pioggia gelata"), (71, "neve"), (80, "rovesci"),
+          (85, "rovesci di neve"), (95, "temporale")]
+_DIR = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"]
+_FRECCIA = ["↓", "↙", "←", "↖", "↑", "↗", "→", "↘"]   # verso dove SOFFIA
+
+
+def _kmh(x):
+    try:
+        return int(round(float(x)))
+    except (TypeError, ValueError):
+        return "?"
+
+
+def _cielo(code):
+    out = "?"
+    for c, nome in _CIELO:
+        if code is not None and code >= c:
+            out = nome
+    return out
+
+
+def _col_temp(t):
+    if t is None:
+        return GREY
+    for soglia, col in ((-10, "#7b2ff7"), (0, "#4cc9f0"), (10, "#2ec27e"),
+                        (20, "#f9c74f"), (30, "#ff9f1c")):
+        if t < soglia:
+            return col
+    return RED
+
+
+def _meteo(fetch, _cd):
+    data = _om_multi(fetch, "https://api.open-meteo.com/v1/forecast",
+                     "current=temperature_2m,apparent_temperature,wind_speed_10m,"
+                     "wind_direction_10m,wind_gusts_10m,precipitation,weather_code,"
+                     "relative_humidity_2m&wind_speed_unit=kmh")
+    feats = []
+    for d in data:
+        c = d.get("current") or {}
+        t, w, wd = c.get("temperature_2m"), c.get("wind_speed_10m"), c.get("wind_direction_10m")
+        if t is None:
+            continue
+        i = int(((wd or 0) + 22.5) // 45) % 8
+        pioggia = c.get("precipitation") or 0
+        feats.append(_pt(_f(d.get("longitude"), 2), _f(d.get("latitude"), 2), {
+            "t": "%s°C · %s %s km/h" % (_f(t), _FRECCIA[i], _kmh(w)),
+            "rows": [["Temperatura", "%s °C (percepita %s °C)" % (_f(t), _f(c.get("apparent_temperature")))],
+                     ["Cielo", _cielo(c.get("weather_code"))],
+                     ["Vento", "%s km/h da %s (raffiche %s km/h)" % (_kmh(w), _DIR[int(((wd or 0) + 22.5) // 45) % 8], _kmh(c.get("wind_gusts_10m")))],
+                     ["Pioggia", "%s mm nell'ultimo quarto d'ora" % _f(pioggia)],
+                     ["Umidità", "%s %%" % c.get("relative_humidity_2m")],
+                     ["Ora (UTC)", (c.get("time") or "").replace("T", " ")],
+                     ["Fonte", "Open-Meteo (CC BY 4.0)"]],
+            "links": [["Previsione di questo punto", "https://open-meteo.com/en/docs#latitude=%s&longitude=%s" % (d.get("latitude"), d.get("longitude"))]],
+            "c": _col_temp(t), "r": 7 if pioggia else 5}))
+    return _fc(feats)
+
+
+_AQI = [(20, "buona", "#2ec27e"), (40, "discreta", "#9be15d"), (60, "moderata", "#f9c74f"),
+        (80, "scarsa", "#ff9f1c"), (100, "molto scarsa", RED), (10 ** 6, "pessima", "#7b2ff7")]
+
+
+def _aria(fetch, _cd):
+    data = _om_multi(fetch, "https://air-quality-api.open-meteo.com/v1/air-quality",
+                     "current=european_aqi,us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide")
+    feats = []
+    for d in data:
+        c = d.get("current") or {}
+        e = c.get("european_aqi")
+        if e is None:
+            continue
+        nome, col = next((n, k) for lim, n, k in _AQI if e < lim)
+        feats.append(_pt(_f(d.get("longitude"), 2), _f(d.get("latitude"), 2), {
+            "t": "Aria %s (indice europeo %s)" % (nome, e),
+            "rows": [["Indice europeo (EAQI)", "%s - %s" % (e, nome)],
+                     ["Indice USA (AQI)", c.get("us_aqi")],
+                     ["PM2.5", "%s µg/m³" % _f(c.get("pm2_5"))],
+                     ["PM10", "%s µg/m³" % _f(c.get("pm10"))],
+                     ["Ozono", "%s µg/m³" % _f(c.get("ozone"))],
+                     ["Biossido di azoto", "%s µg/m³" % _f(c.get("nitrogen_dioxide"))],
+                     ["Ora (UTC)", (c.get("time") or "").replace("T", " ")],
+                     ["Fonte", "Open-Meteo Air Quality, modello CAMS (Copernicus)"]],
+            "c": col, "r": 6}))
+    return _fc(feats)
+
+
+def _radar(fetch, _cd):
+    """RainViewer: indice delle immagini radar; il client sovrappone i tasselli
+    dell'ultima (aggiornata ogni 10 minuti)."""
+    d = fetch("https://api.rainviewer.com/public/weather-maps.json", timeout=30)
+    past = ((d.get("radar") or {}).get("past") or [])
+    if not past:
+        raise ValueError("RainViewer: nessuna immagine radar")
+    ultimo = past[-1]
+    return {"type": "FeatureCollection", "features": [],
+            "tiles": d.get("host", "https://tilecache.rainviewer.com") + ultimo["path"] +
+                     "/256/{z}/{x}/{y}/2/1_1.png",
+            "time": ultimo.get("time")}
+
+
 BUILDERS = {"gdacs": _gdacs, "outages": _outages, "ransomware": _ransomware,
             "tor": _tor, "aurora": _aurora, "radiation": _radiation,
             "fireballs": _fireballs, "launches": _launches, "airports": _airports,
             "events": _events, "nws": _nws, "kev": _kev,
-            "attackers": _attackers, "c2": _c2, "cyber": _cyber}
+            "attackers": _attackers, "c2": _c2, "cyber": _cyber,
+            "meteo": _meteo, "aria": _aria, "radar": _radar}
 
 # Layer lenti: si scaricano in BACKGROUND; finche' non sono pronti si risponde
 # con l'ultima copia (o "in preparazione") invece di tenere appesa la pagina.

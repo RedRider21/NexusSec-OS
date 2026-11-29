@@ -122,7 +122,7 @@ FEEDS = {
 # Layer aggiunti nel 2026-11 (tutti keyless e a uso libero): vedi extra.py.
 for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
              "fireballs", "launches", "airports", "events", "nws",
-             "attackers", "c2"):
+             "attackers", "c2", "meteo", "aria", "radar"):
     FEEDS[_fid] = {"url": "", "kind": "extra"}
 
 _DIGI_HDR = {"Digitraffic-User": "NexusSec/HORUS", "Accept-Encoding": "gzip"}
