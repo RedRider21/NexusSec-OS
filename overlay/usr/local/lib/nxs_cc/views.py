@@ -3797,10 +3797,27 @@ def open_ai(_btn=None):
     loc.pack_start(b_inst, False, False, 0)
 
     combo = Gtk.ComboBoxText()
-    for mid, desc in ai_cfg.LOCAL_MODELS:
-        combo.append(mid, desc)
+    for m in ai_cfg.LOCAL_MODELS:
+        combo.append(m[0], m[1])
     combo.set_active_id(cfg["local"].get("model") or ai_cfg.DEFAULT_LOCAL_MODEL)
     loc.pack_start(combo, False, False, 0)
+    # avviso RAM: i modelli grandi (14B, MoE 20-30B) servono a PC da 16-32 GB
+    ram_warn = Gtk.Label(); ram_warn.set_xalign(0); ram_warn.set_line_wrap(True)
+    ram_warn.get_style_context().add_class("nxs-val")
+    loc.pack_start(ram_warn, False, False, 0)
+
+    def _check_ram(*_a):
+        need = ai_cfg.model_ram(combo.get_active_id() or "")
+        have = ai_cfg.ram_gb()
+        if need and have and have + 0.5 < need:
+            ram_warn.set_markup("<b>%s</b>" % GLib.markup_escape_text(
+                _t("v.ai.ram_low") % (need, have)))
+            ram_warn.show()
+        else:
+            ram_warn.set_text("")
+            ram_warn.hide()
+    combo.connect("changed", _check_ram)
+    GLib.idle_add(lambda: (_check_ram(), False)[1])
     b_pull = icon_button(_t("v.ai.pull_model"), "folder-download-symbolic")
     loc.pack_start(b_pull, False, False, 0)
     body.pack_start(loc, False, False, 0)
@@ -3832,6 +3849,17 @@ def open_ai(_btn=None):
             info_dialog(win, _t("v.ai.runtime_missing"),
                         _t("v.ai.install_first"))
             return
+        need, have = ai_cfg.model_ram(mid), ai_cfg.ram_gb()
+        if need and have and have + 0.5 < need:
+            d = Gtk.MessageDialog(transient_for=win, modal=True,
+                                  message_type=Gtk.MessageType.WARNING,
+                                  buttons=Gtk.ButtonsType.OK_CANCEL,
+                                  text=_t("v.ai.ram_low") % (need, have))
+            d.format_secondary_text(_t("v.ai.ram_low_q"))
+            ok = d.run() == Gtk.ResponseType.OK
+            d.destroy()
+            if not ok:
+                return
         # pull esplicito, con output visibile nel terminale (puo' essere lungo)
         run_bg(["lxterminal", "--title=Scarico modello IA", "-e",
                 "sh -c \"ollama serve >/dev/null 2>&1 & sleep 2; "

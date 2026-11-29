@@ -1576,5 +1576,7 @@
   "doas.title": "Autorizzazione richiesta",
   "doas.body": "Questa operazione richiede i permessi di amministratore. Inserisci la tua password per continuare.",
   "doas.ok": "Autorizza",
-  "doas.wrong": "Password errata, riprova."
+  "doas.wrong": "Password errata, riprova.",
+  "v.ai.ram_low": "Questo modello richiede circa %d GB di RAM; questo PC ne ha %.1f GB: sarà molto lento o non partirà.",
+  "v.ai.ram_low_q": "Scaricarlo comunque? Il download pesa diversi GB."
 }

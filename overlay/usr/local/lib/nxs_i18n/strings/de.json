@@ -1576,5 +1576,7 @@
   "doas.title": "Autorisierung erforderlich",
   "doas.body": "Für diesen Vorgang sind Administratorrechte nötig. Gib dein Passwort ein, um fortzufahren.",
   "doas.ok": "Autorisieren",
-  "doas.wrong": "Falsches Passwort, bitte erneut versuchen."
+  "doas.wrong": "Falsches Passwort, bitte erneut versuchen.",
+  "v.ai.ram_low": "Dieses Modell braucht etwa %d GB RAM; dieser PC hat %.1f GB: es wird sehr langsam sein oder nicht starten.",
+  "v.ai.ram_low_q": "Trotzdem herunterladen? Der Download ist mehrere GB groß."
 }

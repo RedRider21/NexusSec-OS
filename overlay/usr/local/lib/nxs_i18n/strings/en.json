@@ -1576,5 +1576,7 @@
   "doas.title": "Authorization required",
   "doas.body": "This operation requires administrator rights. Enter your password to continue.",
   "doas.ok": "Authorize",
-  "doas.wrong": "Wrong password, try again."
+  "doas.wrong": "Wrong password, try again.",
+  "v.ai.ram_low": "This model needs about %d GB of RAM; this PC has %.1f GB: it will be very slow or will not start.",
+  "v.ai.ram_low_q": "Download it anyway? The download is several GB."
 }

@@ -1576,5 +1576,7 @@
   "doas.title": "Autorización necesaria",
   "doas.body": "Esta operación requiere permisos de administrador. Introduce tu contraseña para continuar.",
   "doas.ok": "Autorizar",
-  "doas.wrong": "Contraseña incorrecta, inténtalo de nuevo."
+  "doas.wrong": "Contraseña incorrecta, inténtalo de nuevo.",
+  "v.ai.ram_low": "Este modelo necesita unos %d GB de RAM; este PC tiene %.1f GB: será muy lento o no arrancará.",
+  "v.ai.ram_low_q": "¿Descargarlo de todos modos? La descarga pesa varios GB."
 }

@@ -1576,5 +1576,7 @@
   "doas.title": "Autorisation requise",
   "doas.body": "Cette opération nécessite les droits d'administrateur. Saisissez votre mot de passe pour continuer.",
   "doas.ok": "Autoriser",
-  "doas.wrong": "Mot de passe incorrect, réessayez."
+  "doas.wrong": "Mot de passe incorrect, réessayez.",
+  "v.ai.ram_low": "Ce modèle nécessite environ %d Go de RAM ; ce PC en a %.1f Go : il sera très lent ou ne démarrera pas.",
+  "v.ai.ram_low_q": "Le télécharger quand même ? Le téléchargement pèse plusieurs Go."
 }
