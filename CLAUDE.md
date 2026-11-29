@@ -497,7 +497,10 @@ ricorrenti su **musl + gcc 15**:
   aperte prima uscivano in chiaro): esce solo l'utente tor + loopback + DHCP,
   il TCP resto -> `reject with tcp reset`. ControlPort 9052 + cookie per
   `newnym`; `check`; `boot on` (flag in ~/.config/nxs/anon-boot, applicato da
-  `nxs_persist_setup`); bridge in ~/.config/nxs/tor-bridges.
+  `nxs_persist_setup`); bridge in ~/.config/nxs/tor-bridges. `nxs-firewall` NON tocca nulla se esiste /run/nxs-anon.on (prima
+  il suo flush all'avvio cancellava il kill-switch). pkill nel root-script:
+  pattern `[t]or -f ...` (il testo dello script e' nell'argv di sh -c).
+  Collaudo: `collaudo-iso.py ISO --solo anon` (serve rete nella VM).
 - **Bridge Tor integrati (2026-11-29)**: `nxs-tor-pt` (helper unico per
   nxs-anon E nxs-tor) = find/install/lines/torrc/builtin. Elenco ufficiale in
   `share/nexussec/tor-bridges-builtin.txt` (aggiornarlo prima di ogni release con
@@ -509,10 +512,7 @@ ricorrenti su **musl + gcc 15**:
   Eccezione doas nopass `nxs-tor-pt install`. Snowflake usa UDP+DNS diretti
   dell'utente tor: gia' permessi dal kill-switch (skuid tor accept). sed con
   alternanza: SEMPRE `sed -E` (BRE `\|` non va con musl). Collaudo:
-  `--solo bridges` (offline). `nxs-firewall` NON tocca nulla se esiste /run/nxs-anon.on (prima
-  il suo flush all'avvio cancellava il kill-switch). pkill nel root-script:
-  pattern `[t]or -f ...` (il testo dello script e' nell'argv di sh -c).
-  Collaudo: `collaudo-iso.py ISO --solo anon` (serve rete nella VM).
+  `--solo bridges` (offline).
 - Apkovl ARM/RPi: escludere `grub-disco`, `icons/NexusSec-Blu`, `splash/pulse.bin`
   (spazio della ISO aarch64: ~12,8 MB disponibili).
 
