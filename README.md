@@ -16,6 +16,38 @@ Dimensioni: **ISO ~0.7 GB** (kernel linux-lts + desktop GTK + Podman + browser
 webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 (contro i ~4 GB di Kali, ~2.2 GB di Parrot).
 
+## Novità — v2026.11.29
+
+- **Aggiornamenti del sistema installato (A/B) con ritorno automatico.**
+  Centro di Controllo → **Aggiornamenti**: cerca e installa la nuova versione
+  da Internet (accettata solo se **firmata con la chiave di release
+  NexusSec**), oppure da una chiavetta. Il nuovo sistema va nello slot libero;
+  se dopo il riavvio non parte per 3 volte, **torna da solo quello di prima**.
+  Da terminale `nxs-update`. I dati cifrati restano dove sono.
+- **dm-verity**: il kernel verifica ogni blocco del sistema mentre lo legge;
+  un sistema alterato o rovinato non si avvia.
+- **Secure Boot** sul sistema installato: shim firmato Microsoft → GRUB e
+  kernel firmati NexusSec, con firme verificate anche di initramfs,
+  configurazione e radice dm-verity. Al primo avvio con Secure Boot attivo si
+  registra **una volta** la chiave in MokManager (*Enroll key from disk* →
+  NXSEFI → `NexusSec-SecureBoot.cer`).
+- **Bridge Tor integrati** (obfs4, snowflake, meek, gli stessi di Tor Browser)
+  con il trasporto **lyrebird già nella distro**: funzionano anche dove Tor è
+  bloccato, senza scaricare nulla. Valgono per la modalità anonima, il browser
+  e HORUS.
+- **HORUS**: telecamere in **Italia** (Alto Adige, Trentino, Alpi, A22
+  Autobrennero), **Spagna**, **Islanda** e **Hong Kong** (~10 000 in tutto);
+  gruppo **Meteo e aria** (meteo mondiale, radar pioggia, qualità dell'aria);
+  **chiavi facoltative** NASA FIRMS e YouTube con guida e verifica.
+- Logo del terminale a colori pieni; scheda **Guida** al primo avvio; modelli
+  IA per PC da 8–32 GB.
+- Verifica delle immagini:
+  ```sh
+  gpg --import nexussec-release-key.asc
+  gpg --verify SHA256SUMS-261129.txt.asc SHA256SUMS-261129.txt
+  sha256sum -c SHA256SUMS-261129.txt
+  ```
+
 ## Novità — v2026.11.28.1
 
 - **Immagini firmate (GPG).** Il file delle impronte è firmato con la chiave

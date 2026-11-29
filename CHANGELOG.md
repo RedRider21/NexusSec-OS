@@ -5,7 +5,9 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
-## Prossima versione (in preparazione)
+## v2026.11.29
+
+Sistema installato più sicuro e aggiornabile (aggiornamenti A/B con ritorno automatico, dm-verity, Secure Boot, aggiornamento online firmato), bridge Tor che funzionano senza rete, HORUS con telecamere in Italia ed Europa e meteo.
 
 #### HORUS: meteo e qualità dell'aria
 - Nuovo gruppo **Meteo e aria**, senza chiavi: **Meteo** (Open-Meteo: temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora); **Radar pioggia** (RainViewer, precipitazioni in corso ogni 10 minuti); **Qualità dell'aria** (Open-Meteo Air Quality / CAMS: indice europeo e USA, PM2.5, PM10, ozono, NO2). Anche nella vista "Disastri e clima".

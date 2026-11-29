@@ -532,6 +532,15 @@ ricorrenti su **musl + gcc 15**:
   firmata dm-verity OBBLIGATORIO. podman 3.4 con `--arch` RISCARICA l'immagine
   anche con `--pull=never`: niente --arch sulla stessa architettura.
   Collaudo: `--solo ab` (A/B + ritorno automatico).
+- **Release locale (2026-11-29)**: `build-alpine/release-locale.sh VECCHIA NUOVA
+  vVERSIONE` fa tutte le immagini dalle precedenti in out/ (x86_64 fast-boot
+  da out/base, aarch64 remaster, RPi img+tar.gz, SHA256SUMS), poi
+  `firma-release.sh NUOVA`. Collaudo SB manuale: OVMF_CODE_4M.secboot.fd +
+  OVMF_VARS_4M.ms.fd con `-machine q35,smm=on -global
+  driver=cfi.pflash01,property=secure,value=on`; in MokManager "premi un
+  tasto" accetta la freccia giu' (non spazio). Nel collaudo NIENTE `[ ] { } ^`
+  nei comandi digitati (tastiera virtuale italiana). MAI `pkill -f`/`pgrep -f`
+  con un pattern che compare nel proprio comando (uccide la shell stessa).
 - Apkovl ARM/RPi: escludere `grub-disco`, `icons/NexusSec-Blu`, `splash/pulse.bin`
   (spazio della ISO aarch64: ~12,8 MB disponibili).
 
