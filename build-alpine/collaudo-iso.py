@@ -666,7 +666,9 @@ def prova_ab(iso, cartella):
     vars_ = os.path.join(cartella, "ab-uefi.vars")
     shutil.copy(OVMF_VARS, vars_)
     # trova la chiavetta (iso9660) e aggiorna nello slot libero
-    chiave = ("D=$(doas lsblk -dnpo NAME,FSTYPE | awk '$2==\"iso9660\"{print $1; exit}'); "
+    # NB: niente [ ] { } " nei comandi digitati (la tastiera virtuale italiana
+    # non li scrive in modo affidabile): grep/cut/xargs al loro posto
+    chiave = ("D=$(doas lsblk -dnpro NAME,FSTYPE | grep iso9660 | head -1 | cut -d' ' -f1); "
               "echo CHIAVETTA $D; doas nxs-update da $D > /tmp/up.log 2>&1; tail -4 /tmp/up.log; ")
 
     def avvia(nome, attesa_pass, comandi):
@@ -697,7 +699,7 @@ def prova_ab(iso, cartella):
         v.chiudi()
         return _leggi_risultati(r)
 
-    stato = ("grep -o 'nxs_slot=[AB]' /proc/cmdline | sed 's/^/AVVIATO /'; "
+    stato = ("xargs -n1 < /proc/cmdline | grep nxs_slot= | sed 's/^/AVVIATO /'; "
              "doas dmsetup table nxsroot 2>/dev/null | grep -q ' verity ' && echo VERITY-ATTIVO; "
              "doas nxs-update stato; ")
     # 2) dallo slot A: aggiornamento nello slot B
@@ -707,7 +709,7 @@ def prova_ab(iso, cartella):
         and "IN PROVA nello slot B" in o
     # 3) riavvio: deve partire B (verity, confermato); poi nuovo aggiornamento
     #    in A, rovinato di proposito (superblocco dello squashfs azzerato)
-    rovina = ("P=$(doas lsblk -lnpo NAME,LABEL | awk '$2==\"NXS_SYS_A\"{print $1}'); "
+    rovina = ("P=$(doas lsblk -lnpro NAME,LABEL | grep NXS_SYS_A | cut -d' ' -f1); "
               "doas mkdir -p /mnt/sa; doas mount -t ext4 $P /mnt/sa && "
               "doas dd if=/dev/zero of=/mnt/sa/nxs-rootfs.squashfs bs=4096 count=1 conv=notrunc "
               "2>/dev/null && echo SLOT-A-ROVINATO; doas umount /mnt/sa; doas nxs-update stato")
@@ -739,8 +741,8 @@ def prova_bridges(iso, cartella):
     cmd = ("for i in $(ls /sys/class/net | grep -v lo); do doas ip link set $i down; done; "
            "echo RETE-SPENTA; doas nxs-tor-pt install && echo PT-OK; "
            "for t in obfs4 snowflake meek; do nxs-anon bridges builtin $t >/dev/null; "
-           "{ echo SocksPort 127.0.0.1:9151; echo DataDirectory /tmp/tb; "
-           "nxs-tor-pt torrc; } > /tmp/torrc.$t; "
+           "( echo SocksPort 127.0.0.1:9151; echo DataDirectory /tmp/tb; "
+           "nxs-tor-pt torrc ) > /tmp/torrc.$t; "
            "tor --verify-config -f /tmp/torrc.$t 2>&1 | grep -q 'Configuration was valid' "
            "&& echo VALIDO-$t; done; mkdir -p /tmp/tb; "
            "timeout 20 tor -f /tmp/torrc.snowflake 2>&1 | grep -q 'Managed proxy' "
