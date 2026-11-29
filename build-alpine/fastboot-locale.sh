@@ -102,6 +102,27 @@ podman unshare mksquashfs "$W/rootfs" "$W/nxs-rootfs.squashfs" -comp zstd \
   -Xcompression-level 19 -b 262144 -noappend -quiet -no-progress >/dev/null
 ls -l "$W/nxs-rootfs.squashfs" | awk '{printf "  squashfs: %.0f MB\n", $5/1048576}'
 
+# dm-verity (2026-11-29): albero di hash dello squashfs (file a parte, senza
+# superblocco: la tabella si costruisce dai valori in nxs-verity.cfg). L'init
+# lo usa sul disco installato (e sulla live, se presente): ogni blocco letto
+# viene verificato dal kernel. veritysetup del PC, nessun download.
+echo "[fastboot] 4b/6 dm-verity (albero di hash)..."
+rm -f "$W/nxs-rootfs.verity" "$W/nxs-verity.cfg"
+veritysetup format --no-superblock "$W/nxs-rootfs.squashfs" "$W/nxs-rootfs.verity" > "$W/verity.out"
+awk -F: '
+  /^Root hash/       {gsub(/[ \t]/,"",$2); print "NXS_ROOTHASH=" $2}
+  /^Salt/            {gsub(/[ \t]/,"",$2); print "NXS_SALT=" $2}
+  /^Data blocks/     {gsub(/[ \t]/,"",$2); print "NXS_DATA_BLOCKS=" $2}
+  /^Data block size/ {gsub(/[ \t]/,"",$2); print "NXS_DATA_BLOCK_SIZE=" $2}
+  /^Hash block size/ {gsub(/[ \t]/,"",$2); print "NXS_HASH_BLOCK_SIZE=" $2}
+  /^Hash algorithm/  {gsub(/[ \t]/,"",$2); print "NXS_HASH_ALG=" $2}
+' "$W/verity.out" > "$W/nxs-verity.cfg"
+[ "$(grep -c . "$W/nxs-verity.cfg")" = 6 ] || { cat "$W/verity.out"; echo "dm-verity: uscita inattesa" >&2; exit 1; }
+veritysetup verify --no-superblock "$W/nxs-rootfs.squashfs" "$W/nxs-rootfs.verity" \
+  "$(sed -n 's/^NXS_ROOTHASH=//p' "$W/nxs-verity.cfg")" \
+  --salt "$(sed -n 's/^NXS_SALT=//p' "$W/nxs-verity.cfg")" && echo "  verity: verificato"
+ls -l "$W/nxs-rootfs.verity" | awk '{printf "  albero di hash: %.1f MB\n", $5/1048576}'
+
 echo "[fastboot] 5/6 initramfs: accodo l'init patchato..."
 INITRD=boot/initramfs-lts
 "$XORRISO" -osirrox on -indev "$ISO" -extract /$INITRD "$W/initramfs.orig" >/dev/null 2>&1
@@ -109,7 +130,22 @@ rm -rf "$W/initpatch"; mkdir -p "$W/initpatch"
 ( cd "$W/initpatch" && gzip -dc "$W/initramfs.orig" | cpio -i --quiet init 2>/dev/null )
 python3 "$REPO/build-alpine/fastboot-init-patch.py" "$W/initpatch/init"
 chmod 755 "$W/initpatch/init"
-( cd "$W/initpatch" && echo init | cpio -o --quiet -H newc -R 0:0 | gzip -9n > "$W/init.cpio.gz" )
+# strumenti per dm-verity nell'initramfs: moduli dm (dal modloop della STESSA
+# ISO, quindi dello stesso kernel) + dmsetup e libdevmapper (dal rootfs)
+mkdir -p "$W/initpatch/nxs-verity"
+"$XORRISO" -osirrox on -indev "$ISO" -extract /boot/modloop-lts "$W/modloop" >/dev/null 2>&1
+rm -rf "$W/ml"; unsquashfs -q -n -d "$W/ml" "$W/modloop" 'modules/*/kernel/drivers/md/dm-mod.ko' \
+  'modules/*/kernel/drivers/md/dm-bufio.ko' 'modules/*/kernel/drivers/md/dm-verity.ko' \
+  'modules/*/kernel/lib/reed_solomon/reed_solomon.ko' >/dev/null
+for m in dm-mod dm-bufio dm-verity reed_solomon; do
+  find "$W/ml" -name "$m.ko" -exec cp {} "$W/initpatch/nxs-verity/" \;
+  [ -f "$W/initpatch/nxs-verity/$m.ko" ] || { echo "manca il modulo $m" >&2; exit 1; }
+done
+podman unshare cat "$W/rootfs/sbin/dmsetup" > "$W/initpatch/nxs-verity/dmsetup"
+podman unshare cat "$W/rootfs/usr/lib/libdevmapper.so.1.02" > "$W/initpatch/nxs-verity/libdevmapper.so.1.02"
+chmod 755 "$W/initpatch/nxs-verity/dmsetup"
+rm -rf "$W/ml" "$W/modloop"
+( cd "$W/initpatch" && find init nxs-verity | cpio -o --quiet -H newc -R 0:0 | gzip -9n > "$W/init.cpio.gz" )
 cat "$W/initramfs.orig" "$W/init.cpio.gz" > "$W/initramfs.new"
 
 # riga di avvio: loglevel=3 (il kernel stampa solo gli errori: meno testo prima
@@ -133,6 +169,7 @@ rm -f "$OUT"
 "$XORRISO" -indev "$ISO" -outdev "$OUT" -boot_image any replay \
   -rm_r /apks -- \
   -map "$W/nxs-rootfs.squashfs" /nxs-rootfs.squashfs \
+  -map "$W/nxs-rootfs.verity" /nxs-rootfs.verity -map "$W/nxs-verity.cfg" /nxs-verity.cfg \
   -map "$W/initramfs.new" /$INITRD \
   -map "$W/syslinux.cfg" /boot/syslinux/syslinux.cfg -map "$W/grub.cfg" /boot/grub/grub.cfg \
   $MAPSPLASH \
@@ -144,6 +181,6 @@ chmod -R u+w "$W" 2>/dev/null || true
 podman unshare rm -rf "$W/rootfs"
 rm -rf "$W/repo" "$W/nxsrepo" "$W/initpatch" "$W/initramfs.orig" "$W/initramfs.new" \
        "$W/init.cpio.gz" "$W/nxs-rootfs.squashfs" "$W/apkovl.tar.gz" "$W/apk.log" \
-       "$W/syslinux.cfg" "$W/grub.cfg"
+       "$W/syslinux.cfg" "$W/grub.cfg" "$W/nxs-rootfs.verity" "$W/nxs-verity.cfg" "$W/verity.out"
 rmdir "$W" 2>/dev/null || true
 echo "[fastboot] FATTO: $OUT"

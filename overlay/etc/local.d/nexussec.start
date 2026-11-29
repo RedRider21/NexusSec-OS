@@ -244,3 +244,11 @@ if [ -x /usr/local/bin/nxs-toram ]; then
 fi
 
 echo "stato: openbox=$(command -v openbox) feh=$(command -v feh) podman=$(command -v podman)"
+
+# --- Aggiornamenti A/B: conferma dell'avvio riuscito (2026-11-29) ----------
+# Sul sistema installato, arrivati fin qui l'avvio dello slot e' riuscito: se
+# era un aggiornamento "in prova", nxs-update lo conferma e GRUB smette di
+# contare i tentativi (dopo 3 avvii non confermati tornerebbe allo slot prima).
+if grep -qw nxs_installed=1 /proc/cmdline 2>/dev/null && [ -x /usr/local/bin/nxs-update ]; then
+	/usr/local/bin/nxs-update conferma 2>&1 | sed 's/^/aggiornamenti: /'
+fi

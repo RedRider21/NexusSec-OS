@@ -63,7 +63,10 @@ def main():
     if "nxs_installed=1" in open("/proc/cmdline").read().split() or \
             "nxs_toram=no" in open("/proc/cmdline").read().split():
         return 0
-    voci = [v for v in (loop_di("/nxs-rootfs.squashfs"), loop_di("/boot/modloop-lts")) if v]
+    # con dm-verity (2026-11-29) anche l'albero di hash e' su un suo loop: va
+    # spostato in RAM insieme allo squashfs, o la chiavetta resterebbe in uso
+    voci = [v for v in (loop_di("/nxs-rootfs.squashfs"), loop_di("/boot/modloop-lts"),
+                        loop_di("/nxs-rootfs.verity")) if v]
     if not voci:
         esito("no:gia-in-ram-o-non-live")
         return 0
@@ -87,7 +90,7 @@ def main():
         # all'avvio ("Mounting boot media: failed", collaudo 2026-11-28)
         for n in sorted(os.listdir(radice)):
             f = os.path.join(radice, n)
-            if os.path.isfile(f) and not n.endswith(".squashfs") \
+            if os.path.isfile(f) and not n.endswith((".squashfs", ".verity")) \
                     and os.path.getsize(f) < 64 * 1024 * 1024:
                 extra.append(f)
     tot = sum(os.path.getsize(v[1]) for v in voci) + sum(os.path.getsize(f) for f in extra)

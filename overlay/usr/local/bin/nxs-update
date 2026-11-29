@@ -1,0 +1,177 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# nxs-update - aggiornamenti A/B del sistema INSTALLATO su disco (2026-11-29)
+#
+# Il sistema installato ha due slot (NXS_SYS_A, NXS_SYS_B). L'aggiornamento si
+# scrive nello slot NON in uso, si verifica (impronte + dm-verity) e al riavvio
+# GRUB lo prova fino a 3 volte: se l'avvio riesce (nexussec.start chiama
+# "conferma") diventa il sistema attivo; altrimenti GRUB torna DA SOLO alla
+# versione precedente, che non e' mai stata toccata. I dati (NXSCRYPT) sono
+# separati e restano quelli.
+#
+# Uso:
+#   nxs-update stato              slot attivo, versioni, aggiornamento in prova
+#   nxs-update da SORGENTE        SORGENTE = cartella di una chiavetta NexusSec
+#                                 (fast-boot) oppure file .iso
+#   nxs-update conferma           (avvio) l'avvio e' riuscito: fine della prova
+#   nxs-update torna-indietro     al prossimo avvio usa l'altro slot
+# Righe "PASSO n/5 ..." per una futura interfaccia grafica.
+set -eu
+export LC_ALL=C
+
+. /usr/local/lib/nxs-slot.sh
+EFIMNT=/run/nxs-update/efi
+SLOTMNT=/run/nxs-update/slot
+ISOMNT=/run/nxs-update/iso
+
+die() { echo "ERRORE: $*" >&2; exit 1; }
+passo() { echo "PASSO $1/5 $2"; }
+
+priv_rientra() {
+	[ "$(id -u)" = 0 ] || exec doas "$0" "$@"
+}
+
+partizione() {   # dispositivo con etichetta (lsblk: la live/installato non ha blkid vero)
+	lsblk -lnpo NAME,LABEL 2>/dev/null | awk -v l="$1" '$2 == l {print $1; exit}'
+}
+
+efi_monta() {
+	_e="$(partizione NXSEFI)"
+	[ -n "$_e" ] || die "partizione NXSEFI non trovata: questo non e' un NexusSec installato."
+	mkdir -p "$EFIMNT"
+	mountpoint -q "$EFIMNT" || mount -t vfat "$_e" "$EFIMNT" || die "non riesco a montare NXSEFI."
+	ENV="$EFIMNT/grub/grubenv"
+}
+
+efi_smonta() { umount "$EFIMNT" 2>/dev/null || true; }
+
+pulisci() {
+	umount "$SLOTMNT" 2>/dev/null || true
+	umount "$ISOMNT" 2>/dev/null || true
+	efi_smonta
+}
+
+# versione scritta in uno slot (dal suo file nxs-slot)
+versione_slot() {
+	_p="$(partizione "NXS_SYS_$1")"
+	[ -n "$_p" ] || { echo "(partizione assente)"; return; }
+	_m="/run/nxs-update/v$1"; mkdir -p "$_m"
+	# lo slot avviato e' gia' montato in sola lettura (supporto di avvio)
+	_gia="$(awk -v d="$_p" '$1 == d {print $2; exit}' /proc/mounts)"
+	if [ -n "$_gia" ]; then _m="$_gia"
+	elif ! mount -t ext4 -o ro "$_p" "$_m" 2>/dev/null; then echo "(vuoto)"; return; fi
+	if [ -f "$_m/nxs-slot" ]; then sed -n 's/^origine=//p' "$_m/nxs-slot"
+	else echo "(vuoto)"; fi
+	[ -n "$_gia" ] || umount "$_m" 2>/dev/null || true
+}
+
+do_stato() {
+	cur="$(nxs_slot_corrente)"
+	[ -n "$cur" ] || { echo "Questo non e' un NexusSec installato su disco (sei sulla live)."; return 0; }
+	priv_rientra stato
+	efi_monta
+	echo "Slot avviato adesso : $cur"
+	echo "Slot A             : $(versione_slot A)"
+	echo "Slot B             : $(versione_slot B)"
+	if [ "$(nxs_grubenv_leggi "$ENV" nxs_trial)" = 1 ]; then
+		echo "Aggiornamento IN PROVA nello slot $(nxs_grubenv_leggi "$ENV" nxs_slot): " \
+			"avvii rimasti $(nxs_grubenv_leggi "$ENV" nxs_tries)"
+	fi
+	[ -f /run/nxs-update.rollback ] && \
+		echo "ATTENZIONE: il nuovo sistema non si avviava, si e' tornati alla versione precedente."
+	efi_smonta
+}
+
+do_conferma() {
+	cur="$(nxs_slot_corrente)"
+	[ -n "$cur" ] || return 0
+	[ "$(id -u)" = 0 ] || die "conferma: serve root"
+	efi_monta
+	[ -f "$ENV" ] || { efi_smonta; return 0; }   # installazioni vecchie: niente A/B
+	slot="$(nxs_grubenv_leggi "$ENV" nxs_slot)"
+	trial="$(nxs_grubenv_leggi "$ENV" nxs_trial)"
+	rb="$(nxs_grubenv_leggi "$ENV" nxs_rollback)"
+	if [ "$rb" = 1 ]; then
+		echo "il nuovo sistema non si avviava: GRUB e' tornato allo slot $slot" > /run/nxs-update.rollback
+		logger -t nxs-update "ritorno automatico allo slot $slot (aggiornamento non avviabile)" 2>/dev/null || true
+	fi
+	if [ "$slot" = "$cur" ] && { [ "$trial" = 1 ] || [ "$rb" = 1 ]; }; then
+		nxs_grubenv_scrivi "$ENV" nxs_slot="$cur" nxs_trial=0 nxs_tries=0 nxs_rollback=0
+		[ "$trial" = 1 ] && logger -t nxs-update "aggiornamento nello slot $cur confermato" 2>/dev/null || true
+		echo "confermato: slot $cur"
+	fi
+	efi_smonta
+}
+
+do_torna() {
+	cur="$(nxs_slot_corrente)"
+	[ -n "$cur" ] || die "non sei su un NexusSec installato."
+	priv_rientra torna-indietro
+	alt="$(nxs_slot_altro "$cur")"
+	case "$(versione_slot "$alt")" in "("*) die "lo slot $alt e' vuoto: non c'e' una versione a cui tornare." ;; esac
+	efi_monta
+	nxs_grubenv_scrivi "$ENV" nxs_slot="$alt" nxs_trial=0 nxs_tries=0 nxs_rollback=0
+	efi_smonta
+	echo "Al prossimo avvio partira' lo slot $alt ($(versione_slot "$alt"))."
+}
+
+do_da() {
+	src="${1:-}"
+	[ -n "$src" ] || die "indica la sorgente: cartella della chiavetta o file .iso"
+	cur="$(nxs_slot_corrente)"
+	[ -n "$cur" ] || die "nxs-update funziona sul sistema installato (dalla live usa l'installatore)."
+	priv_rientra da "$src"
+	trap pulisci EXIT INT TERM
+	alt="$(nxs_slot_altro "$cur")"
+
+	passo 1 "sorgente"
+	if [ -f "$src" ]; then
+		case "$src" in *.iso|*.ISO) ;; *) die "$src non e' una cartella ne' un file .iso" ;; esac
+		mkdir -p "$ISOMNT"
+		modprobe -q isofs 2>/dev/null || true
+		mount -t iso9660 -o ro,loop "$src" "$ISOMNT" || die "non riesco ad aprire $src"
+		src="$ISOMNT"
+	fi
+	nxs_slot_sorgente_ok "$src" || die "$src non contiene un sistema NexusSec (serve la ISO x86_64 fast-boot)."
+	nuova="$(tar xzOf "$src/nexussec.apkovl.tar.gz" etc/nexussec-release 2>/dev/null || echo '?')"
+	echo "  nuova versione: $nuova"
+	echo "  verra' scritta nello slot $alt (quello in uso, $cur, non si tocca)"
+	_mb_slot=$(( $(lsblk -bndo SIZE "$(partizione "NXS_SYS_$alt")") / 1048576 ))
+	_mb_need=$(du -mc $(for f in $NXS_SLOT_FILES; do echo "$src/$f"; done) | tail -1 | cut -f1)
+	[ "$_mb_need" -lt $((_mb_slot - 64)) ] || die "lo slot $alt ($_mb_slot MB) e' troppo piccolo ($_mb_need MB)."
+
+	passo 2 "verifica della sorgente"
+	nxs_slot_verity_verifica "$src" && echo "  dm-verity: sorgente integra" || {
+		[ $? = 1 ] && die "la sorgente e' ROVINATA o alterata (dm-verity)."; echo "  (sorgente senza dm-verity)"; }
+
+	passo 3 "scrittura nello slot $alt"
+	_p="$(partizione "NXS_SYS_$alt")"
+	[ -n "$_p" ] || die "partizione NXS_SYS_$alt non trovata."
+	awk -v d="$_p" '$1 == d {f=1} END{exit !f}' /proc/mounts && die "lo slot $alt e' in uso: riavvia prima."
+	nxs_slot_scrivi "$src" "$_p" "$alt" "$SLOTMNT" || die "scrittura nello slot $alt non riuscita: il sistema attuale e' intatto."
+
+	passo 4 "avvio di prova"
+	efi_monta
+	# il grub.cfg A/B si rinnova a ogni aggiornamento (anche per le installazioni
+	# precedenti alla 2026-11-29 che non lo avevano)
+	nxs_slot_grubcfg > "$EFIMNT/grub/grub.cfg.new" && mv -f "$EFIMNT/grub/grub.cfg.new" "$EFIMNT/grub/grub.cfg"
+	nxs_grubenv_scrivi "$ENV" nxs_slot="$alt" nxs_trial=1 nxs_tries=3 nxs_rollback=0
+	efi_smonta
+
+	passo 5 "fatto"
+	echo
+	echo "  Aggiornamento pronto nello slot $alt ($nuova)."
+	echo "  Riavvia: se il nuovo sistema non partisse, dopo tre tentativi"
+	echo "  ripartira' da solo quello di adesso (slot $cur)."
+	echo "AGGIORNAMENTO-OK"
+}
+
+case "${1:-stato}" in
+	stato) do_stato ;;
+	da) do_da "${2:-}" ;;
+	conferma) do_conferma ;;
+	torna-indietro) do_torna ;;
+	-h|--help) sed -n '4,21p' "$0" ;;
+	*) echo "uso: nxs-update stato|da SORGENTE|conferma|torna-indietro" >&2; exit 2 ;;
+esac

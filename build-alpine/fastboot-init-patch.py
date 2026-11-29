@@ -42,11 +42,45 @@ if [ -e /dev/fb0 ] && ! grep -qw "splash=no" /proc/cmdline; then
 		break
 	done
 fi
+# NexusSec A/B (2026-11-29): sul disco INSTALLATO GRUB passa nxs_slot=A|B.
+# Si usa SOLO quello slot (l'altro, se nlplug-findfs l'ha montato, si smonta:
+# modloop e nxs_boot_disk non devono confondersi). Se lo slot non c'e' o non e'
+# integro si RIAVVIA: GRUB ha gia' scalato un tentativo e dopo tre torna allo
+# slot precedente (nessuna shell d'emergenza muta su un PC installato).
+NXS_SLOT= NXS_SLOTDIR=
+for _nxso in $(cat /proc/cmdline); do
+	case "$_nxso" in nxs_slot=A|nxs_slot=B) NXS_SLOT="${_nxso#nxs_slot=}" ;; esac
+done
+nxs_slot_ko() {
+	echo "NexusSec: slot $NXS_SLOT non utilizzabile ($1): riavvio fra 10 secondi,"
+	echo "          dopo tre tentativi falliti si torna alla versione precedente."
+	sleep 10; reboot -f
+}
+if [ -n "$NXS_SLOT" ]; then
+	for _nxsd in "$ROOT"/media/*; do
+		[ -f "$_nxsd/nxs-slot" ] || continue
+		if grep -qx "slot=$NXS_SLOT" "$_nxsd/nxs-slot"; then NXS_SLOTDIR="$_nxsd"
+		else $MOCK umount "$_nxsd" 2>/dev/null && rmdir "$_nxsd" 2>/dev/null; fi
+	done
+	if [ -z "$NXS_SLOTDIR" ]; then
+		_nxsdev=$(findfs LABEL=NXS_SYS_$NXS_SLOT 2>/dev/null)
+		[ -n "$_nxsdev" ] || nxs_slot_ko "partizione NXS_SYS_$NXS_SLOT assente"
+		NXS_SLOTDIR="$ROOT/media/${_nxsdev##*/}"
+		mkdir -p "$NXS_SLOTDIR"
+		$MOCK modprobe -q ext4 2>/dev/null
+		$MOCK mount -t ext4 -o ro "$_nxsdev" "$NXS_SLOTDIR" || nxs_slot_ko "non si monta"
+	fi
+	[ -f "$NXS_SLOTDIR/nxs-rootfs.squashfs" ] || nxs_slot_ko "sistema assente"
+fi
 # NexusSec fast-boot: root GIA' pronto in squashfs -> overlay ro+tmpfs
 NXS_PREBUILT=
-for _nxsf in "$ROOT"/media/*/nxs-rootfs.squashfs; do
-	[ -f "$_nxsf" ] && NXS_PREBUILT="$_nxsf" && break
-done
+if [ -n "$NXS_SLOTDIR" ]; then
+	NXS_PREBUILT="$NXS_SLOTDIR/nxs-rootfs.squashfs"
+else
+	for _nxsf in "$ROOT"/media/*/nxs-rootfs.squashfs; do
+		[ -f "$_nxsf" ] && NXS_PREBUILT="$_nxsf" && break
+	done
+fi
 # Copia IN RAM del solo squashfs (compresso, ~310 MB): poi nessuna lettura
 # dalla chiavetta durante l'uso e i file si scompattano al volo dalla RAM.
 # Automatica con >= 4 GB (MemTotal >= ~3,5 GB); parametro di avvio
@@ -81,7 +115,43 @@ if [ -n "$NXS_PREBUILT" ]; then
 	$MOCK modprobe -q loop 2>/dev/null
 	$MOCK modprobe -q overlay 2>/dev/null
 	mkdir -p /media/root-ro /media/root-rw "$sysroot"/media/root-ro "$sysroot"/media/root-rw
-	$MOCK mount -t squashfs -o ro,loop "$NXS_PREBUILT" /media/root-ro
+	# dm-verity (2026-11-29): se accanto allo squashfs c'e' l'albero di hash
+	# (nxs-rootfs.verity + nxs-verity.cfg) ogni blocco letto viene verificato
+	# dal kernel: un sistema modificato o rovinato NON si avvia. Moduli e dmsetup
+	# sono nell'initramfs (/nxs-verity). La radice dell'albero arriva da GRUB
+	# (nxs_roothash=, file firmato) o, in mancanza, dal file accanto allo slot.
+	_nxsv="${NXS_SLOTDIR:-${NXS_PREBUILT%/*}}"
+	NXS_VERITY=
+	if [ -f "$_nxsv/nxs-verity.cfg" ] && [ -f "$_nxsv/nxs-rootfs.verity" ] && [ -x /nxs-verity/dmsetup ]; then
+		. "$_nxsv/nxs-verity.cfg"
+		for _nxso in $(cat /proc/cmdline); do
+			case "$_nxso" in nxs_roothash=*) NXS_ROOTHASH="${_nxso#nxs_roothash=}" ;; esac
+		done
+		for _nxsm in reed_solomon dm-mod dm-bufio dm-verity; do
+			insmod /nxs-verity/$_nxsm.ko 2>/dev/null
+		done
+		_nxsl1=$(losetup -f); losetup -r "$_nxsl1" "$NXS_PREBUILT"
+		_nxsl2=$(losetup -f); losetup -r "$_nxsl2" "$_nxsv/nxs-rootfs.verity"
+		# niente udev nell'initramfs (mdev): senza --noudevsync dmsetup aspetterebbe
+		export DM_DISABLE_UDEV=1
+		_nxst="0 $((NXS_DATA_BLOCKS * NXS_DATA_BLOCK_SIZE / 512)) verity 1 $_nxsl1 $_nxsl2"
+		_nxst="$_nxst $NXS_DATA_BLOCK_SIZE $NXS_HASH_BLOCK_SIZE $NXS_DATA_BLOCKS 0"
+		_nxst="$_nxst $NXS_HASH_ALG $NXS_ROOTHASH $NXS_SALT"
+		LD_LIBRARY_PATH=/nxs-verity /nxs-verity/dmsetup create nxsroot --readonly \\
+			--noudevsync --table "$_nxst" 2>/dev/null
+		LD_LIBRARY_PATH=/nxs-verity /nxs-verity/dmsetup mknodes nxsroot 2>/dev/null
+		if [ -b /dev/mapper/nxsroot ]; then
+			NXS_VERITY=1
+			$MOCK mount -t squashfs -o ro /dev/mapper/nxsroot /media/root-ro \\
+				|| { [ -n "$NXS_SLOT" ] && nxs_slot_ko "verifica dm-verity fallita"; }
+		elif [ -n "$NXS_SLOT" ]; then
+			nxs_slot_ko "dm-verity non attivabile"
+		fi
+	fi
+	if [ -z "$NXS_VERITY" ]; then
+		$MOCK mount -t squashfs -o ro,loop "$NXS_PREBUILT" /media/root-ro \
+			|| { [ -n "$NXS_SLOT" ] && nxs_slot_ko "il sistema non si monta"; }
+	fi
 	$MOCK mount -t tmpfs -o mode=0755,rw root-tmpfs /media/root-rw
 	mkdir -p /media/root-rw/work /media/root-rw/root
 	$MOCK mount -t overlay -o lowerdir=/media/root-ro,upperdir=/media/root-rw/root,workdir=/media/root-rw/work overlayfs "$sysroot"

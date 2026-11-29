@@ -8,7 +8,8 @@
 #   2  NXSEFI     256 MiB  GRUB UEFI + grub.cfg (menu di avvio)
 #   3  NXS_SYS_A  ext4     IL SISTEMA: nxs-rootfs.squashfs + kernel + moduli,
 #                          montato in SOLA LETTURA a ogni avvio
-#   4  NXS_SYS_B  ext4     vuota: servira' per gli aggiornamenti A/B
+#   4  NXS_SYS_B  ext4     slot per gli aggiornamenti (nxs-update): A/B con
+#                          ritorno automatico alla versione precedente
 #   5  NXSCRYPT   LUKS2    dati (ext4 NXSDATA): home/.local, container,
 #                          strumenti, stato, loot. Si sblocca al login.
 # Nessun pacchetto viene scaricato: si copia il sistema GIA' PRONTO della
@@ -34,6 +35,7 @@ die() { echo "ERRORE: $*" >&2; exit 1; }
 passo() { echo "PASSO $1/7 $2"; }
 
 [ -f /usr/local/lib/nxs-persist-setup.sh ] && . /usr/local/lib/nxs-persist-setup.sh
+. /usr/local/lib/nxs-slot.sh
 
 # supporto di avvio (chiavetta): cartella che contiene boot/modloop-*
 media_dir() {
@@ -170,53 +172,19 @@ sysfs() {
 	mkfs.ext4 -q -F -O ^metadata_csum_seed,^orphan_file -L "$1" "$2" 2>/dev/null \
 		|| mkfs.ext4 -q -F -L "$1" "$2"
 }
-sysfs NXS_SYS_A "$(part 3)"
+# NXS_SYS_A la formatta nxs_slot_scrivi (passo 4)
 sysfs NXS_SYS_B "$(part 4)"
 
 passo 4 "copia del sistema"
-mkdir -p "$MNT/a" "$MNT/efi"
-mount -t ext4 "$(part 3)" "$MNT/a"
-mkdir -p "$MNT/a/boot"
-for f in boot/vmlinuz-lts boot/initramfs-lts boot/modloop-lts nxs-rootfs.squashfs; do
-	echo "  copio $f"
-	cp "$M/$f" "$MNT/a/$f"
-done
-cp "$M/nexussec.apkovl.tar.gz" "$MNT/a/"                 # servono entrambi per
-cp "$M/.alpine-release" "$MNT/a/"                        # riconoscere il disco
-cp "$M/fbsplash.ppm" "$MNT/a/" 2>/dev/null || true      # splash di avvio
-printf 'slot=A\ninstallato=%s\norigine=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-	"$(cat /etc/nexussec-release 2>/dev/null || cat "$M/.alpine-release" 2>/dev/null)" > "$MNT/a/nxs-slot"
-sync
+nxs_slot_scrivi "$M" "$(part 3)" A "$MNT/a" || die "copia del sistema non riuscita."
 
-passo 5 "verifica delle impronte"
-for f in boot/vmlinuz-lts boot/initramfs-lts boot/modloop-lts nxs-rootfs.squashfs; do
-	a="$(sha256sum "$M/$f" | cut -d' ' -f1)"
-	b="$(sha256sum "$MNT/a/$f" | cut -d' ' -f1)"
-	[ "$a" = "$b" ] || die "copia ROVINATA: $f (impronta diversa)."
-	echo "$b  $f" >> "$MNT/a/SHA256SUMS"
-done
-UA="$(lsblk -no UUID "$(part 3)")"
-umount "$MNT/a"
-
+passo 5 "verifica e avvio A/B"
+# slot A attivo e confermato; B resta vuoto finche' non arriva un aggiornamento
 mount -t vfat "$(part 2)" "$MNT/efi"
 mkdir -p "$MNT/efi/EFI/BOOT" "$MNT/efi/grub"
 cp "$GRUBD/BOOTX64.EFI" "$MNT/efi/EFI/BOOT/BOOTX64.EFI"
-CMD="modules=loop,squashfs,sd-mod,usb-storage,ext4,nvme,ahci blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core vt.global_cursor_default=0 cgroup_no_v1=all page_poison=1 loglevel=3 nxs_installed=1"
-cat > "$MNT/efi/grub/grub.cfg" <<EOF
-# NexusSec OS installato (nxs-install-disco). Slot A = sistema attivo.
-set timeout=3
-set default=0
-menuentry "NexusSec OS" {
-	search --no-floppy --fs-uuid --set=root $UA
-	linux /boot/vmlinuz-lts $CMD nxs_toram=no
-	initrd /boot/initramfs-lts
-}
-menuentry "NexusSec OS (sistema copiato in RAM)" {
-	search --no-floppy --fs-uuid --set=root $UA
-	linux /boot/vmlinuz-lts $CMD nxs_toram=yes
-	initrd /boot/initramfs-lts
-}
-EOF
+nxs_slot_grubcfg > "$MNT/efi/grub/grub.cfg"
+nxs_grubenv_scrivi "$MNT/efi/grub/grubenv" nxs_slot=A nxs_trial=0 nxs_tries=0 nxs_rollback=0
 sync
 umount "$MNT/efi"
 
