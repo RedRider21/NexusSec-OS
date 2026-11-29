@@ -58,7 +58,11 @@ cp "$OVL" "$W/apkovl.tar.gz"
 GRUPPI="$(tar xzOf "$OVL" etc/group | awk -F: '$4 ~ /(^|,)nexus(,|$)/ {print $1}' | tr '\n' ' ')"
 
 echo "[fastboot] 2-3/6 installo il sistema (offline) e applico l'overlay..."
-podman run --rm --network none --arch "$PARCH" -e GRUPPI="$GRUPPI" -e ARCH="$ARCH" \
+# --arch SOLO per un'architettura diversa dal PC: podman 3.4 con --arch
+# RISCARICA l'immagine dal registro anche se e' gia' in locale (visto il
+# 2026-11-29), e --pull=never non basta
+ARCHOPT=""; [ "$(uname -m)" = "$ARCH" ] || ARCHOPT="--arch $PARCH"
+podman run --rm --pull=never --network none $ARCHOPT -e GRUPPI="$GRUPPI" -e ARCH="$ARCH" \
   -v "$W":/w:Z "$IMG" sh -euc '
   R=/w/rootfs
   rm -rf "$R"; mkdir -p "$R"
@@ -144,9 +148,32 @@ done
 podman unshare cat "$W/rootfs/sbin/dmsetup" > "$W/initpatch/nxs-verity/dmsetup"
 podman unshare cat "$W/rootfs/usr/lib/libdevmapper.so.1.02" > "$W/initpatch/nxs-verity/libdevmapper.so.1.02"
 chmod 755 "$W/initpatch/nxs-verity/dmsetup"
+MODLOOP_SHA="$(sha256sum "$W/modloop" | cut -d' ' -f1)"
 rm -rf "$W/ml" "$W/modloop"
 ( cd "$W/initpatch" && find init nxs-verity | cpio -o --quiet -H newc -R 0:0 | gzip -9n > "$W/init.cpio.gz" )
 cat "$W/initramfs.orig" "$W/init.cpio.gz" > "$W/initramfs.new"
+
+# Catena di avvio FIRMATA (Secure Boot, 2026-11-29) se ci sono le chiavi di
+# privato/firma (build/secureboot-chiavi.sh): kernel firmato MOK (lo esige lo
+# shim_lock di GRUB con Secure Boot attivo) + firme GPG .sig che il GRUB del
+# disco installato verifica (check_signatures=enforce): kernel, initramfs e
+# nxs-boot.cfg (radice dm-verity + impronta del modloop -> riga del kernel).
+FIRMATI=""
+if "$REPO/build/firma-avvio.sh" --pronto; then
+  echo "[fastboot] 5b/6 firme di avvio (Secure Boot + GPG)..."
+  "$XORRISO" -osirrox on -indev "$ISO" -extract /boot/vmlinuz-lts "$W/vmlinuz-lts" >/dev/null 2>&1
+  chmod u+w "$W/vmlinuz-lts"
+  "$REPO/build/firma-avvio.sh" --pe "$W/vmlinuz-lts"
+  { echo "set nxs_roothash=$(sed -n 's/^NXS_ROOTHASH=//p' "$W/nxs-verity.cfg")"
+    echo "set nxs_modloop_sha256=$MODLOOP_SHA"; } > "$W/nxs-boot.cfg"
+  "$REPO/build/firma-avvio.sh" --gpg "$W/vmlinuz-lts" "$W/initramfs.new" "$W/nxs-boot.cfg"
+  FIRMATI="-map $W/vmlinuz-lts /boot/vmlinuz-lts -map $W/vmlinuz-lts.sig /boot/vmlinuz-lts.sig
+    -map $W/initramfs.new.sig /$INITRD.sig -map $W/nxs-boot.cfg /nxs-boot.cfg
+    -map $W/nxs-boot.cfg.sig /nxs-boot.cfg.sig"
+  echo "  kernel firmato MOK; firme GPG di kernel, initramfs e nxs-boot.cfg"
+else
+  echo "[fastboot] ATTENZIONE: chiavi di avvio assenti, immagine SENZA firme (Secure Boot)"
+fi
 
 # riga di avvio: loglevel=3 (il kernel stampa solo gli errori: meno testo prima
 # della splash; senza framebuffer i messaggi dell'avvio restano visibili come
@@ -172,7 +199,7 @@ rm -f "$OUT"
   -map "$W/nxs-rootfs.verity" /nxs-rootfs.verity -map "$W/nxs-verity.cfg" /nxs-verity.cfg \
   -map "$W/initramfs.new" /$INITRD \
   -map "$W/syslinux.cfg" /boot/syslinux/syslinux.cfg -map "$W/grub.cfg" /boot/grub/grub.cfg \
-  $MAPSPLASH \
+  $MAPSPLASH $FIRMATI \
   -map "$OVL" /nexussec.apkovl.tar.gz 2>&1 | grep -E "completed|FAILURE|SORRY" || true
 ls -l "$ISO" "$OUT" | awk '{printf "  %s: %.0f MB\n", $9, $5/1048576}'
 
@@ -181,6 +208,7 @@ chmod -R u+w "$W" 2>/dev/null || true
 podman unshare rm -rf "$W/rootfs"
 rm -rf "$W/repo" "$W/nxsrepo" "$W/initpatch" "$W/initramfs.orig" "$W/initramfs.new" \
        "$W/init.cpio.gz" "$W/nxs-rootfs.squashfs" "$W/apkovl.tar.gz" "$W/apk.log" \
-       "$W/syslinux.cfg" "$W/grub.cfg" "$W/nxs-rootfs.verity" "$W/nxs-verity.cfg" "$W/verity.out"
+       "$W/syslinux.cfg" "$W/grub.cfg" "$W/nxs-rootfs.verity" "$W/nxs-verity.cfg" "$W/verity.out" \
+       "$W/vmlinuz-lts" "$W/vmlinuz-lts.sig" "$W/initramfs.new.sig" "$W/nxs-boot.cfg" "$W/nxs-boot.cfg.sig"
 rmdir "$W" 2>/dev/null || true
 echo "[fastboot] FATTO: $OUT"

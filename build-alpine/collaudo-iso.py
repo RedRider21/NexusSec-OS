@@ -17,6 +17,9 @@ Prove (ognuna con esito OK/KO):
   estranea    una seconda chiavetta con NXSDATA in chiaro viene IGNORATA
   anon        modalita' anonima: connessioni aperte prima tagliate, uscita
               Tor, DNS, IPv6, kill-switch, nuova identita', spegnimento
+  ab          aggiornamento A/B: installa, aggiorna dalla chiavetta (slot B,
+              dm-verity attivo, conferma), poi un aggiornamento ROVINATO di
+              proposito: dopo 3 avvii falliti GRUB torna da solo allo slot sano
   bridges     bridge Tor integrati SENZA rete: lyrebird presente nella ISO,
               torrc valido per obfs4/snowflake/meek, Tor avvia il trasporto
   arm         (solo con --arm) avvio aarch64 in UEFI (AAVMF), lento: ~15 min
@@ -627,6 +630,99 @@ def prova_doaspw(iso, cartella):
     return esiti, out
 
 
+def prova_ab(iso, cartella):
+    """Aggiornamenti A/B + dm-verity (2026-11-29), in UEFI, senza rete.
+    1) installa sul disco virtuale (slot A); 2) dal disco, con la ISO come
+    chiavetta USB, `nxs-update da` scrive lo slot B; 3) riavvio: deve partire B
+    con dm-verity attivo e l'aggiornamento confermato; 4) nuovo aggiornamento
+    nello slot A e lo si ROVINA (superblocco dello squashfs azzerato);
+    5) riavvio: tre tentativi falliti e GRUB torna da solo a B."""
+    disco = os.path.join(cartella, "disco-ab.img")
+    with open(disco, "wb") as f:
+        f.truncate(12 * 1024 ** 3)
+    out = ""
+    # 1) installazione dalla live (come prova_disco)
+    ris = _disco_risultati(cartella, "ab-inst")
+    argv = _qemu_x86(iso, False, cartella, "ab-inst", dischi=[ris])
+    argv = [x for x in argv if x not in ("-nic", "user,model=virtio-net-pci")]
+    argv += ["-nic", "none", "-drive", "if=virtio,format=raw,file=%s" % disco]
+    vm = VM("ab-inst", argv, cartella)
+    time.sleep(ATTESA_BOOT)
+    vm.terminale()
+    vm.scrivi("clear; echo provaprova > /tmp/pp; echo utente99 > /tmp/up; doas nxs-install-disco "
+              "--disco /dev/vda --passfile /tmp/pp --utentefile /tmp/up --si >/tmp/inst.log 2>&1; "
+              "tail -3 /tmp/inst.log\n")
+    time.sleep(240)
+    vm.scrivi(_cmd_esito("tail -12 /tmp/inst.log"))
+    time.sleep(10)
+    vm.chiudi()
+    o = _leggi_risultati(ris)
+    out += "--- installazione ---\n" + o
+    esiti = {"ab-inst": "INSTALLAZIONE-OK" in o and "dm-verity: sistema verificato" in o}
+    vars_ = os.path.join(cartella, "ab-uefi.vars")
+    shutil.copy(OVMF_VARS, vars_)
+    # trova la chiavetta (iso9660) e aggiorna nello slot libero
+    chiave = ("D=$(doas lsblk -dnpo NAME,FSTYPE | awk '$2==\"iso9660\"{print $1; exit}'); "
+              "echo CHIAVETTA $D; doas nxs-update da $D > /tmp/up.log 2>&1; tail -4 /tmp/up.log; ")
+
+    def avvia(nome, attesa_pass, comandi):
+        r = _disco_risultati(cartella, nome)
+        a = ["qemu-system-x86_64", "-enable-kvm", "-m", "4096", "-smp", "2",
+             "-vga", "std", "-nic", "none", "-device", "qemu-xhci",
+             "-drive", "if=none,id=hd,format=raw,file=%s" % disco,
+             "-device", "virtio-blk-pci,drive=hd,bootindex=0",
+             "-drive", "if=none,id=iso,format=raw,readonly=on,file=%s" % iso,
+             "-device", "usb-storage,drive=iso",
+             "-drive", "if=none,id=r,format=raw,file=%s" % r,
+             "-device", "usb-storage,drive=r,removable=on",
+             "-drive", "if=pflash,format=raw,readonly=on,file=%s" % OVMF_CODE,
+             "-drive", "if=pflash,format=raw,file=%s" % vars_]
+        v = VM(nome, a, cartella)
+        time.sleep(attesa_pass)
+        v.schermata("passphrase")
+        v.scrivi("provaprova\n")
+        time.sleep(ATTESA_BOOT - 60)
+        v.terminale()
+        v.scrivi("doas nxs-harden doas nopass\n")
+        time.sleep(4)
+        v.scrivi("utente99\n")
+        time.sleep(4)
+        v.scrivi(_cmd_esito(comandi), pausa=0.05)
+        time.sleep(200 if "nxs-update da" in comandi else 20)
+        v.schermata("esito")
+        v.chiudi()
+        return _leggi_risultati(r)
+
+    stato = ("grep -o 'nxs_slot=[AB]' /proc/cmdline | sed 's/^/AVVIATO /'; "
+             "doas dmsetup table nxsroot 2>/dev/null | grep -q ' verity ' && echo VERITY-ATTIVO; "
+             "doas nxs-update stato; ")
+    # 2) dallo slot A: aggiornamento nello slot B
+    o = avvia("ab-a", 90, stato + chiave + "doas nxs-update stato")
+    out += "\n--- slot A: aggiornamento nello slot B ---\n" + o
+    esiti["ab-update"] = "AVVIATO nxs_slot=A" in o and "AGGIORNAMENTO-OK" in o \
+        and "IN PROVA nello slot B" in o
+    # 3) riavvio: deve partire B (verity, confermato); poi nuovo aggiornamento
+    #    in A, rovinato di proposito (superblocco dello squashfs azzerato)
+    rovina = ("P=$(doas lsblk -lnpo NAME,LABEL | awk '$2==\"NXS_SYS_A\"{print $1}'); "
+              "doas mkdir -p /mnt/sa; doas mount -t ext4 $P /mnt/sa && "
+              "doas dd if=/dev/zero of=/mnt/sa/nxs-rootfs.squashfs bs=4096 count=1 conv=notrunc "
+              "2>/dev/null && echo SLOT-A-ROVINATO; doas umount /mnt/sa; doas nxs-update stato")
+    o = avvia("ab-b", 90, stato + chiave + rovina)
+    out += "\n--- slot B (aggiornato) ---\n" + o
+    esiti["ab-slotB"] = "AVVIATO nxs_slot=B" in o and "VERITY-ATTIVO" in o
+    esiti["ab-conferma"] = o.count("IN PROVA") == 1      # solo dopo il 2o aggiornamento
+    esiti["ab-rovinato"] = "SLOT-A-ROVINATO" in o and "IN PROVA nello slot A" in o
+    # 4) riavvio: A non parte (3 tentativi da ~25 s), GRUB torna a B
+    o = avvia("ab-ritorno", 220, stato + "cat /run/nxs-update.rollback")
+    out += "\n--- ritorno automatico ---\n" + o
+    esiti["ab-ritorno"] = "AVVIATO nxs_slot=B" in o and "tornati alla versione precedente" in o
+    try:
+        os.remove(disco)
+    except OSError:
+        pass
+    return esiti, out
+
+
 def prova_bridges(iso, cartella):
     """Bridge Tor integrati (2026-11-29). Si SPEGNE la rete della VM: lyrebird
     deve esserci gia' (fast-boot) o installarsi dal pacchetto incluso, e per
@@ -687,6 +783,8 @@ def main():
         e, o = prova_doaspw(a.iso, cartella); esiti.update(e); log.append(("DOAS-PASSWORD", o))
     if "anon" in solo:
         e, o = prova_anon(a.iso, cartella); esiti.update(e); log.append(("ANONIMATO", o))
+    if "ab" in solo:
+        e, o = prova_ab(a.iso, cartella); esiti.update(e); log.append(("A/B", o))
     if "bridges" in solo:
         e, o = prova_bridges(a.iso, cartella); esiti.update(e); log.append(("BRIDGE", o))
     if "installa" in solo:

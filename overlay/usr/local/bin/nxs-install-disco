@@ -98,9 +98,12 @@ done
 # grafico prima di proporre l'installazione)
 controlla_media() {
 	[ "$(uname -m)" = x86_64 ] || die "per ora l'installazione su disco e' solo per PC x86_64."
-	for f in mbr.bin core.img BOOTX64.EFI; do
+	for f in mbr.bin core.img; do
 		[ -f "$GRUBD/$f" ] || die "manca $GRUBD/$f"
 	done
+	# UEFI: catena firmata Secure Boot (shim + grubx64) oppure GRUB semplice
+	{ [ -f "$GRUBD/shimx64.efi" ] && [ -f "$GRUBD/grubx64.efi" ]; } || [ -f "$GRUBD/BOOTX64.EFI" ] \
+		|| die "manca il GRUB UEFI in $GRUBD"
 	M="$(media_dir)" || die "supporto di avvio non trovato."
 	[ -f "$M/nxs-rootfs.squashfs" ] || die "questa chiavetta non contiene il sistema pronto (nxs-rootfs.squashfs): serve la ISO fast-boot."
 	# .alpine-release e l'apkovl servono all'avvio per riconoscere il disco:
@@ -181,9 +184,7 @@ nxs_slot_scrivi "$M" "$(part 3)" A "$MNT/a" || die "copia del sistema non riusci
 passo 5 "verifica e avvio A/B"
 # slot A attivo e confermato; B resta vuoto finche' non arriva un aggiornamento
 mount -t vfat "$(part 2)" "$MNT/efi"
-mkdir -p "$MNT/efi/EFI/BOOT" "$MNT/efi/grub"
-cp "$GRUBD/BOOTX64.EFI" "$MNT/efi/EFI/BOOT/BOOTX64.EFI"
-nxs_slot_grubcfg > "$MNT/efi/grub/grub.cfg"
+nxs_slot_efi "$MNT/efi"
 nxs_grubenv_scrivi "$MNT/efi/grub/grubenv" nxs_slot=A nxs_trial=0 nxs_tries=0 nxs_rollback=0
 sync
 umount "$MNT/efi"

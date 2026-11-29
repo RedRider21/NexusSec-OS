@@ -57,10 +57,17 @@ nxs_slot_ko() {
 	sleep 10; reboot -f
 }
 if [ -n "$NXS_SLOT" ]; then
+	# resta montato SOLO lo slot scelto: altri supporti trovati da nlplug-findfs
+	# (l'altro slot, una chiavetta NexusSec inserita) si smontano, cosi' il
+	# modloop viene solo dallo slot verificato (il servizio modloop prende il
+	# primo che trova)
 	for _nxsd in "$ROOT"/media/*; do
-		[ -f "$_nxsd/nxs-slot" ] || continue
-		if grep -qx "slot=$NXS_SLOT" "$_nxsd/nxs-slot"; then NXS_SLOTDIR="$_nxsd"
-		else $MOCK umount "$_nxsd" 2>/dev/null && rmdir "$_nxsd" 2>/dev/null; fi
+		mountpoint -q "$_nxsd" 2>/dev/null || continue
+		if [ -f "$_nxsd/nxs-slot" ] && grep -qx "slot=$NXS_SLOT" "$_nxsd/nxs-slot"; then
+			NXS_SLOTDIR="$_nxsd"
+		else
+			$MOCK umount "$_nxsd" 2>/dev/null && rmdir "$_nxsd" 2>/dev/null
+		fi
 	done
 	if [ -z "$NXS_SLOTDIR" ]; then
 		_nxsdev=$(findfs LABEL=NXS_SYS_$NXS_SLOT 2>/dev/null)
@@ -71,6 +78,18 @@ if [ -n "$NXS_SLOT" ]; then
 		$MOCK mount -t ext4 -o ro "$_nxsdev" "$NXS_SLOTDIR" || nxs_slot_ko "non si monta"
 	fi
 	[ -f "$NXS_SLOTDIR/nxs-rootfs.squashfs" ] || nxs_slot_ko "sistema assente"
+	# moduli del kernel (modloop): impronta dal nxs-boot.cfg FIRMATO (GRUB la
+	# passa come nxs_modloop_sha256=). Senza firma questo controllo non c'e'.
+	for _nxso in $(cat /proc/cmdline); do
+		case "$_nxso" in nxs_modloop_sha256=?*)
+			ebegin "NexusSec: verifico i moduli del kernel"
+			if [ "$(sha256sum "$NXS_SLOTDIR/boot/modloop-lts" | cut -d' ' -f1)" = "${_nxso#*=}" ]; then
+				eend 0
+			else
+				eend 1; nxs_slot_ko "moduli del kernel alterati"
+			fi ;;
+		esac
+	done
 fi
 # NexusSec fast-boot: root GIA' pronto in squashfs -> overlay ro+tmpfs
 NXS_PREBUILT=
@@ -125,7 +144,8 @@ if [ -n "$NXS_PREBUILT" ]; then
 	if [ -f "$_nxsv/nxs-verity.cfg" ] && [ -f "$_nxsv/nxs-rootfs.verity" ] && [ -x /nxs-verity/dmsetup ]; then
 		. "$_nxsv/nxs-verity.cfg"
 		for _nxso in $(cat /proc/cmdline); do
-			case "$_nxso" in nxs_roothash=*) NXS_ROOTHASH="${_nxso#nxs_roothash=}" ;; esac
+			# radice FIRMATA (da GRUB) se c'e', altrimenti quella del file
+			case "$_nxso" in nxs_roothash=?*) NXS_ROOTHASH="${_nxso#nxs_roothash=}" ;; esac
 		done
 		for _nxsm in reed_solomon dm-mod dm-bufio dm-verity; do
 			insmod /nxs-verity/$_nxsm.ko 2>/dev/null
@@ -147,6 +167,10 @@ if [ -n "$NXS_PREBUILT" ]; then
 		elif [ -n "$NXS_SLOT" ]; then
 			nxs_slot_ko "dm-verity non attivabile"
 		fi
+	fi
+	# radice firmata ricevuta da GRUB = dm-verity OBBLIGATORIO (niente ripiego)
+	if [ -z "$NXS_VERITY" ] && [ -n "$NXS_SLOT" ] && grep -q "nxs_roothash=[0-9a-f]" /proc/cmdline; then
+		nxs_slot_ko "dm-verity richiesto ma non attivo"
 	fi
 	if [ -z "$NXS_VERITY" ]; then
 		$MOCK mount -t squashfs -o ro,loop "$NXS_PREBUILT" /media/root-ro \

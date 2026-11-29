@@ -12,8 +12,8 @@
 #
 # Uso:
 #   nxs-update stato              slot attivo, versioni, aggiornamento in prova
-#   nxs-update da SORGENTE        SORGENTE = cartella di una chiavetta NexusSec
-#                                 (fast-boot) oppure file .iso
+#   nxs-update da SORGENTE        SORGENTE = chiavetta NexusSec (/dev/sdX o cartella)
+#                                 oppure file .iso (x86_64 fast-boot)
 #   nxs-update conferma           (avvio) l'avvio e' riuscito: fine della prova
 #   nxs-update torna-indietro     al prossimo avvio usa l'altro slot
 # Righe "PASSO n/5 ..." per una futura interfaccia grafica.
@@ -126,7 +126,15 @@ do_da() {
 	alt="$(nxs_slot_altro "$cur")"
 
 	passo 1 "sorgente"
-	if [ -f "$src" ]; then
+	if [ -b "$src" ]; then
+		# chiavetta NexusSec (scritta dalla ISO: iso9660) indicata come dispositivo
+		mkdir -p "$ISOMNT"
+		modprobe -q isofs 2>/dev/null || true
+		mount -t iso9660 -o ro "$src" "$ISOMNT" 2>/dev/null \
+			|| mount -t vfat -o ro "$src" "$ISOMNT" 2>/dev/null \
+			|| mount -t ext4 -o ro "$src" "$ISOMNT" || die "non riesco a leggere $src"
+		src="$ISOMNT"
+	elif [ -f "$src" ]; then
 		case "$src" in *.iso|*.ISO) ;; *) die "$src non e' una cartella ne' un file .iso" ;; esac
 		mkdir -p "$ISOMNT"
 		modprobe -q isofs 2>/dev/null || true
@@ -153,9 +161,10 @@ do_da() {
 
 	passo 4 "avvio di prova"
 	efi_monta
-	# il grub.cfg A/B si rinnova a ogni aggiornamento (anche per le installazioni
-	# precedenti alla 2026-11-29 che non lo avevano)
-	nxs_slot_grubcfg > "$EFIMNT/grub/grub.cfg.new" && mv -f "$EFIMNT/grub/grub.cfg.new" "$EFIMNT/grub/grub.cfg"
+	# GRUB e grub.cfg A/B si rinnovano a ogni aggiornamento (anche per le
+	# installazioni precedenti alla 2026-11-29 che non li avevano)
+	# avvio (shim/GRUB/grub.cfg firmati) dalla versione che sta aggiornando
+	nxs_slot_efi "$EFIMNT"
 	nxs_grubenv_scrivi "$ENV" nxs_slot="$alt" nxs_trial=1 nxs_tries=3 nxs_rollback=0
 	efi_smonta
 

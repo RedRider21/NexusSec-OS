@@ -15,7 +15,12 @@
 # file del sistema dentro uno slot (gli stessi della chiavetta fast-boot)
 NXS_SLOT_FILES="boot/vmlinuz-lts boot/initramfs-lts boot/modloop-lts nxs-rootfs.squashfs"
 # piccoli file che servono all'avvio (riconoscere il disco, dm-verity, splash)
-NXS_SLOT_EXTRA=".alpine-release nexussec.apkovl.tar.gz nxs-rootfs.verity nxs-verity.cfg fbsplash.ppm"
+NXS_SLOT_EXTRA=".alpine-release nexussec.apkovl.tar.gz nxs-rootfs.verity nxs-verity.cfg fbsplash.ppm
+nxs-boot.cfg nxs-boot.cfg.sig boot/vmlinuz-lts.sig boot/initramfs-lts.sig"
+# Secure Boot (2026-11-29): file della partizione NXSEFI preparati alla build
+# (make-grub-disco.py) in /usr/local/share/nexussec/grub-disco: shim firmato
+# Microsoft, il nostro GRUB firmato MOK, MokManager, grub.cfg firmato GPG
+NXS_GRUBD=/usr/local/share/nexussec/grub-disco
 
 nxs_slot_cmdline() {
 	echo "modules=loop,squashfs,sd-mod,usb-storage,ext4,nvme,ahci blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core vt.global_cursor_default=0 cgroup_no_v1=all page_poison=1 loglevel=3 panic=10 nxs_installed=1"
@@ -103,7 +108,9 @@ nxs_slot_grubcfg() {
 set timeout=3
 set default=0
 set fallback=1
-load_env
+# grubenv NON e' firmato: se ne leggono solo queste variabili, e nxs_slot si
+# riduce comunque ad A/B (niente iniezioni nella riga del kernel)
+load_env --skip-sig nxs_slot nxs_trial nxs_tries nxs_rollback
 if [ "\$nxs_slot" != "B" ]; then set nxs_slot=A; fi
 if [ "\$nxs_trial" = "1" ]; then
 	if [ "\$nxs_tries" = "3" ]; then set nxs_tries=2
@@ -120,17 +127,26 @@ fi
 if [ "\$nxs_slot" = "B" ]; then set nxs_alt=A; else set nxs_alt=B; fi
 menuentry "NexusSec OS" {
 	search --no-floppy --label --set=root NXS_SYS_\$nxs_slot
-	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_slot nxs_toram=no
+	set nxs_roothash=""
+	set nxs_modloop_sha256=""
+	source (\$root)/nxs-boot.cfg
+	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_slot nxs_toram=no nxs_roothash=\$nxs_roothash nxs_modloop_sha256=\$nxs_modloop_sha256
 	initrd /boot/initramfs-lts
 }
 menuentry "NexusSec OS - altra versione (slot \$nxs_alt)" {
 	search --no-floppy --label --set=root NXS_SYS_\$nxs_alt
-	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_alt nxs_toram=no
+	set nxs_roothash=""
+	set nxs_modloop_sha256=""
+	source (\$root)/nxs-boot.cfg
+	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_alt nxs_toram=no nxs_roothash=\$nxs_roothash nxs_modloop_sha256=\$nxs_modloop_sha256
 	initrd /boot/initramfs-lts
 }
 menuentry "NexusSec OS (sistema copiato in RAM)" {
 	search --no-floppy --label --set=root NXS_SYS_\$nxs_slot
-	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_slot nxs_toram=yes
+	set nxs_roothash=""
+	set nxs_modloop_sha256=""
+	source (\$root)/nxs-boot.cfg
+	linux /boot/vmlinuz-lts $_cmd nxs_slot=\$nxs_slot nxs_toram=yes nxs_roothash=\$nxs_roothash nxs_modloop_sha256=\$nxs_modloop_sha256
 	initrd /boot/initramfs-lts
 }
 EOF
@@ -151,4 +167,26 @@ nxs_grubenv_scrivi() {
 nxs_grubenv_leggi() {
 	[ -r "$1" ] || return 0
 	sed -n "s/^$2=//p" "$1" | head -1
+}
+
+# copia nella partizione EFI montata in DIR la catena di avvio: con Secure Boot
+# (file firmati presenti) BOOTX64.EFI = shim -> grubx64.efi (nostro, firmato) ->
+# kernel firmato; altrimenti il GRUB semplice di prima. grub.cfg firmato se c'e'.
+nxs_slot_efi() {
+	_e="$1"
+	mkdir -p "$_e/EFI/BOOT" "$_e/grub"
+	if [ -f "$NXS_GRUBD/shimx64.efi" ] && [ -f "$NXS_GRUBD/grubx64.efi" ]; then
+		cp "$NXS_GRUBD/shimx64.efi" "$_e/EFI/BOOT/BOOTX64.EFI"
+		cp "$NXS_GRUBD/grubx64.efi" "$_e/EFI/BOOT/grubx64.efi"
+		[ -f "$NXS_GRUBD/mmx64.efi" ] && cp "$NXS_GRUBD/mmx64.efi" "$_e/EFI/BOOT/mmx64.efi"
+		[ -f "$NXS_GRUBD/NexusSec-SecureBoot.cer" ] && cp "$NXS_GRUBD/NexusSec-SecureBoot.cer" "$_e/"
+	else
+		cp "$NXS_GRUBD/BOOTX64.EFI" "$_e/EFI/BOOT/BOOTX64.EFI"
+	fi
+	if [ -f "$NXS_GRUBD/grub.cfg" ] && [ -f "$NXS_GRUBD/grub.cfg.sig" ]; then
+		cp "$NXS_GRUBD/grub.cfg" "$NXS_GRUBD/grub.cfg.sig" "$_e/grub/"
+	else
+		nxs_slot_grubcfg > "$_e/grub/grub.cfg"
+	fi
+	sync
 }
