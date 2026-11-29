@@ -1122,7 +1122,7 @@ esattamente il ruolo di una plancia che osserva il mondo intero. Da qui il logo
 - Gira **in locale**: gli scan partono dal **tuo** IP (o da **Tor**, se attivo),
   non dai server di terzi che vedrebbero cosa cerchi.
 - Le sorgenti sono **pubbliche e per lo più keyless**; le poche chiavi
-  facoltative (AIS globale, AIS premium) restano **solo sul tuo computer**
+  facoltative (AIS globale, AIS premium, NASA FIRMS, YouTube) restano **solo sul tuo computer**
   (`~/.config/nxs`), non entrano nella distro e non si condividono.
 - **Nessun limite regionale**: i feed coprono **tutto il globo**.
 
@@ -1137,7 +1137,7 @@ esattamente il ruolo di una plancia che osserva il mondo intero. Da qui il logo
 | Cavi sottomarini | TeleGeography | dorsali dati oceaniche |
 | Stazione ISS | wheretheiss.at | posizione attuale della ISS |
 | **Satelliti** | CelesTrak (TLE) | orbite calcolate **live nel browser** (stazioni, GPS, Galileo, GLONASS, BeiDou, meteo, GOES, scienza, geostazionari) — ~840 oggetti curati. **Starlink** è un layer **separato opt-in** (~10 000 oggetti, spunta dedicata) |
-| **Telecamere del traffico** | reti pubbliche ufficiali (DOT) | webcam stradali **keyless**, migliaia di feed mondiali: TfL Londra (con clip video), Caltrans California (tutti i 12 distretti), Ontario 511, Digitraffic Finlandia, NZTA Nuova Zelanda, LTA Singapore |
+| **Telecamere del traffico** | reti pubbliche ufficiali (DOT) | webcam stradali **keyless**, migliaia di feed mondiali: TfL Londra (con clip video), Caltrans California (tutti i 12 distretti), DGT Spagna, Open Data Hub Alto Adige/Trentino/Alpi + A22 Autobrennero (Italia), Vegagerðin Islanda, Digitraffic Finlandia, TD Hong Kong, NZTA Nuova Zelanda, LTA Singapore (~10 000 telecamere) |
 | **Infrastrutture militari** | Wikidata (QLever/WDQS) | basi, aeroporti e installazioni militari **mondiali** |
 | **Ospedali** | Wikidata (QLever/WDQS) | strutture sanitarie **mondiali** |
 | **Punti strategici** | Wikidata (QLever/WDQS) | infrastrutture critiche (energia, trasporti, comunicazioni) **mondiali** |
@@ -1153,9 +1153,21 @@ esattamente il ruolo di una plancia che osserva il mondo intero. Da qui il logo
 | **Lanci spaziali** | TheSpaceDevs Launch Library 2 | prossimi lanci mondiali con rampa, razzo e missione |
 | **Bolidi e meteore** | NASA JPL CNEOS | meteore esplose in atmosfera, con energia d'impatto |
 | **Aeroporti** | OurAirports (pubblico dominio) | aeroporti grandi e medi con voli di linea |
+| **Meteo** | Open-Meteo | temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora |
+| **Radar pioggia** | RainViewer | precipitazioni in corso, aggiornate ogni 10 minuti |
+| **Qualità dell'aria** | Open-Meteo Air Quality (CAMS) | indice europeo e USA, PM2.5, PM10, ozono, NO2 |
 
 Tutte le fonti sono **gratuite e senza chiave**; licenze verificate una per una
-(scartate PeeringDB, gpsjam e le fonti che ora richiedono registrazione).
+(scartate PeeringDB, gpsjam e le fonti che ora richiedono registrazione, come
+Ontario 511 e le altre reti 511 nordamericane).
+
+**Chiavi facoltative** (Impostazioni → «🔑 Chiavi facoltative», con guida passo
+passo e pulsante **Verifica**): **NASA FIRMS** (incendi rilevati dai satelliti
+VIIRS quasi in tempo reale; senza chiave resta NASA EONET) e **YouTube** (video
+pubblicati vicino a un luogo; 100 ricerche al giorno con contatore). Le chiavi
+stanno in `~/.config/nxs/<nome>.key` (permessi 0600) e **non vengono mai
+inviate alla pagina**: le usa solo il server locale di HORUS. Cliccando un layer
+con 🔑 senza chiave si apre direttamente la guida.
 Il pulsante **«Vulnerabilità sfruttate (CISA KEV)»** (scheda Feed) apre, nella
 stessa finestra flottante delle news, le ultime aggiunte al catalogo **CISA KEV**: vulnerabilità con **prove di sfruttamento in
 attacchi reali** (non «in uso in questo istante»), con la data di inserimento e

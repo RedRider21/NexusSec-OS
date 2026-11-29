@@ -1614,7 +1614,7 @@ map.on("popupopen", e => {
     vid.src = vid.getAttribute("data-src");
     vid.play().catch(() => {});
   }
-  // Immagine fissa (Caltrans/Ontario): la rinfreschiamo mentre e' aperta.
+  // Immagine fissa (Caltrans, DGT, Alpi, Islanda...): la rinfreschiamo mentre e' aperta.
   const img = el.querySelector("img.cam-live");
   if (!img) return;
   const base = img.getAttribute("data-src");

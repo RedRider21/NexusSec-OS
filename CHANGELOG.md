@@ -10,6 +10,11 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 #### HORUS: meteo e qualità dell'aria
 - Nuovo gruppo **Meteo e aria**, senza chiavi: **Meteo** (Open-Meteo: temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora); **Radar pioggia** (RainViewer, precipitazioni in corso ogni 10 minuti); **Qualità dell'aria** (Open-Meteo Air Quality / CAMS: indice europeo e USA, PM2.5, PM10, ozono, NO2). Anche nella vista "Disastri e clima".
 
+#### HORUS: chiavi facoltative e telecamere in Europa
+- Nuova sezione **🔑 Chiavi facoltative** nelle Impostazioni, con guida passo passo e pulsante **Verifica**: **NASA FIRMS** (incendi satellitari VIIRS quasi in tempo reale; senza chiave resta NASA EONET) e **YouTube** (video pubblicati vicino a un luogo, 100 ricerche al giorno con contatore). Le chiavi restano in `~/.config/nxs` e non vengono mai inviate alla pagina.
+- Telecamere senza chiave da **~8 000 a ~10 000**: nuove reti **DGT Spagna** (~1 980), **Italia**: Open Data Hub Alto Adige/Trentino/Alpi (~1 300, licenza CC0) e **A22 Autobrennero**, **Vegagerðin Islanda** (~500), **TD Hong Kong** (~1 000).
+- Tolta **Ontario 511**: ora richiede una chiave sviluppatore (come tutte le reti 511 nordamericane).
+
 #### Logo nel terminale
 - Il logo di `nxs-fetch` è ora l'**emblema vero** (esagono esterno, esagono interno e N) a colori pieni e con i bordi sfumati, nel colore del profilo attivo. Sulla console testuale resta il logo semplice.
 

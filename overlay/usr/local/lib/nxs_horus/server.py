@@ -94,9 +94,9 @@ FEEDS = {
     },
     "cameras": {
         # Telecamere del traffico da enti PUBBLICI ufficiali (TfL Londra,
-        # Caltrans California, Ontario 511): tutte KEYLESS, con immagine in
-        # diretta. Stesso approccio di OSIRIS (reti di sorveglianza reali, non
-        # webcam turistiche). Aggregazione e cache in _cameras_official().
+        # Caltrans, DGT Spagna, Alpi/A22, Islanda, Finlandia, Hong Kong, NZ,
+        # Singapore): tutte KEYLESS, con immagine in diretta. Reti stradali
+        # ufficiali + webcam di montagna dell'Open Data Hub (licenza aperta). Aggregazione e cache in _cameras_official().
         "url": "",
         "kind": "cameras",
     },
@@ -1879,8 +1879,9 @@ _CAMS = {"ts": 0, "data": None}
 _CALTRANS_DISTRICTS = tuple(range(1, 13))
 # Cap per rete: alzati per una copertura molto piu' ampia (le reti hanno
 # centinaia/migliaia di telecamere).
-_CAM_CAP = {"tfl": 900, "caltrans": 4000, "ontario": 1000, "finland": 800,
-            "nz": 500, "singapore": 200, "spain": 2000, "hongkong": 1100}
+_CAM_CAP = {"tfl": 900, "caltrans": 4000, "finland": 800,
+            "nz": 500, "singapore": 200, "spain": 2000, "hongkong": 1100,
+            "odh": 1500, "iceland": 600}
 
 
 def _cam_feat(lat, lon, title, network, image, url, view, video=""):
@@ -1896,7 +1897,8 @@ def _cam_feat(lat, lon, title, network, image, url, view, video=""):
 def _cameras_official():
     """Telecamere del traffico da enti PUBBLICI ufficiali, tutte KEYLESS e con
     immagine in diretta (si aggiorna di continuo). Stesso approccio di OSIRIS:
-    reti reali di sorveglianza stradale, non webcam turistiche. Cache 5 min:
+    reti reali di sorveglianza stradale (+ webcam alpine a licenza aperta
+    dell'Open Data Hub di Bolzano, utili per neve e meteo). Cache 5 min:
     l'elenco (posizioni/URL) cambia lento, l'immagine invece e' sempre fresca."""
     now = time.time()
     if _CAMS["data"] and now - _CAMS["ts"] < 300:
@@ -1960,30 +1962,6 @@ def _cameras_official():
                 ct += 1
                 if ct >= _CAM_CAP["caltrans"]:
                     break
-    # Ontario 511 - Ministero dei Trasporti dell'Ontario (Canada). La Url della
-    # "View" e' gia' un JPEG diretto.
-    try:
-        arr = _fetch("https://511on.ca/api/v2/get/cameras")
-        cnt = 0
-        for c in arr:
-            lat, lon = c.get("Latitude"), c.get("Longitude")
-            if lat is None or lon is None:
-                continue
-            v = None
-            for x in (c.get("Views") or []):
-                if str(x.get("Status", "")).lower() == "enabled" and x.get("Url"):
-                    v = x
-                    break
-            if not v:
-                continue
-            feats.append(_cam_feat(lat, lon, c.get("Location", ""),
-                                   "Ontario 511 · Canada", v.get("Url"),
-                                   v.get("Url"), v.get("Description", "")))
-            cnt += 1
-            if cnt >= _CAM_CAP["ontario"]:
-                break
-    except Exception:
-        pass
     # Digitraffic - Finlandia (Europa del Nord). L'immagine di ogni "preset" e'
     # a https://weathercam.digitraffic.fi/{presetId}.jpg (gia' ricavabile
     # dall'elenco stazioni, senza chiamate per-stazione).
@@ -2120,6 +2098,73 @@ def _cameras_official():
             feats.append(_cam_feat(lat, lon, desc, "TD · Hong Kong", iu, iu, reg))
             cnt += 1
             if cnt >= _CAM_CAP["hongkong"]:
+                break
+    except Exception:
+        pass
+    # Open Data Hub - NOI Techpark / Provincia di Bolzano (Italia, Alto Adige,
+    # Trentino e arco alpino). Catalogo PUBBLICO a licenza aperta (quasi tutto
+    # CC0): oltre alle telecamere A22 Autobrennero ci sono webcam di passi,
+    # valli e piste, utili per neve e meteo in montagna. Si chiedono solo i
+    # campi che servono (~100 KB invece di ~13 MB). Le voci feratel puntano a
+    # una pagina web: la miniatura JPEG si ricava dal numero della camera.
+    try:
+        import re as _re
+        data = _fetch("https://tourism.api.opendatahub.com/v1/WebcamInfo"
+                      "?pagesize=3000&active=true&removenullvalues=true"
+                      "&fields=Id,Shortname,GpsPoints,Webcamurl,Previewurl,"
+                      "WebCamProperties,Source",
+                      headers={"Accept-Encoding": "gzip"})
+        cnt = 0
+        for c in (data.get("Items") or []):
+            pos = ((c.get("GpsPoints") or {}).get("position") or {})
+            lat, lon = pos.get("Latitude"), pos.get("Longitude")
+            if not lat or not lon:
+                continue
+            prop = c.get("WebCamProperties") or {}
+            pagina = c.get("Webcamurl") or ""
+            img = None
+            for u in (prop.get("WebcamUrl"), prop.get("PreviewUrl"),
+                      c.get("Previewurl"), pagina):
+                if u and _re.search(r"\.(jpe?g|png)(\?|$)", u, _re.I):
+                    img = u
+                    break
+            if not img:
+                m = _re.search(r"feratel\.com/webtv/.*[?&]cam=(\d+)", pagina)
+                if m:
+                    img = "https://wtvthmb.feratel.com/thumbnails/%s.jpeg" % m.group(1)
+            if not img:
+                continue
+            rete = ("A22 Autobrennero · Italia" if c.get("Source") == "a22"
+                    else "Open Data Hub · Alpi (IT)")
+            try:
+                feats.append(_cam_feat(lat, lon, c.get("Shortname", ""), rete,
+                                       img, pagina or img, ""))
+            except (TypeError, ValueError):
+                continue
+            cnt += 1
+            if cnt >= _CAM_CAP["odh"]:
+                break
+    except Exception:
+        pass
+    # Vegagerdin - amministrazione stradale islandese (Europa). Layer pubblico
+    # ArcGIS "Vefmyndavelar" in GeoJSON (WGS84): SLOD = JPEG diretto.
+    try:
+        data = _fetch("https://vegasja.vegagerdin.is/arcgis/rest/services/data/"
+                      "info/MapServer/1/query?where=1%3D1&outFields=MYNDAVEL,"
+                      "VEGHEITI,SKYRING,SLOD&outSR=4326&f=geojson")
+        cnt = 0
+        for f in (data.get("features") or []):
+            coord = (f.get("geometry") or {}).get("coordinates") or []
+            p = f.get("properties") or {}
+            img = p.get("SLOD")
+            if len(coord) < 2 or not img:
+                continue
+            feats.append(_cam_feat(coord[1], coord[0],
+                                   p.get("SKYRING") or p.get("MYNDAVEL") or "",
+                                   "Vegagerðin · Islanda", img, img,
+                                   (p.get("VEGHEITI") or "").strip()))
+            cnt += 1
+            if cnt >= _CAM_CAP["iceland"]:
                 break
     except Exception:
         pass
