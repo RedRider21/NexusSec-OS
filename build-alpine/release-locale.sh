@@ -12,7 +12,7 @@
 #   SHA256SUMS-NUOVA.txt  (poi: build-alpine/firma-release.sh NUOVA)
 #
 # Ogni apkovl = overlay attuale + repository dei pacchetti NexusSec (var/)
-# dell'immagine precedente della STESSA architettura + pacchetti extra firmati
+# dell'immagine precedente della STESSA architettura + (solo x86_64) pacchetti extra firmati
 # Alpine (out/extra-apks/<arch>, es. lyrebird). ARM/RPi: senza grub-disco,
 # icone NexusSec-Blu e splash/pulse.bin (spazio della ISO aarch64).
 #
@@ -47,12 +47,19 @@ apkovl() {
 	fi
 	find "$_d" -name __pycache__ -prune -exec rm -rf {} +
 	mkdir -p "$W/g-$_a"
+	# pacchetti extra (lyrebird) SOLO su x86_64: sulla ISO aarch64 lo spazio
+	# dell'apkovl e' ~12,8 MB e lyrebird (6,3 MB) non ci sta (2026-11-29); su
+	# ARM/RPi resta installabile al primo uso
+	_extra=""; [ "$_a" = x86_64 ] && _extra="$O/extra-apks/x86_64"
 	( cd "$W/g-$_a" && NXS_VERSION="$VER" NXS_OVERLAY="$_d" NXS_REPO_ROOT="$R" \
-	  NXS_EXTRA_APKS="$O/extra-apks/${4:-$_a}" sh "$R/build-alpine/genapkovl-nexussec.sh" nexussec )
+	  NXS_EXTRA_APKS="$_extra" sh "$R/build-alpine/genapkovl-nexussec.sh" nexussec )
 	mv "$W/g-$_a/nexussec.apkovl.tar.gz" "$_out"
 	ls -l "$_out" | awk '{printf "  apkovl %s: %.1f MB\n", "'"$_a"'", $5/1048576}'
 }
 
+if [ -n "${SALTA_X86:-}" ] && [ -f "$O/alpine-nexussec-$NUO-x86_64.iso" ]; then
+echo "[release] 1/4 x86_64: gia' pronta (SALTA_X86)"
+else
 echo "[release] 1/4 x86_64 (fast-boot)"
 "$X" -osirrox on -indev "$O/alpine-nexussec-$VEC-x86_64.iso" -extract /nexussec.apkovl.tar.gz "$W/old-x86.tgz" >/dev/null 2>&1
 apkovl x86_64 "$W/old-x86.tgz" "$W/apkovl-x86_64.tgz"
@@ -60,17 +67,19 @@ bash "$R/build-alpine/fastboot-locale.sh" "$BASE" "$W/apkovl-x86_64.tgz" \
 	"$O/alpine-nexussec-$NUO-x86_64.iso" x86_64 "$W/fb" > "$W/fastboot.log" 2>&1 \
 	|| { tail -30 "$W/fastboot.log"; exit 1; }
 grep -E "verity|firm|preinstall|FATTO" "$W/fastboot.log" | sed 's/^/  /'
+fi
 
 echo "[release] 2/4 aarch64 (remaster)"
 "$X" -osirrox on -indev "$O/alpine-nexussec-$VEC-aarch64.iso" -extract /nexussec.apkovl.tar.gz "$W/old-arm.tgz" >/dev/null 2>&1
 apkovl aarch64 "$W/old-arm.tgz" "$W/apkovl-aarch64.tgz"
 python3 "$R/build-alpine/remaster-apkovl.py" "$O/alpine-nexussec-$VEC-aarch64.iso" \
-	"$O/alpine-nexussec-$NUO-aarch64.iso" "$W/apkovl-aarch64.tgz" "$VD" "$ND"
+	"$O/alpine-nexussec-$NUO-aarch64.iso" "$W/apkovl-aarch64.tgz" "$VD" "$ND" \
+	|| { rm -f "$O/alpine-nexussec-$NUO-aarch64.iso"; echo "remaster aarch64 fallito" >&2; exit 1; }
 
 echo "[release] 3/4 Raspberry Pi"
 gzip -dc "$O/nexussec-rpi-$VEC-aarch64.img.gz" > "$W/rpi.img"
 mcopy -n -i "$W/rpi.img@@1M" ::/nexussec.apkovl.tar.gz "$W/old-rpi.tgz"
-apkovl rpi "$W/old-rpi.tgz" "$W/apkovl-rpi.tgz" aarch64
+apkovl rpi "$W/old-rpi.tgz" "$W/apkovl-rpi.tgz"
 mcopy -o -i "$W/rpi.img@@1M" "$W/apkovl-rpi.tgz" ::/nexussec.apkovl.tar.gz \
 	|| { echo "l'apkovl non entra nella FAT del Raspberry" >&2; exit 1; }
 gzip -9n -c "$W/rpi.img" > "$O/nexussec-rpi-$NUO-aarch64.img.gz"
