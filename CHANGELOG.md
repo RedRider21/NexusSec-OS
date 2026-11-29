@@ -10,6 +10,9 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 #### HORUS: meteo e qualità dell'aria
 - Nuovo gruppo **Meteo e aria**, senza chiavi: **Meteo** (Open-Meteo: temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora); **Radar pioggia** (RainViewer, precipitazioni in corso ogni 10 minuti); **Qualità dell'aria** (Open-Meteo Air Quality / CAMS: indice europeo e USA, PM2.5, PM10, ozono, NO2). Anche nella vista "Disastri e clima".
 
+#### Logo nel terminale
+- Il logo di `nxs-fetch` è ora l'**emblema vero** (esagono esterno, esagono interno e N) a colori pieni e con i bordi sfumati, nel colore del profilo attivo. Sulla console testuale resta il logo semplice.
+
 #### Guida al primo avvio
 - Nuova prima scheda **Guida** nella finestra di benvenuto: sei passi (profilo, strumenti e procedure guidate, HORUS, assistente IA, privacy e anonimato, conservare il lavoro), ognuno con un pulsante che apre subito la funzione. In 5 lingue.
 

@@ -126,6 +126,14 @@ INFO="${INFO%$nl}"
 PAD="                        "
 LOGO="$(cat "${NXS_SHARE:-/usr/local/share/nexussec}/logo-emblem.txt" 2>/dev/null)"
 [ -n "$LOGO" ] || LOGO="     [ NexusSec ]       "
+# 2026-11-29: logo a colori pieni (emblema vero, mezzi blocchi truecolor, un
+# file per profilo: build/make-logo-truecolor.py), largo 30 colonne. Non sulla
+# console testuale (TERM=linux: niente truecolor) ne' con i colori spenti.
+ANS="${NXS_SHARE:-/usr/local/share/nexussec}/logo-${prof}.ans"
+if [ -n "$Z" ] && [ "${TERM:-}" != "linux" ] && [ -r "$ANS" ]; then
+  LOGO="$(cat "$ANS")"
+  PAD="                              "
+fi
 
 # --- stampa affiancata: logo a sinistra + info a destra -----------------------
 echo
