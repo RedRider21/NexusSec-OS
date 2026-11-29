@@ -43,6 +43,13 @@ nxs_slot_sorgente_ok() {
 	for _f in $NXS_SLOT_FILES .alpine-release nexussec.apkovl.tar.gz; do
 		[ -f "$1/$_f" ] || { echo "manca $_f in $1" >&2; return 1; }
 	done
+	# sistema FIRMATO: devono esserci tutte le firme, altrimenti GRUB (che le
+	# esige) rifiuterebbe lo slot solo al riavvio
+	if [ -f "$1/nxs-boot.cfg.sig" ]; then
+		for _f in boot/vmlinuz-lts.sig boot/initramfs-lts.sig nxs-boot.cfg; do
+			[ -f "$1/$_f" ] || { echo "sistema firmato ma manca $_f in $1" >&2; return 1; }
+		done
+	fi
 }
 
 # dm-verity: verifica TUTTO lo squashfs con l'albero di hash (se presente).

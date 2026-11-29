@@ -111,6 +111,7 @@ controlla_media() {
 	for f in boot/vmlinuz-lts boot/initramfs-lts boot/modloop-lts .alpine-release nexussec.apkovl.tar.gz; do
 		[ -f "$M/$f" ] || die "manca $M/$f"
 	done
+	nxs_slot_sorgente_ok "$M" || die "il sistema sulla chiavetta e' incompleto (firme di avvio)."
 }
 if [ -n "$CONTROLLA" ]; then controlla_media; echo "PRONTO"; exit 0; fi
 

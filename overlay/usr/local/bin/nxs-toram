@@ -82,9 +82,14 @@ def main():
             radice = os.path.dirname(os.path.dirname(f))
     extra = []
     if radice:
-        for n in ("boot/vmlinuz-lts", "boot/initramfs-lts"):
-            if os.path.isfile(os.path.join(radice, n)):
-                extra.append(os.path.join(radice, n))
+        # tutto boot/ tranne il modloop (che ha il suo loop): kernel, initramfs
+        # e le loro FIRME .sig (2026-11-29: senza, il disco installato dalla
+        # copia in RAM aveva kernel non firmati e GRUB li rifiutava)
+        bd = os.path.join(radice, "boot")
+        for n in sorted(os.listdir(bd)) if os.path.isdir(bd) else []:
+            f = os.path.join(bd, n)
+            if os.path.isfile(f) and n != "modloop-lts":
+                extra.append(f)
         # anche i file piccoli della radice (.alpine-release, apkovl): senza,
         # il disco installato dalla copia in RAM non veniva riconosciuto
         # all'avvio ("Mounting boot media: failed", collaudo 2026-11-28)
