@@ -699,29 +699,29 @@ def prova_ab(iso, cartella):
         v.chiudi()
         return _leggi_risultati(r)
 
-    stato = ("xargs -n1 < /proc/cmdline | grep nxs_slot= | sed 's/^/AVVIATO /'; "
+    stato = ("xargs -n1 < /proc/cmdline | grep nxs_slot= | sed s/nxs_slot/AVVIATO_nxs_slot/; "
              "doas dmsetup table nxsroot 2>/dev/null | grep -q ' verity ' && echo VERITY-ATTIVO; "
              "doas nxs-update stato; ")
     # 2) dallo slot A: aggiornamento nello slot B
     o = avvia("ab-a", 90, stato + chiave + "doas nxs-update stato")
     out += "\n--- slot A: aggiornamento nello slot B ---\n" + o
-    esiti["ab-update"] = "AVVIATO nxs_slot=A" in o and "AGGIORNAMENTO-OK" in o \
+    esiti["ab-update"] = "AVVIATO_nxs_slot=A" in o and "AGGIORNAMENTO-OK" in o \
         and "IN PROVA nello slot B" in o
     # 3) riavvio: deve partire B (verity, confermato); poi nuovo aggiornamento
     #    in A, rovinato di proposito (superblocco dello squashfs azzerato)
-    rovina = ("P=$(doas lsblk -lnpro NAME,LABEL | grep NXS_SYS_A | cut -d' ' -f1); "
+    rovina = ("P=$(doas lsblk -npro NAME,LABEL | grep NXS_SYS_A | cut -d' ' -f1); "
               "doas mkdir -p /mnt/sa; doas mount -t ext4 $P /mnt/sa && "
               "doas dd if=/dev/zero of=/mnt/sa/nxs-rootfs.squashfs bs=4096 count=1 conv=notrunc "
               "2>/dev/null && echo SLOT-A-ROVINATO; doas umount /mnt/sa; doas nxs-update stato")
     o = avvia("ab-b", 90, stato + chiave + rovina)
     out += "\n--- slot B (aggiornato) ---\n" + o
-    esiti["ab-slotB"] = "AVVIATO nxs_slot=B" in o and "VERITY-ATTIVO" in o
+    esiti["ab-slotB"] = "AVVIATO_nxs_slot=B" in o and "VERITY-ATTIVO" in o
     esiti["ab-conferma"] = o.count("IN PROVA") == 1      # solo dopo il 2o aggiornamento
     esiti["ab-rovinato"] = "SLOT-A-ROVINATO" in o and "IN PROVA nello slot A" in o
     # 4) riavvio: A non parte (3 tentativi da ~25 s), GRUB torna a B
     o = avvia("ab-ritorno", 220, stato + "cat /run/nxs-update.rollback")
     out += "\n--- ritorno automatico ---\n" + o
-    esiti["ab-ritorno"] = "AVVIATO nxs_slot=B" in o and "tornati alla versione precedente" in o
+    esiti["ab-ritorno"] = "AVVIATO_nxs_slot=B" in o and "tornati alla versione precedente" in o
     try:
         os.remove(disco)
     except OSError:
