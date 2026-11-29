@@ -1338,6 +1338,7 @@ Centro di Controllo). Dettaglio completo con i sotto-comandi: manuale online.
 | | `nxs-persist` / `nxs-unlock-data` | persistenza dati (anche LUKS) |
 | | `nxs-installer` | installatore **grafico** su disco (sistema in sola lettura + dati cifrati) |
 | | `nxs-install-disco` | lo stesso da terminale (`--dischi`, `--disco /dev/sdX`, `--controlla`) |
+| | `nxs-update` | aggiornamenti A/B del sistema installato (`stato`, `controlla`, `online`, `da /dev/sdX\|file.iso`, `torna-indietro`); in grafica: Centro di Controllo → Aggiornamenti |
 | Desktop | `nxs-recorder` | registratore vocale (spettro/onda) |
 | e media | `nxs-clipboard` | gestore appunti con cronologia (Super+V) |
 | | `nxs-nightlight` | filtro luce blu (Super+N) |
@@ -1485,10 +1486,11 @@ NexusSec-OS/
 - Build via `abuild` + `mkimage` (scaffold completo; richiede Alpine).
 - **TinyCore rimosso** (deb2tcz, apt-shim, pipeline `.tcz`/isolinux): superato.
 - **Agente AI Python**: Fase 1 (consulente) fatta.
-- **Installazione su disco immutabile** (primo passo fatto): prossimi passi
-  `nxs-pkg` (pacchetti in più persistenti e firmati), firma + dm-verity del
-  sistema, aggiornamenti A/B con ritorno automatico, home intera persistente,
-  versione aarch64.
+- **Installazione su disco immutabile**: fatti aggiornamenti A/B con ritorno
+  automatico (`nxs-update`, anche online con firma verificata), pannello
+  «Aggiornamenti», dm-verity del sistema e Secure Boot (shim + GRUB e kernel
+  firmati). Prossimi passi: `nxs-pkg` (pacchetti in più persistenti e
+  firmati), Secure Boot anche per la chiavetta live, versione aarch64.
 
 ## Ecosistema NexusSec
 

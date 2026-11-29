@@ -513,6 +513,25 @@ ricorrenti su **musl + gcc 15**:
   dell'utente tor: gia' permessi dal kill-switch (skuid tor accept). sed con
   alternanza: SEMPRE `sed -E` (BRE `\|` non va con musl). Collaudo:
   `--solo bridges` (offline).
+- **A/B + dm-verity + Secure Boot (2026-11-29)**: funzioni comuni in
+  `lib/nxs-slot.sh` (scrittura slot, grub.cfg A/B, grubenv, catena EFI);
+  `nxs-update da|stato|conferma|torna-indietro`; `nexussec.start` chiama
+  `conferma` sul sistema installato. GRUB: `load_env --skip-sig` solo di
+  nxs_slot/trial/tries/rollback, conta 3->2->1->0 a mano (GRUB non sa
+  contare), `fallback=1`, `panic=10`. grubenv = 1024 byte esatti. L'init
+  (fastboot-init-patch.py) monta SOLO lo slot di `nxs_slot=` (smonta ogni
+  altro supporto: il servizio modloop prende il primo che trova) e se lo slot
+  non va fa `reboot -f` (mai shell muta). dm-verity con `dmsetup` (+moduli dm
+  dal modloop della STESSA ISO) in /nxs-verity dell'initramfs, `--noudevsync`
+  (mdev, niente udev), albero `--no-superblock`, valori in nxs-verity.cfg.
+  Chiavi di avvio: `build/secureboot-chiavi.sh` (MOK X.509 + GPG RSA4096: GRUB
+  2.06 NON verifica ed25519), firme con `build/firma-avvio.sh`; shim/MokManager
+  da /usr/lib/shim del PC; SBAT come il GRUB firmato di Ubuntu (grub,5).
+  grub.cfg STATICO firmato (make-grub-disco.py). nxs-boot.cfg firmato per
+  slot = radice dm-verity + sha256 modloop -> riga del kernel -> con radice
+  firmata dm-verity OBBLIGATORIO. podman 3.4 con `--arch` RISCARICA l'immagine
+  anche con `--pull=never`: niente --arch sulla stessa architettura.
+  Collaudo: `--solo ab` (A/B + ritorno automatico).
 - Apkovl ARM/RPi: escludere `grub-disco`, `icons/NexusSec-Blu`, `splash/pulse.bin`
   (spazio della ISO aarch64: ~12,8 MB disponibili).
 

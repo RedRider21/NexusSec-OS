@@ -14,6 +14,10 @@
 #   nxs-update stato              slot attivo, versioni, aggiornamento in prova
 #   nxs-update da SORGENTE        SORGENTE = chiavetta NexusSec (/dev/sdX o cartella)
 #                                 oppure file .iso (x86_64 fast-boot)
+#   nxs-update controlla          c'e' una versione nuova? (GitHub, senza root)
+#   nxs-update online             scarica l'ultima versione, ne verifica la FIRMA
+#                                 GPG (chiave di release NexusSec, inclusa) e
+#                                 l'impronta, poi la installa come "da"
 #   nxs-update conferma           (avvio) l'avvio e' riuscito: fine della prova
 #   nxs-update torna-indietro     al prossimo avvio usa l'altro slot
 # Righe "PASSO n/5 ..." per una futura interfaccia grafica.
@@ -24,6 +28,14 @@ export LC_ALL=C
 EFIMNT=/run/nxs-update/efi
 SLOTMNT=/run/nxs-update/slot
 ISOMNT=/run/nxs-update/iso
+
+# aggiornamento online (2026-11-29): release pubblicate su GitHub, file delle
+# impronte FIRMATO con la chiave di release (impronta fissata qui sotto)
+REPO_GH=RedRider21/NexusSec-OS
+API="https://api.github.com/repos/$REPO_GH/releases/latest"
+RELKEY=/usr/local/share/nexussec/nexussec-release-key.asc
+RELFPR=AFA388D5E411BE5754221E12C3C4D5BFA5DDA9BE
+SCARICO=/var/nxs-data/nxs-update
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 passo() { echo "PASSO $1/5 $2"; }
@@ -176,11 +188,99 @@ do_da() {
 	echo "AGGIORNAMENTO-OK"
 }
 
+versione_attuale() {
+	sed -n 's/^NexusSec OS //p' /etc/nexussec-release 2>/dev/null | head -1
+}
+
+# legge l'ultima release: stampa TAG, ISO, SUMS, ASC, BYTE (una riga ciascuno)
+release_ultima() {
+	curl -fsSL --max-time 40 -H "Accept: application/vnd.github+json" \
+		-A "NexusSec-update" "$API" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+iso = sums = asc = ""; size = 0
+for a in d.get("assets", []):
+    n, u = a.get("name", ""), a.get("browser_download_url", "")
+    if n.startswith("alpine-nexussec-") and n.endswith("-x86_64.iso"):
+        iso, size = u, a.get("size", 0)
+    elif n.startswith("SHA256SUMS-") and n.endswith(".txt"):
+        sums = u
+    elif n.startswith("SHA256SUMS-") and n.endswith(".txt.asc"):
+        asc = u
+print(d.get("tag_name", "")); print(iso); print(sums); print(asc); print(size)'
+}
+
+# 0 se $1 (es. v2026.11.29) e' piu' recente di $2
+piu_recente() {
+	[ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "${1#v}" "${2#v}" | sort -V | tail -1)" = "${1#v}" ]
+}
+
+do_controlla() {
+	info="$(release_ultima)" || die "non riesco a leggere le release (rete? GitHub raggiungibile?)"
+	tag="$(echo "$info" | sed -n 1p)"; byte="$(echo "$info" | sed -n 5p)"
+	att="$(versione_attuale)"
+	echo "ATTUALE $att"
+	echo "DISPONIBILE $tag"
+	echo "DIMENSIONE $((byte / 1048576)) MB"
+	if piu_recente "$tag" "$att"; then echo "NUOVA si"; else echo "NUOVA no"; fi
+}
+
+# verifica GPG del file delle impronte: deve essere firmato dalla chiave di
+# release con QUESTA impronta (non basta "una firma valida")
+verifica_firma() {
+	_gh="$(mktemp -d)"
+	gpg --homedir "$_gh" --batch --quiet --import "$RELKEY" 2>/dev/null
+	_ok="$(gpg --homedir "$_gh" --batch --status-fd 1 --verify "$2" "$1" 2>/dev/null \
+		| awk '$2 == "VALIDSIG" {print $3}')"
+	rm -rf "$_gh"
+	[ "$_ok" = "$RELFPR" ]
+}
+
+do_online() {
+	cur="$(nxs_slot_corrente)"
+	[ -n "$cur" ] || die "l'aggiornamento funziona sul sistema installato (dalla live scarica la nuova ISO)."
+	priv_rientra online
+	mountpoint -q /var/nxs-data || die "la parte dati non e' sbloccata: serve per lo scaricamento."
+	echo "PASSO 0/5 ricerca"
+	info="$(release_ultima)" || die "non riesco a leggere le release (rete? GitHub raggiungibile?)"
+	tag="$(echo "$info" | sed -n 1p)"; iso="$(echo "$info" | sed -n 2p)"
+	sums="$(echo "$info" | sed -n 3p)"; asc="$(echo "$info" | sed -n 4p)"
+	byte="$(echo "$info" | sed -n 5p)"
+	att="$(versione_attuale)"
+	piu_recente "$tag" "$att" || { echo "Nessun aggiornamento: hai gia' $att (ultima: $tag)."; exit 0; }
+	[ -n "$iso" ] && [ -n "$sums" ] && [ -n "$asc" ] || die "la release $tag non ha ISO x86_64 e impronte firmate."
+	mkdir -p "$SCARICO"; chmod 700 "$SCARICO"
+	libero=$(df -Pk "$SCARICO" | awk 'NR==2 {print $4}')
+	[ "$libero" -gt $((byte / 1024 + 102400)) ] || die "spazio insufficiente nella parte dati."
+	echo "  $att -> $tag ($((byte / 1048576)) MB)"
+	echo "  verifico la firma del file delle impronte"
+	curl -fsSL --max-time 60 -o "$SCARICO/SHA256SUMS" "$sums" || die "download impronte fallito"
+	curl -fsSL --max-time 60 -o "$SCARICO/SHA256SUMS.asc" "$asc" || die "download firma fallito"
+	verifica_firma "$SCARICO/SHA256SUMS" "$SCARICO/SHA256SUMS.asc" \
+		|| die "FIRMA NON VALIDA: il file delle impronte non e' firmato dalla chiave di release NexusSec. Non installo nulla."
+	echo "  firma valida (chiave di release NexusSec)"
+	nome="${iso##*/}"
+	atteso="$(awk -v n="$nome" '$2 == n || $2 == "*" n {print $1}' "$SCARICO/SHA256SUMS")"
+	[ -n "$atteso" ] || die "$nome non e' nel file delle impronte firmato."
+	echo "  scarico $nome (riprende da dove si era fermato)"
+	curl -fL -C - --retry 3 --progress-bar -o "$SCARICO/$nome.part" "$iso" || die "download interrotto: rilancia per riprendere."
+	echo "  verifico l'impronta"
+	[ "$(sha256sum "$SCARICO/$nome.part" | cut -d' ' -f1)" = "$atteso" ] || {
+		rm -f "$SCARICO/$nome.part"; die "impronta della ISO DIVERSA da quella firmata: file scartato."; }
+	mv -f "$SCARICO/$nome.part" "$SCARICO/$nome"
+	"$0" da "$SCARICO/$nome"
+	rc=$?
+	rm -f "$SCARICO/$nome" "$SCARICO/SHA256SUMS" "$SCARICO/SHA256SUMS.asc"
+	exit $rc
+}
+
 case "${1:-stato}" in
+	controlla) do_controlla ;;
+	online) do_online ;;
 	stato) do_stato ;;
 	da) do_da "${2:-}" ;;
 	conferma) do_conferma ;;
 	torna-indietro) do_torna ;;
-	-h|--help) sed -n '4,21p' "$0" ;;
-	*) echo "uso: nxs-update stato|da SORGENTE|conferma|torna-indietro" >&2; exit 2 ;;
+	-h|--help) sed -n '4,/^set -eu/p' "$0" | sed '$d' ;;
+	*) echo "uso: nxs-update stato|controlla|online|da SORGENTE|conferma|torna-indietro" >&2; exit 2 ;;
 esac

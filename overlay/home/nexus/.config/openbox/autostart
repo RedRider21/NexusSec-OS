@@ -64,6 +64,13 @@ command -v nxs-audio-unmute >/dev/null 2>&1 && (sleep 2; nxs-audio-unmute) &
 #     sicurezza (Anonimo/Tor/MAC/Panico) e degli esiti dei wizard.
 command -v dunst >/dev/null 2>&1 && dunst &
 
+# 2c-bis) Aggiornamenti A/B (2026-11-29): se GRUB e' tornato da solo alla
+#     versione precedente (l'aggiornamento non si avviava) lo si DICE all'utente.
+[ -f /run/nxs-update.rollback ] && command -v notify-send >/dev/null 2>&1 && \
+  ( sleep 6; . /usr/local/lib/nxs_i18n/nxs-i18n.sh 2>/dev/null || nxs_t() { printf '%s\n' "${2:-$1}"; }
+    notify-send -u critical -i software-update-urgent "$(nxs_t v.upd.rollback_t 'Ritorno automatico')" \
+      "$(nxs_t v.upd.rollback "L'ultimo aggiornamento non si avviava: il sistema e' tornato alla versione precedente.")" ) &
+
 # 2d) Gestore APPUNTI (clipboard) con cronologia: demone leggero in Python
 #     (nessuna dipendenza extra), popup richiamabile da menu/scorciatoia.
 command -v nxs-clipboard >/dev/null 2>&1 && (sleep 1; nxs-clipboard daemon) &

@@ -130,6 +130,8 @@ VIEW_MAP = {
     "sicurezza": views.open_security,
     "security": views.open_security,
     "firewall": views.open_firewall,
+    "aggiornamenti": views.open_updates,
+    "updates": views.open_updates,
     "utenti": views.open_users,
     "users": views.open_users,
     "schermi": views.open_screens,
@@ -266,6 +268,8 @@ def build_window() -> Gtk.Window:
              _t("cc.d.packages"), launch("pacchetti")),
         Tile("utilities-terminal", _t("cc.t.logs"),
              _t("cc.d.logs"), launch("log")),
+        Tile("software-update-available", _t("cc.t.updates"),
+             _t("cc.d.updates"), launch("aggiornamenti")),
     ]), False, False, 0)
 
     body.pack_start(section(_t("cc.sec.hardware"), [

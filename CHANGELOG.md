@@ -15,6 +15,14 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Telecamere senza chiave da **~8 000 a ~10 000**: nuove reti **DGT Spagna** (~1 980), **Italia**: Open Data Hub Alto Adige/Trentino/Alpi (~1 300, licenza CC0) e **A22 Autobrennero**, **Vegagerðin Islanda** (~500), **TD Hong Kong** (~1 000).
 - Tolta **Ontario 511**: ora richiede una chiave sviluppatore (come tutte le reti 511 nordamericane).
 
+#### Sistema installato: aggiornamenti A/B, dm-verity e Secure Boot
+- **Aggiornamenti A/B con ritorno automatico**: `nxs-update da /dev/sdX` (chiavetta con la nuova versione) o `nxs-update da file.iso` scrive il nuovo sistema nello slot libero e lo verifica; lo slot in uso non viene toccato. Al riavvio la nuova versione è «in prova»: se l'avvio riesce si conferma da sola, se non parte per 3 volte GRUB torna da solo alla versione precedente. Anche `nxs-update stato` e `nxs-update torna-indietro`, più la voce «altra versione» nel menu di avvio. I dati cifrati restano gli stessi.
+- **Aggiornamento online firmato**: `nxs-update controlla` dice se c'è una versione nuova; `nxs-update online` la scarica nella parte dati cifrata (riprende se si interrompe), verifica che il file delle impronte sia **firmato dalla chiave di release NexusSec** (impronta fissata nella distro) e l'impronta della ISO, poi la installa nello slot libero come sopra.
+- **Pannello «Aggiornamenti»** nel Centro di Controllo (sezione Sistema): stato degli slot e versioni, *Cerca aggiornamenti* / *Scarica e installa*, *Aggiorna da una chiavetta* (scelta da elenco), *Torna alla versione precedente*. Se c'è stato un ritorno automatico compare un avviso anche sul desktop.
+- **dm-verity**: ogni blocco del sistema viene verificato dal kernel mentre lo legge; un sistema alterato o rovinato non si avvia. Verificati anche i moduli del kernel (modloop).
+- **Secure Boot**: lo shim firmato Microsoft avvia il GRUB di NexusSec, firmato con la nostra chiave; GRUB verifica le firme di configurazione, kernel, initramfs e radice dm-verity. La chiave si registra **una volta** in MokManager al primo avvio (file `NexusSec-SecureBoot.cer` sulla partizione NXSEFI).
+- Con una chiavetta inserita all'avvio, il sistema installato non ne usa più i moduli: resta montato solo lo slot verificato.
+
 #### Bridge Tor integrati (funzionano senza scaricare nulla)
 - Nuovi pulsanti **obfs4 / snowflake / meek** nella finestra *Bridge* (Centro di Controllo → Privacy) e comando `nxs-anon bridges builtin <tipo>`: sono i bridge **ufficiali di Tor Browser**.
 - Il trasporto **lyrebird** (pacchetto Alpine originale, firmato) è ora **dentro la distro** (preinstallato nella ISO x86_64): i bridge funzionano anche dove Tor è bloccato fin dal primo collegamento, senza dover prima scaricare nulla in chiaro.

@@ -4013,3 +4013,155 @@ def open_language(_btn=None):
 
     win.show_all()
     return win
+
+
+# ---------------------------------------------------------------------------
+# AGGIORNAMENTI del sistema installato (2026-11-29): backend nxs-update (A/B).
+# ---------------------------------------------------------------------------
+def _installato():
+    try:
+        return "nxs_installed=1" in open("/proc/cmdline").read().split()
+    except OSError:
+        return False
+
+
+def _chiavette_nexussec():
+    """Dispositivi con un filesystem iso9660 (chiavette scritte da una ISO)."""
+    try:
+        out = subprocess.run(["doas", "-n", "lsblk", "-dnpo", "NAME,FSTYPE,SIZE,MODEL"],
+                             capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    res = []
+    for r in out.splitlines():
+        p = r.split(None, 3)
+        if len(p) >= 2 and p[1] == "iso9660":
+            res.append((p[0], " ".join(p[2:])))
+    return res
+
+
+def open_updates(_btn=None):
+    win, body = panel_window(_t("v.upd.title"), 600, 560)
+
+    def card(titolo):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.get_style_context().add_class("nxs-card")
+        lab = Gtk.Label(label=titolo); lab.set_xalign(0)
+        lab.get_style_context().add_class("nxs-key")
+        box.pack_start(lab, False, False, 0)
+        body.pack_start(box, False, False, 0)
+        return box
+
+    def testo(box, t=""):
+        lab = Gtk.Label(label=t); lab.set_xalign(0); lab.set_line_wrap(True)
+        lab.set_selectable(True)
+        lab.get_style_context().add_class("nxs-val")
+        box.pack_start(lab, False, False, 0)
+        return lab
+
+    intro = Gtk.Label(label=_t("v.upd.intro")); intro.set_xalign(0)
+    intro.set_line_wrap(True); intro.get_style_context().add_class("nxs-val")
+    body.pack_start(intro, False, False, 0)
+
+    if not _installato():
+        testo(card(_t("v.upd.live_t")), _t("v.upd.live"))
+        win.show_all()
+        return
+
+    if os.path.exists("/run/nxs-update.rollback"):
+        avv = testo(card(_t("v.upd.rollback_t")), _t("v.upd.rollback"))
+        avv.get_style_context().add_class("nxs-warn")
+
+    c_stato = card(_t("v.upd.state_t"))
+    l_stato = testo(c_stato, _t("v.upd.loading"))
+
+    c_online = card(_t("v.upd.online_t"))
+    l_online = testo(c_online, _t("v.upd.online_desc"))
+    r1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    b_check = icon_button(_t("v.upd.check"), "view-refresh-symbolic")
+    b_install = icon_button(_t("v.upd.install"), "software-update-available-symbolic", primary=True)
+    b_install.set_sensitive(False)
+    r1.pack_start(b_check, False, False, 0); r1.pack_start(b_install, False, False, 0)
+    c_online.pack_start(r1, False, False, 0)
+
+    c_usb = card(_t("v.upd.usb_t"))
+    testo(c_usb, _t("v.upd.usb_desc"))
+    r2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    combo = Gtk.ComboBoxText(); combo.set_hexpand(True)
+    b_scan = icon_button(_t("v.upd.usb_scan"), "view-refresh-symbolic")
+    b_usb = icon_button(_t("v.upd.usb_go"), "media-removable-symbolic", primary=True)
+    r2.pack_start(combo, True, True, 0); r2.pack_start(b_scan, False, False, 0)
+    r2.pack_start(b_usb, False, False, 0)
+    c_usb.pack_start(r2, False, False, 0)
+
+    c_back = card(_t("v.upd.back_t"))
+    testo(c_back, _t("v.upd.back_desc"))
+    b_back = icon_button(_t("v.upd.back"), "edit-undo-symbolic")
+    b_back.set_halign(Gtk.Align.START)
+    c_back.pack_start(b_back, False, False, 0)
+
+    def in_thread(fn, fatto):
+        def run():
+            try:
+                r = fn()
+            except Exception as e:                    # noqa: BLE001
+                r = str(e)
+            GLib.idle_add(fatto, r)
+        threading.Thread(target=run, daemon=True).start()
+
+    def stato():
+        r = subprocess.run(["doas", "/usr/local/bin/nxs-update", "stato"], capture_output=True,
+                           text=True, timeout=60)
+        return (r.stdout + r.stderr).strip()
+
+    def controlla():
+        r = subprocess.run(["nxs-update", "controlla"], capture_output=True,
+                           text=True, timeout=90)
+        return (r.stdout + r.stderr).strip()
+
+    def mostra_online(out):
+        v = dict(l.split(" ", 1) for l in out.splitlines() if " " in l)
+        if "NUOVA" not in v:
+            l_online.set_text(_t("v.upd.check_err") + "\n" + out)
+        elif v["NUOVA"] == "si":
+            l_online.set_text(_t("v.upd.new").format(nuova=v.get("DISPONIBILE", "?"),
+                                                     att=v.get("ATTUALE", "?"),
+                                                     mb=v.get("DIMENSIONE", "?")))
+            b_install.set_sensitive(True)
+        else:
+            l_online.set_text(_t("v.upd.uptodate").format(att=v.get("ATTUALE", "?")))
+        b_check.set_sensitive(True)
+        return False
+
+    def on_check(_b):
+        b_check.set_sensitive(False)
+        l_online.set_text(_t("v.upd.checking"))
+        in_thread(controlla, mostra_online)
+
+    def riempi_chiavette(_b=None):
+        combo.remove_all()
+        ch = _chiavette_nexussec()
+        for dev, desc in ch:
+            combo.append(dev, "%s  %s" % (dev, desc))
+        if ch:
+            combo.set_active(0)
+        else:
+            combo.append("", _t("v.upd.usb_none"))
+            combo.set_active(0)
+        b_usb.set_sensitive(bool(ch))
+
+    def on_usb(_b):
+        dev = combo.get_active_id()
+        if dev:
+            _run_priv_term("doas nxs-update da %s" % dev, _t("v.upd.title"))
+
+    b_check.connect("clicked", on_check)
+    b_install.connect("clicked", lambda _b: _run_priv_term("doas nxs-update online",
+                                                          _t("v.upd.title")))
+    b_scan.connect("clicked", riempi_chiavette)
+    b_usb.connect("clicked", on_usb)
+    b_back.connect("clicked", lambda _b: _run_priv_term("doas nxs-update torna-indietro",
+                                                       _t("v.upd.title")))
+    riempi_chiavette()
+    in_thread(stato, lambda out: l_stato.set_text(out) or False)
+    win.show_all()

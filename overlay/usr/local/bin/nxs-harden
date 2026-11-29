@@ -78,6 +78,7 @@ _doas_rules() {
   echo "permit nopass :wheel cmd nft args list table inet nxsfw"
   echo "permit nopass :wheel cmd /usr/local/bin/nxs-panic args wipe"
   echo "permit nopass :wheel cmd /usr/local/bin/nxs-tor-pt args install"
+  echo "permit nopass :wheel cmd /usr/local/bin/nxs-update args stato"
 }
 
 do_doas() {

@@ -489,10 +489,52 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
       container storage, configuration, loot and the apk cache are redirected to it.
       <span class="tag">destructive operation</span> — it asks for explicit
       confirmation before formatting.</span></li>
-    <li><span data-lang="it"><strong>Installazione su disco</strong>: <code>setup-disk</code> installa
-      NexusSec in modo permanente e abilita automaticamente la persistenza.</span><span data-lang="en"><strong>Disk installation</strong>: <code>setup-disk</code> installs
-      NexusSec permanently and enables persistence automatically.</span></li>
+    <li><span data-lang="it"><strong>Installazione su disco (immutabile)</strong>: icona <em>Installa su disco</em>
+      (<code>nxs-installer</code>, da terminale <code>nxs-install-disco</code>). Funziona senza Internet. Sul disco:
+      due <strong>slot di sistema A/B</strong> in sola lettura, la partizione di avvio e una parte
+      <strong>dati cifrata LUKS</strong> (home, strumenti, container, loot) sbloccata all'accensione.</span><span data-lang="en"><strong>Disk installation (immutable)</strong>: <em>Install to disk</em> icon
+      (<code>nxs-installer</code>, from a terminal <code>nxs-install-disco</code>). Works without Internet. On disk:
+      two read-only <strong>A/B system slots</strong>, the boot partition and an <strong>encrypted LUKS data</strong>
+      part (home, tools, containers, loot) unlocked at power-on.</span></li>
   </ol>
+  <h3><span data-lang="it">Aggiornare il sistema installato (A/B)</span><span data-lang="en">Updating the installed system (A/B)</span></h3>
+  <p data-lang="it">In grafica: <strong>Centro di Controllo → Aggiornamenti</strong> (cerca e installa da Internet,
+  da una chiavetta, o torna alla versione precedente). Da terminale <code>nxs-update online</code> scarica l'ultima
+  versione, verifica che sia <strong>firmata con la chiave di release NexusSec</strong> e la installa.</p>
+  <p data-lang="en">Graphically: <strong>Control Center → Updates</strong> (check and install from the Internet, from a
+  USB stick, or go back to the previous version). From a terminal <code>nxs-update online</code> downloads the latest
+  version, verifies that it is <strong>signed with the NexusSec release key</strong> and installs it.</p>
+  <p data-lang="it">Il sistema non si aggiorna pacchetto per pacchetto: si <strong>sostituisce intero</strong>.
+  <code>nxs-update da /dev/sdX</code> (chiavetta con la nuova NexusSec) o <code>nxs-update da file.iso</code> scrive la
+  nuova versione nello <strong>slot libero</strong>, la verifica (impronte + dm-verity) e lascia intatto quello in uso.
+  Al riavvio la nuova versione è <em>in prova</em>: se l'avvio riesce si conferma da sola; se non parte per
+  <strong>3 volte</strong>, GRUB <strong>torna da solo alla versione precedente</strong>. I dati cifrati restano quelli.
+  <code>nxs-update stato</code> mostra slot e versioni; <code>nxs-update torna-indietro</code> torna all'altra versione;
+  dal menu di GRUB c'è anche la voce «altra versione».</p>
+  <p data-lang="en">The system is not updated package by package: it is <strong>replaced as a whole</strong>.
+  <code>nxs-update da /dev/sdX</code> (USB stick with the new NexusSec) or <code>nxs-update da file.iso</code> writes the
+  new version into the <strong>free slot</strong>, verifies it (hashes + dm-verity) and leaves the running one untouched.
+  On reboot the new version is <em>on trial</em>: if boot succeeds it confirms itself; if it fails to start
+  <strong>3 times</strong>, GRUB <strong>goes back to the previous version by itself</strong>. Encrypted data stays the same.
+  <code>nxs-update stato</code> shows slots and versions; <code>nxs-update torna-indietro</code> switches back;
+  the GRUB menu also has an "other version" entry.</p>
+  <h3><span data-lang="it">Integrità: dm-verity e Secure Boot</span><span data-lang="en">Integrity: dm-verity and Secure Boot</span></h3>
+  <p data-lang="it"><strong>dm-verity</strong>: ogni blocco del sistema viene verificato dal kernel mentre lo legge,
+  contro un albero di hash; un sistema alterato o rovinato <strong>non si avvia</strong> (e dopo 3 tentativi si torna
+  all'altro slot). <strong>Secure Boot</strong>: lo <em>shim</em> firmato Microsoft avvia il GRUB di NexusSec, firmato con
+  la chiave NexusSec; GRUB verifica la firma di configurazione, kernel, initramfs e della radice dm-verity, e con
+  Secure Boot attivo accetta solo il kernel firmato. <strong>Una volta sola</strong>, al primo avvio con Secure Boot
+  attivo, compare <em>MokManager</em>: scegli <em>Enroll key from disk</em> → partizione NXSEFI →
+  <code>NexusSec-SecureBoot.cer</code> → <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Senza Secure Boot tutto
+  funziona come prima (le firme GPG e dm-verity restano attive).</p>
+  <p data-lang="en"><strong>dm-verity</strong>: every system block is verified by the kernel as it is read, against a
+  hash tree; an altered or corrupted system <strong>does not boot</strong> (and after 3 attempts the other slot is used).
+  <strong>Secure Boot</strong>: the Microsoft-signed <em>shim</em> starts NexusSec's GRUB, signed with the NexusSec key;
+  GRUB verifies the signature of the configuration, kernel, initramfs and dm-verity root, and with Secure Boot on it
+  only accepts the signed kernel. <strong>Only once</strong>, at the first boot with Secure Boot on, <em>MokManager</em>
+  appears: choose <em>Enroll key from disk</em> → NXSEFI partition → <code>NexusSec-SecureBoot.cer</code> →
+  <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Without Secure Boot everything works as before (GPG signatures and
+  dm-verity stay active).</p>
   <div class="note warn"><span data-lang="it">La persistenza formatta una partizione: assicurati di aver
   scelto il disco giusto. <code>nxs-persist status</code> mostra lo stato senza
   toccare nulla.</span><span data-lang="en">Persistence formats a partition: make sure you have
