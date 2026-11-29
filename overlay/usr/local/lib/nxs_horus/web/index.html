@@ -436,6 +436,80 @@
             Persico). Ognuno usa la propria chiave a pagamento.</i></span>
           <input id="set-aisprem" type="password" autocomplete="off" placeholder="incolla la chiave (facoltativa)">
         </label>
+
+        <section id="keys-box" class="keys-box">
+          <h3>🔑 Chiavi facoltative <small>(gratuite, personali)</small></h3>
+          <p class="hint">HORUS funziona tutto <b>anche senza</b> queste chiavi.
+            Ognuna accende una fonte in più. La chiave è come una tessera:
+            il servizio la chiede per sapere chi fa le richieste e non farne
+            troppe. Si registra <b>una volta</b>, si incolla qui, si preme
+            <b>Verifica</b> e poi <b>Salva</b>. Resta solo su questo computer
+            (<code>~/.config/nxs</code>, leggibile solo da te).</p>
+
+          <div class="key-card" data-key="firms">
+            <div class="key-head"><b>🔥 NASA FIRMS — incendi visti dai satelliti</b>
+              <span class="key-st" id="kst-firms"></span></div>
+            <p class="key-what"><b>Cosa fa:</b> il livello «Incendi mondiali» passa
+              dagli eventi segnalati (poche centinaia) ai <b>punti caldi rilevati
+              dal satellite</b> nelle ultime 24 ore: migliaia di fuochi, ognuno
+              con ora del passaggio, intensità (MW) e affidabilità.</p>
+            <ol class="key-how">
+              <li>Apri <a href="https://firms.modaps.eosdis.nasa.gov/api/map_key/" target="_blank" rel="noopener">la pagina della chiave NASA FIRMS</a>.</li>
+              <li>Scrivi la tua email nel riquadro «Get MAP_KEY» e premi il pulsante.</li>
+              <li>Arriva per email una sigla di 32 caratteri: copiala qui sotto.</li>
+            </ol>
+            <p class="key-lim">Gratuita · basta l'email · limite: 5000 richieste ogni 10 minuti (HORUS ne usa 2 all'ora).</p>
+            <div class="key-row">
+              <input id="set-firms" type="password" autocomplete="off" placeholder="incolla la MAP_KEY">
+              <button type="button" class="btn btn-alt key-test" data-key="firms">Verifica</button>
+            </div>
+            <p class="key-res" id="kres-firms"></p>
+          </div>
+
+          <div class="key-card" data-key="windy">
+            <div class="key-head"><b>📷 Windy — webcam di tutto il mondo</b>
+              <span class="key-st" id="kst-windy"></span></div>
+            <p class="key-what"><b>Cosa fa:</b> accende il livello «Webcam nel
+              mondo»: le webcam pubbliche (città, porti, montagne, spiagge)
+              <b>nella zona che stai guardando</b>, con la foto di adesso e il
+              link al video. Si aggiungono alle telecamere del traffico, che
+              restano senza chiave.</p>
+            <ol class="key-how">
+              <li>Apri <a href="https://api.windy.com/keys" target="_blank" rel="noopener">la pagina delle chiavi Windy</a> e accedi (account Windy gratuito, anche con Google).</li>
+              <li>Premi «Create new key», scegli <b>Webcams API</b>, dai un nome (es. HORUS) e conferma.</li>
+              <li>Copia la chiave mostrata e incollala qui sotto (può servire qualche minuto prima che funzioni).</li>
+            </ol>
+            <p class="key-lim">Gratuita · le foto del piano gratuito scadono dopo 10-15 minuti: HORUS le ricarica da solo.</p>
+            <div class="key-row">
+              <input id="set-windy" type="password" autocomplete="off" placeholder="incolla la chiave Windy">
+              <button type="button" class="btn btn-alt key-test" data-key="windy">Verifica</button>
+            </div>
+            <p class="key-res" id="kres-windy"></p>
+          </div>
+
+          <div class="key-card" data-key="youtube">
+            <div class="key-head"><b>▶ YouTube — video girati in zona</b>
+              <span class="key-st" id="kst-youtube"></span></div>
+            <p class="key-what"><b>Cosa fa:</b> accende il livello «Video dalla
+              zona»: i video caricati <b>negli ultimi 7 giorni</b> e geolocalizzati
+              vicino al centro della mappa (utile per vedere un evento dal posto).
+              Il punto è esatto se l'autore ha indicato il luogo, altrimenti è
+              messo vicino al centro.</p>
+            <ol class="key-how">
+              <li>Apri <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> con il tuo account Google e crea un progetto (es. «HORUS»).</li>
+              <li>Attiva <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> (pulsante «Abilita»).</li>
+              <li>Vai su <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenziali</a> → «Crea credenziali» → «Chiave API» e copiala qui sotto.</li>
+            </ol>
+            <p class="key-lim">Gratuita, senza carta di credito · 100 ricerche al giorno: HORUS ricorda ogni zona per 30 minuti.</p>
+            <div class="key-row">
+              <input id="set-youtube" type="password" autocomplete="off" placeholder="incolla la chiave API Google">
+              <button type="button" class="btn btn-alt key-test" data-key="youtube">Verifica</button>
+            </div>
+            <p class="key-res" id="kres-youtube"></p>
+          </div>
+          <p class="hint">Per togliere una chiave: premi <b>Rimuovi</b> accanto
+            allo stato e poi <b>Salva</b>.</p>
+        </section>
         <p class="hint">Le telecamere sono già attive senza chiave: usano reti
           ufficiali del traffico (TfL Londra, Caltrans California, Ontario 511,
           Digitraffic Finlandia, NZTA Nuova Zelanda).</p>

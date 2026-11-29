@@ -41,6 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from nxs_horus import recorder   # storico in background (SQLite): NON importa server
+from nxs_horus import chiavi     # chiavi facoltative (FIRMS, Windy, YouTube)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -124,6 +125,10 @@ for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
              "fireballs", "launches", "airports", "events", "nws",
              "attackers", "c2", "meteo", "aria", "radar"):
     FEEDS[_fid] = {"url": "", "kind": "extra"}
+
+# Layer con CHIAVE FACOLTATIVA dell'utente (chiavi.py, 2026-11-29).
+for _fid in ("webcams", "ytgeo"):
+    FEEDS[_fid] = {"url": "", "kind": "chiave"}
 
 _DIGI_HDR = {"Digitraffic-User": "NexusSec/HORUS", "Accept-Encoding": "gzip"}
 _VESSELS = {"ts": 0, "map": {}}
@@ -1646,6 +1651,16 @@ def _opener():
     return urllib.request.build_opener()
 
 
+def _fetch_text(url, headers=None, timeout=None):
+    """Come _fetch ma restituisce testo (CSV di NASA FIRMS)."""
+    h = {"User-Agent": UA, "Accept": "text/csv, text/plain, */*"}
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, headers=h)
+    with _opener().open(req, timeout=(timeout or TIMEOUT)) as r:
+        return r.read().decode("utf-8", "replace")
+
+
 def _fetch(url, headers=None, timeout=None):
     # Accept largo: alcune sorgenti (Digitraffic) servono application/geo+json e
     # rifiutano (406) un Accept troppo stretto.
@@ -2069,6 +2084,7 @@ def _settings_status():
         "ais_premium": bool(_read_conf_text("ais-premium.key").strip()),
         "news_feeds": _read_conf_text("news-feeds.txt"),
         "news_engine": _news_engine(),
+        "chiavi": chiavi.stato(),
     }
 
 
@@ -2096,6 +2112,10 @@ def _save_settings(body):
                 p.unlink()
             except OSError:
                 pass
+    for nome in chiavi.NOMI:
+        if (nome + "_key") in body:
+            chiavi.salva(nome, body.get(nome + "_key"))
+            written.append(nome + ".key")
     if "news_feeds" in body:
         (_CONF_DIR / "news-feeds.txt").write_text(body.get("news_feeds") or "")
         written.append("news-feeds.txt")
@@ -2804,6 +2824,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"online": _online(), "tor": _tor_up()})
         if path == "/api/settings":
             return self._json(_settings_status())
+        if path == "/api/keycheck":
+            nome = parse_qs(urlparse(self.path).query).get("k", [""])[0]
+            if nome not in chiavi.NOMI:
+                return self._json({"ok": False, "msg": "chiave sconosciuta"}, 400)
+            return self._json(chiavi.verifica(nome, _fetch, _fetch_text))
         if path == "/api/phone/status":
             return self._json({"up": _port_up("127.0.0.1", PHONE_PORT),
                                "port": PHONE_PORT})
@@ -3022,6 +3047,31 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._json({"error": "sorgente navi non raggiungibile: %s" % e}, 502)
             return self._json(_ships_geojson(data))
+
+        # Incendi: con la chiave NASA FIRMS i punti caldi satellitari (24h),
+        # altrimenti gli eventi EONET senza chiave (gestiti piu' sotto).
+        if fid == "fires" and chiavi.leggi("firms"):
+            try:
+                return self._json(chiavi.incendi(_fetch_text))
+            except Exception:
+                pass   # chiave errata o FIRMS giu': si ripiega su EONET
+
+        # Layer con chiave facoltativa: webcam Windy, video YouTube per luogo.
+        if fd["kind"] == "chiave":
+            nome = {"webcams": "windy", "ytgeo": "youtube"}[fid]
+            if not chiavi.leggi(nome):
+                return self._json({"error": "serve la chiave %s: Impostazioni ⚙ → Chiavi facoltative" % nome, "nokey": nome}, 400)
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                bbox = tuple(float(q[k][0]) for k in ("lamin", "lomin", "lamax", "lomax"))
+            except (KeyError, ValueError):
+                bbox = (-60.0, -180.0, 75.0, 180.0)
+            try:
+                if fid == "webcams":
+                    return self._json(chiavi.webcam(_fetch, bbox))
+                return self._json(chiavi.video(_fetch, bbox))
+            except Exception as e:
+                return self._json({"error": "%s non raggiungibile: %s" % (nome, e)}, 502)
 
         # Layer aggiuntivi (extra.py): formato uniforme, cache per fonte.
         if fd["kind"] == "extra":

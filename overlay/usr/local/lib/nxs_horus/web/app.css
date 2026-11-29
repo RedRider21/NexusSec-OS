@@ -1116,3 +1116,32 @@ body.wall .leaflet-control-layers { display: none !important; }
 @supports (-moz-appearance: none) {
   * { scrollbar-width: thin; scrollbar-color: rgba(26,58,82,.8) transparent; }
 }
+
+/* Chiavi facoltative (2026-11-29) */
+.keys-box { border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin: 4px 0 16px;
+  background: rgba(0, 229, 255, .04); }
+.keys-box h3 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
+.keys-box h3 small { color: var(--muted); font-weight: normal; }
+.key-card { border-top: 1px solid rgba(255,255,255,.08); padding: 10px 0 4px; }
+.key-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.key-st { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.key-st.si { background: rgba(57,255,136,.15); color: #39ff88; }
+.key-st.no { background: rgba(255,255,255,.07); color: var(--muted); }
+.key-st button { margin-left: 6px; background: none; border: 0; color: #ff5c7a; cursor: pointer; font-size: 11px; }
+.key-what, .key-lim { font-size: 12px; line-height: 1.5; margin: 6px 0; }
+.key-lim { color: var(--muted); font-size: 11px; }
+.key-how { font-size: 12px; line-height: 1.6; margin: 4px 0; padding-left: 20px; }
+.key-how a, .key-what a { color: var(--accent); }
+.key-row { display: flex; gap: 6px; }
+.key-row input { flex: 1; background: var(--bg2, #0b1220); color: var(--text); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 5px; padding: 6px 8px; font-size: 12px; }
+.key-res { font-size: 11px; margin: 4px 0 0; min-height: 1em; }
+.key-res.ok { color: #39ff88; } .key-res.ko { color: #ff5c7a; }
+.keys-box.flash { animation: keyflash 1.6s ease 2; }
+@keyframes keyflash { 50% { box-shadow: 0 0 0 3px var(--accent); } }
+.feed .key-need { font-size: 10px; margin-left: 4px; opacity: .8; }
+.yt-pop img, .wc-pop img { width: 100%; border-radius: 4px; margin: 6px 0; display: block; }
+.key-row .btn { flex: 0 0 auto; width: auto; padding: 6px 14px; }
+.key-row input { min-width: 0; }
+.key-row input:-webkit-autofill { -webkit-box-shadow: 0 0 0 30px #0b1220 inset; -webkit-text-fill-color: var(--text); }
+.key-row input { background: #0b1220 !important; }

@@ -383,12 +383,23 @@ const FEEDS = [
   },
   {
     id: "fires", nome: "Incendi mondiali", color: "#ffb000",
-    desc: "NASA EONET - incendi attivi (eventi aperti)",
+    desc: "NASA EONET - incendi attivi (con chiave NASA FIRMS: punti caldi satellitari 24h)",
     render(data, layer) {
       let n = 0;
       (data.features || []).forEach(f => {
         const c = f.geometry && f.geometry.coordinates; if (!c) return;
         const p = f.properties;
+        if (p.firms) {   // punto caldo NASA FIRMS (chiave facoltativa)
+          const col = p.frp >= 100 ? "#ff3b30" : p.frp >= 20 ? "#ff7a00" : "#ffb000";
+          L.circleMarker([c[1], c[0]], dot(col, p.frp >= 100 ? 4 : 2.5))
+            .bindPopup(popup(p.name, [["Rilevato", esc(p.date)],
+              ["Intensità", esc(p.frp) + " MW"], ["Affidabilità", esc(p.conf)],
+              ["Passaggio", esc(p.dn) + " · " + esc(p.sat)],
+              ["Lat, Lon", c[1].toFixed(3) + ", " + c[0].toFixed(3)]],
+              [["Fonte", "NASA FIRMS"], ["Mappa FIRMS", p.link]]), { maxWidth: 300 })
+            .addTo(layer);
+          n++; return;
+        }
         const rows = [["Aggiornato", esc(p.date && when(p.date))],
           ["Lat, Lon", c[1].toFixed(2) + ", " + c[0].toFixed(2)]];
         L.circleMarker([c[1], c[0]], dot("#ffb000", 3))
@@ -548,6 +559,45 @@ const FEEDS = [
   { id: "aria", group: "Meteo e aria", nome: "Qualità dell'aria", color: "#2ec27e",
     desc: "Open-Meteo Air Quality (CAMS) - indice europeo, PM2.5, PM10, ozono, NO2",
     render: renderUniform("#2ec27e") },
+  // Chiavi facoltative (2026-11-29): servono una chiave gratuita personale,
+  // da Impostazioni ⚙ → Chiavi facoltative. Senza chiave il clic apre la guida.
+  { id: "webcams", group: "Con chiave facoltativa", chiave: "windy", nome: "Webcam nel mondo", color: "#ff8fd8",
+    desc: "Windy Webcams - webcam pubbliche nella zona inquadrata, foto di adesso",
+    render(data, layer) {
+      let n = 0;
+      (data.features || []).forEach(f => {
+        const c = f.geometry && f.geometry.coordinates; if (!c) return;
+        const p = f.properties;
+        let html = '<div class="pop wc-pop"><b>' + esc(p.title) + "</b>" +
+          '<div class="cam-net"><span class="live"></span>' + esc(p.network) +
+          (p.view ? " · " + esc(p.view) : "") + "</div>";
+        if (p.image) html += '<img class="cam" src="' + esc(p.image) + '" alt="" loading="lazy">';
+        if (p.page) html += '<a href="' + esc(p.page) + '" target="_blank" rel="noopener">Apri la webcam (video)</a>';
+        L.circleMarker([c[1], c[0]], dot("#ff8fd8", 4))
+          .bindPopup(html + "</div>", { maxWidth: 320 }).addTo(layer);
+        n++;
+      });
+      return n;
+    } },
+  { id: "ytgeo", group: "Con chiave facoltativa", chiave: "youtube", nome: "Video dalla zona", color: "#ff3b3b",
+    desc: "YouTube - video degli ultimi 7 giorni girati vicino al centro della mappa",
+    render(data, layer) {
+      let n = 0;
+      (data.features || []).forEach(f => {
+        const c = f.geometry && f.geometry.coordinates; if (!c) return;
+        const p = f.properties;
+        let html = '<div class="pop yt-pop"><b>' + esc(p.title) + "</b>" +
+          '<div class="cam-net">' + esc(p.channel) + " · " + esc(p.date) + "</div>";
+        if (p.thumb) html += '<a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' +
+          esc(p.thumb) + '" alt="" loading="lazy"></a>';
+        html += '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">Guarda su YouTube</a>' +
+          (p.esatta ? "" : '<div class="hint">Luogo non dichiarato dall\'autore: punto indicativo.</div>');
+        L.circleMarker([c[1], c[0]], dot("#ff3b3b", p.esatta ? 5 : 3))
+          .bindPopup(html + "</div>", { maxWidth: 320 }).addTo(layer);
+        n++;
+      });
+      return n;
+    } },
   { id: "outages", group: "Cyber e Internet", nome: "Blackout Internet", color: "#ffb000",
     desc: "IODA (Georgia Tech) - interruzioni e censure per Paese, ultime 24h",
     render: renderUniform("#ffb000") },
@@ -625,6 +675,7 @@ FEEDS.forEach(fd => {
     '<span class="swatch" style="background:' + fd.color + '"></span>' +
     '<span class="meta"><span class="nm">' + fd.nome + '</span>' +
     '<span class="ds">' + fd.desc + '</span></span>' +
+    (fd.chiave ? '<span class="key-need" title="serve una chiave gratuita: Impostazioni ⚙">🔑</span>' : "") +
     '<span class="cnt"></span>';
   li.addEventListener("click", () => toggleFeed(fd.id));
   listEl.appendChild(li);
@@ -677,7 +728,35 @@ async function openKevList() {
 
 function feedEl(id) { return listEl.querySelector('.feed[data-id="' + id + '"]'); }
 
+// Stato delle chiavi facoltative (solo SE ci sono, mai il valore).
+let KEYS = {};
+async function loadKeys() {
+  try { KEYS = (await (await fetch("api/settings")).json()).chiavi || {}; } catch (e) { /* offline */ }
+  FEEDS.forEach(fd => {
+    const el = fd.chiave && feedEl(fd.id);
+    const k = el && el.querySelector(".key-need");
+    if (k) k.style.display = KEYS[fd.chiave] ? "none" : "";
+  });
+}
+loadKeys();
+// Apre le Impostazioni sulla scheda della chiave che serve.
+async function openKeyHelp(nome) {
+  await openSettings();
+  const box = document.getElementById("keys-box");
+  const card = document.querySelector('.key-card[data-key="' + nome + '"]');
+  (card || box).scrollIntoView({ behavior: "smooth", block: "start" });
+  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  const inp = document.getElementById("set-" + nome);
+  if (inp) setTimeout(() => inp.focus(), 400);
+}
+
 function toggleFeed(id) {
+  const fdk = FEEDS.find(f => f.id === id);
+  if (fdk && fdk.chiave && !active[id] && !KEYS[fdk.chiave]) {
+    feedMsg("«" + fdk.nome + "» chiede una chiave gratuita: ti mostro come averla.");
+    openKeyHelp(fdk.chiave);
+    return;
+  }
   active[id] = !active[id];
   const el = feedEl(id);
   el.classList.toggle("on", active[id]);
@@ -769,6 +848,8 @@ const STREAM = {
   aria:    { live: false, interval: 3 * 3600 },
   radar:   { live: false, interval: 600 },
   cameras: { live: false, interval: 300 },
+  webcams: { live: false, interval: 480, bbox: true },
+  ytgeo:   { live: false, interval: 1800, bbox: true },
   // Layer OSM GLOBALI (punti fissi): scaricati una volta a livello mondiale e
   // tenuti in IndexedDB (persistono tra sessioni). Refresh raro (12h).
   // Layer di extra.py: cadenze in linea con la cache lato server.
@@ -2924,7 +3005,9 @@ async function openSettings() {
     document.getElementById("set-feeds").value = s.news_feeds || "";
     const eng = document.getElementById("set-news-engine");
     if (eng) eng.value = s.news_engine || "both";
+    KEYS = s.chiavi || {};
   } catch (e) { /* offline: campi vuoti */ }
+  showKeyState();
   // Catalogo fonti news: checkbox RAGGRUPPATE per zona mondiale
   try {
     const d = await (await fetch("api/news-sources")).json();
@@ -3029,6 +3112,61 @@ document.getElementById("set-track-hours").addEventListener("change", () => {
   setTrackRetentionHours(parseInt(document.getElementById("set-track-hours").value, 10) || 0);
 });
 
+// --- Chiavi facoltative: stato, verifica, rimozione ---
+const KEY_DEL = {};   // chiavi da rimuovere al prossimo Salva
+function showKeyState() {
+  ["firms", "windy", "youtube"].forEach(n => {
+    const st = document.getElementById("kst-" + n);
+    const inp = document.getElementById("set-" + n);
+    const res = document.getElementById("kres-" + n);
+    if (!st) return;
+    inp.value = ""; res.textContent = ""; res.className = "key-res";
+    delete KEY_DEL[n];
+    if (KEYS[n]) {
+      st.className = "key-st si";
+      st.innerHTML = "✔ impostata<button type=\"button\" data-del=\"" + n + "\">Rimuovi</button>";
+      inp.placeholder = "già impostata (lascia vuoto per tenerla)";
+    } else {
+      st.className = "key-st no"; st.textContent = "non impostata";
+    }
+  });
+}
+document.getElementById("keys-box").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const n = del.dataset.del;
+    KEY_DEL[n] = true;
+    document.getElementById("kst-" + n).className = "key-st no";
+    document.getElementById("kst-" + n).textContent = "verrà rimossa al Salva";
+    return;
+  }
+  const b = e.target.closest(".key-test");
+  if (!b) return;
+  const n = b.dataset.key;
+  const res = document.getElementById("kres-" + n);
+  const v = document.getElementById("set-" + n).value.trim();
+  res.className = "key-res"; res.textContent = "Verifico...";
+  try {
+    if (v) {   // chiave appena incollata: la salviamo prima di provarla
+      const body = {}; body[n + "_key"] = v;
+      await fetch("api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body) });
+      KEYS[n] = true;
+    }
+    const d = await (await fetch("api/keycheck?k=" + n)).json();
+    res.className = "key-res " + (d.ok ? "ok" : "ko");
+    res.textContent = (d.ok ? "✔ " : "✖ ") + d.msg + (d.ok && v ? " (già salvata)" : "");
+    if (d.ok && v) { document.getElementById("set-" + n).value = ""; }
+    if (v) {
+      const st = document.getElementById("kst-" + n);
+      st.className = "key-st " + (d.ok ? "si" : "no");
+      st.innerHTML = (d.ok ? "✔ impostata" : "⚠ salvata ma non valida") +
+        "<button type=\"button\" data-del=\"" + n + "\">Rimuovi</button>";
+    }
+    loadKeys();
+  } catch (err) { res.className = "key-res ko"; res.textContent = "Errore: " + (err.message || err); }
+});
+
 function closeSettings() { settingsEl.hidden = true; }
 document.getElementById("settings-open").addEventListener("click", openSettings);
 document.getElementById("settings-close").addEventListener("click", closeSettings);
@@ -3044,6 +3182,11 @@ document.getElementById("settings-save").addEventListener("click", async () => {
   const ap = document.getElementById("set-aisprem").value.trim();
   if (a) body.aisstream_key = a;
   if (ap) body.ais_premium_key = ap;
+  ["firms", "windy", "youtube"].forEach(n => {
+    const v = document.getElementById("set-" + n).value.trim();
+    if (v) body[n + "_key"] = v;
+    else if (KEY_DEL[n]) body[n + "_key"] = "";
+  });
   // Fonti news selezionate (id spuntati)
   body.news_sources = Array.from(
     document.querySelectorAll("#news-src-list input:checked")).map(c => c.value);
@@ -3056,7 +3199,10 @@ document.getElementById("settings-save").addEventListener("click", async () => {
     })).json();
     note.textContent = d.ok ? "Salvato. Ricarico i feed interessati."
       : (d.error || "errore");
-    ["cameras", "ships"].forEach(id => { if (active[id]) loadFeed(id); });
+    ["cameras", "ships", "fires", "webcams", "ytgeo"].forEach(id => { if (active[id]) loadFeed(id); });
+    await loadKeys();
+    const s2 = await (await fetch("api/settings")).json();
+    KEYS = s2.chiavi || {}; showKeyState();
     loadNews();
   } catch (e) { note.textContent = "Errore: " + (e.message || e); }
 });
