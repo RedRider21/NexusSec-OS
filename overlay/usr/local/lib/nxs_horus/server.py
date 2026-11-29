@@ -41,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from nxs_horus import recorder   # storico in background (SQLite): NON importa server
-from nxs_horus import chiavi     # chiavi facoltative (FIRMS, Windy, YouTube)
+from nxs_horus import chiavi     # chiavi facoltative (FIRMS, YouTube)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -127,7 +127,7 @@ for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
     FEEDS[_fid] = {"url": "", "kind": "extra"}
 
 # Layer con CHIAVE FACOLTATIVA dell'utente (chiavi.py, 2026-11-29).
-for _fid in ("webcams", "ytgeo"):
+for _fid in ("ytgeo",):
     FEEDS[_fid] = {"url": "", "kind": "chiave"}
 
 _DIGI_HDR = {"Digitraffic-User": "NexusSec/HORUS", "Accept-Encoding": "gzip"}
@@ -1880,7 +1880,7 @@ _CALTRANS_DISTRICTS = tuple(range(1, 13))
 # Cap per rete: alzati per una copertura molto piu' ampia (le reti hanno
 # centinaia/migliaia di telecamere).
 _CAM_CAP = {"tfl": 900, "caltrans": 4000, "ontario": 1000, "finland": 800,
-            "nz": 500, "singapore": 200}
+            "nz": 500, "singapore": 200, "spain": 2000, "hongkong": 1100}
 
 
 def _cam_feat(lat, lon, title, network, image, url, view, video=""):
@@ -2057,6 +2057,69 @@ def _cameras_official():
                 if cnt >= _CAM_CAP["singapore"]:
                     break
             if cnt >= _CAM_CAP["singapore"]:
+                break
+    except Exception:
+        pass
+    # DGT - Direccion General de Trafico (Spagna, Europa). NAP ufficiale in
+    # DATEX II v3: ogni "device" camera ha coordinate e un JPEG diretto.
+    try:
+        import xml.etree.ElementTree as ET
+        req = urllib.request.Request(
+            "https://nap.dgt.es/datex2/v3/dgt/DevicePublication/"
+            "camaras_datex2_v36.xml",
+            headers={"User-Agent": UA, "Accept": "application/xml"})
+        with _opener().open(req, timeout=TIMEOUT) as r:
+            root = ET.fromstring(r.read())
+        ns = {"ns2": "http://levelC/schema/3/faultAndStatus",
+              "loc": "http://levelC/schema/3/locationReferencing",
+              "fse": "http://levelC/schema/3/faultAndStatusSpanishExtension"}
+        cnt = 0
+        for d in root.findall(".//ns2:device", ns):
+            tod = d.find("ns2:typeOfDevice", ns)
+            if tod is None or tod.text != "camera":
+                continue
+            lat = d.find(".//loc:latitude", ns)
+            lon = d.find(".//loc:longitude", ns)
+            u = d.find("fse:deviceUrl", ns)
+            if lat is None or lon is None or u is None or not u.text:
+                continue
+            rn = d.find(".//loc:roadName", ns)
+            try:
+                feats.append(_cam_feat(lat.text, lon.text,
+                                       (rn.text + " " if rn is not None and rn.text else "")
+                                       + "(" + str(d.get("id")) + ")",
+                                       "DGT · Spagna", u.text, u.text,
+                                       rn.text if rn is not None else ""))
+            except (TypeError, ValueError):
+                continue
+            cnt += 1
+            if cnt >= _CAM_CAP["spain"]:
+                break
+    except Exception:
+        pass
+    # Transport Department - Hong Kong (Asia). XML pubblico (data.gov.hk):
+    # ogni immagine ha lat/long e un JPEG diretto.
+    try:
+        import xml.etree.ElementTree as ET
+        req = urllib.request.Request(
+            "https://static.data.gov.hk/td/traffic-snapshot-images/"
+            "code/Traffic_Camera_Locations_En.xml",
+            headers={"User-Agent": UA, "Accept": "application/xml"})
+        with _opener().open(req, timeout=TIMEOUT) as r:
+            root = ET.fromstring(r.read())
+        cnt = 0
+        for im in root.findall(".//image"):
+            def _x(tag):
+                e = im.find(tag)
+                return e.text if e is not None else None
+            lat, lon, iu = _x("latitude"), _x("longitude"), _x("url")
+            if not lat or not lon or not iu:
+                continue
+            desc = _x("description") or _x("key") or ""
+            reg = _x("region") or ""
+            feats.append(_cam_feat(lat, lon, desc, "TD · Hong Kong", iu, iu, reg))
+            cnt += 1
+            if cnt >= _CAM_CAP["hongkong"]:
                 break
     except Exception:
         pass
@@ -3056,9 +3119,9 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass   # chiave errata o FIRMS giu': si ripiega su EONET
 
-        # Layer con chiave facoltativa: webcam Windy, video YouTube per luogo.
+        # Layer con chiave facoltativa: video YouTube per luogo.
         if fd["kind"] == "chiave":
-            nome = {"webcams": "windy", "ytgeo": "youtube"}[fid]
+            nome = "youtube"
             if not chiavi.leggi(nome):
                 return self._json({"error": "serve la chiave %s: Impostazioni ⚙ → Chiavi facoltative" % nome, "nokey": nome}, 400)
             q = parse_qs(urlparse(self.path).query)
@@ -3067,8 +3130,6 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, ValueError):
                 bbox = (-60.0, -180.0, 75.0, 180.0)
             try:
-                if fid == "webcams":
-                    return self._json(chiavi.webcam(_fetch, bbox))
                 return self._json(chiavi.video(_fetch, bbox))
             except Exception as e:
                 return self._json({"error": "%s non raggiungibile: %s" % (nome, e)}, 502)

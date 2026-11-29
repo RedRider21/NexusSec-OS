@@ -1,14 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
-"""Chiavi FACOLTATIVE di HORUS (2026-11-29): tre fonti in piu' che chiedono una
+"""Chiavi FACOLTATIVE di HORUS (2026-11-29): due fonti in piu' che chiedono una
 chiave gratuita personale. Senza chiave tutto il resto funziona come prima.
 
     firms    NASA FIRMS: punti caldi (incendi) visti dai satelliti VIIRS nelle
              ultime 24 ore, molto piu' dettagliati degli eventi EONET usati
              senza chiave. Chiave: solo l'email, arriva per posta.
-    windy    Windy Webcams: webcam pubbliche di tutto il mondo nella zona
-             inquadrata, con l'immagine di adesso. Chiave: account Windy
-             gratuito (le immagini scadono dopo 10-15 minuti: si ricaricano).
     youtube  YouTube Data API: video recenti girati vicino al centro della
              mappa (come YouTube Geofind). Chiave: progetto Google Cloud con
              "YouTube Data API v3" attivata; 100 ricerche al giorno gratis.
@@ -27,7 +24,7 @@ import urllib.parse
 from pathlib import Path
 
 CONF = Path.home() / ".config" / "nxs"
-NOMI = ("firms", "windy", "youtube")
+NOMI = ("firms", "youtube")
 _CACHE = {}        # chiave cache -> (ts, dati)
 _QUOTA = {"giorno": "", "n": 0}   # ricerche YouTube fatte oggi (max 100 gratis)
 
@@ -102,12 +99,6 @@ def verifica(nome, fetch, fetch_text):
             if t.lstrip().lower().startswith("latitude"):
                 return {"ok": True, "msg": "Chiave valida: gli incendi arrivano dai satelliti NASA."}
             return {"ok": False, "msg": "NASA FIRMS ha rifiutato la chiave: %s" % t.strip()[:120]}
-        if nome == "windy":
-            d = fetch("https://api.windy.com/webcams/api/v3/webcams?limit=1",
-                      headers={"x-windy-api-key": k}, timeout=30)
-            if isinstance(d, dict) and "webcams" in d:
-                return {"ok": True, "msg": "Chiave valida: %s webcam disponibili nel mondo." % d.get("total", "molte")}
-            return {"ok": False, "msg": "Windy ha risposto in modo inatteso."}
         if nome == "youtube":
             # videos.list costa 1 unita' della quota generale: non consuma le
             # 100 ricerche al giorno
@@ -160,33 +151,6 @@ def incendi(fetch_text, max_punti=5000):
         return {"type": "FeatureCollection", "features": feats,
                 "fonte": "NASA FIRMS", "totale": len(righe)}
     return _cache("firms", 1800, crea)
-
-
-# --- webcam Windy nella zona inquadrata -------------------------------------
-def webcam(fetch, bbox):
-    k = leggi("windy")
-    la, lo, r = _centro_raggio(bbox, 250)
-
-    def crea():
-        d = fetch("https://api.windy.com/webcams/api/v3/webcams?nearby=%.4f,%.4f,%d"
-                  "&limit=50&include=images,location,urls,player" % (la, lo, r),
-                  headers={"x-windy-api-key": k}, timeout=40)
-        feats = []
-        for w in d.get("webcams") or []:
-            loc = w.get("location") or {}
-            if loc.get("latitude") is None:
-                continue
-            img = ((w.get("images") or {}).get("current") or {})
-            urls = w.get("urls") or {}
-            feats.append(_pt(loc.get("longitude"), loc.get("latitude"), {
-                "title": w.get("title") or "Webcam",
-                "network": "Windy Webcams" + (" · %s" % loc.get("city") if loc.get("city") else ""),
-                "image": img.get("preview") or img.get("thumbnail") or "",
-                "page": urls.get("detail") or ("https://www.windy.com/webcams/%s" % w.get("webcamId")),
-                "view": loc.get("country") or ""}))
-        return {"type": "FeatureCollection", "features": feats}
-    # le immagini gratuite scadono in 10-15 minuti: cache breve
-    return _cache("windy:%.1f,%.1f,%d" % (la, lo, r), 480, crea)
 
 
 # --- video YouTube girati vicino al centro della mappa ----------------------

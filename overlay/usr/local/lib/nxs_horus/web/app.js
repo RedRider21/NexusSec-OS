@@ -561,24 +561,6 @@ const FEEDS = [
     render: renderUniform("#2ec27e") },
   // Chiavi facoltative (2026-11-29): servono una chiave gratuita personale,
   // da Impostazioni ⚙ → Chiavi facoltative. Senza chiave il clic apre la guida.
-  { id: "webcams", group: "Con chiave facoltativa", chiave: "windy", nome: "Webcam nel mondo", color: "#ff8fd8",
-    desc: "Windy Webcams - webcam pubbliche nella zona inquadrata, foto di adesso",
-    render(data, layer) {
-      let n = 0;
-      (data.features || []).forEach(f => {
-        const c = f.geometry && f.geometry.coordinates; if (!c) return;
-        const p = f.properties;
-        let html = '<div class="pop wc-pop"><b>' + esc(p.title) + "</b>" +
-          '<div class="cam-net"><span class="live"></span>' + esc(p.network) +
-          (p.view ? " · " + esc(p.view) : "") + "</div>";
-        if (p.image) html += '<img class="cam" src="' + esc(p.image) + '" alt="" loading="lazy">';
-        if (p.page) html += '<a href="' + esc(p.page) + '" target="_blank" rel="noopener">Apri la webcam (video)</a>';
-        L.circleMarker([c[1], c[0]], dot("#ff8fd8", 4))
-          .bindPopup(html + "</div>", { maxWidth: 320 }).addTo(layer);
-        n++;
-      });
-      return n;
-    } },
   { id: "ytgeo", group: "Con chiave facoltativa", chiave: "youtube", nome: "Video dalla zona", color: "#ff3b3b",
     desc: "YouTube - video degli ultimi 7 giorni girati vicino al centro della mappa",
     render(data, layer) {
@@ -848,7 +830,6 @@ const STREAM = {
   aria:    { live: false, interval: 3 * 3600 },
   radar:   { live: false, interval: 600 },
   cameras: { live: false, interval: 300 },
-  webcams: { live: false, interval: 480, bbox: true },
   ytgeo:   { live: false, interval: 1800, bbox: true },
   // Layer OSM GLOBALI (punti fissi): scaricati una volta a livello mondiale e
   // tenuti in IndexedDB (persistono tra sessioni). Refresh raro (12h).
@@ -3115,7 +3096,7 @@ document.getElementById("set-track-hours").addEventListener("change", () => {
 // --- Chiavi facoltative: stato, verifica, rimozione ---
 const KEY_DEL = {};   // chiavi da rimuovere al prossimo Salva
 function showKeyState() {
-  ["firms", "windy", "youtube"].forEach(n => {
+  ["firms", "youtube"].forEach(n => {
     const st = document.getElementById("kst-" + n);
     const inp = document.getElementById("set-" + n);
     const res = document.getElementById("kres-" + n);
@@ -3182,7 +3163,7 @@ document.getElementById("settings-save").addEventListener("click", async () => {
   const ap = document.getElementById("set-aisprem").value.trim();
   if (a) body.aisstream_key = a;
   if (ap) body.ais_premium_key = ap;
-  ["firms", "windy", "youtube"].forEach(n => {
+  ["firms", "youtube"].forEach(n => {
     const v = document.getElementById("set-" + n).value.trim();
     if (v) body[n + "_key"] = v;
     else if (KEY_DEL[n]) body[n + "_key"] = "";
@@ -3199,7 +3180,7 @@ document.getElementById("settings-save").addEventListener("click", async () => {
     })).json();
     note.textContent = d.ok ? "Salvato. Ricarico i feed interessati."
       : (d.error || "errore");
-    ["cameras", "ships", "fires", "webcams", "ytgeo"].forEach(id => { if (active[id]) loadFeed(id); });
+    ["cameras", "ships", "fires", "ytgeo"].forEach(id => { if (active[id]) loadFeed(id); });
     await loadKeys();
     const s2 = await (await fetch("api/settings")).json();
     KEYS = s2.chiavi || {}; showKeyState();
