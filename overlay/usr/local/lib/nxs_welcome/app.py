@@ -194,6 +194,7 @@ class Benvenuto(Gtk.Window):
         stack = Gtk.Stack()
         self._stack = stack
         stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        stack.add_titled(self._guida(), "guide", _t("wel.tab.guide"))
         stack.add_titled(self._primi_passi(), "start", _t("wel.tab.start"))
         stack.add_titled(self._licenze(), "licenses", _t("wel.tab.licenses"))
         stack.add_titled(self._uso(), "use", _t("wel.tab.use"))
@@ -229,6 +230,37 @@ class Benvenuto(Gtk.Window):
         return False
 
     # --- pagine ------------------------------------------------------------
+    def _guida(self):
+        """Guida al primo avvio (2026-11-29): sei passi, ognuno con un pulsante
+        che apre subito la funzione di cui parla."""
+        p = _pagina()
+        p.pack_start(_testo(_t("wel.guide.intro")), False, False, 0)
+        passi = [
+            ("g1", "preferences-system-symbolic", ["nxs-profile"]),
+            ("g2", "applications-utilities-symbolic", ["nxs-wizard", "gui"]),
+            ("g3", "find-location-symbolic", ["nxs-horus"]),
+            ("g4", "dialog-information-symbolic", ["nxs-control-center", "ia"]),
+            ("g5", "security-high-symbolic", ["nxs-control-center", "sicurezza"]),
+            ("g6", "drive-harddisk-symbolic", ["nxs-installer"]),
+        ]
+        for n, (k, icona, cmd) in enumerate(passi, 1):
+            card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            card.get_style_context().add_class("nxs-card")
+            num = Gtk.Label(label=str(n))
+            num.get_style_context().add_class("title")
+            num.set_valign(Gtk.Align.START)
+            card.pack_start(num, False, False, 4)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            col.pack_start(_titolo(_t("wel.%s.t" % k)), False, False, 0)
+            col.pack_start(_testo(_t("wel.%s.d" % k)), False, False, 0)
+            card.pack_start(col, True, True, 0)
+            b = _bottone(_t("wel.%s.b" % k), icona, lambda c=cmd: _avvia(c))
+            b.set_valign(Gtk.Align.CENTER)
+            card.pack_end(b, False, False, 0)
+            p.pack_start(card, False, False, 0)
+        p.pack_start(_testo(_t("wel.guide.end")), False, False, 4)
+        return p
+
     def _primi_passi(self):
         p = _pagina()
         p.pack_start(_testo(_t("wel.start.intro")), False, False, 0)

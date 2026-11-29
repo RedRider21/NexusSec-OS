@@ -10,6 +10,9 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 #### HORUS: meteo e qualità dell'aria
 - Nuovo gruppo **Meteo e aria**, senza chiavi: **Meteo** (Open-Meteo: temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora); **Radar pioggia** (RainViewer, precipitazioni in corso ogni 10 minuti); **Qualità dell'aria** (Open-Meteo Air Quality / CAMS: indice europeo e USA, PM2.5, PM10, ozono, NO2). Anche nella vista "Disastri e clima".
 
+#### Guida al primo avvio
+- Nuova prima scheda **Guida** nella finestra di benvenuto: sei passi (profilo, strumenti e procedure guidate, HORUS, assistente IA, privacy e anonimato, conservare il lavoro), ognuno con un pulsante che apre subito la funzione. In 5 lingue.
+
 #### Assistente IA
 - Modelli per PC più potenti: Qwen3 8B e 14B e i modelli "MoE" **gpt-oss 20B** e **Qwen3 30B-A3B** (qualità da modello grande, veloci anche solo col processore). Il pannello indica la RAM consigliata e avvisa, chiedendo conferma, se il PC ne ha meno.
 
