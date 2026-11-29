@@ -183,6 +183,7 @@ nxs_slot_scrivi "$M" "$(part 3)" A "$MNT/a" || die "copia del sistema non riusci
 
 passo 5 "verifica e avvio A/B"
 # slot A attivo e confermato; B resta vuoto finche' non arriva un aggiornamento
+mkdir -p "$MNT/efi"
 mount -t vfat "$(part 2)" "$MNT/efi"
 nxs_slot_efi "$MNT/efi"
 nxs_grubenv_scrivi "$MNT/efi/grub/grubenv" nxs_slot=A nxs_trial=0 nxs_tries=0 nxs_rollback=0

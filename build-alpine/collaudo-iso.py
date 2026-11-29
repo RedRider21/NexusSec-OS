@@ -50,6 +50,10 @@ _TASTI = {" ": "spc", "/": "shift-7", "-": "slash", ".": "dot", ";": "shift-comm
           "=": "shift-0", "$": "shift-4", "&": "shift-6", ",": "comma",
           ":": "shift-dot", "'": "minus", "(": "shift-8", ")": "shift-9",
           "?": "shift-minus", "<": "less",
+          # tastiera italiana (2026-11-29): servono alle prove ab/bridges
+          '"': "shift-2", "*": "shift-bracket_right", "+": "bracket_right",
+          "!": "shift-1", "[": "ralt-bracket_left", "]": "ralt-bracket_right",
+          "{": "ralt-shift-bracket_left", "}": "ralt-shift-bracket_right",
           "\n": "ret"}
 
 OVMF_CODE = "/usr/share/OVMF/OVMF_CODE_4M.fd"
