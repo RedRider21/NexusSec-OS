@@ -41,6 +41,8 @@ import socket
 import subprocess
 import sys
 import tempfile
+import itertools
+import threading
 import time
 
 # La live ha la tastiera ITALIANA, QEMU invia scancode US: mappatura dei
@@ -63,6 +65,10 @@ AAVMF_VARS = "/usr/share/AAVMF/AAVMF_VARS.fd"
 
 ATTESA_BOOT = 150      # secondi fino al desktop (x86, KVM)
 ATTESA_ARM = 600       # aarch64 emulata
+# 2026-12-05 collaudo VELOCE: le ATTESA_* sono solo il TETTO. Si aspetta a
+# segnale: desktop = barra in basso visibile + schermo fermo (attendi_desktop),
+# esiti = marcatore FINE-ESITO-n letto dal disco NXSTEST (VM.esito).
+_MARCA = itertools.count(1)
 
 
 class VM:
@@ -114,6 +120,84 @@ class VM:
     def schermata(self, etichetta):
         self.cmd("screendump %s" % os.path.join(self.dir, "%s-%s.ppm" % (self.nome, etichetta)))
 
+    def _foto(self):
+        """Schermata attuale come immagine PIL ridotta (None se non riesce)."""
+        p = os.path.join(self.dir, ".foto-%s.ppm" % self.nome)
+        try:
+            os.remove(p)
+        except OSError:
+            pass
+        self.cmd("screendump %s" % p)
+        for _ in range(10):
+            if os.path.exists(p) and os.path.getsize(p) > 1000:
+                break
+            time.sleep(0.3)
+        try:
+            from PIL import Image
+            time.sleep(0.3)
+            return Image.open(p).convert("RGB")
+        except Exception:                  # noqa: BLE001
+            return None
+
+    def attendi_desktop(self, massimo=None, minimo=15):
+        """Aspetta il desktop: barra in basso (icone nel colore d'accento) e
+        schermo FERMO (escluse le ultime righe: orologio e grafici della barra
+        cambiano sempre) per due controlli di fila. La splash animata e il
+        testo d'avvio che scorre non sono mai fermi. Tetto: massimo."""
+        massimo = massimo or ATTESA_BOOT
+        t0 = time.time()
+        time.sleep(minimo)
+        prec, fermi = None, 0
+        while time.time() - t0 < massimo:
+            im = self._foto()
+            if im is not None and _barra_visibile(im):
+                if prec is not None and _quasi_uguali(prec, im):
+                    fermi += 1
+                else:
+                    fermi = 0
+                prec = im
+                if fermi >= 2:
+                    time.sleep(3)
+                    print("  [%s] desktop dopo %.0f s" % (self.nome, time.time() - t0))
+                    return True
+            else:
+                prec, fermi = None, 0
+            time.sleep(3)
+        print("  [%s] desktop: tetto di %d s raggiunto" % (self.nome, massimo))
+        return False
+
+    def attendi_fermo(self, minimo, massimo, volte=4):
+        """Aspetta che lo schermo (testo) resti fermo: es. richiesta della
+        passphrase. Tetto: massimo."""
+        t0 = time.time()
+        time.sleep(minimo)
+        prec, fermi = None, 0
+        while time.time() - t0 < massimo:
+            im = self._foto()
+            if im is not None and prec is not None and _quasi_uguali(prec, im, basso=0):
+                fermi += 1
+                if fermi >= volte:
+                    return True
+            else:
+                fermi = 0
+            prec = im
+            time.sleep(3)
+        return False
+
+    def esito(self, righe, img, massimo, pausa=0.06):
+        """Scrive il comando degli esiti con un marcatore finale e aspetta che
+        il marcatore compaia sul disco dei risultati (tetto: massimo)."""
+        m = "FINE-ESITO-%d" % next(_MARCA)
+        self.scrivi(_cmd_esito(righe.rstrip().rstrip(";") + "; echo " + m), pausa=pausa)
+        t0 = time.time()
+        while time.time() - t0 < massimo:
+            time.sleep(3)
+            if m in _leggi_risultati(img):
+                time.sleep(1)
+                return True
+        print("  [%s] esito: tetto di %d s raggiunto" % (self.nome, massimo))
+        return False
+
     def terminale(self, attesa=6):
         self.cmd("sendkey meta_l-t")
         time.sleep(attesa)
@@ -133,6 +217,28 @@ def _disco_risultati(cartella, nome):
         f.truncate(4 * 1024 * 1024)
     subprocess.run(["mke2fs", "-q", "-F", "-t", "ext2", "-L", "NXSTEST", p], check=True)
     return p
+
+
+def _barra_visibile(im):
+    """True se nelle ultime righe dello schermo c'e' la barra di NexusSec: pixel
+    nel colore d'accento (ciano: blu e verde alti, rosso basso), non grigi."""
+    w, h = im.size
+    st = im.crop((0, h - max(8, h // 48), w, h)).resize((320, 8))
+    n = sum(1 for r, g, b in st.getdata() if b > 150 and g > 120 and b - r > 70)
+    return n > 12
+
+
+def _quasi_uguali(a, b, basso=48):
+    """Due schermate uguali a meno di poche differenze (escluse le ultime
+    `basso` righe su 800: barra con orologio e grafici)."""
+    if a is None or b is None or a.size != b.size:
+        return False
+    w, h = a.size
+    taglio = h - int(h * basso / 800)
+    pa = a.crop((0, 0, w, taglio)).resize((160, 100)).getdata()
+    pb = b.crop((0, 0, w, taglio)).resize((160, 100)).getdata()
+    diversi = sum(1 for x, y in zip(pa, pb) if abs(x[0] - y[0]) + abs(x[1] - y[1]) + abs(x[2] - y[2]) > 30)
+    return diversi < 80
 
 
 def _leggi_risultati(img):
@@ -183,11 +289,10 @@ def prova_avvio(iso, uefi, cartella):
     nome = "uefi" if uefi else "bios"
     ris = _disco_risultati(cartella, nome)
     vm = VM(nome, _qemu_x86(iso, uefi, cartella, nome, dischi=[ris]), cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.schermata("desktop")
     vm.terminale()
-    vm.scrivi(_cmd_esito(_CONTROLLI_BASE))
-    time.sleep(6)
+    vm.esito(_CONTROLLI_BASE, ris, 40)
     vm.schermata("esito")
     vm.chiudi()
     out = _leggi_risultati(ris)
@@ -220,7 +325,7 @@ def prova_persistenza(iso, cartella):
     argv = _qemu_x86(chiavetta, False, cartella, "persist", dischi=[estranea, ris],
                      usb_boot=True)
     vm = VM("persist", argv, cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
     # risposte: [1] spazio dopo la distro, 1G, conferma, niente LUKS
     vm.scrivi("clear; nxs-persist\n")
@@ -233,14 +338,13 @@ def prova_persistenza(iso, cartella):
     vm.scrivi("echo prova-collaudo > /var/nxs-data/loot/prova.txt; sync\n")
     time.sleep(3)
     vm.cmd("system_reset")
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
-    vm.scrivi(_cmd_esito(
+    vm.esito(
         "nxs-persist status; mountpoint -q /var/nxs-data && echo PERSIST-MONTATA; "
         "cat /var/nxs-data/loot/prova.txt; "
         "test -s /run/nxs/persist-ignored && echo ESTRANEA-IGNORATA; "
-        "findmnt -rno SOURCE /var/nxs-data"))
-    time.sleep(6)
+        "findmnt -rno SOURCE /var/nxs-data", ris, 40)
     vm.schermata("riavvio")
     vm.chiudi()
     out = _leggi_risultati(ris)
@@ -319,17 +423,15 @@ def prova_disco(iso, cartella):
     argv = [x for x in argv if x not in ("-nic", "user,model=virtio-net-pci")]
     argv += ["-nic", "none", "-drive", "if=virtio,format=raw,file=%s" % disco]
     vm = VM("disco", argv, cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
     # 2026-11-28: password utente DIVERSA dalla passphrase (passo 6a); qui si
     # installa anche dopo la copia in RAM in sottofondo (bug vmlinuz-lts)
-    vm.scrivi("clear; echo provaprova > /tmp/pp; echo utente99 > /tmp/up; doas nxs-install-disco "
-              "--disco /dev/vda --passfile /tmp/pp --utentefile /tmp/up --si >/tmp/inst.log 2>&1; "
-              "tail -4 /tmp/inst.log; cat /run/nxs-toram.state\n")
-    time.sleep(240)
+    vm.esito("echo provaprova > /tmp/pp; echo utente99 > /tmp/up; doas nxs-install-disco "
+             "--disco /dev/vda --passfile /tmp/pp --utentefile /tmp/up --si >/tmp/inst.log 2>&1; "
+             "cat /tmp/inst.log; cat /run/nxs-toram.state; lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda",
+             ris, 300)
     vm.schermata("installato")
-    vm.scrivi(_cmd_esito("cat /tmp/inst.log; lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda"))
-    time.sleep(10)
     vm.chiudi()
     out = "--- installazione ---\n" + _leggi_risultati(ris)
     esiti = {"disco-inst": "INSTALLAZIONE-OK" in out}
@@ -346,11 +448,11 @@ def prova_disco(iso, cartella):
             a2 += ["-drive", "if=pflash,format=raw,readonly=on,file=%s" % OVMF_CODE,
                    "-drive", "if=pflash,format=raw,file=%s" % vars_]
         vm = VM("d" + modo, a2, cartella)
-        time.sleep(90)
+        vm.attendi_fermo(40, 90)
         vm.schermata("passphrase")
         leggibile = _testo_visibile(os.path.join(cartella, "d%s-passphrase.ppm" % modo))
         vm.scrivi("provaprova\n")
-        time.sleep(ATTESA_BOOT - 60)
+        vm.attendi_desktop(ATTESA_BOOT - 60, minimo=10)
         vm.schermata("desktop")
         vm.terminale()
         # dal 2026-11-28 sul sistema installato doas chiede la password
@@ -363,12 +465,11 @@ def prova_disco(iso, cartella):
         time.sleep(4)
         vm.scrivi("utente99\n")
         time.sleep(4)
-        vm.scrivi(_cmd_esito(_CONTROLLI_BASE + "; mountpoint -q /var/nxs-data && echo DATI-MONTATI; "
-                             "findmnt -no SOURCE,FSTYPE,OPTIONS /media/root-ro; "
-                             "doas touch /media/root-ro/x 2>/dev/null || echo SISTEMA-SOLA-LETTURA; "
-                             "doas getent shadow nexus root | cut -c1-9; "
-                             "cat /proc/cmdline"))
-        time.sleep(8)
+        vm.esito(_CONTROLLI_BASE + "; mountpoint -q /var/nxs-data && echo DATI-MONTATI; "
+                 "findmnt -no SOURCE,FSTYPE,OPTIONS /media/root-ro; "
+                 "doas touch /media/root-ro/x 2>/dev/null || echo SISTEMA-SOLA-LETTURA; "
+                 "doas getent shadow nexus root | cut -c1-9; "
+                 "cat /proc/cmdline", r2, 40)
         vm.schermata("esito")
         vm.chiudi()
         o = _leggi_risultati(r2)
@@ -403,7 +504,7 @@ def prova_usabilita(iso, cartella):
     fine cerca gli errori Python nei log. Le schermate restano da guardare."""
     ris = _disco_risultati(cartella, "usabilita")
     vm = VM("usa", _qemu_x86(iso, False, cartella, "usa", dischi=[ris]), cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.schermata("00-desktop")
 
     def apri(nome, comando, attesa):
@@ -435,10 +536,9 @@ def prova_usabilita(iso, cartella):
     vm.scrivi("nxs-lang set it; nxs-tool profile base >/dev/null 2>&1; exit\n")
     time.sleep(10)
     vm.terminale()
-    vm.scrivi(_cmd_esito("echo DESKTOP-OK; nmap -V | head -1; grep -l Traceback /tmp/u-*.log "
-                         "/tmp/nxs-*.log 2>/dev/null | sed s/^/ERRORI-IN:/; "
-                         "tail -3 /tmp/u-nmap.log; cat /tmp/u-profilo.log | tail -2"), pausa=0.08)
-    time.sleep(10)
+    vm.esito("echo DESKTOP-OK; nmap -V | head -1; grep -l Traceback /tmp/u-*.log "
+             "/tmp/nxs-*.log 2>/dev/null | sed s/^/ERRORI-IN:/; "
+             "tail -3 /tmp/u-nmap.log; cat /tmp/u-profilo.log | tail -2", ris, 40, pausa=0.08)
     vm.chiudi()
     out = _leggi_risultati(ris)
     esiti = {"usab-nmap": "Nmap version" in out, "usab-log": "ERRORI-IN:" not in out
@@ -490,7 +590,7 @@ def prova_arm(iso, cartella):
             "-device", "usb-storage,drive=r,removable=on",
             "-nic", "user,model=virtio-net-pci"]
     vm = VM("arm", argv, cartella)
-    time.sleep(ATTESA_ARM)
+    vm.attendi_desktop(ATTESA_ARM, minimo=60)
     vm.schermata("desktop")
     # ARM e' EMULATA (lenta): il terminale ci mette molto ad aprirsi e i tasti
     # mandati troppo presto andavano persi (comando monco -> falso KO, 2026-11-22)
@@ -499,8 +599,7 @@ def prova_arm(iso, cartella):
     # si perdevano ("xs-findlabel"). Invio di riscaldamento, poi il comando.
     vm.scrivi("\n", pausa=0.2)
     time.sleep(15)
-    vm.scrivi(_cmd_esito("echo DESKTOP-OK; uname -m"), pausa=0.25)
-    time.sleep(20)
+    vm.esito("echo DESKTOP-OK; uname -m", ris, 90, pausa=0.25)
     vm.schermata("esito")
     vm.chiudi()
     out = _leggi_risultati(ris)
@@ -543,7 +642,7 @@ def prova_anon(iso, cartella):
 
     ris = _disco_risultati(cartella, "anon")
     vm = VM("anon", _qemu_x86(iso, False, cartella, "anon", dischi=[ris]), cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
     vm.scrivi("clear; while sleep 1; do echo x; done | nc 10.0.2.2 %d > /dev/null &\n" % porta)
     time.sleep(8)
@@ -553,9 +652,8 @@ def prova_anon(iso, cartella):
     t_on = time.time()
     time.sleep(190)
     durante = [t for t in ricevuti if t > t_on + 25]   # margine per l'avvio di Tor
-    vm.scrivi(_cmd_esito("cat /tmp/anon.txt; nxs-anon off; echo STATO-$(nxs-anon status); "
-                         "doas nft list tables"), pausa=0.08)
-    time.sleep(15)
+    vm.esito("cat /tmp/anon.txt; nxs-anon off; echo STATO-$(nxs-anon status); "
+             "doas nft list tables", ris, 40, pausa=0.08)
     vm.schermata("anon-esito")
     vm.chiudi()
     srv.close()
@@ -582,7 +680,7 @@ def prova_doaspw(iso, cartella):
     Da terminale vero doas resta quello di sempre."""
     ris = _disco_risultati(cartella, "doaspw")
     vm = VM("dpw", _qemu_x86(iso, False, cartella, "dpw", dischi=[ris]), cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
     vm.scrivi("clear; echo nexus:prova99 | doas chpasswd; doas nxs-harden doas pass; "
               "rm -f /tmp/r1 /tmp/r2 /tmp/r3 /tmp/r4; exit\n")
@@ -622,8 +720,7 @@ def prova_doaspw(iso, cartella):
     time.sleep(4)
     vm.scrivi("prova99\n")
     time.sleep(4)
-    vm.scrivi(_cmd_esito("for f in 1 2 3 4; do echo == r$f; cat /tmp/r$f; done"), pausa=0.08)
-    time.sleep(8)
+    vm.esito("for f in 1 2 3 4; do echo == r$f; cat /tmp/r$f; done", ris, 40, pausa=0.08)
     vm.chiudi()
     out = _leggi_risultati(ris)
     import re as _re
@@ -655,14 +752,11 @@ def prova_ab(iso, cartella):
     argv = [x for x in argv if x not in ("-nic", "user,model=virtio-net-pci")]
     argv += ["-nic", "none", "-drive", "if=virtio,format=raw,file=%s" % disco]
     vm = VM("ab-inst", argv, cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
-    vm.scrivi("clear; echo provaprova > /tmp/pp; echo utente99 > /tmp/up; doas nxs-install-disco "
-              "--disco /dev/vda --passfile /tmp/pp --utentefile /tmp/up --si >/tmp/inst.log 2>&1; "
-              "tail -3 /tmp/inst.log\n")
-    time.sleep(240)
-    vm.scrivi(_cmd_esito("tail -12 /tmp/inst.log"))
-    time.sleep(10)
+    vm.esito("echo provaprova > /tmp/pp; echo utente99 > /tmp/up; doas nxs-install-disco "
+             "--disco /dev/vda --passfile /tmp/pp --utentefile /tmp/up --si >/tmp/inst.log 2>&1; "
+             "tail -12 /tmp/inst.log", ris, 300)
     vm.chiudi()
     o = _leggi_risultati(ris)
     out += "--- installazione ---\n" + o
@@ -688,17 +782,21 @@ def prova_ab(iso, cartella):
              "-drive", "if=pflash,format=raw,readonly=on,file=%s" % OVMF_CODE,
              "-drive", "if=pflash,format=raw,file=%s" % vars_]
         v = VM(nome, a, cartella)
-        time.sleep(attesa_pass)
+        if attesa_pass <= 90:
+            v.attendi_fermo(40, attesa_pass)
+        else:
+            # ritorno automatico: tre avvii falliti con 10 s di messaggio fermo
+            # ciascuno -> lo schermo fermo NON basta, si aspetta il tempo pieno
+            time.sleep(attesa_pass)
         v.schermata("passphrase")
         v.scrivi("provaprova\n")
-        time.sleep(ATTESA_BOOT - 60)
+        v.attendi_desktop(ATTESA_BOOT - 60, minimo=10)
         v.terminale()
         v.scrivi("doas nxs-harden doas nopass\n")
         time.sleep(4)
         v.scrivi("utente99\n")
         time.sleep(4)
-        v.scrivi(_cmd_esito(comandi), pausa=0.05)
-        time.sleep(200 if "nxs-update da" in comandi else 20)
+        v.esito(comandi, r, 260 if "nxs-update da" in comandi else 40, pausa=0.05)
         v.schermata("esito")
         v.chiudi()
         return _leggi_risultati(r)
@@ -740,7 +838,7 @@ def prova_bridges(iso, cartella):
     avviato con snowflake e deve agganciare il trasporto (log "Managed proxy")."""
     ris = _disco_risultati(cartella, "bridges")
     vm = VM("bridges", _qemu_x86(iso, False, cartella, "bridges", dischi=[ris]), cartella)
-    time.sleep(ATTESA_BOOT)
+    vm.attendi_desktop()
     vm.terminale()
     cmd = ("for i in $(ls /sys/class/net | grep -v lo); do doas ip link set $i down; done; "
            "echo RETE-SPENTA; doas nxs-tor-pt install && echo PT-OK; "
@@ -751,8 +849,7 @@ def prova_bridges(iso, cartella):
            "&& echo VALIDO-$t; done; mkdir -p /tmp/tb; "
            "timeout 20 tor -f /tmp/torrc.snowflake 2>&1 | grep -q 'Managed proxy' "
            "&& echo PROXY-OK; nxs-anon bridges clear")
-    vm.scrivi(_cmd_esito(cmd), pausa=0.08)
-    time.sleep(60)
+    vm.esito(cmd, ris, 90, pausa=0.08)
     vm.schermata("bridges-esito")
     vm.chiudi()
     out = _leggi_risultati(ris)
@@ -770,6 +867,8 @@ def main():
     ap.add_argument("--arm", help="ISO aarch64 da collaudare (lento)")
     ap.add_argument("--solo", help="prove da eseguire, es. bios,uefi,persist")
     ap.add_argument("--dir", help="cartella di lavoro (default: temporanea)")
+    ap.add_argument("--seriale", action="store_true",
+                    help="una VM alla volta (come prima del 2026-12-05)")
     a = ap.parse_args()
     for t in ("qemu-system-x86_64", "mke2fs", "debugfs", "mkfs.ext4"):
         if not shutil.which(t):
@@ -778,29 +877,63 @@ def main():
     cartella = a.dir or tempfile.mkdtemp(prefix="nxs-collaudo-")
     os.makedirs(cartella, exist_ok=True)
     solo = set((a.solo or "bios,uefi,persist").split(","))
+    iso = a.iso
+    # (chiave, titolo, funzione): tutte le prove x86 e la ARM
+    prove = {
+        "bios": ("BIOS", lambda: prova_avvio(iso, False, cartella)),
+        "uefi": ("UEFI", lambda: prova_avvio(iso, True, cartella)),
+        "persist": ("PERSISTENZA", lambda: prova_persistenza(iso, cartella)),
+        "usabilita": ("USABILITA", lambda: prova_usabilita(iso, cartella)),
+        "disco": ("DISCO", lambda: prova_disco(iso, cartella)),
+        "doaspw": ("DOAS-PASSWORD", lambda: prova_doaspw(iso, cartella)),
+        "anon": ("ANONIMATO", lambda: prova_anon(iso, cartella)),
+        "ab": ("A/B", lambda: prova_ab(iso, cartella)),
+        "bridges": ("BRIDGE", lambda: prova_bridges(iso, cartella)),
+        "installa": ("INSTALLA", lambda: prova_installa(iso, cartella)),
+        "arm": ("ARM", lambda: prova_arm(a.arm, cartella)),
+    }
+    ordine = ["bios", "uefi", "persist", "usabilita", "disco", "doaspw", "anon",
+              "ab", "bridges", "installa", "arm"]
+    scelte = [k for k in ordine if k in solo or (k == "arm" and a.arm)]
+    # 2026-12-05 collaudo VELOCE: due corsie x86 in parallelo (2 VM da 4 GB:
+    # con ~10 GB liberi non ne entrano tre); la ARM va in coda alla corsia piu'
+    # corta. --seriale = tutto in fila come prima.
+    if a.seriale:
+        corsie = [scelte]
+    else:
+        lunghe = ("disco", "ab", "installa", "anon")
+        c1 = [k for k in scelte if k not in lunghe and k != "arm"]
+        c2 = [k for k in scelte if k in lunghe]
+        if "arm" in scelte:
+            c1.append("arm")
+        corsie = [c for c in (c1, c2) if c]
+    risultati = {}
+    t0 = time.time()
+
+    def corri(lista):
+        for k in lista:
+            titolo, fn = prove[k]
+            ts = time.time()
+            try:
+                e, o = fn()
+            except Exception as ex:          # noqa: BLE001
+                e, o = {k: False}, "ERRORE: %r" % ex
+            print("  [%s] finita in %.1f min" % (k, (time.time() - ts) / 60))
+            risultati[k] = (titolo, e, o)
+
+    fili = [threading.Thread(target=corri, args=(c,)) for c in corsie]
+    for f in fili:
+        f.start()
+        time.sleep(5)        # le VM non partono tutte nello stesso istante
+    for f in fili:
+        f.join()
     esiti, log = {}, []
-    if "bios" in solo:
-        e, o = prova_avvio(a.iso, False, cartella); esiti.update(e); log.append(("BIOS", o))
-    if "uefi" in solo:
-        e, o = prova_avvio(a.iso, True, cartella); esiti.update(e); log.append(("UEFI", o))
-    if "persist" in solo:
-        e, o = prova_persistenza(a.iso, cartella); esiti.update(e); log.append(("PERSISTENZA", o))
-    if "usabilita" in solo:
-        e, o = prova_usabilita(a.iso, cartella); esiti.update(e); log.append(("USABILITA", o))
-    if "disco" in solo:
-        e, o = prova_disco(a.iso, cartella); esiti.update(e); log.append(("DISCO", o))
-    if "doaspw" in solo:
-        e, o = prova_doaspw(a.iso, cartella); esiti.update(e); log.append(("DOAS-PASSWORD", o))
-    if "anon" in solo:
-        e, o = prova_anon(a.iso, cartella); esiti.update(e); log.append(("ANONIMATO", o))
-    if "ab" in solo:
-        e, o = prova_ab(a.iso, cartella); esiti.update(e); log.append(("A/B", o))
-    if "bridges" in solo:
-        e, o = prova_bridges(a.iso, cartella); esiti.update(e); log.append(("BRIDGE", o))
-    if "installa" in solo:
-        e, o = prova_installa(a.iso, cartella); esiti.update(e); log.append(("INSTALLA", o))
-    if a.arm:
-        e, o = prova_arm(a.arm, cartella); esiti.update(e); log.append(("ARM", o))
+    for k in scelte:
+        if k in risultati:
+            titolo, e, o = risultati[k]
+            esiti.update(e)
+            log.append((titolo, o))
+    print("\nDurata totale: %.1f minuti" % ((time.time() - t0) / 60))
     with open(os.path.join(cartella, "rapporto.txt"), "w") as f:
         for titolo, o in log:
             f.write("=== %s ===\n%s\n" % (titolo, o))

@@ -364,6 +364,15 @@ ricorrenti su **musl + gcc 15**:
   OGNI release (BIOS/UEFI/doas/persistenza con riavvio/chiavetta estranea/arm).
   La VM scrive gli esiti su un disco ext2 NXSTEST che lo script legge con
   debugfs. Primo giro 2026-11-21: tutto OK.
+- **Collaudo VELOCE (2026-12-05)**: niente attese fisse. Il desktop si aspetta
+  a SEGNALE (`attendi_desktop`: barra in basso visibile, con pixel ciano, e
+  schermata ferma), gli esiti pure (`esito`: marcatore FINE-ESITO-n sul disco
+  NXSTEST letto ogni 3 s); i vecchi tempi restano solo come limite massimo. Due
+  corsie x86 in parallelo (thread; 2 VM da 4 GB, tre non entrano): A =
+  bios/uefi/persist/usabilita/doaspw/bridges + ARM in coda, B = disco/ab/
+  installa/anon. `--seriale` = una VM alla volta. Giro completo con ARM: 30,8 min
+  (prima ~60). `ab-ritorno` resta ad attesa piena: i tre avvii falliti fanno
+  sembrare "ferma" la schermata.
 - **Permessi dell'apkovl (2026-11-21)**: generato su un host con umask 002 i
   file uscivano scrivibili dal gruppo e **doas rifiutava doas.conf** -> nessun
   comando root nella live. `genapkovl` ora fa `umask 022` + `chmod -R go-w`.
