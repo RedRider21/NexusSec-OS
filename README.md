@@ -16,6 +16,21 @@ Dimensioni: **ISO ~0.7 GB** (kernel linux-lts + desktop GTK + Podman + browser
 webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 (contro i ~4 GB di Kali, ~2.2 GB di Parrot).
 
+## Novità — v2026.12.05
+
+- **Lockdown del kernel con Secure Boot**: se il PC si avvia con Secure Boot
+  attivo, il kernel passa in modalità *lockdown integrity* (come Ubuntu e
+  Fedora): niente moduli senza firma, niente scrittura diretta su memoria e
+  porte hardware (`/dev/mem`, MSR), niente kexec non firmato né ibernazione.
+  Tutti i moduli della distro sono firmati, quindi i driver funzionano come
+  prima. Senza Secure Boot non cambia nulla; per strumenti che lavorano a basso
+  livello sull'hardware (chipsec, flashrom…) si avvia con Secure Boot spento.
+- `nxs-update stato` e il pannello **Aggiornamenti** mostrano anche Secure
+  Boot, lockdown e dm-verity.
+- I pulsanti **disattivati** si riconoscono con ogni skin e stile.
+- Schermata di avvio: l'**edizione** si legge meglio ed è sempre quella della
+  versione installata.
+
 ## Novità — v2026.11.29
 
 - **Aggiornamenti del sistema installato (A/B) con ritorno automatico.**
@@ -31,8 +46,6 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   configurazione e radice dm-verity. Al primo avvio con Secure Boot attivo si
   registra **una volta** la chiave in MokManager (*Enroll key from disk* →
   NXSEFI → `NexusSec-SecureBoot.cer`).
-  Con Secure Boot attivo il kernel va in **lockdown** (*integrity*): niente
-  moduli non firmati, niente accesso diretto a memoria e porte hardware.
 - **Bridge Tor integrati** (obfs4, snowflake, meek, gli stessi di Tor Browser)
   con il trasporto **lyrebird già nella distro**: funzionano anche dove Tor è
   bloccato, senza scaricare nulla. Valgono per la modalità anonima, il browser
