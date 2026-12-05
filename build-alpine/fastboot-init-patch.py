@@ -192,9 +192,10 @@ if [ -n "$NXS_PREBUILT" ]; then
 		_nxsev=/sys/firmware/efi/efivars
 		_nxsem=
 		mountpoint -q $_nxsev 2>/dev/null || { $MOCK mount -t efivarfs efivarfs $_nxsev 2>/dev/null && _nxsem=1; }
-		# SecureBoot = 4 byte di attributi + 1 byte di valore (1 = attivo)
-		_nxsf=$_nxsev/SecureBoot-8be4df61-93ca-11d0-aa0d-00e098032b8c
-		[ -r "$_nxsf" ] && [ "$(od -An -tu1 -j4 -N1 "$_nxsf" 2>/dev/null | tr -d ' ')" = 1 ] && _nxssb=1
+		# SecureBoot = 4 byte di attributi + 1 byte di valore (1 = attivo); con busybox
+		# `od -j4 -N1` legge il byte SBAGLIATO (ignora -j): si usa tail -c 1
+		_nxsf=$_nxsev/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+		[ -r "$_nxsf" ] && [ "$(tail -c 1 "$_nxsf" 2>/dev/null | od -An -tu1 | tr -d ' ')" = 1 ] && _nxssb=1
 		[ -n "$_nxsem" ] && $MOCK umount $_nxsev 2>/dev/null
 		# ripiego: il kernel lo scrive nel log all'avvio
 		[ -z "$_nxssb" ] && dmesg 2>/dev/null | grep -q "Secure boot enabled" && _nxssb=1
