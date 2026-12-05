@@ -567,10 +567,41 @@ def write_theme(key, theme_name, accent_hex):
     return base
 
 
+# Temi icone per le SKIN dell'Aspetto coordinato (2026-12-05): col colore
+# ESATTO della skin (prima si prendeva il tema di profilo piu' vicino: Nord,
+# Solarized, Grigio scuro, Alto contrasto, Nero e Bianco non erano coordinati).
+# Le skin che coincidono gia' con un tema esistente lo riusano (hud=Base,
+# light=Blu, amber=Forensics): vedi views._tema_icone_skin.
+SKINS = {
+    "dark":      "#7aa2f7",
+    "nord":      "#88c0d0",
+    "solarized": "#2aa198",
+    "matrix":    "#33ff66",
+    "contrast":  "#ffff00",
+    "black":     "#ffffff",
+    "white":     "#111111",
+}
+
+
+def _glifo_per(accent_hex):
+    """Glifo bianco su accent scuri, quasi nero su accent chiari (giallo,
+    bianco, verde terminale) per restare leggibile."""
+    r, g, b, _a = hex2rgba(accent_hex)
+    lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    return (10, 15, 22, 255) if lum > 0.6 else (245, 251, 255, 255)
+
+
 def main():
+    global WHITE
     for key, (theme_name, accent) in PROFILES.items():
+        WHITE = (245, 251, 255, 255)
         b = write_theme(key, theme_name, accent)
         print(f"[icons] {key:9} -> {b.relative_to(ROOT)}  (accent {accent})")
+    for sid, accent in SKINS.items():
+        WHITE = _glifo_per(accent)
+        b = write_theme("skin-" + sid, "NexusSec-Skin-" + sid, accent)
+        print(f"[icons] skin {sid:9} -> {b.relative_to(ROOT)}  (accent {accent})")
+    WHITE = (245, 251, 255, 255)
     print("Fatto. Temi icone per profilo generati.")
 
 

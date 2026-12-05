@@ -2876,6 +2876,22 @@ _PROMPT_STYLES = [
 ]
 
 
+# Skin che coincidono gia' con un tema icone esistente (stesso colore)
+_ICONE_SKIN_RIUSO = {"hud": "NexusSec-Base", "light": "NexusSec-Blu",
+                     "amber": "NexusSec-Forensics"}
+
+
+def _tema_icone_skin(tid, acc, m):
+    """Tema icone della skin: quello col colore ESATTO (NexusSec-Skin-<id>,
+    build/make-icons.py) o uno identico gia' esistente; se manca (immagini ARM,
+    senza spazio) il tema di profilo col colore piu' vicino."""
+    for nome in (_ICONE_SKIN_RIUSO.get(tid), "NexusSec-Skin-%s" % tid):
+        if nome and any(os.path.isdir(os.path.join(d, nome)) for d in
+                        ("/usr/local/share/icons", os.path.expanduser("~/.icons"))):
+            return nome
+    return m.icon_theme_for_color(acc)
+
+
 def _coordina_con_skin(tid):
     """Tema delle finestre e sfondo abbinati alla skin scelta: macOS chiaro
     con le skin chiare, macOS scuro con quelle scure (solo se la famiglia in
@@ -2908,7 +2924,7 @@ def _coordina_con_skin(tid):
             mm = _re.search(r"\.nxs-panel button image \{ color:(#[0-9a-fA-F]{6})", open(p).read())
             acc = mm.group(1) if mm else None
         if acc:
-            m.set_icon_theme(name=m.icon_theme_for_color(acc), refresh=True)
+            m.set_icon_theme(name=_tema_icone_skin(tid, acc, m), refresh=True)
         else:
             m.set_icon_theme(refresh=True)
     except Exception:                       # noqa: BLE001

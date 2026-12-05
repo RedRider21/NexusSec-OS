@@ -46,6 +46,7 @@ apkovl() {
 	if [ "$_a" != x86_64 ]; then
 		rm -rf "$_d/usr/local/share/nexussec/grub-disco" \
 		       "$_d/usr/local/share/icons/NexusSec-Blu" \
+		       "$_d"/usr/local/share/icons/NexusSec-Skin-* \
 		       "$_d/usr/local/share/nexussec/splash/pulse.bin"
 	fi
 	find "$_d" -name __pycache__ -prune -exec rm -rf {} +

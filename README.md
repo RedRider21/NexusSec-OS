@@ -23,6 +23,8 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   Sistema · Rete e dispositivi · Sicurezza e privacy · Personale e strumenti) e
   nomi più chiari. Le voci sull'aspetto sono riunite nella pagina **Aspetto**,
   dove si può tornare allo stile di prima (*NexusSec HUD*).
+- Icone del desktop nel colore **esatto** di ogni tema coordinato; il cambio
+  colore delle icone avviene sempre al primo colpo.
 - Tema coordinato **Chiaro**: testi blu come la barra e sfondo chiaro abbinato;
   cambiando skin lo sfondo si aggiorna subito.
 - **Lockdown del kernel con Secure Boot**: se il PC si avvia con Secure Boot
