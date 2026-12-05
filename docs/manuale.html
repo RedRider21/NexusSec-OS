@@ -527,6 +527,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   attivo, compare <em>MokManager</em>: scegli <em>Enroll key from disk</em> → partizione NXSEFI →
   <code>NexusSec-SecureBoot.cer</code> → <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Senza Secure Boot tutto
   funziona come prima (le firme GPG e dm-verity restano attive).</p>
+  <p data-lang="it"><strong>Lockdown del kernel</strong> (dalla v2026.12.05): con Secure Boot attivo il kernel passa in
+  modalità <em>lockdown integrity</em>: niente moduli senza firma, niente scrittura diretta su memoria e porte
+  hardware (<code>/dev/mem</code>, MSR), niente kexec non firmato né ibernazione. Tutti i moduli della distro sono
+  firmati, quindi i driver funzionano come prima. Per strumenti che lavorano a basso livello sull'hardware (chipsec,
+  flashrom…) avvia con Secure Boot spento. <code>nxs-update stato</code> e il pannello <em>Aggiornamenti</em> mostrano
+  Secure Boot, lockdown e dm-verity.</p>
   <p data-lang="en"><strong>dm-verity</strong>: every system block is verified by the kernel as it is read, against a
   hash tree; an altered or corrupted system <strong>does not boot</strong> (and after 3 attempts the other slot is used).
   <strong>Secure Boot</strong>: the Microsoft-signed <em>shim</em> starts NexusSec's GRUB, signed with the NexusSec key;
@@ -535,6 +541,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   appears: choose <em>Enroll key from disk</em> → NXSEFI partition → <code>NexusSec-SecureBoot.cer</code> →
   <em>Continue</em> → <em>Yes</em> → <em>Reboot</em>. Without Secure Boot everything works as before (GPG signatures and
   dm-verity stay active).</p>
+  <p data-lang="en"><strong>Kernel lockdown</strong> (since v2026.12.05): with Secure Boot on, the kernel switches to
+  <em>lockdown integrity</em> mode: no unsigned modules, no direct writes to hardware memory and ports
+  (<code>/dev/mem</code>, MSR), no unsigned kexec or hibernation. All the distro's modules are signed, so drivers work as
+  before. For tools that work at a low level on hardware (chipsec, flashrom…) boot with Secure Boot off.
+  <code>nxs-update stato</code> and the <em>Updates</em> panel show Secure Boot, lockdown and dm-verity.</p>
   <div class="note warn"><span data-lang="it">La persistenza formatta una partizione: assicurati di aver
   scelto il disco giusto. <code>nxs-persist status</code> mostra lo stato senza
   toccare nulla.</span><span data-lang="en">Persistence formats a partition: make sure you have
