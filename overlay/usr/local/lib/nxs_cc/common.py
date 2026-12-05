@@ -367,7 +367,6 @@ def _sobrio_css(ac: str) -> bytes:
 {w} .nxs-val {{ color:#d5dde5; }}
 {w} .nxs-card, {w} .nxs-tile {{ background-color:#111a23; background-image:none; color:#d5dde5;
   border:1px solid #18222d; border-radius:8px; box-shadow:none; }}
-{w} .nxs-tile {{ padding:10px 12px; min-height:0; min-width:0; }}
 {w} .nxs-tile:hover {{ background-color:#15212c; border-color:#2a3a4a; }}
 {w} .nxs-tile:focus {{ border-color:{ac}; }}
 {w} .nxs-tile image, {w} .nxs-tile-badge image {{ color:#9fb0c0; }}
@@ -411,8 +410,42 @@ def _sobrio_css(ac: str) -> bytes:
     return regole.encode()
 
 
+# Solo DISPOSIZIONE (niente colori): vale con qualunque skin. Con una skin
+# coordinata (Chiaro, Nord...) i colori li decide la skin, come prima.
+_SOBRIO_STRUTTURA = b"""
+window.nxs-sobrio .nxs-tile { padding:10px 12px; min-height:0; min-width:0; }
+window.nxs-sobrio .nxs-tile-title { font-size:10pt; }
+window.nxs-sobrio .nxs-tile-desc { font-size:8pt; opacity:0.72; }
+window.nxs-sobrio .nxs-section { font-size:8pt; font-weight:bold; }
+"""
+
+
+def _sobrio_colori_ok() -> bool:
+    """I colori sobri valgono SOLO con la skin "Segui il profilo", una famiglia
+    di tema SCURA (macOS scuro predefinito o Core) e senza il vetro reale (aero). Con una skin coordinata
+    o col vetro reale i colori restano quelli scelti dall'utente (2026-12-05:
+    col tema coordinato Chiaro il sobrio a +7 copriva tutto di scuro)."""
+    try:
+        from nxs_cc import paneltheme
+        if paneltheme.get_theme() != "profile":
+            return False
+    except Exception:                    # noqa: BLE001
+        pass
+    try:
+        from nxs_profiles import model
+        if model.get_window_style() == "aero":
+            return False
+        # famiglie chiare (macOS chiaro, Retro, Cards): colori del tema scelto
+        if model.theme_family() not in ("mac-scuro", "core"):
+            return False
+    except Exception:                    # noqa: BLE001
+        pass
+    return True
+
+
 def apply_sobrio_live() -> None:
-    """(Ri)carica lo stile sobrio: vuoto con lo stile "hud"."""
+    """(Ri)carica lo stile sobrio: vuoto con lo stile "hud"; solo disposizione
+    con una skin coordinata; disposizione + colori sobri con "Segui il profilo"."""
     global _sobrio_prov
     scr = Gdk.Screen.get_default()
     if scr is None:
@@ -428,7 +461,10 @@ def apply_sobrio_live() -> None:
         return
     try:
         p = Gtk.CssProvider()
-        p.load_from_data(_sobrio_css(_accento_tenue()))
+        css = _SOBRIO_STRUTTURA
+        if _sobrio_colori_ok():
+            css += _sobrio_css(_accento_tenue())
+        p.load_from_data(css)
         Gtk.StyleContext.add_provider_for_screen(
             scr, p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 7)
         _sobrio_prov = p
@@ -551,6 +587,7 @@ def apply_panel_theme_live() -> None:
                 import sys
                 print("[nxs] skin pannello non applicata:", sys.exc_info()[1],
                       file=sys.stderr)
+        apply_sobrio_live()
         _reset_widgets_kick()
         try:
             GLib.idle_add(_reset_widgets_kick)
@@ -615,8 +652,7 @@ def apply_accent_live() -> None:
                 _accent_prov = ap
             except Exception:            # noqa: BLE001
                 pass
-        if _sobrio_prov is not None:
-            apply_sobrio_live()
+        apply_sobrio_live()
         # Ristila SUBITO i widget gia' realizzati (vedi _reset_widgets_kick):
         # una volta a giro corrente e una a idle.
         _reset_widgets_kick()
@@ -799,6 +835,7 @@ def apply_window_style_live() -> None:
         GLib.idle_add(_reset_widgets_kick)
     except Exception:                    # noqa: BLE001
         pass
+    apply_sobrio_live()      # col vetro reale (aero) il sobrio lascia i colori
 
 
 def have(cmd: str) -> bool:

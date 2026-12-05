@@ -552,6 +552,11 @@ ricorrenti su **musl + gcc 15**:
   nella Adwaita della live (`preferences-desktop-appearance-symbolic` manca
   sull'host). Titoli finestre `v.*.title` = nomi delle tessere `cc.t.*`.
   Barra e icone desktop NON toccate (scelta dell'utente).
+  I COLORI sobri valgono SOLO con skin "Segui il profilo" + famiglia scura
+  (mac-scuro/core) + stile finestre non aero (`_sobrio_colori_ok`); altrimenti
+  il sobrio da' solo la disposizione (`_SOBRIO_STRUTTURA`) e i colori restano
+  della skin/tema (bug 2026-12-05: col coordinato Chiaro tutto restava scuro).
+  Ricalcolato a ogni cambio di skin/accento/stile finestre.
 - **Lockdown con Secure Boot (2026-12-05)**: l'init (fastboot-init-patch.py)
   legge la variabile EFI SecureBoot (efivarfs montato e smontato al volo;
   ripiego `dmesg | grep "Secure boot enabled"`) e scrive `integrity` in
