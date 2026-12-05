@@ -18,6 +18,11 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 
 ## Novità — v2026.12.05
 
+- **Centro di Controllo rinnovato**: stile sobrio, **ricerca** in alto, una
+  riga di descrizione per ogni voce, sezioni riordinate (Profilo e aspetto ·
+  Sistema · Rete e dispositivi · Sicurezza e privacy · Personale e strumenti) e
+  nomi più chiari. Le voci sull'aspetto sono riunite nella pagina **Aspetto**,
+  dove si può tornare allo stile di prima (*NexusSec HUD*).
 - **Lockdown del kernel con Secure Boot**: se il PC si avvia con Secure Boot
   attivo, il kernel passa in modalità *lockdown integrity* (come Ubuntu e
   Fedora): niente moduli senza firma, niente scrittura diretta su memoria e

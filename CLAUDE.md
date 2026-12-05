@@ -541,6 +541,17 @@ ricorrenti su **musl + gcc 15**:
   firmata dm-verity OBBLIGATORIO. podman 3.4 con `--arch` RISCARICA l'immagine
   anche con `--pull=never`: niente --arch sulla stessa architettura.
   Collaudo: `--solo ab` (A/B + ritorno automatico).
+- **Centro di Controllo sobrio (2026-12-05)**: stile in `common._sobrio_css`,
+  vale per le finestre con classe `.nxs-sobrio` (build_window e panel_window),
+  priorita' APPLICATION+7 (sopra skin +4 e disabled +6); accento = accento del
+  profilo mescolato a meta' col grigio. Scelta in `~/.config/nxs/cc-style`
+  (`sobrio` predefinito / `hud` = stile di prima), dalla pagina Aspetto
+  (`views.open_look`, vista `aspetto`). Tessere = `common.cc_tile` (icona
+  simbolica + titolo + descrizione; `nxs_cerca` per la ricerca). Le voci di
+  Aspetto stanno in `main._aspetto_voci`. Icone: SOLO simboliche presenti
+  nella Adwaita della live (`preferences-desktop-appearance-symbolic` manca
+  sull'host). Titoli finestre `v.*.title` = nomi delle tessere `cc.t.*`.
+  Barra e icone desktop NON toccate (scelta dell'utente).
 - **Lockdown con Secure Boot (2026-12-05)**: l'init (fastboot-init-patch.py)
   legge la variabile EFI SecureBoot (efivarfs montato e smontato al volo;
   ripiego `dmesg | grep "Secure boot enabled"`) e scrive `integrity` in
