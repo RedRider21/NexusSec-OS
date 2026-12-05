@@ -301,6 +301,15 @@ calendar.nxs-calendar:indeterminate { color: #5a8a9a; }
 .nxs-loadmon { padding: 0 2px; margin: 2px 1px; }
 """
 
+# Stato DISATTIVATO dei pulsanti, sopra ogni skin (vedi apply_css). Solo
+# proprieta' GTK3 (opacity, -gtk-icon-effect): niente CSS web/GTK4.
+DISABLED_CSS = b"""
+button:disabled, button.nxs-primary:disabled {
+    opacity: 0.38; box-shadow: none; background-image: none;
+}
+button:disabled image { -gtk-icon-effect: dim; }
+"""
+
 _css_done = False
 
 
@@ -354,6 +363,19 @@ def apply_css() -> None:
     # skin "profile" non e' un file: niente provider -> resta base+accent.
     apply_panel_theme_live()
     _install_paneltheme_monitor()
+    # Pulsanti DISATTIVATI (2026-12-05): accent, stile finestre e skin ridipingono
+    # i pulsanti con priorita' piu' alta del CSS base, coprendo la sua regola
+    # :disabled -> un pulsante spento sembrava cliccabile (es. "Installa" negli
+    # Aggiornamenti). Questo piccolo foglio sta SOPRA tutti (+6) e tocca solo lo
+    # stato :disabled, quindi vale con ogni skin/stile/profilo.
+    try:
+        dp = Gtk.CssProvider()
+        dp.load_from_data(DISABLED_CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), dp,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 6)
+    except Exception:                    # noqa: BLE001
+        pass
     # Icona predefinita di TUTTE le finestre NexusSec: il logo (esagono + N).
     # Openbox la mostra nella barra del titolo, a destra (titleLayout ...N).
     try:

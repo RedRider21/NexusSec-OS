@@ -180,6 +180,34 @@ if [ -n "$NXS_PREBUILT" ]; then
 	mkdir -p /media/root-rw/work /media/root-rw/root
 	$MOCK mount -t overlay -o lowerdir=/media/root-ro,upperdir=/media/root-rw/root,workdir=/media/root-rw/work overlayfs "$sysroot"
 	eend $?
+	# NexusSec LOCKDOWN (2026-12-05): con Secure Boot ATTIVO il kernel passa in
+	# lockdown "integrity" (come Ubuntu/Fedora): niente moduli senza firma, niente
+	# scrittura su /dev/mem, /dev/port, MSR, kexec non firmato, ibernazione.
+	# Tutti i moduli del modloop sono firmati da Alpine (MODULE_SIG_ALL). Senza
+	# Secure Boot non cambia nulla. Il livello si puo' solo ALZARE, mai abbassare
+	# fino al riavvio: per tool che toccano l'hardware (chipsec, flashrom...) si
+	# avvia con Secure Boot spento.
+	_nxssb=
+	if [ -d /sys/firmware/efi ]; then
+		_nxsev=/sys/firmware/efi/efivars
+		_nxsem=
+		mountpoint -q $_nxsev 2>/dev/null || { $MOCK mount -t efivarfs efivarfs $_nxsev 2>/dev/null && _nxsem=1; }
+		# SecureBoot = 4 byte di attributi + 1 byte di valore (1 = attivo)
+		_nxsf=$_nxsev/SecureBoot-8be4df61-93ca-11d0-aa0d-00e098032b8c
+		[ -r "$_nxsf" ] && [ "$(od -An -tu1 -j4 -N1 "$_nxsf" 2>/dev/null | tr -d ' ')" = 1 ] && _nxssb=1
+		[ -n "$_nxsem" ] && $MOCK umount $_nxsev 2>/dev/null
+		# ripiego: il kernel lo scrive nel log all'avvio
+		[ -z "$_nxssb" ] && dmesg 2>/dev/null | grep -q "Secure boot enabled" && _nxssb=1
+	fi
+	if [ -n "$_nxssb" ]; then
+		ebegin "NexusSec: Secure Boot attivo, kernel in lockdown"
+		_nxssm=
+		[ -e /sys/kernel/security/lockdown ] || { $MOCK mount -t securityfs securityfs /sys/kernel/security 2>/dev/null && _nxssm=1; }
+		echo integrity > /sys/kernel/security/lockdown 2>/dev/null
+		grep -qE "\\[(integrity|confidentiality)\\]" /sys/kernel/security/lockdown 2>/dev/null
+		eend $?
+		[ -n "$_nxssm" ] && $MOCK umount /sys/kernel/security 2>/dev/null
+	fi
 else
 	$MOCK mount -t tmpfs -o "$rootflags" tmpfs "$sysroot"
 fi'''
