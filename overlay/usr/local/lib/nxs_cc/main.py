@@ -17,7 +17,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from nxs_cc.common import (apply_css, info_dialog, install_screens_refresh_monitor,
-                           center_toplevel_windows)
+                           center_toplevel_windows, cc_tile, cc_style)
 from nxs_cc import views
 
 try:
@@ -146,175 +146,166 @@ VIEW_MAP = {
     "ai": views.open_ai,
     "assistente": views.open_ai,
     "lingua": views.open_language,
+    "aspetto": views.open_look,
+    "look": views.open_look,
     "language": views.open_language,
 }
 
 
-class Tile(Gtk.Button):
-    def __init__(self, icon_name: str, label: str, tooltip: str, handler):
-        super().__init__()
-        self.set_relief(Gtk.ReliefStyle.NONE)
-        self.get_style_context().add_class("nxs-tile")
-        self.set_tooltip_text(tooltip)
-        # Come nel mockup: icona in un BADGE arrotondato in alto a sinistra,
-        # etichetta sotto allineata a sinistra.
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        box.set_halign(Gtk.Align.START)
-        box.set_valign(Gtk.Align.START)
-        badge = Gtk.Box()
-        badge.get_style_context().add_class("nxs-tile-badge")
-        badge.set_halign(Gtk.Align.START)
-        img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.LARGE_TOOLBAR)
-        img.set_pixel_size(22)
-        badge.add(img)
-        lbl = Gtk.Label(label=label)
-        lbl.set_xalign(0)
-        lbl.set_line_wrap(True)
-        lbl.set_max_width_chars(16)
-        box.pack_start(badge, False, False, 0)
-        box.pack_start(lbl, False, False, 0)
-        self.add(box)
-        self.connect("clicked", safe(handler))
+def Tile(icon_name: str, label: str, tooltip: str, handler, keywords: str = ""):
+    """Tessera (2026-12-05): icona simbolica + titolo + una riga di descrizione."""
+    return cc_tile(icon_name, label, tooltip, safe(handler), keywords)
 
 
-def section(title: str, tiles: list[Tile]) -> Gtk.Box:
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-    lab = Gtk.Label(label=title)
+def section(title: str, tiles: list) -> Gtk.Box:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    lab = Gtk.Label(label=title.upper() if cc_style() == "sobrio" else title)
     lab.set_xalign(0)
     lab.get_style_context().add_class("nxs-section")
     box.pack_start(lab, False, False, 0)
     flow = Gtk.FlowBox()
     flow.set_selection_mode(Gtk.SelectionMode.NONE)
-    flow.set_max_children_per_line(8)
+    flow.set_max_children_per_line(3)
     flow.set_min_children_per_line(1)
     flow.set_homogeneous(True)
-    flow.set_column_spacing(10)
-    flow.set_row_spacing(10)
+    flow.set_column_spacing(8)
+    flow.set_row_spacing(8)
     for t in tiles:
         flow.add(t)
     box.pack_start(flow, False, False, 0)
+    box.nxs_flow = flow
+    box.nxs_tiles = tiles
     return box
+
+
+def _aspetto_voci():
+    """Voci raccolte sotto "Aspetto" (anche per la ricerca dalla finestra
+    principale): (vista, icona, chiave titolo, chiave descrizione)."""
+    return [("aspetto-coordinato", "preferences-color-symbolic", "cc.t.coord", "cc.d.coord"),
+            ("tema-gtk", "applications-graphics-symbolic", "cc.t.gtktheme", "cc.d.gtktheme"),
+            ("stile-finestre", "view-grid-symbolic", "cc.t.windowstyle", "cc.d.windowstyle"),
+            ("temi-finestre", "preferences-system-symbolic", "cc.t.obtheme", "cc.d.obtheme"),
+            ("sfondo", "preferences-desktop-wallpaper-symbolic", "cc.t.wallpaper", "cc.d.wallpaper"),
+            ("pannello", "preferences-desktop-display-symbolic", "cc.t.panel", "cc.d.panel"),
+            ("menu", "text-x-generic-symbolic", "cc.t.menu", "cc.d.menu")]
 
 
 def build_window() -> Gtk.Window:
     apply_css()
     app_title = _t("cc.app_title")
     win = Gtk.Window(title=app_title)
-    win.set_default_size(820, 560)
+    win.set_default_size(900, 640)
     win.set_position(Gtk.WindowPosition.CENTER)
+    win.get_style_context().add_class("nxs-sobrio")
     win.connect("destroy", Gtk.main_quit)
 
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
     win.add(outer)
 
-    header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
     header.get_style_context().add_class("nxs-headerbar")
+    tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
     title = Gtk.Label(label=app_title); title.set_xalign(0)
     title.get_style_context().add_class("title")
     sub = Gtk.Label(label=_t("cc.subtitle")); sub.set_xalign(0)
     sub.get_style_context().add_class("subtitle")
-    header.pack_start(title, False, False, 0)
-    header.pack_start(sub, False, False, 0)
+    tb.pack_start(title, False, False, 0)
+    tb.pack_start(sub, False, False, 0)
+    header.pack_start(tb, True, True, 0)
+    cerca = Gtk.SearchEntry()
+    cerca.set_placeholder_text(_t("cc.search"))
+    cerca.set_size_request(260, -1)
+    cerca.set_valign(Gtk.Align.CENTER)
+    header.pack_end(cerca, False, False, 0)
     outer.pack_start(header, False, False, 0)
 
     sw = Gtk.ScrolledWindow()
     sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     outer.pack_start(sw, True, True, 0)
 
-    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-    body.set_margin_top(12); body.set_margin_bottom(12)
-    body.set_margin_start(16); body.set_margin_end(16)
+    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    body.set_margin_top(12); body.set_margin_bottom(14)
+    body.set_margin_start(18); body.set_margin_end(18)
     sw.add(body)
 
-    body.pack_start(section(_t("cc.sec.profile"), [
-        Tile("preferences-system", _t("cc.t.profile"),
-             _t("cc.d.profile"),
-             launch_app(["nxs-profile"])),
-    ]), False, False, 0)
+    def T(icon, chiave, vista_o_handler, keywords=""):
+        h = launch(vista_o_handler) if isinstance(vista_o_handler, str) else vista_o_handler
+        return Tile(icon, _t("cc.t." + chiave), _t("cc.d." + chiave), h, keywords)
 
-    body.pack_start(section(_t("cc.sec.appearance"), [
-        Tile("preferences-desktop-locale", _t("cc.t.language"),
-             _t("cc.d.language"), launch("lingua")),
-        Tile("preferences-desktop-theme", _t("cc.t.appearance"),
-             _t("cc.d.appearance"), launch("aspetto-coordinato")),
-        Tile("preferences-desktop-theme", _t("cc.t.gtktheme"),
-             _t("cc.d.gtktheme"), launch("tema-gtk")),
-        Tile("preferences-desktop-wallpaper", _t("cc.t.wallpaper"),
-             _t("cc.d.wallpaper"),
-             launch("sfondo")),
-        Tile("preferences-desktop-screensaver", _t("cc.t.screensaver"),
-             _t("cc.d.screensaver"), launch("salvaschermo")),
-        Tile("preferences-system-windows", _t("cc.t.windowstyle"),
-             _t("cc.d.windowstyle"), launch("stile-finestre")),
-    ]), False, False, 0)
+    parole_aspetto = " ".join(_t(tk) + " " + _t(dk) for _v, _i, tk, dk in _aspetto_voci())
+    sezioni = [
+        (_t("cc.sec.look"), [
+            T("applications-system-symbolic", "profile", launch_app(["nxs-profile"])),
+            T("preferences-color-symbolic", "appearance", "aspetto", parole_aspetto),
+            T("preferences-desktop-locale-symbolic", "language", "lingua"),
+            T("preferences-desktop-screensaver-symbolic", "screensaver", "salvaschermo"),
+        ]),
+        (_t("cc.sec.system"), [
+            T("software-update-available-symbolic", "updates", "aggiornamenti"),
+            T("power-profile-performance-symbolic", "monitor", "monitor"),
+            T("package-x-generic-symbolic", "packages", "pacchetti"),
+            T("document-open-recent-symbolic", "logs", "log"),
+            T("applications-science-symbolic", "ai", "ia"),
+            T("computer-symbolic", "sysinfo", "sysinfo"),
+        ]),
+        (_t("cc.sec.devices"), [
+            T("network-wireless-symbolic", "network", "rete"),
+            T("bluetooth-active-symbolic", "bluetooth", "bluetooth"),
+            T("video-display-symbolic", "screens", "schermi"),
+            T("drive-harddisk-symbolic", "disks", "dischi"),
+            T("input-keyboard-symbolic", "keyboard", "tastiera"),
+            T("input-mouse-symbolic", "mouse", "mouse"),
+        ]),
+        (_t("cc.sec.secpriv"), [
+            T("security-high-symbolic", "security", "sicurezza", "tor anonimato panico wipe mac"),
+            T("network-transmit-receive-symbolic", "firewall", "firewall"),
+            T("system-users-symbolic", "users", "utenti"),
+        ]),
+        (_t("cc.sec.tools"), [
+            T("preferences-desktop-keyboard-shortcuts-symbolic", "hotkeys", "hotkey"),
+            T("system-run-symbolic", "autostart", "autostart"),
+            T("folder-documents-symbolic", "cases", "casi"),
+        ]),
+    ]
+    blocchi = []
+    for titolo, tiles in sezioni:
+        b = section(titolo, tiles)
+        body.pack_start(b, False, False, 0)
+        blocchi.append(b)
+    vuoto = Gtk.Label(label=_t("cc.noresult"))
+    vuoto.get_style_context().add_class("nxs-val")
+    vuoto.set_no_show_all(True)
+    body.pack_start(vuoto, False, False, 20)
 
-    body.pack_start(section(_t("cc.sec.openbox"), [
-        Tile("preferences-system-windows", _t("cc.t.obtheme"),
-             _t("cc.d.obtheme"), launch("temi-finestre")),
-        Tile("input-mouse", _t("cc.t.menu"),
-             _t("cc.d.menu"), launch("menu")),
-        Tile("preferences-desktop-display", _t("cc.t.panel"),
-             _t("cc.d.panel"), launch("pannello")),
-    ]), False, False, 0)
+    def filtra(_e=None):
+        q = cerca.get_text().strip().lower()
+        trovate = 0
+        for b in blocchi:
+            n = 0
+            for t in b.nxs_tiles:
+                ok = not q or all(p in t.nxs_cerca for p in q.split())
+                t.get_parent().set_visible(ok)        # il FlowBoxChild
+                n += ok
+            b.set_visible(n > 0)
+            trovate += n
+        vuoto.set_visible(trovate == 0)
+    cerca.connect("search-changed", filtra)
 
-    body.pack_start(section(_t("cc.sec.system"), [
-        Tile("computer", _t("cc.t.sysinfo"),
-             _t("cc.d.sysinfo"), launch("sysinfo")),
-        Tile("utilities-system-monitor", _t("cc.t.monitor"),
-             _t("cc.d.monitor"), launch("monitor")),
-        Tile("applications-science", _t("cc.t.ai"),
-             _t("cc.d.ai"), launch("ia")),
-        Tile("system-software-install", _t("cc.t.packages"),
-             _t("cc.d.packages"), launch("pacchetti")),
-        Tile("utilities-terminal", _t("cc.t.logs"),
-             _t("cc.d.logs"), launch("log")),
-        Tile("software-update-available", _t("cc.t.updates"),
-             _t("cc.d.updates"), launch("aggiornamenti")),
-    ]), False, False, 0)
-
-    body.pack_start(section(_t("cc.sec.hardware"), [
-        Tile("input-keyboard", _t("cc.t.keyboard"), _t("cc.d.keyboard"), launch("tastiera")),
-        Tile("network-wired", _t("cc.t.network"),
-             _t("cc.d.network"), launch("rete")),
-        Tile("bluetooth", _t("cc.t.bluetooth"),
-             _t("cc.d.bluetooth"),
-             launch("bluetooth")),
-        Tile("preferences-desktop-display", _t("cc.t.screens"),
-             _t("cc.d.screens"),
-             launch("schermi")),
-        Tile("drive-harddisk", _t("cc.t.disks"),
-             _t("cc.d.disks"),
-             launch("dischi")),
-        Tile("input-mouse", _t("cc.t.mouse"),
-             _t("cc.d.mouse"),
-             launch("mouse")),
-        Tile("nxs-case", _t("cc.t.cases"),
-             _t("cc.d.cases"),
-             launch("casi")),
-    ]), False, False, 0)
-
-    body.pack_start(section(_t("cc.sec.security"), [
-        Tile("security-high", _t("cc.t.security"),
-             _t("cc.d.security"), launch("sicurezza")),
-        Tile("network-firewall", _t("cc.t.firewall"),
-             _t("cc.d.firewall"), launch("firewall")),
-        Tile("system-users", _t("cc.t.users"),
-             _t("cc.d.users"),
-             launch("utenti")),
-    ]), False, False, 0)
-
-    body.pack_start(section(_t("cc.sec.personal"), [
-        Tile("preferences-desktop-keyboard-shortcuts", _t("cc.t.hotkeys"),
-             _t("cc.d.hotkeys"), launch("hotkey")),
-        Tile("system-run", _t("cc.t.autostart"),
-             _t("cc.d.autostart"), launch("autostart")),
-    ]), False, False, 0)
+    def invio(_e):
+        # Invio apre la prima voce trovata
+        for b in blocchi:
+            for t in b.nxs_tiles:
+                if t.get_parent().get_visible():
+                    t.clicked()
+                    return
+    cerca.connect("activate", invio)
 
     footer = Gtk.Label(label=_t("cc.footer"))
     footer.set_xalign(0)
     footer.get_style_context().add_class("nxs-footer")
     outer.pack_start(footer, False, False, 0)
 
+    win.connect("show", lambda *_: cerca.grab_focus())
     return win
 
 

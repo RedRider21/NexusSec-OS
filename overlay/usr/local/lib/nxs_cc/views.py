@@ -23,7 +23,7 @@ import cairo  # noqa: E402  (py3-cairo, gia' dipendenza)
 
 from nxs_cc.common import (
     HOME, have, run_bg, run_capture, info_dialog, panel_window, read_file,
-    icon_button, COL_ACCENT, COL_ALERT,
+    icon_button, COL_ACCENT, COL_ALERT, cc_tile, cc_style, set_cc_style,
 )
 from nxs_cc import panelcfg
 
@@ -4164,4 +4164,56 @@ def open_updates(_btn=None):
                                                        _t("v.upd.title")))
     riempi_chiavette()
     in_thread(stato, lambda out: l_stato.set_text(out) or False)
+    win.show_all()
+
+
+def open_look(_btn=None):
+    """Aspetto (2026-12-05): le voci sull'aspetto, prima sparse in due sezioni
+    del Centro di Controllo, raccolte in una pagina sola + stile del Centro di
+    Controllo (Sobrio / NexusSec HUD). Ogni voce apre la sua finestra di sempre."""
+    from nxs_cc.main import _aspetto_voci          # import pigro (main importa views)
+    win, body = panel_window(_t("cc.t.appearance"), 640, 560)
+    intro = Gtk.Label(label=_t("v.look.intro"))
+    intro.set_xalign(0); intro.set_line_wrap(True)
+    intro.get_style_context().add_class("nxs-val")
+    body.pack_start(intro, False, False, 0)
+
+    def apri(vista):
+        def h(_b=None):
+            try:
+                subprocess.Popen(["nxs-control-center", vista])
+            except Exception:                      # noqa: BLE001
+                pass
+        return h
+
+    flow = Gtk.FlowBox()
+    flow.set_selection_mode(Gtk.SelectionMode.NONE)
+    flow.set_max_children_per_line(2)
+    flow.set_min_children_per_line(1)
+    flow.set_homogeneous(True)
+    flow.set_column_spacing(8)
+    flow.set_row_spacing(8)
+    for vista, icona, tk, dk in _aspetto_voci():
+        flow.add(cc_tile(icona, _t(tk), _t(dk), apri(vista)))
+    body.pack_start(flow, False, False, 0)
+
+    card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    card.get_style_context().add_class("nxs-card")
+    card.set_margin_top(6)
+    lab = Gtk.Label(label=_t("v.look.ccstyle")); lab.set_xalign(0)
+    lab.get_style_context().add_class("nxs-key")
+    card.pack_start(lab, True, True, 8)
+    combo = Gtk.ComboBoxText()
+    combo.append("sobrio", _t("v.look.sober"))
+    combo.append("hud", _t("v.look.hud"))
+    combo.set_active_id(cc_style())
+    combo.connect("changed", lambda c: set_cc_style(c.get_active_id() or "sobrio"))
+    card.pack_end(combo, False, False, 8)
+    body.pack_start(card, False, False, 0)
+
+    btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    b_close = icon_button(_t("v.close"), "window-close")
+    b_close.connect("clicked", lambda _b: win.destroy())
+    btns.pack_end(b_close, False, False, 0)
+    body.pack_end(btns, False, False, 0)
     win.show_all()

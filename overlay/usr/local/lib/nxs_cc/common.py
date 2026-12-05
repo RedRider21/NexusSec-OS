@@ -310,6 +310,134 @@ button:disabled, button.nxs-primary:disabled {
 button:disabled image { -gtk-icon-effect: dim; }
 """
 
+# Stile SOBRIO del Centro di Controllo e delle sue finestre (2026-12-05,
+# prima/dopo approvato dall'utente). Vale per le finestre con la classe
+# .nxs-sobrio (main.build_window e panel_window); priorita' +7, sopra skin e
+# stile finestre, cosi' vale con ogni scelta. Scelta in ~/.config/nxs/cc-style:
+# "sobrio" (predefinito) o "hud" (lo stile di prima). L'accento e' quello del
+# profilo, attenuato verso il grigio. Barra e desktop NON sono toccati.
+CC_STYLE_FILE = HOME / ".config" / "nxs" / "cc-style"
+_sobrio_prov = None
+
+
+def cc_style() -> str:
+    try:
+        v = CC_STYLE_FILE.read_text().strip()
+    except OSError:
+        v = ""
+    return "hud" if v == "hud" else "sobrio"
+
+
+def set_cc_style(v: str) -> None:
+    CC_STYLE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    CC_STYLE_FILE.write_text(("hud" if v == "hud" else "sobrio") + "\n")
+    apply_sobrio_live()
+
+
+def _accento_tenue() -> str:
+    acc = "#00e5ff"
+    try:
+        from nxs_profiles import model            # import morbido
+        acc = model.accent() or acc
+    except Exception:                              # noqa: BLE001
+        pass
+    try:
+        h = acc.lstrip("#")
+        r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        r, g, b = ((c + t) // 2 for c, t in zip((r, g, b), (0x9f, 0xb0, 0xc0)))
+        return "#%02x%02x%02x" % (r, g, b)
+    except (ValueError, TypeError):
+        return "#4fc3d9"
+
+
+def _sobrio_css(ac: str) -> bytes:
+    w = "window.nxs-sobrio"
+    regole = """
+{w}, {w} dialog {{ background-color:#0b1118; background-image:none; color:#d5dde5; }}
+{w} label, {w} button, {w} entry, {w} combobox, {w} checkbutton, {w} radiobutton,
+{w} notebook tab, {w} treeview {{ font-family:"DejaVu Sans", sans-serif; }}
+{w} textview, {w} textview text {{ font-family:monospace; }}
+{w} .nxs-headerbar {{ background-color:#0e1620; background-image:none; color:#e6edf3;
+  border-bottom:1px solid #1c2733; box-shadow:none; padding:12px 18px; }}
+{w} .nxs-headerbar label.title {{ color:#e6edf3; font-size:14pt; font-weight:bold; }}
+{w} .nxs-headerbar label.subtitle {{ color:#7d8b99; font-size:9pt; }}
+{w} .nxs-section {{ color:#7d8b99; font-size:8pt; font-weight:bold; border-bottom:none;
+  padding:0; margin-top:6px; }}
+{w} .nxs-key, {w} .nxs-card-title, {w} frame > label {{ color:#9fb0c0; }}
+{w} .nxs-val {{ color:#d5dde5; }}
+{w} .nxs-card, {w} .nxs-tile {{ background-color:#111a23; background-image:none; color:#d5dde5;
+  border:1px solid #18222d; border-radius:8px; box-shadow:none; }}
+{w} .nxs-tile {{ padding:10px 12px; min-height:0; min-width:0; }}
+{w} .nxs-tile:hover {{ background-color:#15212c; border-color:#2a3a4a; }}
+{w} .nxs-tile:focus {{ border-color:{ac}; }}
+{w} .nxs-tile image, {w} .nxs-tile-badge image {{ color:#9fb0c0; }}
+{w} .nxs-tile:hover image {{ color:{ac}; }}
+{w} .nxs-tile-badge {{ background-color:transparent; background-image:none; box-shadow:none; }}
+{w} .nxs-tile-title {{ color:#e6edf3; font-size:10pt; }}
+{w} .nxs-tile-desc {{ color:#7d8b99; font-size:8pt; }}
+{w} button {{ background-color:#141e28; background-image:none; color:#d5dde5;
+  border:1px solid #22303e; border-radius:6px; box-shadow:none; text-shadow:none; }}
+{w} button label {{ color:#d5dde5; }}
+{w} button image {{ color:#9fb0c0; }}
+{w} button:hover {{ background-color:#1a2632; border-color:#34465a; box-shadow:none; }}
+{w} button.nxs-primary {{ background-color:#132531; border-color:{ac}; }}
+{w} button.nxs-primary label, {w} button.nxs-primary image {{ color:#e6edf3; }}
+{w} button:active, {w} button:checked {{ background-color:{ac}; border-color:{ac}; }}
+{w} button:active label, {w} button:checked label, {w} button:active image,
+{w} button:checked image {{ color:#06121a; }}
+{w} button.nxs-tile {{ background-color:#111a23; border-color:#18222d; }}
+{w} button.nxs-tile:hover {{ background-color:#15212c; border-color:#2a3a4a; }}
+{w} entry {{ background-color:#0e1620; background-image:none; color:#d5dde5;
+  border:1px solid #22303e; border-radius:6px; box-shadow:none; caret-color:{ac}; }}
+{w} entry:focus {{ border-color:{ac}; }}
+{w} switch {{ background-color:#141e28; background-image:none; border:1px solid #22303e; }}
+{w} switch:checked {{ background-color:#132531; border-color:{ac}; }}
+{w} switch slider {{ background-color:#7d8b99; background-image:none; box-shadow:none; }}
+{w} switch:checked slider {{ background-color:{ac}; }}
+{w} progressbar > trough {{ background-color:#141e28; border:1px solid #22303e; }}
+{w} progressbar > trough > progress, {w} levelbar block.filled {{ background-color:{ac}; background-image:none; }}
+{w} notebook header {{ background-color:#0e1620; border-color:#1c2733; }}
+{w} notebook tab {{ color:#7d8b99; background-color:transparent; box-shadow:none; }}
+{w} notebook tab:checked {{ color:#e6edf3; box-shadow:inset 0 -2px {ac}; }}
+{w} notebook tab label {{ color:inherit; }}
+{w} treeview, {w} textview, {w} textview text {{ background-color:#0e1620; color:#d5dde5; }}
+{w} treeview:selected {{ background-color:#1d2c3a; color:#e6edf3; }}
+{w} treeview header button {{ background-color:#0e1620; color:#9fb0c0; border-color:#1c2733; }}
+{w} scrollbar slider {{ background-color:#2a3a4a; }}
+{w} .nxs-footer {{ background-color:#0e1620; background-image:none; color:#5f6d7a;
+  border-top:1px solid #1c2733; }}
+{w} separator {{ background-color:#1c2733; }}
+""".format(w=w, ac=ac)
+    return regole.encode()
+
+
+def apply_sobrio_live() -> None:
+    """(Ri)carica lo stile sobrio: vuoto con lo stile "hud"."""
+    global _sobrio_prov
+    scr = Gdk.Screen.get_default()
+    if scr is None:
+        return
+    if _sobrio_prov is not None:
+        try:
+            Gtk.StyleContext.remove_provider_for_screen(scr, _sobrio_prov)
+        except Exception:                # noqa: BLE001
+            pass
+        _sobrio_prov = None
+    if cc_style() == "hud":
+        _reset_widgets_kick()
+        return
+    try:
+        p = Gtk.CssProvider()
+        p.load_from_data(_sobrio_css(_accento_tenue()))
+        Gtk.StyleContext.add_provider_for_screen(
+            scr, p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 7)
+        _sobrio_prov = p
+    except Exception:                    # noqa: BLE001
+        import sys
+        print("[nxs] stile sobrio non applicato:", sys.exc_info()[1], file=sys.stderr)
+    _reset_widgets_kick()
+
+
 _css_done = False
 
 
@@ -376,6 +504,7 @@ def apply_css() -> None:
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 6)
     except Exception:                    # noqa: BLE001
         pass
+    apply_sobrio_live()
     # Icona predefinita di TUTTE le finestre NexusSec: il logo (esagono + N).
     # Openbox la mostra nella barra del titolo, a destra (titleLayout ...N).
     try:
@@ -486,6 +615,8 @@ def apply_accent_live() -> None:
                 _accent_prov = ap
             except Exception:            # noqa: BLE001
                 pass
+        if _sobrio_prov is not None:
+            apply_sobrio_live()
         # Ristila SUBITO i widget gia' realizzati (vedi _reset_widgets_kick):
         # una volta a giro corrente e una a idle.
         _reset_widgets_kick()
@@ -711,6 +842,7 @@ def panel_window(title: str, width: int = 640, height: int = 460):
     win = Gtk.Window(title=title)
     win.set_default_size(width, height)
     win.set_position(Gtk.WindowPosition.CENTER)
+    win.get_style_context().add_class("nxs-sobrio")   # stile scelto: vedi _sobrio_css
 
     outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
     win.add(outer)
@@ -759,6 +891,36 @@ def icon_button(label: str, icon_name: str, primary: bool = False):
     btn.add(box)
     if primary:
         btn.get_style_context().add_class("nxs-primary")
+    return btn
+
+
+def cc_tile(icon_name: str, title: str, desc: str, handler=None, keywords: str = ""):
+    """Tessera del Centro di Controllo (2026-12-05): icona simbolica, titolo e
+    UNA riga di descrizione, in orizzontale. `keywords` (testo nascosto) serve
+    alla ricerca: es. le voci interne di "Aspetto"."""
+    btn = Gtk.Button()
+    btn.set_relief(Gtk.ReliefStyle.NONE)
+    btn.get_style_context().add_class("nxs-tile")
+    btn.set_tooltip_text(desc)
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.LARGE_TOOLBAR)
+    img.set_pixel_size(22)
+    img.set_valign(Gtk.Align.CENTER)
+    box.pack_start(img, False, False, 0)
+    testi = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    testi.set_valign(Gtk.Align.CENTER)
+    lt = Gtk.Label(label=title); lt.set_xalign(0)
+    lt.get_style_context().add_class("nxs-tile-title")
+    ld = Gtk.Label(label=desc); ld.set_xalign(0)
+    ld.set_ellipsize(3)                    # Pango.EllipsizeMode.END
+    ld.get_style_context().add_class("nxs-tile-desc")
+    testi.pack_start(lt, False, False, 0)
+    testi.pack_start(ld, False, False, 0)
+    box.pack_start(testi, True, True, 0)
+    btn.add(box)
+    btn.nxs_cerca = " ".join((title, desc, keywords)).lower()
+    if handler is not None:
+        btn.connect("clicked", handler)
     return btn
 
 
