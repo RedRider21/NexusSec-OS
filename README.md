@@ -31,6 +31,8 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   configurazione e radice dm-verity. Al primo avvio con Secure Boot attivo si
   registra **una volta** la chiave in MokManager (*Enroll key from disk* →
   NXSEFI → `NexusSec-SecureBoot.cer`).
+  Con Secure Boot attivo il kernel va in **lockdown** (*integrity*): niente
+  moduli non firmati, niente accesso diretto a memoria e porte hardware.
 - **Bridge Tor integrati** (obfs4, snowflake, meek, gli stessi di Tor Browser)
   con il trasporto **lyrebird già nella distro**: funzionano anche dove Tor è
   bloccato, senza scaricare nulla. Valgono per la modalità anonima, il browser

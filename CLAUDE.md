@@ -532,6 +532,17 @@ ricorrenti su **musl + gcc 15**:
   firmata dm-verity OBBLIGATORIO. podman 3.4 con `--arch` RISCARICA l'immagine
   anche con `--pull=never`: niente --arch sulla stessa architettura.
   Collaudo: `--solo ab` (A/B + ritorno automatico).
+- **Lockdown con Secure Boot (2026-12-05)**: l'init (fastboot-init-patch.py)
+  legge la variabile EFI SecureBoot (efivarfs montato e smontato al volo;
+  ripiego `dmesg | grep "Secure boot enabled"`) e scrive `integrity` in
+  /sys/kernel/security/lockdown (securityfs). I moduli del modloop Alpine sono
+  firmati (MODULE_SIG_ALL, coda "~Module signature appended~"): se un giorno si
+  aggiungono moduli NOSTRI vanno firmati o con Secure Boot non si caricano.
+  Mai `lockdown=` fisso nella riga del kernel (varrebbe anche senza SB).
+  Stato in `nxs-update stato`. Pulsanti :disabled: foglio DISABLED_CSS a
+  priorita' APPLICATION+6 in common.apply_css (skin/stile/accent coprivano la
+  regola base). Edizione della splash: disegnata da bootsplash.py leggendo
+  /etc/nexussec-release (version.png solo ripiego).
 - **Release locale (2026-11-29)**: `build-alpine/release-locale.sh VECCHIA NUOVA
   vVERSIONE` fa tutte le immagini dalle precedenti in out/ (x86_64 fast-boot
   da out/base, aarch64 remaster, RPi img+tar.gz, SHA256SUMS), poi

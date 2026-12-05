@@ -5,6 +5,15 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
+## Prossima versione (in preparazione)
+
+- **Lockdown del kernel con Secure Boot**: se il PC si avvia con Secure Boot attivo, il kernel passa in modalità *lockdown integrity* (come Ubuntu e Fedora): niente moduli senza firma, niente scrittura diretta su memoria e porte hardware (`/dev/mem`, MSR), niente kexec non firmato né ibernazione. Tutti i moduli della distro sono firmati, quindi i driver funzionano come prima. Senza Secure Boot non cambia nulla; per strumenti che lavorano a basso livello sull'hardware (chipsec, flashrom…) si avvia con Secure Boot spento.
+- `nxs-update stato` e il pannello «Aggiornamenti» mostrano anche **Secure Boot**, **lockdown** e **dm-verity**.
+- I pulsanti **disattivati** si riconoscono con ogni skin e stile (prima sembravano cliccabili).
+- Schermata di avvio: l'**edizione** si legge meglio ed è sempre quella della versione installata.
+
+---
+
 ## v2026.11.29
 
 Sistema installato più sicuro e aggiornabile (aggiornamenti A/B con ritorno automatico, dm-verity, Secure Boot, aggiornamento online firmato), bridge Tor che funzionano senza rete, HORUS con telecamere in Italia ed Europa e meteo.
