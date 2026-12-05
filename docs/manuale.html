@@ -328,13 +328,24 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   <strong>Tor</strong> (SOCKS 9050), <strong>Screenshot</strong> (schermo intero/area)
   e <strong>Blocca schermo</strong>. L'icona dello scudo riflette lo stato del
   firewall. Su sistema hardenizzato le azioni che richiedono password si gestiscono
-  dal Centro di Controllo.</span><span data-lang="en">a single
+  dal Centro di Controllo.<br><br><strong>Centro di Controllo</strong> (v2026.12.05): in alto
+  la <strong>ricerca</strong> (scrivi «tor», «sfondo», «firewall»… e Invio apre la prima voce), sotto le
+  sezioni <em>Profilo e aspetto · Sistema · Rete e dispositivi · Sicurezza e privacy · Personale e
+  strumenti</em>, ogni voce con una riga che dice cosa fa. Tutto ciò che riguarda l'aspetto (tema
+  coordinato, tema GTK, stile e bordi delle finestre, sfondo, pannello, menu del tasto destro) sta nella
+  pagina <strong>Aspetto</strong>, dove si sceglie anche lo stile del Centro di Controllo:
+  <em>Sobrio</em> (predefinito) o <em>NexusSec HUD</em>.</span><span data-lang="en">a single
   button in the bar — to avoid crowding it on low-resolution monitors — opens
   a small panel with <strong>Firewall</strong> (inbound-deny switch),
   <strong>Tor</strong> (SOCKS 9050), <strong>Screenshot</strong> (full screen/area)
   and <strong>Lock screen</strong>. The shield icon reflects the firewall's
   state. On a hardened system the actions that require a password are handled
-  from the Control Center.</span></div>
+  from the Control Center.<br><br><strong>Control Center</strong> (v2026.12.05): <strong>search</strong>
+  at the top (type “tor”, “wallpaper”, “firewall”… and Enter opens the first match), then the sections
+  <em>Profile and look · System · Network and devices · Security and privacy · Personal and tools</em>,
+  each entry with a line saying what it does. Everything about the look (coordinated theme, GTK theme,
+  window style and borders, wallpaper, panel, right-click menu) is in the <strong>Appearance</strong>
+  page, where you also pick the Control Center style: <em>Sober</em> (default) or <em>NexusSec HUD</em>.</span></div>
   <ul class="hexlist">
     <li><span data-lang="it">Le <strong>categorie</strong> sono a fisarmonica: un clic sull'intestazione
       espande o richiude la sezione (con centinaia di tool una lista piatta sarebbe
@@ -786,7 +797,7 @@ apk add foremost medusa bulk-extractor</code></pre>
       modo <strong>trasparente</strong> (TransPort 9040 + DNSPort 5353) e attiva un <strong>kill-switch</strong>
       nftables: ciò che non passa da Tor viene <strong>bloccato</strong> (niente leak se Tor cade); UDP e IPv6
       disattivati. Il kill-switch si applica solo dopo che Tor è attivo (fail-safe). Stile AnonSurf/Tails.</li>
-    <li data-lang="it"><strong>Bridge Tor integrati</strong> (reti che bloccano Tor): Centro di Controllo → Privacy →
+    <li data-lang="it"><strong>Bridge Tor integrati</strong> (reti che bloccano Tor): Centro di Controllo → Protezione e privacy →
       <em>Bridge</em>, pulsanti <strong>obfs4 / snowflake / meek</strong>, o <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
       Sono i bridge ufficiali di Tor Browser e il trasporto <strong>lyrebird</strong> è incluso nella distro: funzionano
       <strong>senza scaricare nulla</strong>. Si possono incollare anche bridge propri (obfs4, webtunnel, snowflake).
@@ -796,7 +807,7 @@ apk add foremost medusa bulk-extractor</code></pre>
       (TransPort 9040 + DNSPort 5353) and enables an nftables <strong>kill-switch</strong>: anything not going through
       Tor is <strong>blocked</strong> (no leak if Tor drops); UDP and IPv6 disabled. The kill-switch applies only after
       Tor is up (fail-safe). AnonSurf/Tails style.</li>
-    <li data-lang="en"><strong>Built-in Tor bridges</strong> (networks that block Tor): Control Center → Privacy →
+    <li data-lang="en"><strong>Built-in Tor bridges</strong> (networks that block Tor): Control Center → Protection and privacy →
       <em>Bridges</em>, <strong>obfs4 / snowflake / meek</strong> buttons, or <code>nxs-anon bridges builtin obfs4|snowflake|meek</code>.
       They are Tor Browser's official bridges and the <strong>lyrebird</strong> transport is included in the distro: they work
       <strong>without downloading anything</strong>. Your own bridges (obfs4, webtunnel, snowflake) can be pasted too.
@@ -831,10 +842,10 @@ apk add foremost medusa bulk-extractor</code></pre>
     <li data-lang="en"><strong>Firewall</strong> (<code>nxs-firewall</code>): inbound <em>default-deny</em>, outbound
       free, active at boot. <strong>Forensics</strong>: disks are visible but <strong>never auto-mounted/written</strong>
       (read-only by default, write-blocking).</li>
-    <li data-lang="it"><strong>Gli stessi interruttori sono nel Centro di Controllo → Sicurezza</strong>
+    <li data-lang="it"><strong>Gli stessi interruttori sono nel Centro di Controllo → Protezione e privacy</strong>
       (blocco "Privacy e anonimato"): pannello e Centro di Controllo restano allineati. Lo <strong>scudo</strong>
       del pannello, inoltre, quando la Modalità Anonima è attiva lo mostra a colpo d'occhio.</li>
-    <li data-lang="en"><strong>The same switches are in Control Center → Security</strong>
+    <li data-lang="en"><strong>The same switches are in Control Center → Protection and privacy</strong>
       ("Privacy and anonymity" block): panel and Control Center stay in sync. The panel <strong>shield</strong>
       also shows at a glance when the global Anonymous mode is active.</li>
     <li data-lang="it"><strong>Notifiche desktop</strong> (dunst): avvisi per le installazioni on-demand
@@ -910,7 +921,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-terminal</td><td><span data-lang="it">Apre il terminale (lxterminal, ripiego xterm a tema Nebula).</span><span data-lang="en">Opens the terminal (lxterminal, Nebula-themed xterm fallback).</span></td></tr>
       <tr><td class="k">nxs-term <span class="tag">cmd</span></td><td><span data-lang="it">Esegue un comando dentro un terminale in modo affidabile (usato dai menu).</span><span data-lang="en">Runs a command inside a terminal reliably (used by the menus).</span></td></tr>
       <tr><td class="k">nxs-python</td><td><span data-lang="it">Apre una shell Python 3.</span><span data-lang="en">Opens a Python 3 shell.</span></td></tr>
-      <tr><td class="k">nxs-fetch</td><td><span data-lang="it">Riepilogo di sistema con il <strong>logo NexusSec</strong> all'apertura del terminale (stile neofetch), colorato con l'accent del profilo.<br><code>on</code>/<code>off</code> mostra o nasconde · <code>toggle</code> · <code>status</code>. Anche dal Centro di Controllo → <strong>Aspetto coordinato</strong>.</span><span data-lang="en">System summary with the <strong>NexusSec logo</strong> when the terminal opens (neofetch-style), colored with the profile's accent.<br><code>on</code>/<code>off</code> show or hide · <code>toggle</code> · <code>status</code>. Also from the Control Center → <strong>Coordinated appearance</strong>.</span></td></tr>
+      <tr><td class="k">nxs-fetch</td><td><span data-lang="it">Riepilogo di sistema con il <strong>logo NexusSec</strong> all'apertura del terminale (stile neofetch), colorato con l'accent del profilo.<br><code>on</code>/<code>off</code> mostra o nasconde · <code>toggle</code> · <code>status</code>. Anche dal Centro di Controllo → Aspetto → <strong>Tema coordinato</strong>.</span><span data-lang="en">System summary with the <strong>NexusSec logo</strong> when the terminal opens (neofetch-style), colored with the profile's accent.<br><code>on</code>/<code>off</code> show or hide · <code>toggle</code> · <code>status</code>. Also from the Control Center → Appearance → <strong>Coordinated theme</strong>.</span></td></tr>
       <tr><td class="k">nxs-sysinfo</td><td><span data-lang="it">Riepilogo sistema (CPU, RAM, versioni) per menu e pannello.</span><span data-lang="en">System summary (CPU, RAM, versions) for menu and panel.</span></td></tr>
       <tr><td class="k">nxs-monitor</td><td><span data-lang="it">Monitor risorse (<code>htop</code>, ripiego <code>top</code>).</span><span data-lang="en">Resource monitor (<code>htop</code>, <code>top</code> fallback).</span></td></tr>
       <tr><td class="k">nxs-diag</td><td><span data-lang="it">Diagnostica del desktop: binari presenti, profilo attivo, pannello, GTK, log di autostart. Primo comando da lanciare quando il desktop fa qualcosa di strano.</span><span data-lang="en">Desktop diagnostics: present binaries, active profile, panel, GTK, autostart logs. The first command to run when the desktop does something odd.</span></td></tr>
@@ -969,7 +980,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-lxappearance</td><td><span data-lang="it">Configuratore del tema GTK (wrapper di <code>lxappearance</code>).</span><span data-lang="en">GTK theme configurator (wrapper for <code>lxappearance</code>).</span></td></tr>
       <tr><td class="k">nxs-theme</td><td><span data-lang="it"><strong>Famiglia del tema finestre</strong> (decorazione Openbox).<br><code>get</code> · <code>list</code> · <code>themes</code> elenca i temi Openbox installati · <code>set core|retro|cards</code> (seguono il colore del profilo) · <code>set raw:NOME</code> un tema qualsiasi, fisso (es. <code>raw:NexusSec-Arc-Dark</code>) · <code>apply</code>. Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Window theme family</strong> (Openbox decoration).<br><code>get</code> · <code>list</code> · <code>themes</code> lists installed Openbox themes · <code>set core|retro|cards</code> (follow the profile's color) · <code>set raw:NAME</code> any fixed theme (e.g. <code>raw:NexusSec-Arc-Dark</code>) · <code>apply</code>. Also from <strong>Coordinated appearance</strong>.</span></td></tr>
       <tr><td class="k">nxs-panel-theme</td><td><span data-lang="it"><strong>Skin del pannello</strong> (colori di barra, menu e popup), indipendente dal profilo.<br><code>list</code> (segna l'attiva con *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (riavvia il pannello). Anche da <strong>Aspetto coordinato</strong>.</span><span data-lang="en"><strong>Panel skin</strong> (bar, menu and popup colors), independent of the profile.<br><code>list</code> (marks the active one with *) · <code>get</code> · <code>set &lt;id&gt;</code> — id: hud, dark, light, nord, solarized, matrix, amber, contrast, black, white (restarts the panel). Also from <strong>Coordinated appearance</strong>.</span></td></tr>
-      <tr><td class="k">nxs-wallpaper</td><td><span data-lang="it"><strong>Sfondo del desktop</strong> come voce a sé, indipendente da profilo e skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|percorso&gt;</code> (es. <code>skin-hud</code>, <code>skin-black</code>, o un file) · <code>reset</code> torna allo sfondo del profilo. Anche da Centro di Controllo → <strong>Sfondo</strong>.</span><span data-lang="en"><strong>Desktop wallpaper</strong> as its own entry, independent of profile and skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|path&gt;</code> (e.g. <code>skin-hud</code>, <code>skin-black</code>, or a file) · <code>reset</code> back to the profile's wallpaper. Also from the Control Center → <strong>Wallpaper</strong>.</span></td></tr>
+      <tr><td class="k">nxs-wallpaper</td><td><span data-lang="it"><strong>Sfondo del desktop</strong> come voce a sé, indipendente da profilo e skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|percorso&gt;</code> (es. <code>skin-hud</code>, <code>skin-black</code>, o un file) · <code>reset</code> torna allo sfondo del profilo. Anche da Centro di Controllo → Aspetto → <strong>Sfondo</strong>.</span><span data-lang="en"><strong>Desktop wallpaper</strong> as its own entry, independent of profile and skin.<br><code>list</code> · <code>get</code> · <code>set &lt;id|path&gt;</code> (e.g. <code>skin-hud</code>, <code>skin-black</code>, or a file) · <code>reset</code> back to the profile's wallpaper. Also from the Control Center → Appearance → <strong>Wallpaper</strong>.</span></td></tr>
       <tr><td class="k">nxs-prompt</td><td><span data-lang="it"><strong>Stile del prompt</strong> del terminale.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (vale sui nuovi terminali).</span><span data-lang="en"><strong>Terminal prompt style</strong>.<br><code>get</code> · <code>list</code> · <code>set default|parrot|plain</code> (applies to new terminals).</span></td></tr>
     </tbody>
   </table>
