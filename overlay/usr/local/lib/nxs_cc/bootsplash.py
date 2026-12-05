@@ -42,6 +42,18 @@ def _load(name):
         return None
 
 
+def _edition():
+    """"edition AAAA.MM.GG" dalla versione della distro (/etc/nexussec-release,
+    scritta da genapkovl con NXS_VERSION): sempre quella giusta, senza rifare
+    l'immagine version.png a ogni release (2026-12-05). Vuota = si usa il PNG."""
+    try:
+        with open("/etc/nexussec-release") as fh:
+            ver = fh.read().split()[-1]
+    except (OSError, IndexError):
+        return ""
+    return "edition " + ver.lstrip("v") if ver[:1] in "v0123456789" else ""
+
+
 class BootSplash(Gtk.Window):
     def __init__(self):
         super().__init__(type=Gtk.WindowType.TOPLEVEL)
@@ -70,6 +82,7 @@ class BootSplash(Gtk.Window):
             "wordmark", "tagline", "footer", "version",
             "bar_track", "bar_fill", "bar_head")}
         self._cache = {}
+        self._edition = _edition()
         self._elapsed = 0
         self._done = False
 
@@ -96,6 +109,21 @@ class BootSplash(Gtk.Window):
         cr.save()
         Gdk.cairo_set_source_pixbuf(cr, pb, x, y)
         cr.paint_with_alpha(max(0.0, min(1.0, alpha)))
+        cr.restore()
+
+    def _draw_edition(self, cr, cx, cy, f):
+        """Edizione scritta dal vivo (DejaVu Sans Mono Bold, spaziata), centrata."""
+        cr.save()
+        cr.select_font_face("DejaVu Sans Mono", 0, 1)   # normale, grassetto
+        cr.set_font_size(max(12, 22 * f))
+        gap = 3 * f
+        larg = [cr.text_extents(c).x_advance for c in self._edition]
+        x = cx - (sum(larg) + gap * (len(larg) - 1)) / 2
+        ext = cr.text_extents(self._edition)
+        y = cy - (ext.y_bearing + ext.height / 2)
+        cr.set_source_rgba(120 / 255, 200 / 255, 220 / 255, 0.9)
+        for c, w in zip(self._edition, larg):
+            cr.move_to(x, y); cr.show_text(c); x += w + gap
         cr.restore()
 
     def _aspect_h(self, name, w):
@@ -152,8 +180,11 @@ class BootSplash(Gtk.Window):
         self._paint(cr, "tagline", cx, H * 0.70, tw, self._aspect_h("tagline", tw))
         fw = W * 0.52
         self._paint(cr, "footer", cx, H * 0.93, fw, self._aspect_h("footer", fw))
-        vw = W * 0.13
-        self._paint(cr, "version", cx, H * 0.965, vw, self._aspect_h("version", vw))
+        if self._edition:
+            self._draw_edition(cr, cx, H * 0.965, f)
+        else:
+            vw = W * 0.13
+            self._paint(cr, "version", cx, H * 0.965, vw, self._aspect_h("version", vw))
 
         # barra di avanzamento
         bw = W * 0.40
