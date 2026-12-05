@@ -924,17 +924,31 @@ def icon_theme_for_color(hexcol: str) -> str:
     return best
 
 
+ICONE_RIAVVIATE = False      # True se l'ultima set_icon_theme ha riavviato pcmanfm
+
+
 def set_icon_theme(key: str | None = None, refresh: bool = False,
                    name: str | None = None) -> str:
     """Imposta il tema icone GTK2/GTK3 sul profilo (icone tinte con l'accent),
     o il tema 'name' se dato (skin dell'Aspetto coordinato).
     Con refresh=True riavvia il desktop pcmanfm per ricaricarle a caldo."""
+    global ICONE_RIAVVIATE
     theme = name or icon_theme_name(key)
+    try:
+        prima = re.search(r"^gtk-icon-theme-name=(.*)$",
+                          (HOME / ".config" / "gtk-3.0" / "settings.ini").read_text(),
+                          re.M).group(1).strip()
+    except (OSError, AttributeError):
+        prima = None
+    ICONE_RIAVVIATE = False
     _replace_line(HOME / ".config" / "gtk-3.0" / "settings.ini",
                   "gtk-icon-theme-name", f"gtk-icon-theme-name={theme}")
     _replace_line(HOME / ".gtkrc-2.0",
                   "gtk-icon-theme-name", f'gtk-icon-theme-name="{theme}"')
-    if refresh and shutil.which("pcmanfm"):
+    # 2026-12-05: riavvio SOLO se il tema icone cambia davvero (prima a ogni
+    # cambio di skin: 1-2 s di latenza dello sfondo anche a icone uguali)
+    if refresh and prima != theme and shutil.which("pcmanfm"):
+        ICONE_RIAVVIATE = True
         # pcmanfm legge il tema icone all'avvio: lo riavvio (poi il chiamante
         # riapplica lo sfondo, che richiede pcmanfm --desktop attivo).
         subprocess.run(["pkill", "-f", "pcmanfm --desktop"],

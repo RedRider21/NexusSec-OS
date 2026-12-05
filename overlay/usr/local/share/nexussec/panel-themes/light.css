@@ -3,38 +3,38 @@
    Palette FISSA: ignora l'accent del profilo. NON modificare a mano. */
 .nxs-panel { background-color:#f2f2f2; border-top:1px solid #cfcfcf; }
 .nxs-panel.nxs-panel-top { border-top:none; border-bottom:1px solid #cfcfcf; }
-.nxs-panel button { color:#222222; }
+.nxs-panel button { color:#0b3d91; }
 .nxs-panel button:hover { background-color:rgba(26,115,232,0.14); border-color:#cfcfcf; }
 .nxs-panel button:active { background-color:rgba(26,115,232,0.24); }
 .nxs-panel button image { color:#1a73e8; }
-.nxs-panel button.nxs-icon:hover image { color:#222222; }
+.nxs-panel button.nxs-icon:hover image { color:#0b3d91; }
 .nxs-panel button.nxs-menu { color:#1a73e8; }
 .nxs-panel button.nxs-menu image { color:#1a73e8; }
 .nxs-panel button.nxs-launcher image { color:#1a73e8; }
-.nxs-panel button.nxs-task { color:#6a6a6a; }
-.nxs-panel button.nxs-task:hover { color:#222222; }
+.nxs-panel button.nxs-task { color:#4a6fa5; }
+.nxs-panel button.nxs-task:hover { color:#0b3d91; }
 .nxs-panel button.nxs-task-active { color:#1a73e8; background-color:rgba(26,115,232,0.14); border-color:#cfcfcf; }
-.nxs-panel button.nxs-pager-btn { color:#6a6a6a; border-color:#cfcfcf; }
-.nxs-panel button.nxs-pager-btn:hover { color:#222222; }
+.nxs-panel button.nxs-pager-btn { color:#4a6fa5; border-color:#cfcfcf; }
+.nxs-panel button.nxs-pager-btn:hover { color:#0b3d91; }
 .nxs-panel button.nxs-pager-active { color:#ffffff; background-color:#1a73e8; border-color:#1a73e8; }
-.nxs-panel label.nxs-clock { color:#222222; }
-.nxs-panel label.nxs-clock-date { color:#6a6a6a; }
+.nxs-panel label.nxs-clock { color:#0b3d91; }
+.nxs-panel label.nxs-clock-date { color:#4a6fa5; }
 .nxs-panel separator { background-color:#cfcfcf; }
 .nxs-popup, .nxs-popup.background { background-color:#ffffff; border:1px solid #cfcfcf; }
-menu, .menu, menu.background { background-color:#ffffff; color:#222222; border:1px solid #cfcfcf; }
-menu menuitem { color:#222222; }
+menu, .menu, menu.background { background-color:#ffffff; color:#0b3d91; border:1px solid #cfcfcf; }
+menu menuitem { color:#0b3d91; }
 menu menuitem:hover { background-color:rgba(26,115,232,0.14); }
 popover.nxs-startmenu, popover.nxs-startmenu.background { background-color:#ffffff; border:1px solid #cfcfcf; }
 popover.nxs-startmenu > arrow { background-color:#c9d9f5; border:1px solid #cfcfcf; }
 .nxs-menu-strip { background-image: linear-gradient(to top, #e6e6e6, #c9d9f5 45%, #1a73e8); border-right:1px solid #cfcfcf; }
 .nxs-menu-strip label.brand { color:#0b3d91; }
 .nxs-menu-strip label.brand-sub { color:#0b3d91; }
-.nxs-startmenu-list button.nxs-menu-item { color:#222222; }
+.nxs-startmenu-list button.nxs-menu-item { color:#0b3d91; }
 /* Colore del TESTO di TUTTE le voci menu (lista E footer esci/riavvia/spegni):
    il CSS base forza le label a un colore chiaro (button.nxs-menu-item label),
    che sulla skin "Chiaro" sparirebbe sul fondo bianco. Sovrascriviamo con lo
    stesso selettore (stessa specificita', ma priorita' skin piu' alta). */
-button.nxs-menu-item label { color:#222222; }
+button.nxs-menu-item label { color:#0b3d91; }
 .nxs-startmenu-list button.nxs-menu-item:hover { background-color:rgba(26,115,232,0.14); }
 .nxs-startmenu-list button.nxs-menu-item:hover label { color:#1a73e8; }
 /* TUTTE le icone del menu start seguono la skin (righe tool, categorie, app,
@@ -46,14 +46,14 @@ button.nxs-menu-item label { color:#222222; }
 .nxs-startmenu-list button image,
 .nxs-startmenu-footer button image,
 .nxs-popup button image { color:#1a73e8; }
-.nxs-startmenu-list label { color:#222222; }
-button.nxs-menu-cat, label.nxs-menu-cat { color:#6a6a6a; }
+.nxs-startmenu-list label { color:#0b3d91; }
+button.nxs-menu-cat, label.nxs-menu-cat { color:#4a6fa5; }
 button.nxs-menu-cat:hover { color:#1a73e8; border-left-color:#1a73e8; }
-button.nxs-tool-item { color:#222222; }
+button.nxs-tool-item { color:#0b3d91; }
 button.nxs-tool-item:hover { background-color:rgba(26,115,232,0.14); }
 button.nxs-tool-item:hover label { color:#1a73e8; }
-entry.nxs-menu-search { background-color:#ffffff; color:#222222; border:1px solid #cfcfcf; }
-entry.nxs-menu-search image { color:#6a6a6a; }
+entry.nxs-menu-search { background-color:#ffffff; color:#0b3d91; border:1px solid #cfcfcf; }
+entry.nxs-menu-search image { color:#4a6fa5; }
 entry.nxs-menu-search:focus { border-color:#1a73e8; }
 /* --- CONTENUTO dei POPUP dei widget del pannello (wifi/audio/batteria/
    bluetooth/calendario/schermi/sicurezza) --- Questi popup sono finestre
@@ -61,52 +61,52 @@ entry.nxs-menu-search:focus { border-color:#1a73e8; }
    valori chiari, accenti ciano) che sulle skin CHIARE spariscono. Qui lo
    adeguiamo alla palette della skin. NB: le voci del menu start (anch'esse in
    .nxs-popup) hanno regole piu' specifiche che restano valide. */
-.nxs-popup { color:#222222; }
-.nxs-popup label { color:#222222; }
-.nxs-popup .nxs-val { color:#222222; }
+.nxs-popup { color:#0b3d91; }
+.nxs-popup label { color:#0b3d91; }
+.nxs-popup .nxs-val { color:#0b3d91; }
 .nxs-popup .nxs-key, .nxs-popup .nxs-card-title, .nxs-popup .nxs-eyebrow { color:#1a73e8; }
 .nxs-popup .nxs-headerbar label.title { color:#1a73e8; }
-.nxs-popup .nxs-headerbar label.subtitle { color:#6a6a6a; }
-.nxs-popup .nxs-dt-row label { color:#6a6a6a; }
-.nxs-popup calendar { color:#222222; }
+.nxs-popup .nxs-headerbar label.subtitle { color:#4a6fa5; }
+.nxs-popup .nxs-dt-row label { color:#4a6fa5; }
+.nxs-popup calendar { color:#0b3d91; }
 .nxs-popup calendar.header, .nxs-popup calendar.button,
 .nxs-popup calendar.highlight { color:#1a73e8; }
-.nxs-popup calendar:indeterminate { color:#6a6a6a; }
+.nxs-popup calendar:indeterminate { color:#4a6fa5; }
 
 /* --- interno delle finestre NexusSec (coordinazione) ---
    Tutto e' limitato a window:not(.nxs-panel): la barra e il suo menu hanno le
    loro regole sopra (in GTK3 la priorita' del foglio vince sulla specificita',
    una regola generica qui coprirebbe i colori della barra). */
-window:not(.nxs-panel), dialog { background-color:#f2f2f2; color:#222222; }
-window:not(.nxs-panel) .nxs-headerbar { background-color:#f2f2f2; color:#222222; border-bottom:1px solid #1a73e8; }
+window:not(.nxs-panel), dialog { background-color:#f2f2f2; color:#0b3d91; }
+window:not(.nxs-panel) .nxs-headerbar { background-color:#f2f2f2; color:#0b3d91; border-bottom:1px solid #1a73e8; }
 window:not(.nxs-panel) .nxs-headerbar label.title { color:#1a73e8; }
-window:not(.nxs-panel) .nxs-headerbar label.subtitle { color:#6a6a6a; }
-window:not(.nxs-panel) .nxs-footer { background-color:#f2f2f2; color:#6a6a6a; border-top:1px solid #cfcfcf; }
+window:not(.nxs-panel) .nxs-headerbar label.subtitle { color:#4a6fa5; }
+window:not(.nxs-panel) .nxs-footer { background-color:#f2f2f2; color:#4a6fa5; border-top:1px solid #cfcfcf; }
 window:not(.nxs-panel) .nxs-section { color:#1a73e8; border-bottom:1px solid #cfcfcf; }
 window:not(.nxs-panel) .nxs-key, window:not(.nxs-panel) .nxs-card-title, window:not(.nxs-panel) frame > label { color:#1a73e8; }
-window:not(.nxs-panel) .nxs-val, window:not(.nxs-panel) radiobutton, window:not(.nxs-panel) checkbutton, window:not(.nxs-panel) combobox { color:#222222; }
-window:not(.nxs-panel) .nxs-tile, window:not(.nxs-panel) .nxs-card { background-color:#ffffff; color:#222222; border:1px solid #cfcfcf; }
-window:not(.nxs-panel) .nxs-tile label { color:#222222; }
+window:not(.nxs-panel) .nxs-val, window:not(.nxs-panel) radiobutton, window:not(.nxs-panel) checkbutton, window:not(.nxs-panel) combobox { color:#0b3d91; }
+window:not(.nxs-panel) .nxs-tile, window:not(.nxs-panel) .nxs-card { background-color:#ffffff; color:#0b3d91; border:1px solid #cfcfcf; }
+window:not(.nxs-panel) .nxs-tile label { color:#0b3d91; }
 window:not(.nxs-panel) .nxs-tile:hover { background-color:rgba(26,115,232,0.14); border-color:#1a73e8; }
 window:not(.nxs-panel) .nxs-tile-badge { background-color:rgba(26,115,232,0.14); }
 window:not(.nxs-panel) .nxs-tile-badge image, window:not(.nxs-panel) spinner { color:#1a73e8; }
-window:not(.nxs-panel) textview, window:not(.nxs-panel) textview text, window:not(.nxs-panel) treeview { background-color:#ffffff; color:#222222; caret-color:#1a73e8; }
-window:not(.nxs-panel) treeview:selected { background-color:rgba(26,115,232,0.24); color:#222222; }
+window:not(.nxs-panel) textview, window:not(.nxs-panel) textview text, window:not(.nxs-panel) treeview { background-color:#ffffff; color:#0b3d91; caret-color:#1a73e8; }
+window:not(.nxs-panel) treeview:selected { background-color:rgba(26,115,232,0.24); color:#0b3d91; }
 window:not(.nxs-panel) treeview header button { background-color:#f2f2f2; color:#1a73e8; border-bottom:1px solid #cfcfcf; }
-window:not(.nxs-panel) button { background-color:#ffffff; color:#222222; border:1px solid #cfcfcf; }
+window:not(.nxs-panel) button { background-color:#ffffff; color:#0b3d91; border:1px solid #cfcfcf; }
 window:not(.nxs-panel) button:hover { background-color:rgba(26,115,232,0.14); border-color:#1a73e8; }
 window:not(.nxs-panel) button:active, window:not(.nxs-panel) button:checked { background-color:#1a73e8; color:#ffffff; }
 window:not(.nxs-panel) button.nxs-primary { background-color:rgba(26,115,232,0.24); border-color:#1a73e8; color:#1a73e8; }
 window:not(.nxs-panel) button.nxs-menu-item { background-color:transparent; border-color:transparent; }
 window:not(.nxs-panel) button.nxs-menu-item:hover { background-color:rgba(26,115,232,0.14); }
-window:not(.nxs-panel) entry { background-color:#ffffff; color:#222222; border:1px solid #cfcfcf; caret-color:#1a73e8; }
+window:not(.nxs-panel) entry { background-color:#ffffff; color:#0b3d91; border:1px solid #cfcfcf; caret-color:#1a73e8; }
 window:not(.nxs-panel) entry:focus { border-color:#1a73e8; }
 window:not(.nxs-panel) progressbar > trough, window:not(.nxs-panel) switch { background-color:#ffffff; border:1px solid #cfcfcf; }
 window:not(.nxs-panel) progressbar > trough > progress, window:not(.nxs-panel) levelbar block.filled, window:not(.nxs-panel) switch:checked slider { background-color:#1a73e8; }
 window:not(.nxs-panel) switch:checked { background-color:rgba(26,115,232,0.24); border-color:#1a73e8; }
-window:not(.nxs-panel) switch slider { background-color:#6a6a6a; }
+window:not(.nxs-panel) switch slider { background-color:#4a6fa5; }
 window:not(.nxs-panel) notebook header { background-color:#f2f2f2; }
-window:not(.nxs-panel) notebook tab { color:#6a6a6a; }
+window:not(.nxs-panel) notebook tab { color:#4a6fa5; }
 window:not(.nxs-panel) notebook tab:checked { color:#1a73e8; background-color:#ffffff; box-shadow: inset 0 -2px #1a73e8; }
 window:not(.nxs-panel) frame > border { border:1px solid #cfcfcf; }
 /* tono: chiaro */

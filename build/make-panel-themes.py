@@ -42,7 +42,9 @@ THEMES = {
     "light": {
         "name": "Chiaro",
         "bg": "#f2f2f2", "pop": "#ffffff", "border": "#cfcfcf",
-        "text": "#222222", "dim": "#6a6a6a", "accent": "#1a73e8",
+        # testi BLU scuro come la barra (2026-12-05: col #222222 l'utente li
+        # vedeva neri, "da tema di sistema"), tenue blu-grigio
+        "text": "#0b3d91", "dim": "#4a6fa5", "accent": "#1a73e8",
         "on_accent": "#ffffff",
         "strip": ("#e6e6e6", "#c9d9f5", "#1a73e8"), "brand": "#0b3d91",
     },

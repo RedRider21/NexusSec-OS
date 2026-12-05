@@ -23,6 +23,8 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   Sistema · Rete e dispositivi · Sicurezza e privacy · Personale e strumenti) e
   nomi più chiari. Le voci sull'aspetto sono riunite nella pagina **Aspetto**,
   dove si può tornare allo stile di prima (*NexusSec HUD*).
+- Tema coordinato **Chiaro**: testi blu come la barra e sfondo chiaro abbinato;
+  cambiando skin lo sfondo si aggiorna subito.
 - **Lockdown del kernel con Secure Boot**: se il PC si avvia con Secure Boot
   attivo, il kernel passa in modalità *lockdown integrity* (come Ubuntu e
   Fedora): niente moduli senza firma, niente scrittura diretta su memoria e

@@ -21,7 +21,6 @@ OUT = os.path.join(ROOT, "overlay/usr/local/share/nexussec/wallpapers")
 SKINS = {
     "hud":       ("#00e5ff", "#04101a", "HUD"),
     "dark":      ("#7aa2f7", "#0c0e12", "Grigio scuro"),
-    "light":     ("#1a73e8", "#080d16", "Chiaro"),
     "nord":      ("#88c0d0", "#20262f", "Nord"),
     "solarized": ("#2aa198", "#00212b", "Solarized"),
     "matrix":    ("#33ff66", "#010a01", "Matrix"),
@@ -29,7 +28,8 @@ SKINS = {
     "contrast":  ("#ffff00", "#000000", "Alto contrasto"),
     "black":     ("#e8e8e8", "#000000", "Nero"),
 }
-# "white" ha uno sfondo CHIARO: generato a parte (il maker scuro userebbe testi
+# "light" (Chiaro) e "white" hanno uno sfondo CHIARO (2026-12-05: lo sfondo
+# scuro del Chiaro sembrava quello del profilo, "non cambia"): generato a parte (il maker scuro userebbe testi
 # chiari invisibili sul bianco).
 
 
@@ -115,6 +115,39 @@ def make_white_cyan(mw):
     print("generato", out)
 
 
+def make_light(mw):
+    """Sfondo CHIARO per la skin 'Chiaro': bianco -> azzurrino, honeycomb e
+    emblema nel blu della skin (#1a73e8 / #0b3d91)."""
+    from PIL import Image, ImageDraw
+    W, H = mw.W, mw.H
+    blu = (26, 115, 232)
+    ink = (11, 61, 145)
+    img = Image.new("RGB", (W, H), (255, 255, 255))
+    top, bot = (250, 251, 253), (214, 228, 250)
+    px = img.load()
+    for y in range(H):
+        t = y / (H - 1)
+        row = tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(3))
+        for x in range(W):
+            px[x, y] = row
+    img = img.convert("RGBA")
+    img = Image.alpha_composite(img, mw.honeycomb(blu, alpha=38))
+    d = ImageDraw.Draw(img, "RGBA")
+    cx, cy = W // 2, int(H * 0.44)
+    pts = mw._hexpts(cx, cy, 150)
+    d.polygon(pts, fill=(255, 255, 255, 255), outline=ink + (255,))
+    d.line(pts + [pts[0]], fill=blu + (255,), width=3)
+    fN = mw.font(190)
+    tw = d.textlength("N", font=fN)
+    d.text((cx - tw / 2, cy - 118), "N", font=fN, fill=ink + (255,))
+    fW = mw.font(72)
+    wm = "NexusSec"; ww = d.textlength(wm, font=fW)
+    d.text((cx - ww / 2, cy + 180), wm, font=fW, fill=ink + (255,))
+    out = os.path.join(OUT, "skin-light.png")
+    img.convert("RGB").save(out, "PNG")
+    print("generato", out)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     try:
@@ -127,9 +160,10 @@ def main():
     for sid, (accent, deep, label) in SKINS.items():
         # label="" -> nessuna scritta del colore sugli sfondi skin (solo emblema)
         mw.make("skin-" + sid, accent, deep, "", (W * 0.5, H * 0.44))
+    make_light(mw)                               # Chiaro: sfondo chiaro blu
     make_white(mw)                               # sfondo chiaro dedicato
     make_white_cyan(mw)                          # bianco con accenti celesti (pannello)
-    print("[panel-wallpapers] fatto: %d sfondi in %s" % (len(SKINS) + 2, OUT))
+    print("[panel-wallpapers] fatto: %d sfondi in %s" % (len(SKINS) + 3, OUT))
     return 0
 
 
