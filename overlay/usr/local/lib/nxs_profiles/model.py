@@ -925,6 +925,32 @@ def icon_theme_for_color(hexcol: str) -> str:
 
 
 ICONE_RIAVVIATE = False      # True se l'ultima set_icon_theme ha riavviato pcmanfm
+_ICONE_CARICATE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / \
+    ("nxs-desktop-icone-%d" % os.getuid())
+
+
+def _riavvia_desktop() -> None:
+    """Riavvia pcmanfm --desktop (rilegge il tema icone). Si ASPETTA che il
+    vecchio sia uscito (max 3 s, poi KILL): prima il nuovo partiva mentre il
+    vecchio era ancora vivo, si agganciava a lui (istanza unica) e le icone
+    restavano del colore precedente fino al cambio successivo."""
+    def vivo():
+        return subprocess.run(["pgrep", "-f", "pcmanfm --desktop"],
+                              stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode == 0
+    subprocess.run(["pkill", "-f", "pcmanfm --desktop"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(30):
+        if not vivo():
+            break
+        time.sleep(0.1)
+    else:
+        subprocess.run(["pkill", "-KILL", "-f", "pcmanfm --desktop"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.2)
+    subprocess.Popen(["pcmanfm", "--desktop", "--profile=NexusSec"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 
 
 def set_icon_theme(key: str | None = None, refresh: bool = False,
@@ -934,27 +960,26 @@ def set_icon_theme(key: str | None = None, refresh: bool = False,
     Con refresh=True riavvia il desktop pcmanfm per ricaricarle a caldo."""
     global ICONE_RIAVVIATE
     theme = name or icon_theme_name(key)
-    try:
-        prima = re.search(r"^gtk-icon-theme-name=(.*)$",
-                          (HOME / ".config" / "gtk-3.0" / "settings.ini").read_text(),
-                          re.M).group(1).strip()
-    except (OSError, AttributeError):
-        prima = None
     ICONE_RIAVVIATE = False
     _replace_line(HOME / ".config" / "gtk-3.0" / "settings.ini",
                   "gtk-icon-theme-name", f"gtk-icon-theme-name={theme}")
     _replace_line(HOME / ".gtkrc-2.0",
                   "gtk-icon-theme-name", f'gtk-icon-theme-name="{theme}"')
-    # 2026-12-05: riavvio SOLO se il tema icone cambia davvero (prima a ogni
-    # cambio di skin: 1-2 s di latenza dello sfondo anche a icone uguali)
-    if refresh and prima != theme and shutil.which("pcmanfm"):
-        ICONE_RIAVVIATE = True
-        # pcmanfm legge il tema icone all'avvio: lo riavvio (poi il chiamante
-        # riapplica lo sfondo, che richiede pcmanfm --desktop attivo).
-        subprocess.run(["pkill", "-f", "pcmanfm --desktop"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.Popen(["pcmanfm", "--desktop", "--profile=NexusSec"],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # 2026-12-05: si riavvia il desktop solo se il tema che pcmanfm ha DAVVERO
+    # caricato (annotato in _ICONE_CARICATE a ogni riavvio) e' diverso; se non
+    # si sa (es. pcmanfm partito dall'autostart) si riavvia sempre.
+    if refresh and shutil.which("pcmanfm"):
+        try:
+            caricato = _ICONE_CARICATE.read_text().strip()
+        except OSError:
+            caricato = None
+        if caricato != theme:
+            _riavvia_desktop()
+            ICONE_RIAVVIATE = True
+            try:
+                _ICONE_CARICATE.write_text(theme + "\n")
+            except OSError:
+                pass
     return theme
 
 
