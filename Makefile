@@ -44,6 +44,7 @@ themes:
 
 panel-themes:
 	@python3 $(BUILD)/make-panel-themes.py
+	@python3 $(BUILD)/make-skin-ob-themes.py
 
 logo-emblem:
 	@python3 $(BUILD)/make-logo-emblem.py

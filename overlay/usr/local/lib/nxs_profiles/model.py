@@ -701,6 +701,14 @@ def resolve_ob_theme(family: str | None = None, key: str | None = None) -> str:
         name = family[4:].strip()
         return name if _theme_installed(name) else "NexusSec-Core"
     if family in _MAC_THEMES:
+        # skin coordinata attiva (non "Segui il profilo"): menu del tasto destro
+        # e Alt+Tab nei colori della skin (build/make-skin-ob-themes.py)
+        try:
+            skin = (CONF_DIR / "panel-theme").read_text().strip()
+        except OSError:
+            skin = ""
+        if skin and skin != "profile" and _theme_installed("NexusSec-Skin-" + skin):
+            return "NexusSec-Skin-" + skin
         # variante nel colore del PROFILO, poi quella base, poi la neutra
         pre = _MAC_THEMES[family]
         for name in ("%s-%s" % (pre, key), pre + "-base", pre):

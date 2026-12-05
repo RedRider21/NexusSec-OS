@@ -557,6 +557,16 @@ ricorrenti su **musl + gcc 15**:
   il sobrio da' solo la disposizione (`_SOBRIO_STRUTTURA`) e i colori restano
   della skin/tema (bug 2026-12-05: col coordinato Chiaro tutto restava scuro).
   Ricalcolato a ogni cambio di skin/accento/stile finestre.
+- **Skin coordinate complete (2026-12-05)**: icone = `NexusSec-Skin-<id>`
+  (make-icons.py SKINS, glifo scuro su accent chiari; hud/light/amber riusano
+  Base/Blu/Forensics; ARM senza, ripiego al colore piu' vicino:
+  `views._tema_icone_skin`). Menu tasto destro/Alt+Tab = tema Openbox
+  `NexusSec-Skin-<id>` (make-skin-ob-themes.py, `make panel-themes`), scelto da
+  `resolve_ob_theme` se panel-theme != profile e famiglia mac/mac-scuro.
+  pcmanfm: `model._riavvia_desktop` ASPETTA l'uscita del vecchio (istanza
+  unica: il nuovo si agganciava al morente) e riavvia solo se il tema icone
+  caricato (`$XDG_RUNTIME_DIR/nxs-desktop-icone-UID`) cambia. Skin Chiaro:
+  testi #0b3d91 e sfondo chiaro (make_light).
 - **Lockdown con Secure Boot (2026-12-05)**: l'init (fastboot-init-patch.py)
   legge la variabile EFI SecureBoot (efivarfs montato e smontato al volo;
   ripiego `dmesg | grep "Secure boot enabled"`) e scrive `integrity` in
