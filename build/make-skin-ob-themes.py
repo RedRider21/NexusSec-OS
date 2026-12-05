@@ -9,6 +9,7 @@ Openbox col suo tema, che seguiva solo il PROFILO: con una skin coordinata
 genera NexusSec-Skin-<id>: copia del macOS chiaro (skin chiare) o scuro
 (skin scure) con i colori di menu e OSD presi dalla palette della skin
 (build/make-panel-themes.py). La decorazione delle finestre resta quella macOS.
+Genera anche le iconette del menu nel colore della skin (menu-icons-skin-<id>).
 
 Uso: python3 build/make-skin-ob-themes.py   (dopo make-mac-themes.py)
 Scelto a runtime da nxs_profiles.model.resolve_ob_theme se la skin attiva non
@@ -36,6 +37,21 @@ def _imposta(txt, chiave, valore):
     nuovo, n = re.subn(r"^%s:.*$" % re.escape(chiave), "%s: %s" % (chiave, valore),
                        txt, flags=re.M)
     return nuovo if n else txt + "%s: %s\n" % (chiave, valore)
+
+
+MENU_ICONS = ROOT / "overlay/usr/local/share/nexussec/menu-icons"
+MENU_ICON_TINT = "#33b5d1"      # tinta delle icone di serie (make-menu-icons.py)
+
+
+def icone_menu(sid, accent):
+    """Iconette del menu del tasto destro nel colore della skin:
+    menu-icons-skin-<id>/ (scelte da model.tint_menu_icons)."""
+    dest = MENU_ICONS.parent / ("menu-icons-skin-" + sid)
+    dest.mkdir(exist_ok=True)
+    for f in sorted(MENU_ICONS.glob("*.svg")):
+        svg = f.read_text(encoding="utf-8")
+        svg = svg.replace(MENU_ICON_TINT, accent).replace(MENU_ICON_TINT.upper(), accent)
+        (dest / f.name).write_text(svg, encoding="utf-8")
 
 
 def main():
@@ -68,7 +84,8 @@ def main():
             txt = _imposta(txt, k, v)
         txt = "# NexusSec-Skin-%s: generato da build/make-skin-ob-themes.py, NON modificare a mano\n" % sid + txt
         rc.write_text(txt)
-        print("[skin-ob] %-10s -> %s" % (sid, dest.relative_to(ROOT)))
+        icone_menu(sid, p["accent"])
+        print("[skin-ob] %-10s -> %s (+ menu-icons-skin-%s)" % (sid, dest.relative_to(ROOT), sid))
 
 
 if __name__ == "__main__":

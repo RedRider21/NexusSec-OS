@@ -565,7 +565,9 @@ ricorrenti su **musl + gcc 15**:
   `resolve_ob_theme` se panel-theme != profile e famiglia mac/mac-scuro.
   pcmanfm: `model._riavvia_desktop` ASPETTA l'uscita del vecchio (istanza
   unica: il nuovo si agganciava al morente) e riavvia solo se il tema icone
-  caricato (`$XDG_RUNTIME_DIR/nxs-desktop-icone-UID`) cambia. Skin Chiaro:
+  caricato (`$XDG_RUNTIME_DIR/nxs-desktop-icone-UID`) cambia. Iconette del menu:
+  `menu-icons-skin-<id>` (stesso generatore) scelte da `tint_menu_icons` se
+  c'e' una skin; regex dei percorsi `(-[a-z-]+)?` (anche in nxs-lang); ARM senza. Skin Chiaro:
   testi #0b3d91 e sfondo chiaro (make_light).
 - **Lockdown con Secure Boot (2026-12-05)**: l'init (fastboot-init-patch.py)
   legge la variabile EFI SecureBoot (efivarfs montato e smontato al volo;

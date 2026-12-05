@@ -834,13 +834,20 @@ def tint_menu_icons(key: str | None = None) -> bool:
     True se il file e' cambiato (serve un reconfigure di Openbox)."""
     k = key or look_profile()
     dest = MENU_ICONS + ("-" + k if k != "base" else "")
+    # skin coordinata attiva: iconette nel colore della skin (2026-12-05)
+    try:
+        skin = (CONF_DIR / "panel-theme").read_text().strip()
+    except OSError:
+        skin = ""
+    if skin and skin != "profile" and os.path.isdir(MENU_ICONS + "-skin-" + skin):
+        dest = MENU_ICONS + "-skin-" + skin
     if not os.path.isdir(dest):
         dest = MENU_ICONS
     try:
         txt = MENU_XML.read_text()
     except OSError:
         return False
-    new = re.sub(re.escape(MENU_ICONS) + r"(-[a-z]+)?/", dest + "/", txt)
+    new = re.sub(re.escape(MENU_ICONS) + r"(-[a-z-]+)?/", dest + "/", txt)
     if new == txt:
         return False
     try:

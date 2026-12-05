@@ -25,7 +25,7 @@ sync_menu() {
   # confronto si fa a percorsi icone normalizzati.
   norm="${TMPDIR:-/tmp}/nxs-menu-norm.$$"
   if [ -f "$menu" ]; then
-    sed 's#/nexussec/menu-icons-[a-z]*/#/nexussec/menu-icons/#g' "$menu" > "$norm"
+    sed 's#/nexussec/menu-icons-[a-z-]*/#/nexussec/menu-icons/#g' "$menu" > "$norm"
     stock=0
     for f in "$skel"/menu.*.xml; do cmp -s "$norm" "$f" && { stock=1; break; }; done
     if [ "$stock" = 1 ] && cmp -s "$norm" "$skel/menu.$1.xml"; then stock=2; fi

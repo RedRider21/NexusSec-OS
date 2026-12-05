@@ -2912,6 +2912,10 @@ def _coordina_con_skin(tid):
     try:
         if m.theme_family() in ("mac", "mac-scuro"):
             m.set_theme_family("mac" if chiara else "mac-scuro")
+        else:
+            # le altre famiglie restano, ma iconette del menu nel colore
+            # della skin (tint_menu_icons dentro set_window_theme)
+            m.set_window_theme()
     except Exception:                       # noqa: BLE001
         pass
     # icone del desktop e del menu nel colore della skin (tema icone piu'
