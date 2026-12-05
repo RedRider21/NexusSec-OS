@@ -17,6 +17,7 @@
 # icone NexusSec-Blu e splash/pulse.bin (spazio della ISO aarch64).
 #
 # es.: build-alpine/release-locale.sh 261128-2 261129 v2026.11.29
+# SOLO_X86=1 davanti: rifa' solo la ISO x86_64 (bastano la vecchia x86_64 e out/base)
 set -eu
 [ $# -eq 3 ] || { sed -n '4,18p' "$0"; exit 2; }
 VEC="$1"; NUO="$2"; VER="$3"
@@ -29,8 +30,10 @@ mkdir -p "$W"
 echo "[release] lavoro in $W"
 
 BASE="$(ls "$O"/base/*-x86_64-base.iso | tail -1)"
-for f in "$O/alpine-nexussec-$VEC-x86_64.iso" "$O/alpine-nexussec-$VEC-aarch64.iso" \
-         "$O/nexussec-rpi-$VEC-aarch64.img.gz" "$O/nexussec-rpi-$VEC-aarch64.tar.gz" "$BASE"; do
+# SOLO_X86=1: solo la ISO x86_64 (es. per una prova in VM), niente ARM/RPi
+if [ -n "${SOLO_X86:-}" ]; then _serve="$O/alpine-nexussec-$VEC-x86_64.iso $BASE"
+else _serve="$O/alpine-nexussec-$VEC-x86_64.iso $O/alpine-nexussec-$VEC-aarch64.iso $O/nexussec-rpi-$VEC-aarch64.img.gz $O/nexussec-rpi-$VEC-aarch64.tar.gz $BASE"; fi
+for f in $_serve; do
 	[ -f "$f" ] || { echo "manca $f" >&2; exit 1; }
 done
 
@@ -69,6 +72,10 @@ bash "$R/build-alpine/fastboot-locale.sh" "$BASE" "$W/apkovl-x86_64.tgz" \
 grep -E "verity|firm|preinstall|FATTO" "$W/fastboot.log" | sed 's/^/  /'
 fi
 
+if [ -n "${SOLO_X86:-}" ]; then
+	chmod -R u+w "$W" 2>/dev/null || true; rm -rf "$W"
+	echo "[release] FATTO (solo x86_64, SOLO_X86)"; exit 0
+fi
 echo "[release] 2/4 aarch64 (remaster)"
 "$X" -osirrox on -indev "$O/alpine-nexussec-$VEC-aarch64.iso" -extract /nexussec.apkovl.tar.gz "$W/old-arm.tgz" >/dev/null 2>&1
 apkovl aarch64 "$W/old-arm.tgz" "$W/apkovl-aarch64.tgz"
