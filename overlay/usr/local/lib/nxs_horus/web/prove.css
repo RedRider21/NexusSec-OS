@@ -62,3 +62,18 @@
 .rap-grid label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted, #5a8a9a); gap: 2px; }
 .rap-btns { display: flex; gap: 6px; margin-top: 6px; }
 .rap-btns .btn { width: auto; flex: 1; }
+
+/* Campi del rapporto e della cattura: stesso aspetto dei campi del fascicolo */
+.rap-box .rep-lbl { display: block; margin: 6px 0 2px; }
+.rap-box input, .rap-box select, .rap-box textarea, .pv-urlrow input, .pv-form input, .pv-form select, .pv-form textarea {
+  background-color: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-size: 12px; padding: 5px 8px; font-family: inherit;
+  width: 100%; box-sizing: border-box; }
+.rap-box select, .pv-form select { padding-right: 22px; }
+.rap-box textarea, .pv-form textarea { resize: vertical; min-height: 44px; }
+.rap-box input:focus, .rap-box select:focus, .rap-box textarea:focus,
+.pv-urlrow input:focus, .pv-form input:focus, .pv-form select:focus, .pv-form textarea:focus {
+  outline: none; border-color: var(--accent); }
+.rap-box input::placeholder, .rap-box textarea::placeholder { color: var(--muted); }
+.rap-grid label { text-transform: uppercase; letter-spacing: 1px; font-size: 10px; }
+.rap-box .hint { margin: 4px 0; }
