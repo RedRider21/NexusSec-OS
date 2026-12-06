@@ -1,0 +1,608 @@
+{
+ "DNS (DNS-over-HTTPS)": {
+  "en": "DNS (DNS-over-HTTPS)",
+  "fr": "DNS (DNS-over-HTTPS)",
+  "es": "DNS (DNS-over-HTTPS)",
+  "de": "DNS (DNS-over-HTTPS)"
+ },
+ "Indirizzi, server di posta, server dei nomi e testi di un dominio; nome di un IP.": {
+  "en": "Addresses, mail servers, name servers and text records of a domain; name of an IP.",
+  "fr": "Adresses, serveurs de messagerie, serveurs de noms et textes d'un domaine ; nom d'une IP.",
+  "es": "Direcciones, servidores de correo, servidores de nombres y textos de un dominio; nombre de una IP.",
+  "de": "Adressen, Mailserver, Nameserver und Texteinträge einer Domain; Name einer IP."
+ },
+ "RDAP / WHOIS": {
+  "en": "RDAP / WHOIS",
+  "fr": "RDAP / WHOIS",
+  "es": "RDAP / WHOIS",
+  "de": "RDAP / WHOIS"
+ },
+ "Registro ufficiale di domini e reti: proprietario, date, nameserver.": {
+  "en": "Official register of domains and networks: owner, dates, name servers.",
+  "fr": "Registre officiel des domaines et réseaux : titulaire, dates, serveurs de noms.",
+  "es": "Registro oficial de dominios y redes: titular, fechas, servidores de nombres.",
+  "de": "Offizielles Register für Domains und Netze: Inhaber, Daten, Nameserver."
+ },
+ "crt.sh (certificati)": {
+  "en": "crt.sh (certificates)",
+  "fr": "crt.sh (certificats)",
+  "es": "crt.sh (certificados)",
+  "de": "crt.sh (Zertifikate)"
+ },
+ "Tutti i certificati pubblici emessi per un dominio: rivela i sottodomini.": {
+  "en": "All public certificates issued for a domain: reveals subdomains.",
+  "fr": "Tous les certificats publics émis pour un domaine : révèle les sous-domaines.",
+  "es": "Todos los certificados públicos emitidos para un dominio: revela los subdominios.",
+  "de": "Alle öffentlichen Zertifikate einer Domain: verrät die Subdomains."
+ },
+ "Shodan InternetDB": {
+  "en": "Shodan InternetDB",
+  "fr": "Shodan InternetDB",
+  "es": "Shodan InternetDB",
+  "de": "Shodan InternetDB"
+ },
+ "Porte aperte, vulnerabilità note e nomi di un IP (versione gratuita di Shodan).": {
+  "en": "Open ports, known vulnerabilities and names of an IP (free version of Shodan).",
+  "fr": "Ports ouverts, vulnérabilités connues et noms d'une IP (version gratuite de Shodan).",
+  "es": "Puertos abiertos, vulnerabilidades conocidas y nombres de una IP (versión gratuita de Shodan).",
+  "de": "Offene Ports, bekannte Schwachstellen und Namen einer IP (kostenlose Shodan-Version)."
+ },
+ "URLScan (ricerca pubblica)": {
+  "en": "URLScan (public search)",
+  "fr": "URLScan (recherche publique)",
+  "es": "URLScan (búsqueda pública)",
+  "de": "URLScan (öffentliche Suche)"
+ },
+ "Scansioni pubbliche di siti: IP, ASN e pagine viste.": {
+  "en": "Public website scans: IPs, ASNs and pages seen.",
+  "fr": "Analyses publiques de sites : IP, ASN et pages vues.",
+  "es": "Escaneos públicos de sitios: IP, ASN y páginas vistas.",
+  "de": "Öffentliche Website-Scans: IPs, ASNs und gesehene Seiten."
+ },
+ "RIPEstat": {
+  "en": "RIPEstat",
+  "fr": "RIPEstat",
+  "es": "RIPEstat",
+  "de": "RIPEstat"
+ },
+ "Reti (prefissi) annunciate da un sistema autonomo (ASN).": {
+  "en": "Networks (prefixes) announced by an autonomous system (ASN).",
+  "fr": "Réseaux (préfixes) annoncés par un système autonome (ASN).",
+  "es": "Redes (prefijos) anunciadas por un sistema autónomo (ASN).",
+  "de": "Von einem autonomen System (ASN) angekündigte Netze (Präfixe)."
+ },
+ "GDELT": {
+  "en": "GDELT",
+  "fr": "GDELT",
+  "es": "GDELT",
+  "de": "GDELT"
+ },
+ "Notizie e eventi geolocalizzati da migliaia di testate nel mondo.": {
+  "en": "Geolocated news and events from thousands of outlets worldwide.",
+  "fr": "Actualités et événements géolocalisés de milliers de médias du monde entier.",
+  "es": "Noticias y eventos geolocalizados de miles de medios de todo el mundo.",
+  "de": "Geolokalisierte Nachrichten und Ereignisse aus Tausenden Medien weltweit."
+ },
+ "NASA FIRMS": {
+  "en": "NASA FIRMS",
+  "fr": "NASA FIRMS",
+  "es": "NASA FIRMS",
+  "de": "NASA FIRMS"
+ },
+ "Incendi visti dai satelliti nelle ultime 24 ore (migliaia di punti caldi).": {
+  "en": "Fires seen by satellites in the last 24 hours (thousands of hotspots).",
+  "fr": "Incendies vus par satellite ces dernières 24 heures (des milliers de points chauds).",
+  "es": "Incendios vistos por satélite en las últimas 24 horas (miles de puntos calientes).",
+  "de": "Von Satelliten gesehene Brände der letzten 24 Stunden (Tausende Hotspots)."
+ },
+ "Apri la pagina della chiave NASA FIRMS.": {
+  "en": "Open the NASA FIRMS key page.",
+  "fr": "Ouvrez la page de clé NASA FIRMS.",
+  "es": "Abre la página de la clave NASA FIRMS.",
+  "de": "Die Schlüsselseite von NASA FIRMS öffnen."
+ },
+ "Scrivi la tua email e premi «Get MAP_KEY».": {
+  "en": "Type your email and press “Get MAP_KEY”.",
+  "fr": "Saisissez votre e-mail et appuyez sur « Get MAP_KEY ».",
+  "es": "Escribe tu correo y pulsa «Get MAP_KEY».",
+  "de": "E-Mail eingeben und „Get MAP_KEY“ drücken."
+ },
+ "Copia qui la sigla di 32 caratteri arrivata per email.": {
+  "en": "Copy here the 32-character code that arrives by email.",
+  "fr": "Copiez ici le code de 32 caractères reçu par e-mail.",
+  "es": "Copia aquí el código de 32 caracteres que llega por correo.",
+  "de": "Den per E-Mail erhaltenen 32-stelligen Code hier einfügen."
+ },
+ "Gratuita · basta l'email · 5000 richieste ogni 10 minuti.": {
+  "en": "Free · email is enough · 5000 requests every 10 minutes.",
+  "fr": "Gratuite · l'e-mail suffit · 5000 requêtes toutes les 10 minutes.",
+  "es": "Gratuita · basta el correo · 5000 peticiones cada 10 minutos.",
+  "de": "Kostenlos · E-Mail genügt · 5000 Anfragen alle 10 Minuten."
+ },
+ "YouTube Data API": {
+  "en": "YouTube Data API",
+  "fr": "YouTube Data API",
+  "es": "YouTube Data API",
+  "de": "YouTube Data API"
+ },
+ "Video recenti girati vicino al centro della mappa.": {
+  "en": "Recent videos shot near the centre of the map.",
+  "fr": "Vidéos récentes tournées près du centre de la carte.",
+  "es": "Vídeos recientes grabados cerca del centro del mapa.",
+  "de": "Neue Videos, aufgenommen nahe der Kartenmitte."
+ },
+ "Crea un progetto su Google Cloud.": {
+  "en": "Create a project on Google Cloud.",
+  "fr": "Créez un projet sur Google Cloud.",
+  "es": "Crea un proyecto en Google Cloud.",
+  "de": "Ein Projekt in Google Cloud anlegen."
+ },
+ "Attiva «YouTube Data API v3».": {
+  "en": "Enable “YouTube Data API v3”.",
+  "fr": "Activez « YouTube Data API v3 ».",
+  "es": "Activa «YouTube Data API v3».",
+  "de": "„YouTube Data API v3“ aktivieren."
+ },
+ "Credenziali → Crea credenziali → Chiave API: copiala qui.": {
+  "en": "Credentials → Create credentials → API key: copy it here.",
+  "fr": "Identifiants → Créer des identifiants → Clé API : copiez-la ici.",
+  "es": "Credenciales → Crear credenciales → Clave de API: cópiala aquí.",
+  "de": "Anmeldedaten → Anmeldedaten erstellen → API-Schlüssel: hier einfügen."
+ },
+ "Gratuita, senza carta · 100 ricerche al giorno.": {
+  "en": "Free, no card · 100 searches a day.",
+  "fr": "Gratuite, sans carte · 100 recherches par jour.",
+  "es": "Gratuita, sin tarjeta · 100 búsquedas al día.",
+  "de": "Kostenlos, ohne Karte · 100 Suchen pro Tag."
+ },
+ "OpenSanctions (sanzioni e persone politicamente esposte)": {
+  "en": "OpenSanctions (sanctions and politically exposed persons)",
+  "fr": "OpenSanctions (sanctions et personnes politiquement exposées)",
+  "es": "OpenSanctions (sanciones y personas expuestas políticamente)",
+  "de": "OpenSanctions (Sanktionen und politisch exponierte Personen)"
+ },
+ "Nella scheda persona/gruppo: controlla se un nome compare negli elenchi di sanzioni, ricercati e PEP di tutto il mondo.": {
+  "en": "In the person/group card: checks whether a name appears in sanctions, wanted and PEP lists worldwide.",
+  "fr": "Dans la fiche personne/groupe : vérifie si un nom figure sur les listes de sanctions, de personnes recherchées et de PPE du monde entier.",
+  "es": "En la ficha de persona/grupo: comprueba si un nombre aparece en listas de sanciones, buscados y PEP de todo el mundo.",
+  "de": "In der Personen-/Gruppenkarte: prüft, ob ein Name in Sanktions-, Fahndungs- und PEP-Listen weltweit steht."
+ },
+ "Registrati su opensanctions.org (gratis per uso non commerciale).": {
+  "en": "Sign up at opensanctions.org (free for non-commercial use).",
+  "fr": "Inscrivez-vous sur opensanctions.org (gratuit pour un usage non commercial).",
+  "es": "Regístrate en opensanctions.org (gratis para uso no comercial).",
+  "de": "Bei opensanctions.org registrieren (kostenlos für nicht kommerzielle Nutzung)."
+ },
+ "Apri «API keys» e crea una chiave.": {
+  "en": "Open “API keys” and create a key.",
+  "fr": "Ouvrez « API keys » et créez une clé.",
+  "es": "Abre «API keys» y crea una clave.",
+  "de": "„API keys“ öffnen und einen Schlüssel anlegen."
+ },
+ "Copiala qui.": {
+  "en": "Copy it here.",
+  "fr": "Copiez-la ici.",
+  "es": "Cópiala aquí.",
+  "de": "Hier einfügen."
+ },
+ "Gratuita per uso non commerciale (giornalismo, ricerca); a pagamento per le aziende.": {
+  "en": "Free for non-commercial use (journalism, research); paid for companies.",
+  "fr": "Gratuite pour un usage non commercial (journalisme, recherche) ; payante pour les entreprises.",
+  "es": "Gratuita para uso no comercial (periodismo, investigación); de pago para empresas.",
+  "de": "Kostenlos für nicht kommerzielle Nutzung (Journalismus, Forschung); kostenpflichtig für Unternehmen."
+ },
+ "OpenCorporates (registri delle imprese)": {
+  "en": "OpenCorporates (company registers)",
+  "fr": "OpenCorporates (registres des entreprises)",
+  "es": "OpenCorporates (registros mercantiles)",
+  "de": "OpenCorporates (Handelsregister)"
+ },
+ "Nella scheda persona/gruppo: aziende con quel nome in oltre 140 registri, e le cariche di una persona (amministratore, socio…).": {
+  "en": "In the person/group card: companies with that name in over 140 registers, and a person's roles (director, partner…).",
+  "fr": "Dans la fiche personne/groupe : entreprises portant ce nom dans plus de 140 registres, et fonctions d'une personne (administrateur, associé…).",
+  "es": "En la ficha de persona/grupo: empresas con ese nombre en más de 140 registros, y los cargos de una persona (administrador, socio…).",
+  "de": "In der Personen-/Gruppenkarte: Unternehmen mit diesem Namen in über 140 Registern und die Funktionen einer Person (Geschäftsführer, Gesellschafter…)."
+ },
+ "Chiedi una chiave gratuita su opencorporates.com (per giornalisti, ricercatori, ONG).": {
+  "en": "Request a free key at opencorporates.com (for journalists, researchers, NGOs).",
+  "fr": "Demandez une clé gratuite sur opencorporates.com (pour journalistes, chercheurs, ONG).",
+  "es": "Pide una clave gratuita en opencorporates.com (para periodistas, investigadores, ONG).",
+  "de": "Einen kostenlosen Schlüssel bei opencorporates.com beantragen (für Journalisten, Forschende, NGOs)."
+ },
+ "Quando arriva, copiala qui.": {
+  "en": "When it arrives, copy it here.",
+  "fr": "Quand elle arrive, copiez-la ici.",
+  "es": "Cuando llegue, cópiala aquí.",
+  "de": "Wenn er da ist, hier einfügen."
+ },
+ "Gratuita per uso pubblico e non commerciale, su richiesta.": {
+  "en": "Free for public and non-commercial use, on request.",
+  "fr": "Gratuite pour un usage public et non commercial, sur demande.",
+  "es": "Gratuita para uso público y no comercial, bajo petición.",
+  "de": "Kostenlos für öffentliche, nicht kommerzielle Nutzung, auf Anfrage."
+ },
+ "aisstream.io (navi di tutto il mondo)": {
+  "en": "aisstream.io (ships worldwide)",
+  "fr": "aisstream.io (navires du monde entier)",
+  "es": "aisstream.io (barcos de todo el mundo)",
+  "de": "aisstream.io (Schiffe weltweit)"
+ },
+ "Il livello Navi passa dal solo Nord Europa alle navi di tutto il mondo viste dai ricevitori a terra.": {
+  "en": "The Ships layer goes from Northern Europe only to ships worldwide seen by ground receivers.",
+  "fr": "La couche Navires passe de l'Europe du Nord seule aux navires du monde entier vus par les récepteurs au sol.",
+  "es": "La capa Barcos pasa de solo el norte de Europa a barcos de todo el mundo vistos por receptores en tierra.",
+  "de": "Die Ebene Schiffe erweitert sich von Nordeuropa auf Schiffe weltweit, die Bodenempfänger sehen."
+ },
+ "Accedi ad aisstream.io con un account GitHub (gratis).": {
+  "en": "Sign in to aisstream.io with a GitHub account (free).",
+  "fr": "Connectez-vous à aisstream.io avec un compte GitHub (gratuit).",
+  "es": "Entra en aisstream.io con una cuenta de GitHub (gratis).",
+  "de": "Bei aisstream.io mit einem GitHub-Konto anmelden (kostenlos)."
+ },
+ "Apri «API Keys» e crea una chiave.": {
+  "en": "Open “API Keys” and create a key.",
+  "fr": "Ouvrez « API Keys » et créez une clé.",
+  "es": "Abre «API Keys» y crea una clave.",
+  "de": "„API Keys“ öffnen und einen Schlüssel anlegen."
+ },
+ "Gratuita.": {
+  "en": "Free.",
+  "fr": "Gratuite.",
+  "es": "Gratuita.",
+  "de": "Kostenlos."
+ },
+ "AbuseIPDB": {
+  "en": "AbuseIPDB",
+  "fr": "AbuseIPDB",
+  "es": "AbuseIPDB",
+  "de": "AbuseIPDB"
+ },
+ "Reputazione di un IP: quante segnalazioni di abuso, da quando, che tipo di rete.": {
+  "en": "Reputation of an IP: how many abuse reports, since when, what kind of network.",
+  "fr": "Réputation d'une IP : combien de signalements d'abus, depuis quand, quel type de réseau.",
+  "es": "Reputación de una IP: cuántas denuncias de abuso, desde cuándo, qué tipo de red.",
+  "de": "Reputation einer IP: wie viele Missbrauchsmeldungen, seit wann, welche Art von Netz."
+ },
+ "Registrati su AbuseIPDB (gratis).": {
+  "en": "Sign up at AbuseIPDB (free).",
+  "fr": "Inscrivez-vous sur AbuseIPDB (gratuit).",
+  "es": "Regístrate en AbuseIPDB (gratis).",
+  "de": "Bei AbuseIPDB registrieren (kostenlos)."
+ },
+ "Account → API → «Create Key».": {
+  "en": "Account → API → “Create Key”.",
+  "fr": "Compte → API → « Create Key ».",
+  "es": "Cuenta → API → «Create Key».",
+  "de": "Konto → API → „Create Key“."
+ },
+ "Copia qui la chiave.": {
+  "en": "Copy the key here.",
+  "fr": "Copiez la clé ici.",
+  "es": "Copia aquí la clave.",
+  "de": "Schlüssel hier einfügen."
+ },
+ "Piano gratuito: 1000 controlli al giorno.": {
+  "en": "Free plan: 1000 checks a day.",
+  "fr": "Offre gratuite : 1000 vérifications par jour.",
+  "es": "Plan gratuito: 1000 consultas al día.",
+  "de": "Kostenloser Tarif: 1000 Prüfungen pro Tag."
+ },
+ "AlienVault OTX": {
+  "en": "AlienVault OTX",
+  "fr": "AlienVault OTX",
+  "es": "AlienVault OTX",
+  "de": "AlienVault OTX"
+ },
+ "In quali campagne di minaccia («pulse») compare un IP o un dominio; DNS storico.": {
+  "en": "Which threat campaigns (“pulses”) an IP or domain appears in; historical DNS.",
+  "fr": "Dans quelles campagnes de menace (« pulses ») apparaît une IP ou un domaine ; DNS historique.",
+  "es": "En qué campañas de amenaza («pulses») aparece una IP o un dominio; DNS histórico.",
+  "de": "In welchen Bedrohungskampagnen („Pulses“) eine IP oder Domain vorkommt; historisches DNS."
+ },
+ "Registrati su OTX (gratis).": {
+  "en": "Sign up at OTX (free).",
+  "fr": "Inscrivez-vous sur OTX (gratuit).",
+  "es": "Regístrate en OTX (gratis).",
+  "de": "Bei OTX registrieren (kostenlos)."
+ },
+ "Apri le impostazioni del profilo.": {
+  "en": "Open the profile settings.",
+  "fr": "Ouvrez les paramètres du profil.",
+  "es": "Abre los ajustes del perfil.",
+  "de": "Profileinstellungen öffnen."
+ },
+ "Copia la «OTX Key».": {
+  "en": "Copy the “OTX Key”.",
+  "fr": "Copiez la « OTX Key ».",
+  "es": "Copia la «OTX Key».",
+  "de": "Den „OTX Key“ kopieren."
+ },
+ "Gratuita · limiti generosi.": {
+  "en": "Free · generous limits.",
+  "fr": "Gratuite · limites généreuses.",
+  "es": "Gratuita · límites generosos.",
+  "de": "Kostenlos · großzügige Limits."
+ },
+ "VirusTotal": {
+  "en": "VirusTotal",
+  "fr": "VirusTotal",
+  "es": "VirusTotal",
+  "de": "VirusTotal"
+ },
+ "Quanti antivirus e servizi segnalano un dominio o un IP; IP visti nel tempo.": {
+  "en": "How many antivirus engines and services flag a domain or IP; IPs seen over time.",
+  "fr": "Combien d'antivirus et de services signalent un domaine ou une IP ; IP vues dans le temps.",
+  "es": "Cuántos antivirus y servicios señalan un dominio o una IP; IP vistas a lo largo del tiempo.",
+  "de": "Wie viele Virenscanner und Dienste eine Domain oder IP melden; IPs im Zeitverlauf."
+ },
+ "Registrati su VirusTotal (gratis).": {
+  "en": "Sign up at VirusTotal (free).",
+  "fr": "Inscrivez-vous sur VirusTotal (gratuit).",
+  "es": "Regístrate en VirusTotal (gratis).",
+  "de": "Bei VirusTotal registrieren (kostenlos)."
+ },
+ "Apri il menu del profilo → «API key».": {
+  "en": "Open the profile menu → “API key”.",
+  "fr": "Ouvrez le menu du profil → « API key ».",
+  "es": "Abre el menú del perfil → «API key».",
+  "de": "Profilmenü öffnen → „API key“."
+ },
+ "Piano pubblico: 4 richieste al minuto, 500 al giorno, uso non commerciale.": {
+  "en": "Public plan: 4 requests a minute, 500 a day, non-commercial use.",
+  "fr": "Offre publique : 4 requêtes par minute, 500 par jour, usage non commercial.",
+  "es": "Plan público: 4 peticiones por minuto, 500 al día, uso no comercial.",
+  "de": "Öffentlicher Tarif: 4 Anfragen pro Minute, 500 pro Tag, nicht kommerzielle Nutzung."
+ },
+ "GreyNoise": {
+  "en": "GreyNoise",
+  "fr": "GreyNoise",
+  "es": "GreyNoise",
+  "de": "GreyNoise"
+ },
+ "Dice se un IP fa scansioni di massa su Internet (rumore) o è un servizio noto e innocuo.": {
+  "en": "Tells whether an IP mass-scans the Internet (noise) or is a known, harmless service.",
+  "fr": "Indique si une IP scanne Internet en masse (bruit) ou s'il s'agit d'un service connu et inoffensif.",
+  "es": "Dice si una IP hace escaneos masivos en Internet (ruido) o es un servicio conocido e inofensivo.",
+  "de": "Zeigt, ob eine IP massenhaft das Internet scannt (Rauschen) oder ein bekannter, harmloser Dienst ist."
+ },
+ "Registrati su GreyNoise (gratis, piano Community).": {
+  "en": "Sign up at GreyNoise (free, Community plan).",
+  "fr": "Inscrivez-vous sur GreyNoise (gratuit, offre Community).",
+  "es": "Regístrate en GreyNoise (gratis, plan Community).",
+  "de": "Bei GreyNoise registrieren (kostenlos, Community-Tarif)."
+ },
+ "Account → API Key.": {
+  "en": "Account → API Key.",
+  "fr": "Compte → API Key.",
+  "es": "Cuenta → API Key.",
+  "de": "Konto → API Key."
+ },
+ "Community: funziona anche senza chiave, con limite giornaliero più basso.": {
+  "en": "Community: works even without a key, with a lower daily limit.",
+  "fr": "Community : fonctionne même sans clé, avec une limite quotidienne plus basse.",
+  "es": "Community: funciona incluso sin clave, con un límite diario más bajo.",
+  "de": "Community: funktioniert auch ohne Schlüssel, mit niedrigerem Tageslimit."
+ },
+ "SecurityTrails": {
+  "en": "SecurityTrails",
+  "fr": "SecurityTrails",
+  "es": "SecurityTrails",
+  "de": "SecurityTrails"
+ },
+ "DNS storico: a quali IP puntava un dominio negli anni.": {
+  "en": "Historical DNS: which IPs a domain pointed to over the years.",
+  "fr": "DNS historique : vers quelles IP pointait un domaine au fil des ans.",
+  "es": "DNS histórico: a qué IP apuntaba un dominio a lo largo de los años.",
+  "de": "Historisches DNS: auf welche IPs eine Domain im Lauf der Jahre zeigte."
+ },
+ "Registrati su SecurityTrails (piano gratuito).": {
+  "en": "Sign up at SecurityTrails (free plan).",
+  "fr": "Inscrivez-vous sur SecurityTrails (offre gratuite).",
+  "es": "Regístrate en SecurityTrails (plan gratuito).",
+  "de": "Bei SecurityTrails registrieren (kostenloser Tarif)."
+ },
+ "Apri «API Keys».": {
+  "en": "Open “API Keys”.",
+  "fr": "Ouvrez « API Keys ».",
+  "es": "Abre «API Keys».",
+  "de": "„API Keys“ öffnen."
+ },
+ "Piano gratuito: 50 richieste al mese.": {
+  "en": "Free plan: 50 requests a month.",
+  "fr": "Offre gratuite : 50 requêtes par mois.",
+  "es": "Plan gratuito: 50 peticiones al mes.",
+  "de": "Kostenloser Tarif: 50 Anfragen pro Monat."
+ },
+ "ACLED": {
+  "en": "ACLED",
+  "fr": "ACLED",
+  "es": "ACLED",
+  "de": "ACLED"
+ },
+ "Conflitti e proteste verificati da ricercatori, con attori e vittime (livello della mappa).": {
+  "en": "Conflicts and protests verified by researchers, with actors and casualties (map layer).",
+  "fr": "Conflits et manifestations vérifiés par des chercheurs, avec acteurs et victimes (couche de la carte).",
+  "es": "Conflictos y protestas verificados por investigadores, con actores y víctimas (capa del mapa).",
+  "de": "Von Forschenden geprüfte Konflikte und Proteste, mit Akteuren und Opfern (Kartenebene)."
+ },
+ "Registrati su ACLED con un account gratuito (myACLED).": {
+  "en": "Sign up at ACLED with a free account (myACLED).",
+  "fr": "Inscrivez-vous sur ACLED avec un compte gratuit (myACLED).",
+  "es": "Regístrate en ACLED con una cuenta gratuita (myACLED).",
+  "de": "Bei ACLED ein kostenloses Konto anlegen (myACLED)."
+ },
+ "Scrivi qui email e password e premi «Accedi».": {
+  "en": "Type email and password here and press “Sign in”.",
+  "fr": "Saisissez ici e-mail et mot de passe et appuyez sur « Se connecter ».",
+  "es": "Escribe aquí correo y contraseña y pulsa «Acceder».",
+  "de": "E-Mail und Passwort hier eingeben und „Anmelden“ drücken."
+ },
+ "HORUS le usa una volta sola: salva solo il permesso di accesso, mai la password.": {
+  "en": "HORUS uses them only once: it saves only the access permission, never the password.",
+  "fr": "HORUS ne les utilise qu'une fois : il n'enregistre que l'autorisation d'accès, jamais le mot de passe.",
+  "es": "HORUS los usa una sola vez: guarda solo el permiso de acceso, nunca la contraseña.",
+  "de": "HORUS nutzt sie nur einmal: Gespeichert wird nur die Zugangsberechtigung, nie das Passwort."
+ },
+ "Gratuito per uso non commerciale (licenza ACLED). Il permesso dura 14 giorni dall'ultimo uso.": {
+  "en": "Free for non-commercial use (ACLED licence). The permission lasts 14 days from the last use.",
+  "fr": "Gratuit pour un usage non commercial (licence ACLED). L'autorisation dure 14 jours après la dernière utilisation.",
+  "es": "Gratuito para uso no comercial (licencia ACLED). El permiso dura 14 días desde el último uso.",
+  "de": "Kostenlos für nicht kommerzielle Nutzung (ACLED-Lizenz). Die Berechtigung gilt 14 Tage ab der letzten Nutzung."
+ },
+ "AIS satellitare (Datalastic)": {
+  "en": "Satellite AIS (Datalastic)",
+  "fr": "AIS satellitaire (Datalastic)",
+  "es": "AIS por satélite (Datalastic)",
+  "de": "Satelliten-AIS (Datalastic)"
+ },
+ "Navi anche in mare aperto, dove non arrivano i ricevitori a terra: si aggiungono al livello Navi.": {
+  "en": "Ships even on the open sea, out of reach of ground receivers: added to the Ships layer.",
+  "fr": "Navires même en haute mer, hors de portée des récepteurs au sol : ajoutés à la couche Navires.",
+  "es": "Barcos incluso en alta mar, donde no llegan los receptores en tierra: se añaden a la capa Barcos.",
+  "de": "Schiffe auch auf hoher See, außerhalb der Reichweite der Bodenempfänger: kommen zur Ebene Schiffe hinzu."
+ },
+ "Crea un account Datalastic e scegli un piano.": {
+  "en": "Create a Datalastic account and choose a plan.",
+  "fr": "Créez un compte Datalastic et choisissez une offre.",
+  "es": "Crea una cuenta en Datalastic y elige un plan.",
+  "de": "Ein Datalastic-Konto anlegen und einen Tarif wählen."
+ },
+ "Copia qui la chiave API.": {
+  "en": "Copy the API key here.",
+  "fr": "Copiez la clé API ici.",
+  "es": "Copia aquí la clave API.",
+  "de": "API-Schlüssel hier einfügen."
+ },
+ "Accendi l'interruttore: il livello Navi userà anche il satellite attorno al centro della mappa.": {
+  "en": "Flip the switch: the Ships layer will also use satellite data around the centre of the map.",
+  "fr": "Activez l'interrupteur : la couche Navires utilisera aussi le satellite autour du centre de la carte.",
+  "es": "Activa el interruptor: la capa Barcos usará también el satélite alrededor del centro del mapa.",
+  "de": "Schalter umlegen: Die Ebene Schiffe nutzt dann auch Satellitendaten rund um die Kartenmitte."
+ },
+ "A pagamento, a crediti: ogni aggiornamento della zona ne consuma (HORUS lo ripete al massimo ogni 10 minuti).": {
+  "en": "Paid, with credits: each update of the area uses some (HORUS repeats it at most every 10 minutes).",
+  "fr": "Payant, à crédits : chaque mise à jour de la zone en consomme (HORUS la répète au plus toutes les 10 minutes).",
+  "es": "De pago, por créditos: cada actualización de la zona gasta algunos (HORUS la repite como mucho cada 10 minutos).",
+  "de": "Kostenpflichtig, mit Guthaben: Jede Aktualisierung des Gebiets verbraucht welches (HORUS wiederholt sie höchstens alle 10 Minuten)."
+ },
+ "Shodan (API completa)": {
+  "en": "Shodan (full API)",
+  "fr": "Shodan (API complète)",
+  "es": "Shodan (API completa)",
+  "de": "Shodan (vollständige API)"
+ },
+ "Scheda completa di un IP: servizi, versioni, certificati, storico delle porte.": {
+  "en": "Full record of an IP: services, versions, certificates, port history.",
+  "fr": "Fiche complète d'une IP : services, versions, certificats, historique des ports.",
+  "es": "Ficha completa de una IP: servicios, versiones, certificados, historial de puertos.",
+  "de": "Vollständiger Eintrag einer IP: Dienste, Versionen, Zertifikate, Port-Historie."
+ },
+ "Acquista un piano Shodan (anche la «membership» a vita).": {
+  "en": "Buy a Shodan plan (including the lifetime “membership”).",
+  "fr": "Achetez une offre Shodan (y compris la « membership » à vie).",
+  "es": "Compra un plan de Shodan (también la «membership» de por vida).",
+  "de": "Einen Shodan-Tarif kaufen (auch die lebenslange „Membership“)."
+ },
+ "A pagamento: prezzi sul sito di Shodan.": {
+  "en": "Paid: prices on the Shodan website.",
+  "fr": "Payant : prix sur le site de Shodan.",
+  "es": "De pago: precios en el sitio de Shodan.",
+  "de": "Kostenpflichtig: Preise auf der Shodan-Website."
+ },
+ "Censys": {
+  "en": "Censys",
+  "fr": "Censys",
+  "es": "Censys",
+  "de": "Censys"
+ },
+ "Scansioni complete di Internet: host, servizi e certificati.": {
+  "en": "Full Internet scans: hosts, services and certificates.",
+  "fr": "Analyses complètes d'Internet : hôtes, services et certificats.",
+  "es": "Escaneos completos de Internet: hosts, servicios y certificados.",
+  "de": "Vollständige Internet-Scans: Hosts, Dienste und Zertifikate."
+ },
+ "Crea un account Censys e scegli un piano.": {
+  "en": "Create a Censys account and choose a plan.",
+  "fr": "Créez un compte Censys et choisissez une offre.",
+  "es": "Crea una cuenta en Censys y elige un plan.",
+  "de": "Ein Censys-Konto anlegen und einen Tarif wählen."
+ },
+ "Crea un «Personal Access Token».": {
+  "en": "Create a “Personal Access Token”.",
+  "fr": "Créez un « Personal Access Token ».",
+  "es": "Crea un «Personal Access Token».",
+  "de": "Ein „Personal Access Token“ erstellen."
+ },
+ "Copia qui il token.": {
+  "en": "Copy the token here.",
+  "fr": "Copiez le jeton ici.",
+  "es": "Copia aquí el token.",
+  "de": "Token hier einfügen."
+ },
+ "Piani a pagamento (una quota gratuita può esistere): condizioni sul sito di Censys.": {
+  "en": "Paid plans (a free quota may exist): terms on the Censys website.",
+  "fr": "Offres payantes (un quota gratuit peut exister) : conditions sur le site de Censys.",
+  "es": "Planes de pago (puede existir una cuota gratuita): condiciones en el sitio de Censys.",
+  "de": "Kostenpflichtige Tarife (ein Gratiskontingent kann es geben): Bedingungen auf der Censys-Website."
+ },
+ "WHOIS storico (WhoisXML API)": {
+  "en": "Historical WHOIS (WhoisXML API)",
+  "fr": "WHOIS historique (WhoisXML API)",
+  "es": "WHOIS histórico (WhoisXML API)",
+  "de": "Historisches WHOIS (WhoisXML API)"
+ },
+ "Tutti i proprietari passati di un dominio, anche prima della privacy.": {
+  "en": "All past owners of a domain, even before privacy protection.",
+  "fr": "Tous les anciens titulaires d'un domaine, même avant la protection de la vie privée.",
+  "es": "Todos los titulares anteriores de un dominio, incluso antes de la privacidad.",
+  "de": "Alle früheren Inhaber einer Domain, auch vor dem Datenschutz."
+ },
+ "Crea un account WhoisXML API e acquista crediti.": {
+  "en": "Create a WhoisXML API account and buy credits.",
+  "fr": "Créez un compte WhoisXML API et achetez des crédits.",
+  "es": "Crea una cuenta en WhoisXML API y compra créditos.",
+  "de": "Ein WhoisXML-API-Konto anlegen und Guthaben kaufen."
+ },
+ "A crediti: prezzi sul sito del fornitore.": {
+  "en": "With credits: prices on the provider's website.",
+  "fr": "À crédits : prix sur le site du fournisseur.",
+  "es": "Por créditos: precios en el sitio del proveedor.",
+  "de": "Mit Guthaben: Preise auf der Website des Anbieters."
+ },
+ "MISP": {
+  "en": "MISP",
+  "fr": "MISP",
+  "es": "MISP",
+  "de": "MISP"
+ },
+ "Importa eventi e indicatori dal MISP della tua organizzazione; invia il fascicolo come evento.": {
+  "en": "Import events and indicators from your organisation's MISP; send the case file as an event.",
+  "fr": "Importez événements et indicateurs depuis le MISP de votre organisation ; envoyez le dossier comme événement.",
+  "es": "Importa eventos e indicadores del MISP de tu organización; envía el expediente como evento.",
+  "de": "Ereignisse und Indikatoren aus dem MISP deiner Organisation importieren; die Akte als Ereignis senden."
+ },
+ "OpenCTI": {
+  "en": "OpenCTI",
+  "fr": "OpenCTI",
+  "es": "OpenCTI",
+  "de": "OpenCTI"
+ },
+ "Importa indicatori e rapporti dalla piattaforma OpenCTI della tua organizzazione.": {
+  "en": "Import indicators and reports from your organisation's OpenCTI platform.",
+  "fr": "Importez indicateurs et rapports depuis la plateforme OpenCTI de votre organisation.",
+  "es": "Importa indicadores e informes de la plataforma OpenCTI de tu organización.",
+  "de": "Indikatoren und Berichte von der OpenCTI-Plattform deiner Organisation importieren."
+ },
+ "Feed TAXII 2.1": {
+  "en": "TAXII 2.1 feed",
+  "fr": "Flux TAXII 2.1",
+  "es": "Fuente TAXII 2.1",
+  "de": "TAXII-2.1-Feed"
+ },
+ "Feed standard di threat intelligence (STIX 2.1): indirizzo della raccolta e, se serve, utente.": {
+  "en": "Standard threat intelligence feed (STIX 2.1): collection address and, if needed, user.",
+  "fr": "Flux standard de renseignement sur les menaces (STIX 2.1) : adresse de la collection et, si besoin, utilisateur.",
+  "es": "Fuente estándar de inteligencia de amenazas (STIX 2.1): dirección de la colección y, si hace falta, usuario.",
+  "de": "Standard-Feed für Bedrohungsinformationen (STIX 2.1): Adresse der Sammlung und bei Bedarf Benutzer."
+ }
+}

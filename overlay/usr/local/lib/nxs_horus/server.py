@@ -3402,7 +3402,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/cti/stato":
             return self._json({p: bool(fonti.org(p).get("url")) for p in ("misp", "opencti", "taxii")})
         if path == "/api/fonti":
-            return self._json({"canali": fonti.elenco()})
+            return self._json({"canali": fonti.elenco(_lang_status()["lang"])})
         if path == "/api/pivot/menu":
             k = parse_qs(urlparse(self.path).query).get("kind", [""])[0]
             return self._json({"menu": pivot.menu(k, PIVOT_MENU_EXTRA() if PIVOT_MENU_EXTRA else None)})

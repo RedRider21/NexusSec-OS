@@ -25,6 +25,14 @@ from gi.repository import Gtk, Gdk, GLib  # noqa: E402
 
 from nxs_cc.common import panel_window   # noqa: E402
 
+
+def _lingua():
+    try:
+        from nxs_i18n import current_lang
+        return current_lang()
+    except Exception:                         # noqa: BLE001
+        return "it"
+
 try:
     from nxs_i18n import t as _t
 except Exception:                          # noqa: BLE001
@@ -83,7 +91,7 @@ def open_horus_canali(_btn=None):
         ("pagamento", _t("v.hc.g.pagamento"), _t("v.hc.g.pagamento.d")),
         ("organizzazione", _t("v.hc.g.org"), _t("v.hc.g.org.d")),
     ]
-    canali = fonti.elenco()
+    canali = fonti.elenco(_lingua())
 
     for gid, titolo, desc in gruppi:
         sec = _lab(titolo.upper(), "nxs-section")
@@ -123,7 +131,7 @@ def _riga(c, fonti):
     stato.set_valign(Gtk.Align.CENTER)
 
     def aggiorna_stato():
-        x = next((y for y in fonti.elenco() if y["id"] == c["id"]), c)
+        x = next((y for y in fonti.elenco(_lingua()) if y["id"] == c["id"]), c)
         ctx = stato.get_style_context()
         for k in ("nxs-ok", "nxs-ko", "nxs-dim"):
             ctx.remove_class(k)

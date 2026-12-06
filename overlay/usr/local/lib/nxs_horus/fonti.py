@@ -339,12 +339,33 @@ def salva_org(cid, valori):
     return True
 
 
-def elenco():
-    """Per HORUS e il Centro di Controllo: mai il valore delle chiavi."""
+_LINGUE = {}
+
+
+def _tradotto(testo, lingua):
+    """Testi del catalogo nella lingua scelta (data/fonti-lingue.json); l'italiano e' la sorgente."""
+    if not lingua or lingua == "it" or not testo:
+        return testo
+    if not _LINGUE:
+        try:
+            _LINGUE.update(json.loads((Path(__file__).parent / "data" / "fonti-lingue.json").read_text("utf-8")))
+        except (OSError, ValueError):
+            _LINGUE["-"] = {}
+    return (_LINGUE.get(testo) or {}).get(lingua) or testo
+
+
+def elenco(lingua=None):
+    """Per HORUS e il Centro di Controllo: mai il valore delle chiavi.
+    `lingua`: it/en/fr/es/de per i testi del catalogo (None = italiano)."""
     out = []
     sc = _scelte().get("attivi", {})
     for c in CANALI:
         x = {k: v for k, v in c.items() if k != "pivot"}
+        for campo in ("nome", "cosa", "limite"):
+            if x.get(campo):
+                x[campo] = _tradotto(x[campo], lingua)
+        if x.get("come"):
+            x["come"] = [_tradotto(p, lingua) for p in x["come"]]
         x["impostata"] = bool(chiave(c["id"])) if c["gruppo"] in ("chiave", "pagamento") else \
             (bool(org(c["id"]).get("url")) if c["gruppo"] == "organizzazione" else True)
         x["attivo"] = attivo(c["id"])
