@@ -7,7 +7,42 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (non ancora pubblicata)
 
-HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue.
+HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue. In più: prove difendibili, rapporto professionale, grafo d'indagine con pivot, canali dati (gratuiti, con chiave, a pagamento facoltativi), scambio CTI col SOC, lavoro di squadra con ruoli, nuovi livelli geopolitici, scheda persona/gruppo, e un'interfaccia molto più semplice con guida per principianti.
+
+#### HORUS più semplice
+- **«Da dove comincio?»** alla prima apertura: quattro strade (un sito o un IP · una persona, un gruppo o un'azienda · un luogo · lavorare in squadra) che aprono la scheda giusta. Si riapre dal pulsante **?**.
+- **Passi numerati** in cima alle schede: il passo da fare è acceso, quelli fatti diventano verdi; un clic porta al punto giusto. Le opzioni per esperti restano, chiuse sotto «Opzioni avanzate».
+- **Chiavi in un solo posto**: Centro di Controllo → *Canali dati di HORUS* (in HORUS: Impostazioni → *Gestisci*).
+- **Guida per principianti** (pulsante **?**) in cinque lingue, nella lingua di HORUS: percorsi passo passo, glossario delle sigle con esempi (TLP, ASN, IOC, codice dell'Ammiragliato…), prove, rapporto, squadra, fonti, regole e privacy.
+
+#### HORUS: prove difendibili (A1)
+- Ogni risposta delle fonti è salvata così com'è, con **impronta SHA-256**, ora UTC e uscita (Tor o diretta), in una **catena di custodia** concatenata.
+- *Verifica tutto*, **pacchetto prove** ZIP verificabile anche senza HORUS, **cattura pagina** (HTML, WARC, intestazioni, testo, risorse, schermata), marca temporale esterna RFC 3161 facoltativa (invia solo l'impronta).
+
+#### HORUS: grafo d'indagine con pivot (A2)
+- Da ogni nodo una nuova ricerca (DNS, certificati, RDAP, URLScan, GEOINT, PTR, RIPEstat, email, social), ognuna con le sue prove e nel fascicolo; nodi a mano, note, colori, unisci/separa.
+
+#### HORUS: rapporto professionale (A3)
+- Voto di ogni voce col **codice dell'Ammiragliato** (proposto da HORUS, confermato dall'analista), modelli completo/breve/tecnico, classificazione e TLP, PDF A4 in cinque lingue con metodo, limiti, conclusioni e prove.
+
+#### HORUS: canali dati e ricognizione profonda (A4)
+- Nuova tessera del Centro di Controllo **Canali dati di HORUS** con quattro gruppi: gratuite · con chiave personale (AbuseIPDB, OTX, VirusTotal, GreyNoise, SecurityTrails, OpenSanctions, OpenCorporates, aisstream…) · **a pagamento, spente di serie** e in un riquadro separato (Shodan, Censys, WhoisXML, AIS satellitare) · piattaforme dell'organizzazione (MISP, OpenCTI, TAXII). Per ognuna: a cosa serve, passi per avere la chiave, limiti, *Verifica*. Testi nella lingua della distro.
+- **Ricognizione profonda**: un dominio, IP, email, nickname, URL o ASN interrogato su tutte le fonti attive insieme; *Tutto nel grafo*, *Tutto nel fascicolo*.
+
+#### HORUS: scambio CTI (A5)
+- Importa file STIX, eventi MISP o elenchi di indicatori (anche trascinandoli), raccolte **TAXII 2.1**, **MISP**, **OpenCTI**, con avviso per TLP:AMBER/RED; porta gli indicatori su mappa, grafo, sorveglianze o fascicolo. Esporta in STIX 2.1; invio a MISP solo dopo conferma esplicita.
+
+#### HORUS: squadra con ruoli (A6)
+- Chi si unisce alla sala aspetta l'approvazione della postazione principale, che assegna un ruolo: **osservatore**, **analista**, **responsabile**.
+- **Fascicolo di squadra**: ogni voce col nome di chi l'ha scritta; le voci tolte restano barrate con chi e perché.
+
+#### HORUS: nuovi livelli (A7)
+- **Scontri dalle notizie** (GDELT, ultima ora), **conflitti verificati ACLED** (accesso gratuito: HORUS salva solo il permesso, mai la password), **zone contese**, **porti** del mondo, telecamere del Québec, **AIS satellitare** a pagamento facoltativo.
+
+#### HORUS: scheda persona / gruppo (A8)
+- Dalla scheda Social: si scrive quello che si sa (anche un solo dato: nome, nickname, email, telefono, sito, foto) e HORUS cerca tutto insieme: Wikidata, notizie, profili social, violazioni dell'email, prefisso del telefono, dominio; per gruppi e aziende il **registro mondiale GLEIF** con la capogruppo e i gruppi di minaccia conosciuti; con chiave gratuita **OpenSanctions** (sanzioni e PEP) e **OpenCorporates** (registri e cariche).
+- Ricerche web pronte, nickname possibili da nome e cognome, **ricerca inversa della foto** (Google Lens, Yandex, Bing, TinEye).
+- Il **motivo della ricerca è obbligatorio** (GDPR): finisce nel registro degli incarichi e nel fascicolo.
 
 #### HORUS: attori delle minacce
 - Nuova scheda e vista **Minacce**: 1650 gruppi (APT, criminalità, ransomware, hacktivisti) con ricerca per nome, alias, malware o Paese, filtri e quattro domande pronte (*Chi colpisce l'Italia?*, *Gruppi ransomware attivi*, *Chi colpisce la sanità?*, *Novità recenti*).

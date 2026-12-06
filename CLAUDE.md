@@ -365,6 +365,48 @@ ricorrenti su **musl + gcc 15**:
     Testi composti da icona+nome vanno in DUE span (se no la chiave non combacia).
     `HorusLang.missing()` in console elenca le frasi senza traduzione: usarla
     dopo ogni modifica dell'interfaccia. `class="notr"` = non tradurre.
+- **HORUS A1-A8 e semplificazione (2026-12-06, non re-derivare).**
+  - *Prove (A1)*: `prove.py`; ogni `_fetch` registra la risposta nella
+    raccolta CORRENTE (`prove.corrente()`/`prove.usa(rac)`): nei thread
+    (ThreadPoolExecutor) va ripassata a mano con `with prove.usa(rac)`,
+    altrimenti le prove si perdono. Le rotte avvolgono con
+    `with prove.Raccolta("nome") as rac` e restituiscono `_prove: rac.ids`.
+  - *Pivot (A2)*: `pivot.esegui(kind, value, pivot, S)` -> nodi/archi/righe;
+    errori 401/403/429 tradotti in frasi chiare (rimandano al Centro di
+    Controllo). Pivot delle fonti con chiave: `fonti.pivot_extra`.
+  - *Canali (A4)*: catalogo UNICO `fonti.CANALI` (gruppi libero/chiave/
+    pagamento/organizzazione); le fonti a pagamento sono attive solo con
+    chiave **e** interruttore (`attivo()`), spente di serie. Chiavi in
+    `~/.config/nxs/<file>.key` (600), scelte in `horus-canali.json`.
+    `elenco(lingua)` non restituisce MAI il valore delle chiavi e traduce
+    i testi da `data/fonti-lingue.json` (chiave = frase italiana: se cambi
+    una frase del catalogo, aggiorna anche quel file). ACLED = OAuth
+    password grant, si salvano solo i token (`acled-token.json`).
+    Vista CC: `nxs_cc/horus_canali.py`, tessera `horuscanali`, vista `canali`.
+  - *CTI (A5)*: `cti.py`; connessioni dirette (non Tor) alle piattaforme
+    dell'organizzazione; `misp-invia` richiede `conferma:true` dal corpo.
+  - *Squadra (A6)*: `squadra.py` + `lan.py`: chi si unisce resta in attesa
+    (HTTP 202) finche' la principale non approva con un ruolo. Collaudo su
+    una macchina: due HORUS con `NXS_HORUS_LAN_BIND=127.0.0.1` e
+    `NXS_HORUS_NO_NOTIFY=1`, HOME diverse.
+  - *Livelli (A7)*: `geo7.py` si registra in `extra.BUILDERS`; gli errori
+    che iniziano con "serve " arrivano alla pagina come 400 con `canale`
+    (la pagina apre il Centro di Controllo). GDELT SOLO via https.
+  - *Scheda soggetto (A8)*: `soggetto.py`, POST `/api/soggetto`; motivo
+    obbligatorio -> `registro.annota("horus-scheda-soggetto")`. Wikidata
+    risponde 429 senza `S._WD_UA` (User-Agent descrittivo). GDELT DOC accetta
+    una richiesta ogni 5 s: per le notizie si usa `S._news` (Google News +
+    GDELT). Le ricerche web e la ricerca inversa sono solo COLLEGAMENTI
+    (nessuna interrogazione nascosta dei motori).
+  - *Semplificazione*: `web/inizio.js` (passi numerati `PASSI` per pannello,
+    «Da dove comincio?», pulsante «?», `HORUS_guida.apri(argomento)`).
+    La porta di HORUS e' EFFIMERA: il localStorage si perde a ogni avvio,
+    quindi le scelte da ricordare vanno su disco (es. `/api/inizio` ->
+    `~/.config/nxs/horus-inizio-visto`). Guida = pagine statiche
+    `web/guida/<lingua>/index.html` (+ `guida.css`), ancore = argomenti;
+    NON passano da i18n.js: ogni modifica va fatta nelle 5 lingue.
+  - *Traduzioni*: `i18n/*.json` sono ORDINATI per chiave, una voce per riga
+    (niente `indent=1` di json.dump: riformatterebbe tutto il file).
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO

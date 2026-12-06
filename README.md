@@ -1187,10 +1187,27 @@ esattamente il ruolo di una plancia che osserva il mondo intero. Da qui il logo
 
 - Gira **in locale**: gli scan partono dal **tuo** IP (o da **Tor**, se attivo),
   non dai server di terzi che vedrebbero cosa cerchi.
-- Le sorgenti sono **pubbliche e per lo più keyless**; le poche chiavi
-  facoltative (AIS globale, AIS premium, NASA FIRMS, YouTube) restano **solo sul tuo computer**
-  (`~/.config/nxs`), non entrano nella distro e non si condividono.
+- Le sorgenti sono **pubbliche e per lo più keyless**; le chiavi facoltative
+  (gratuite o a pagamento) si gestiscono tutte nel **Centro di Controllo →
+  Canali dati di HORUS** e restano **solo sul tuo computer** (`~/.config/nxs`),
+  non entrano nella distro e non si condividono.
 - **Nessun limite regionale**: i feed coprono **tutto il globo**.
+
+### Da dove comincio (per principianti)
+
+Alla prima apertura HORUS chiede **«Da dove comincio?»** e propone quattro
+strade: *un sito o un indirizzo IP*, *una persona, un gruppo o un'azienda*,
+*un luogo o una zona*, *lavorare in squadra*. Ognuna apre la scheda giusta.
+In cima a ogni scheda ci sono i **passi numerati** (il passo da fare è
+acceso, quelli fatti diventano verdi, un clic porta al punto giusto); le
+opzioni per esperti restano, chiuse sotto *Opzioni avanzate*.
+
+Il pulsante **?** in alto apre la **guida per principianti** (in italiano,
+inglese, francese, spagnolo e tedesco, nella lingua di HORUS): percorsi passo
+passo, il modo di lavorare *Trova → Verifica → Fascicolo → Rapporto →
+Condividi*, glossario delle sigle con esempi (OSINT, IOC, ASN, TLP, STIX,
+codice dell'Ammiragliato…), prove, rapporto, squadra, fonti e chiavi, regole e
+privacy.
 
 ### Feed globali (mondiali, tutti attivabili)
 
@@ -1222,6 +1239,12 @@ esattamente il ruolo di una plancia che osserva il mondo intero. Da qui il logo
 | **Meteo** | Open-Meteo | temperatura, vento con direzione, raffiche, pioggia e cielo su una griglia mondiale, ogni ora |
 | **Radar pioggia** | RainViewer | precipitazioni in corso, aggiornate ogni 10 minuti |
 | **Qualità dell'aria** | Open-Meteo Air Quality (CAMS) | indice europeo e USA, PM2.5, PM10, ozono, NO2 |
+| **Scontri dalle notizie** | GDELT 2.0 Events | aggressioni, combattimenti e violenza di massa dell'ultima ora, geolocalizzati dalle notizie del mondo (non verificati) |
+| **Conflitti verificati** | ACLED (accesso gratuito) | battaglie, esplosioni, violenza su civili e proteste degli ultimi 30 giorni, verificati da ricercatori |
+| **Zone contese** | Natural Earth (pubblico dominio) | territori contesi e separatisti |
+| **Porti** | Wikidata (CC0) | porti marittimi e fluviali del mondo |
+| **Telecamere del Québec** | Québec 511 | telecamere stradali pubbliche (collegamento alla fonte) |
+| **AIS satellitare** | Datalastic (a pagamento, facoltativo) | navi anche in mare aperto, aggiunte al livello Navi |
 
 Tutte le fonti sono **gratuite e senza chiave**; licenze verificate una per una
 (scartate PeeringDB, gpsjam e le fonti che ora richiedono registrazione, come
@@ -1346,14 +1369,88 @@ chi lavora con più schermi, in un ufficio o in una sala di monitoraggio.
   posto e impronta fissata alla prima connessione; le postazioni unite
   **possono solo guardare** (selezioni, allarmi e coda della principale); la
   principale le vede e può scollegarle. Porte 47231/tcp e 47232/udp aperte nel
-  firewall solo mentre la condivisione è accesa. Usarla solo su reti fidate.
+  firewall solo mentre la condivisione è accesa. Usarla solo su reti fidate. Con i **ruoli** (2026-12) chi
+  si unisce aspetta che la postazione principale lo faccia entrare e gli
+  assegni un ruolo: **osservatore** (guarda), **analista** (aggiunge voci al
+  **fascicolo di squadra**), **responsabile** (aggiunge e toglie). Ogni voce
+  del fascicolo di squadra porta il nome di chi l'ha scritta; le voci tolte
+  restano barrate, con chi le ha tolte e perché.
+
+### Prove difendibili
+
+Ogni risposta delle fonti viene salvata **da sola** così com'è, con impronta
+**SHA-256**, ora UTC, fonte e uscita (Tor o diretta), in una **catena di
+custodia** concatenata (una modifica si nota). Dalla scheda Report: *Verifica
+tutto*, **Pacchetto prove** (ZIP con originali, impronte e istruzioni per
+verificarli anche senza HORUS), **Cattura pagina** (HTML, WARC, intestazioni,
+testo, risorse, schermata). Facoltativa la marca temporale esterna RFC 3161
+(FreeTSA), che riceve solo l'impronta.
+
+### Grafo d'indagine e pivot
+
+Dal grafo, ogni nodo apre nuove ricerche (DNS, certificati crt.sh, RDAP,
+URLScan, GEOINT, PTR, RIPEstat, email, social, più le fonti con chiave
+attivate): i risultati diventano nodi collegati, con le prove e nel
+fascicolo. Nodi aggiunti a mano, note, colori, unisci/separa.
+
+### Rapporto professionale
+
+*Report → Rapporto professionale*: ogni voce ha un voto col **codice
+dell'Ammiragliato** (lettera per la fonte A–F, numero per l'informazione 1–6:
+HORUS lo propone, l'analista lo conferma), classificazione e TLP, modelli
+completo / nota breve / tecnico, titoli in cinque lingue, metodo scritto in
+automatico; PDF A4 dalla finestra di HORUS.
+
+### Canali dati (gratuiti, con chiave, a pagamento)
+
+Centro di Controllo → **Canali dati di HORUS** (in HORUS: Impostazioni →
+*Gestisci*). Quattro gruppi, ognuno con a cosa serve, i passi per avere la
+chiave, i limiti e *Verifica*:
+
+| Gruppo | Esempi | Note |
+|---|---|---|
+| Gratuite, senza chiave | DNS, RDAP, crt.sh, InternetDB, URLScan, RIPEstat, GDELT | sempre attive |
+| Gratuite con chiave personale | AbuseIPDB, OTX, VirusTotal, GreyNoise, SecurityTrails, OpenSanctions, OpenCorporates, aisstream, FIRMS, YouTube, ACLED | ACLED: si accede con email e password, HORUS salva solo il permesso |
+| **A pagamento** | Shodan, Censys, WhoisXML, AIS satellitare (Datalastic) | **spente di serie**, in un riquadro separato: servono la chiave **e** l'interruttore |
+| Della tua organizzazione | MISP, OpenCTI, TAXII 2.1 | indirizzo + chiave del tuo SOC |
+
+La **ricognizione profonda** (scheda Recon) interroga insieme tutte le fonti
+attive su un dominio, IP, email, nickname, URL o ASN.
+
+### Scambio CTI con il SOC
+
+Scheda Minacce → **Scambio CTI**: importa file STIX, eventi MISP o elenchi di
+indicatori (anche trascinandoli), raccolte TAXII 2.1, MISP e OpenCTI; avvisa
+per TLP:AMBER/RED; porta gli indicatori su mappa, grafo, sorveglianze o
+fascicolo. Esporta il fascicolo in STIX 2.1; l'invio a MISP crea un evento
+nuovo solo dopo una conferma esplicita (visibile di serie solo alla tua
+organizzazione). Le connessioni alle piattaforme dell'organizzazione sono
+dirette (non via Tor).
+
+### Scheda persona / gruppo
+
+Scheda Social: si sceglie *Una persona* o *Un gruppo o un'azienda*, si scrive
+quello che si sa (anche un solo dato: nome e cognome, nickname, email,
+telefono, sito, indirizzo web di una foto) e il **motivo** della ricerca, che
+è **obbligatorio** (GDPR: finisce nel registro degli incarichi e nel
+fascicolo). HORUS cerca tutto insieme, una sezione per fonte: Wikidata,
+notizie, profili social, violazioni dell'email e Gravatar, Paese del prefisso
+telefonico, dominio; per gruppi e aziende il registro mondiale **GLEIF** (con
+la società capogruppo) e i gruppi di minaccia conosciuti; con chiave gratuita
+**OpenSanctions** (sanzioni, PEP) e **OpenCorporates** (registri e cariche).
+In più ricerche web pronte, nickname possibili ricavati da nome e cognome e
+**ricerca inversa della foto** (Google Lens, Yandex, Bing, TinEye: si aprono
+nel browser). *Tutto nel grafo* / *Tutto nel fascicolo*. Lo stesso nome non
+prova che sia la stessa persona: HORUS lo ricorda.
 
 ### Lingua
 
 HORUS è tradotto in **italiano, inglese, francese, spagnolo e tedesco** e segue
 la lingua di NexusSec (pannello / Centro di Controllo), anche al volo. Il
 pulsante 🌐 in alto la cambia solo per HORUS. Notizie, nomi propri e contenuti
-inseriti dall'utente restano come sono (le notizie hanno *Traduci*).
+inseriti dall'utente restano come sono (le notizie hanno *Traduci*). Nella
+stessa lingua si aprono anche la **guida** (pulsante **?**) e le descrizioni
+delle fonti nel Centro di Controllo → Canali dati di HORUS.
 
 ### Aggiornamento in tempo reale e persistenza
 
