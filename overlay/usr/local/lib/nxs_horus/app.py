@@ -236,6 +236,63 @@ class _Windows:
         ev.wait(45)
         return box.get("png")
 
+    def pdf(self, html_path, pdf_path):
+        """Stampa in PDF (A4) un file HTML locale, dal thread del server (A3)."""
+        import threading
+        box, ev = {}, threading.Event()
+        GLib, Gtk, WebKit2 = self.GLib, self.Gtk, self.WebKit2
+
+        def fine(ok):
+            if "fatto" in box:
+                return
+            box["fatto"] = ok
+            try:
+                box["win"].destroy()
+            except Exception:              # noqa: BLE001
+                pass
+            ev.set()
+
+        def job():
+            try:
+                view = WebKit2.WebView()
+                win = Gtk.OffscreenWindow()
+                win.set_default_size(900, 1200)
+                win.add(view)
+                win.show_all()
+                box["win"] = win
+
+                def stampa():
+                    op = WebKit2.PrintOperation.new(view)
+                    ps = Gtk.PrintSettings()
+                    # Il nome della stampante virtuale e' TRADOTTO da GTK
+                    # ("Stampa su file" in italiano): con quello inglese fallisce.
+                    import gettext
+                    nome = gettext.translation("gtk30", fallback=True).gettext("Print to File")
+                    ps.set_printer(nome)
+                    ps.set(Gtk.PRINT_SETTINGS_OUTPUT_FILE_FORMAT, "pdf")
+                    ps.set(Gtk.PRINT_SETTINGS_OUTPUT_URI, GLib.filename_to_uri(pdf_path, None))
+                    op.set_print_settings(ps)
+                    ss = Gtk.PageSetup()
+                    ss.set_paper_size(Gtk.PaperSize.new(Gtk.PAPER_NAME_A4))
+                    op.set_page_setup(ss)
+                    op.connect("finished", lambda *_: GLib.timeout_add(300, lambda: (fine(True), False)[1]))
+                    op.connect("failed", lambda *_: fine(False))
+                    op.print_()
+                    return False
+
+                def carico(_v, evento):
+                    if evento == WebKit2.LoadEvent.FINISHED:
+                        GLib.timeout_add(600, stampa)
+                view.connect("load-changed", carico)
+                view.load_uri(GLib.filename_to_uri(html_path, None))
+                GLib.timeout_add(40000, lambda: (fine(False), False)[1])
+            except Exception:              # noqa: BLE001
+                fine(False)
+            return False
+        GLib.idle_add(job)
+        ev.wait(50)
+        return bool(box.get("fatto"))
+
     def walls(self, items):
         """Apre una parete per schermo (dal thread del server)."""
         for it in items:
@@ -307,6 +364,7 @@ def main(argv=None):
         server.OPEN_WALLS = wins.walls
         from nxs_horus import prove as _prove
         _prove.SNAPSHOT = wins.snapshot
+        server.PDF = wins.pdf
         from nxs_horus import sala
         sala.SCREENS = wins.screens
         # Disposizione della sala da riaprire all'avvio (se scelta dall'utente)

@@ -235,6 +235,39 @@
           <button id="report-pack" class="mini-btn" title="ZIP con i file originali, le impronte, la catena di custodia e le istruzioni per verificarli anche senza HORUS">Pacchetto prove</button>
           <button id="report-capture" class="mini-btn" title="Salva una pagina web come prova: HTML, WARC, intestazioni, testo, schermata">Cattura pagina</button>
         </div>
+        <details class="rap-box" id="rap-box">
+          <summary>&#128196; Rapporto professionale</summary>
+          <p class="hint">Da questo fascicolo un rapporto da consegnare (A4, PDF):
+            sommario, domanda d'indagine, metodo, risultati con il voto di ogni
+            voce (codice dell'Ammiragliato), limiti, conclusioni, prove.</p>
+          <div class="rap-grid">
+            <label>Numero<input id="rap-numero" type="text" placeholder="es. 2026-014" autocomplete="off"></label>
+            <label>Classificazione<select id="rap-classificazione">
+              <option value="interno">Uso interno</option><option value="riservato">Riservato</option>
+              <option value="pubblico">Pubblico</option><option value="tlp-clear">TLP:CLEAR</option>
+              <option value="tlp-green">TLP:GREEN</option><option value="tlp-amber">TLP:AMBER</option>
+              <option value="tlp-red">TLP:RED</option></select></label>
+            <label>Modello<select id="rap-modello">
+              <option value="completo">Rapporto completo</option>
+              <option value="breve">Nota breve (1 pagina)</option>
+              <option value="tecnico">Rapporto tecnico (IOC, attori)</option></select></label>
+            <label>Lingua<select id="rap-lingua" class="notr">
+              <option value="it">Italiano</option><option value="en">English</option>
+              <option value="fr">Français</option><option value="es">Español</option>
+              <option value="de">Deutsch</option></select></label>
+          </div>
+          <label class="rep-lbl">Sommario (le conclusioni in poche righe)</label>
+          <textarea id="rap-sommario" rows="2"></textarea>
+          <label class="rep-lbl">Limiti (cosa non si è potuto accertare)</label>
+          <textarea id="rap-limiti" rows="2"></textarea>
+          <label class="rep-lbl">Conclusioni</label>
+          <textarea id="rap-conclusioni" rows="2"></textarea>
+          <div class="rap-btns">
+            <button id="rap-pdf" class="btn">&#128196; Rapporto PDF</button>
+            <button id="rap-html" class="btn btn-alt">HTML</button>
+          </div>
+          <p class="hint" id="rap-note"></p>
+        </details>
         <div class="rep-exports">
           <span>Esporta:</span>
           <button id="report-pdf" class="mini-btn" title="Stampa / salva come PDF">PDF</button>
@@ -654,5 +687,6 @@
   <script src="minacce.js"></script>
   <script src="sala.js"></script>
   <script src="prove.js"></script>
+  <script src="rapporto.js"></script>
 </body>
 </html>

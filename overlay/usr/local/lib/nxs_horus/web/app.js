@@ -1876,6 +1876,7 @@ async function loadCase(name, id, isDemo) {
     document.getElementById("report-title").value = c.title || "";
     document.getElementById("report-operator").value = c.operator || "";
     document.getElementById("report-objective").value = c.objective || "";
+    if (window.HORUS_rapporto) HORUS_rapporto.carica(c.rapporto || {});
     // Aprire una DEMO NON la lega: al salvataggio se ne crea uno nuovo, così la
     // demo resta intatta.
     currentCase = isDemo ? null : { id: c.case_id || id };
@@ -1895,6 +1896,7 @@ async function loadCase(name, id, isDemo) {
 }
 function newCase() {
   dossier.length = 0;
+  if (window.HORUS_rapporto) HORUS_rapporto.carica({});
   currentCase = null;
   caseLayer.clearLayers();
   document.getElementById("report-title").value = "";
@@ -1923,6 +1925,8 @@ function addDossier(kind, title, detail, extra) {
     e.prove = extra.prove.map(x => (typeof x === "string" ? { id: x } : x));
     if (window.HORUS_prove) HORUS_prove.conferma(e);
   }
+  // Codice dell'Ammiragliato (A3): HORUS propone fonte A-F / informazione 1-6
+  if (window.HORUS_rapporto) HORUS_rapporto.proponi(e);
   dossier.push(e);
   renderDossier();
 }
@@ -1967,11 +1971,16 @@ function renderDossier() {
     const np = (e.prove || []).length;
     const pv = np ? ' <button class="pv-pill" data-i="' + i + '" title="Apri la scheda della prova">&#128274; ' +
       (np === 1 ? _t("prova") : np + " " + _t("prove")) + "</button>" : "";
-    li.innerHTML = '<div class="rk">' + esc(dossierLabel(e.type)) + pv + "</div><div class='rt'>" +
+    const adm = window.HORUS_rapporto ? HORUS_rapporto.badge(e, i) : "";
+    li.innerHTML = '<div class="rk">' + esc(dossierLabel(e.type)) + adm + pv + "</div><div class='rt'>" +
       esc(e.title) + "</div>" + thumb + "<div class='rd'>" + meta + "</div>" +
       '<button class="rep-del" data-i="' + i + '" title="Rimuovi questa voce">&times;</button>';
     ul.appendChild(li);
   });
+  ul.querySelectorAll(".adm").forEach(b => b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (window.HORUS_rapporto) HORUS_rapporto.scegli(dossier[parseInt(b.dataset.i, 10)], b);
+  }));
   ul.querySelectorAll(".pv-pill").forEach(b => b.addEventListener("click", (ev) => {
     ev.stopPropagation();
     if (window.HORUS_prove) HORUS_prove.apriVoce(dossier[parseInt(b.dataset.i, 10)]);
@@ -2112,6 +2121,7 @@ function reportMeta() {
            via: (typeof scanVia === "string" ? scanVia : "IP diretto"),
            case_id: (currentCase && currentCase.id) ? currentCase.id : "",
            graph_svg: (typeof window.HORUS_graphSVG === "string" ? window.HORUS_graphSVG : ""),
+           rapporto: (window.HORUS_rapporto ? HORUS_rapporto.campi() : {}),
            entries: dossier };
 }
 document.getElementById("report-save").addEventListener("click", async () => {

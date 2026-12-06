@@ -40,3 +40,25 @@
 .pv-win .ko, #report-note .ko { color: #ff5a8a; }
 .pv-set .pv-chk { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: 12.5px; cursor: pointer; }
 .pv-set .pv-chk input { width: auto; margin-top: 3px; }
+
+/* Rapporto professionale (A3): voto dell'Ammiragliato e pannello */
+.adm { margin-left: 6px; font: bold 10.5px monospace; padding: 0 6px; border-radius: 4px;
+  background: #10324a; color: #9fe9ff; border: 1px solid #1f5a74; cursor: pointer; width: auto; }
+.adm.adm-prop { border-style: dashed; }
+.adm.adm-no { color: var(--muted, #5a8a9a); }
+.adm-pop { margin-top: 6px; background: #0d2232; border: 1px solid var(--accent, #00e5ff);
+  border-radius: 8px; padding: 8px; cursor: default; }
+.adm-h { font-size: 11px; color: var(--muted, #5a8a9a); margin: 4px 0 3px; }
+.adm-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.adm-b { padding: 3px 0; border: 1px solid var(--border, #1a3a52); border-radius: 5px;
+  background: transparent; color: var(--text, #c8f5ff); cursor: pointer; width: auto; font-weight: bold; }
+.adm-b.on { background: var(--accent, #00e5ff); color: #001018; border-color: var(--accent, #00e5ff); }
+.adm-d { font-size: 11.5px; margin: 3px 0; min-height: 15px; }
+.adm-why { font-size: 11px; color: var(--muted, #5a8a9a); margin: 4px 0; }
+.adm-act { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.rap-box { margin: 10px 0 4px; border: 1px solid var(--border, #1a3a52); border-radius: 8px; padding: 6px 8px; }
+.rap-box summary { cursor: pointer; font-weight: bold; color: var(--accent, #00e5ff); }
+.rap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.rap-grid label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted, #5a8a9a); gap: 2px; }
+.rap-btns { display: flex; gap: 6px; margin-top: 6px; }
+.rap-btns .btn { width: auto; flex: 1; }

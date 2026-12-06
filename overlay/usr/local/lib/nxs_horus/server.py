@@ -43,6 +43,7 @@ from pathlib import Path
 from nxs_horus import recorder   # storico in background (SQLite): NON importa server
 from nxs_horus import chiavi     # chiavi facoltative (FIRMS, YouTube)
 from nxs_horus import prove      # prove difendibili (A1): originali + SHA-256 + catena
+from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, modelli, PDF
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -2678,6 +2679,8 @@ def _list_reports():
     if not d.is_dir():
         return out
     for p in sorted(d.glob("*.html"), key=lambda x: x.stat().st_mtime, reverse=True):
+        if p.name.endswith("-rapporto.html"):
+            continue                     # il rapporto professionale non e' un fascicolo
         title = ""
         try:
             head = p.read_text(encoding="utf-8", errors="ignore")[:4000]
@@ -2712,11 +2715,11 @@ def _serve_report_file(handler, name, download=False):
     base = _reports_dir().resolve()
     safe = Path(name).name                      # scarta ogni componente di path
     p = (base / safe).resolve()
-    if not str(p).startswith(str(base)) or p.suffix not in (".html", ".json") or not p.is_file():
+    if not str(p).startswith(str(base)) or p.suffix not in (".html", ".json", ".pdf") or not p.is_file():
         handler.send_error(404)
         return
     data = p.read_bytes()
-    ctype = "text/html; charset=utf-8" if p.suffix == ".html" else "application/json"
+    ctype = {".html": "text/html; charset=utf-8", ".pdf": "application/pdf"}.get(p.suffix, "application/json")
     handler.send_response(200)
     handler.send_header("Content-Type", ctype)
     handler.send_header("Content-Length", str(len(data)))
@@ -2735,7 +2738,7 @@ def _delete_report(name):
     if not stem:
         return 0
     removed = 0
-    for ext in (".html", ".json"):
+    for ext in (".html", ".json", "-rapporto.html", "-rapporto.pdf"):
         p = (base / (stem + ext)).resolve()
         if str(p).startswith(str(base)) and p.is_file():
             try:
@@ -2969,7 +2972,9 @@ def _save_report(meta):
         "case_id": case_id,
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "title": case_title, "operator": operator,
-        "objective": objective, "scan_via": via, "entries": entries,
+        "objective": objective, "scan_via": via,
+        "rapporto": meta.get("rapporto") if isinstance(meta.get("rapporto"), dict) else {},
+        "entries": entries,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def esc(s):
@@ -3663,7 +3668,7 @@ class Handler(BaseHTTPRequestHandler):
                         "/api/geoint", "/api/report", "/api/settings", "/api/exif",
                         "/api/socmint", "/api/email", "/api/recorder",
                         "/api/recorder/follow", "/api/track/import",
-                        "/api/translate", "/api/report/delete", "/api/ai"):
+                        "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto"):
             return self.send_error(404)
         try:
             n = int(self.headers.get("Content-Length", 0))
@@ -3798,6 +3803,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"path": html_p, "json": json_p, "case_id": case_id})
             except OSError as e:
                 return self._json({"error": "salvataggio: %s" % e}, 500)
+        if path == "/api/rapporto":
+            if not (body.get("entries") or []):
+                return self._json({"error": "niente da mettere nel rapporto"}, 400)
+            try:
+                nh, np_ = rapporto.salva(body, _reports_dir(), prove.verifica_tutte,
+                                         None if body.get("nopdf") else PDF)
+            except OSError as e:
+                return self._json({"error": "salvataggio: %s" % e}, 500)
+            return self._json({"html": nh, "pdf": np_, "dir": str(_reports_dir())})
         if path == "/api/report/delete":
             name = (body.get("name") or "").strip()
             if not name:
@@ -3923,6 +3937,7 @@ _CSP_PAGE = ("script-src 'self'; object-src 'none'; base-uri 'self'; "
 # a una seconda invocazione (o al pulsante "nuova finestra") di aprire un'altra
 # finestra NELLO STESSO processo/server. None = nessuna GUI (browser esterno).
 OPEN_WINDOW = None
+PDF = None                       # app.py: stampa in PDF con WebKit (rapporto A3)
 prove.VIA = _via_prove
 prove.POST = _post_bytes
 
