@@ -221,6 +221,11 @@ def esegui(kind, value, pivot, S):
             if r:
                 return r
     except Exception as e:                   # noqa: BLE001
-        return {"error": "la fonte non ha risposto: %s" % str(e)[:200]}
+        m = str(e)
+        if "401" in m or "403" in m:
+            return {"error": "la chiave è stata rifiutata dal servizio: controllala nel Centro di Controllo → Canali dati di HORUS"}
+        if "429" in m:
+            return {"error": "limite di richieste del servizio raggiunto: riprova più tardi"}
+        return {"error": "la fonte non ha risposto: %s" % m[:200]}
     testo = "\n".join(["%s (%s) <- %s" % (n["label"], n["kind"], a["label"]) for n, a in zip(E.nodi, E.archi)] + E.righe)
     return {"nodi": E.nodi, "archi": E.archi, "righe": E.righe, "testo": testo or "nessun risultato"}

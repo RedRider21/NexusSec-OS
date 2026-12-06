@@ -45,6 +45,7 @@ from nxs_horus import chiavi     # chiavi facoltative (FIRMS, YouTube)
 from nxs_horus import prove      # prove difendibili (A1): originali + SHA-256 + catena
 from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, modelli, PDF
 from nxs_horus import pivot      # pivot del grafo d'indagine (A2)
+from nxs_horus import fonti      # canali dati: gratuiti / chiave / a pagamento / organizzazione (A4)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -3312,6 +3313,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"online": _online(), "tor": _tor_up()})
         if path.startswith("/api/prove/"):
             return _prove_get(self, path, parse_qs(urlparse(self.path).query))
+        if path == "/api/fonti":
+            return self._json({"canali": fonti.elenco()})
         if path == "/api/pivot/menu":
             k = parse_qs(urlparse(self.path).query).get("kind", [""])[0]
             return self._json({"menu": pivot.menu(k, PIVOT_MENU_EXTRA() if PIVOT_MENU_EXTRA else None)})
@@ -3683,7 +3686,8 @@ class Handler(BaseHTTPRequestHandler):
                         "/api/geoint", "/api/report", "/api/settings", "/api/exif",
                         "/api/socmint", "/api/email", "/api/recorder",
                         "/api/recorder/follow", "/api/track/import",
-                        "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto", "/api/pivot"):
+                        "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto", "/api/pivot",
+                        "/api/fonti/verifica", "/api/fonti/apri-cc"):
             return self.send_error(404)
         try:
             n = int(self.headers.get("Content-Length", 0))
@@ -3818,6 +3822,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"path": html_p, "json": json_p, "case_id": case_id})
             except OSError as e:
                 return self._json({"error": "salvataggio: %s" % e}, 500)
+        if path == "/api/fonti/verifica":
+            return self._json(fonti.verifica(str(body.get("id") or ""), _fetch))
+        if path == "/api/fonti/apri-cc":
+            # Le chiavi si gestiscono nel Centro di Controllo (tessera "Canali dati")
+            exe = shutil.which("nxs-control-center")
+            if not exe:
+                return self._json({"error": "Centro di Controllo non disponibile su questo sistema"})
+            subprocess.Popen([exe, "canali"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+            return self._json({"ok": True})
         if path == "/api/pivot":
             with prove.Raccolta("pivot") as rac:
                 out = pivot.esegui(str(body.get("kind") or ""), str(body.get("value") or ""),
@@ -3962,6 +3976,7 @@ PDF = None                       # app.py: stampa in PDF con WebKit (rapporto A3
 PIVOT_EXTRA = None               # fonti.py (A4): pivot con chiave -> esegue
 PIVOT_MENU_EXTRA = None          # fonti.py (A4): voci di menu delle fonti attive
 prove.VIA = _via_prove
+fonti.aggancia(sys.modules[__name__])
 prove.POST = _post_bytes
 
 

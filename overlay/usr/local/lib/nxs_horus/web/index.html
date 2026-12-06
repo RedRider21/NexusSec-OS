@@ -122,6 +122,23 @@
         <button id="recon-run" class="btn">Esegui</button>
         <button id="recon-install" class="btn btn-alt" hidden>Installa lo strumento</button>
         <pre id="recon-out" aria-live="polite"></pre>
+
+        <!-- Ricognizione profonda (A4): tutte le fonti attive in un colpo -->
+        <details id="rp-box" class="rp-box" open>
+          <summary>Ricognizione profonda <span class="hint">— tutte le fonti attive, con le prove</span></summary>
+          <label class="fld">
+            <span>Obiettivo <b id="rp-tipo" class="rp-tipo"></b></span>
+            <input id="rp-target" type="text" placeholder="dominio, IP, email, username, URL o ASN">
+          </label>
+          <div id="rp-fonti" class="rp-fonti"></div>
+          <button id="rp-go" class="btn">Avvia la ricognizione</button>
+          <div id="rp-out" class="rp-out"></div>
+          <div id="rp-azioni" class="rp-azioni" hidden>
+            <button id="rp-grafo" class="btn btn-alt">Tutto nel grafo</button>
+            <button id="rp-fascicolo" class="btn btn-alt">Tutto nel fascicolo</button>
+          </div>
+          <p id="rp-note" class="hint" aria-live="polite"></p>
+        </details>
       </section>
 
       <!-- Pannello GEOINT (geolocalizza + Shodan) -->
@@ -690,5 +707,6 @@
   <script src="sala.js"></script>
   <script src="prove.js"></script>
   <script src="rapporto.js"></script>
+  <script src="ricognizione.js"></script>
 </body>
 </html>

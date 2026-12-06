@@ -616,6 +616,28 @@
       aggiungiNodo(r.kind, r.value, r.label, selected, r.rel);
     });
   }
+  // Integra il risultato di un pivot nel livello d'indagine (usato anche
+  // dalla Ricognizione profonda, A4). Ritorna il numero di nodi nuovi.
+  function integra(daId, daKind, daLabel, r, piv) {
+    const I = inv();
+    if (!I.nodi[daId] && !nodes.some(n => n.id === daId)) I.nodi[daId] = { kind: daKind, label: daLabel };
+    let n = 0;
+    (r.nodi || []).forEach((x, i) => {
+      const id = nodeId(x.kind, String(x.value).toLowerCase());
+      if (!I.nodi[id]) { I.nodi[id] = { kind: x.kind, label: x.label, extra: x.extra || {} }; n++; }
+      const lab = (r.archi && r.archi[i] && r.archi[i].label) || piv;
+      if (!I.archi.some(e => e.a === daId && e.b === id)) I.archi.push({ a: daId, b: id, label: lab });
+    });
+    return n;
+  }
+  window.HORUS_grafoIntegra = function (kind, value, r, piv) {
+    const id = nodeId(kind, String(value).toLowerCase());
+    const n = integra(id, kind, value, r, piv);
+    const w = el();
+    if (!w || w.hidden) open(); else build({ tieni: true });
+    return n;
+  };
+
   async function eseguiPivot(nd, piv, btn) {
     const val = valoreDi(nd);
     const old = btn.innerHTML;
@@ -627,13 +649,7 @@
     } catch (e) { r = { error: String(e) }; }
     btn.disabled = false; btn.innerHTML = old;
     if (r.error) { btn.insertAdjacentHTML("afterend", '<div class="ge-err">' + esc(T(r.error)) + "</div>"); return; }
-    const I = inv();
-    (r.nodi || []).forEach((n, i) => {
-      const id = nodeId(n.kind, String(n.value).toLowerCase());
-      if (!I.nodi[id]) I.nodi[id] = { kind: n.kind, label: n.label, extra: n.extra || {} };
-      const lab = (r.archi[i] && r.archi[i].label) || piv;
-      if (!I.archi.some(e => e.a === nd.id && e.b === id)) I.archi.push({ a: nd.id, b: id, label: lab });
-    });
+    integra(nd.id, nd.kind, nd.label, r, piv);
     // il pivot resta anche nel fascicolo, con le sue prove (A1)
     if (typeof addDossier === "function")
       addDossier("pivot", T("Pivot") + " " + btn.textContent.trim() + ": " + val, r.testo || "",

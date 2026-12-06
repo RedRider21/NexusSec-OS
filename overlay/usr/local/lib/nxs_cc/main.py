@@ -149,6 +149,8 @@ VIEW_MAP = {
     "aspetto": views.open_look,
     "look": views.open_look,
     "language": views.open_language,
+    "canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
+    "horus-canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
 }
 
 
@@ -260,6 +262,7 @@ def build_window() -> Gtk.Window:
             T("security-high-symbolic", "security", "sicurezza", "tor anonimato panico wipe mac"),
             T("network-transmit-receive-symbolic", "firewall", "firewall"),
             T("system-users-symbolic", "users", "utenti"),
+            T("network-server-symbolic", "horuscanali", "canali", "horus chiavi api osint fonti pagamento misp opencti"),
         ]),
         (_t("cc.sec.tools"), [
             T("preferences-desktop-keyboard-shortcuts-symbolic", "hotkeys", "hotkey"),
