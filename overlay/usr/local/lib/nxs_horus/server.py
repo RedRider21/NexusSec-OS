@@ -44,6 +44,7 @@ from nxs_horus import recorder   # storico in background (SQLite): NON importa s
 from nxs_horus import chiavi     # chiavi facoltative (FIRMS, YouTube)
 from nxs_horus import prove      # prove difendibili (A1): originali + SHA-256 + catena
 from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, modelli, PDF
+from nxs_horus import pivot      # pivot del grafo d'indagine (A2)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -858,9 +859,14 @@ def _rdap_ip_summary(net):
 def _enrich_ip(ip):
     from concurrent.futures import ThreadPoolExecutor
     out = {"kind": "ip", "value": ip}
+    rac = prove.corrente()
+
+    def _in(f, *a):                  # le prove seguono nei thread di lavoro
+        with prove.usa(rac):
+            return f(*a)
     with ThreadPoolExecutor(max_workers=3) as ex:
-        f_geo = ex.submit(_geoip, ip)
-        f_rdap = ex.submit(_rdap, "ip/" + quote(ip))
+        f_geo = ex.submit(_in, _geoip, ip)
+        f_rdap = ex.submit(_in, _rdap, "ip/" + quote(ip))
         f_rev = ex.submit(lambda: _safe_reverse(ip))
         geo = f_geo.result()
         rdap = _rdap_ip_summary(f_rdap.result())
@@ -902,9 +908,14 @@ def _enrich_domain(domain):
     except Exception:
         pass
     out["ips"] = ips
+    rac = prove.corrente()
+
+    def _in(f, *a):
+        with prove.usa(rac):
+            return f(*a)
     with ThreadPoolExecutor(max_workers=2) as ex:
-        f_rdap = ex.submit(_rdap, "domain/" + quote(domain))
-        f_ip = ex.submit(_enrich_ip, ips[0]) if ips else None
+        f_rdap = ex.submit(_in, _rdap, "domain/" + quote(domain))
+        f_ip = ex.submit(_in, _enrich_ip, ips[0]) if ips else None
         rdap = f_rdap.result()
         if f_ip:
             out["primary_ip"] = f_ip.result()
@@ -2974,6 +2985,7 @@ def _save_report(meta):
         "title": case_title, "operator": operator,
         "objective": objective, "scan_via": via,
         "rapporto": meta.get("rapporto") if isinstance(meta.get("rapporto"), dict) else {},
+        "indagine": meta.get("indagine") if isinstance(meta.get("indagine"), dict) else None,
         "entries": entries,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -3300,6 +3312,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"online": _online(), "tor": _tor_up()})
         if path.startswith("/api/prove/"):
             return _prove_get(self, path, parse_qs(urlparse(self.path).query))
+        if path == "/api/pivot/menu":
+            k = parse_qs(urlparse(self.path).query).get("kind", [""])[0]
+            return self._json({"menu": pivot.menu(k, PIVOT_MENU_EXTRA() if PIVOT_MENU_EXTRA else None)})
         if path == "/api/lang":
             return self._json(_lang_status())
         if path.startswith("/api/sala/"):
@@ -3668,7 +3683,7 @@ class Handler(BaseHTTPRequestHandler):
                         "/api/geoint", "/api/report", "/api/settings", "/api/exif",
                         "/api/socmint", "/api/email", "/api/recorder",
                         "/api/recorder/follow", "/api/track/import",
-                        "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto"):
+                        "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto", "/api/pivot"):
             return self.send_error(404)
         try:
             n = int(self.headers.get("Content-Length", 0))
@@ -3803,6 +3818,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"path": html_p, "json": json_p, "case_id": case_id})
             except OSError as e:
                 return self._json({"error": "salvataggio: %s" % e}, 500)
+        if path == "/api/pivot":
+            with prove.Raccolta("pivot") as rac:
+                out = pivot.esegui(str(body.get("kind") or ""), str(body.get("value") or ""),
+                                   str(body.get("pivot") or ""), sys.modules[__name__])
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/rapporto":
             if not (body.get("entries") or []):
                 return self._json({"error": "niente da mettere nel rapporto"}, 400)
@@ -3938,6 +3959,8 @@ _CSP_PAGE = ("script-src 'self'; object-src 'none'; base-uri 'self'; "
 # finestra NELLO STESSO processo/server. None = nessuna GUI (browser esterno).
 OPEN_WINDOW = None
 PDF = None                       # app.py: stampa in PDF con WebKit (rapporto A3)
+PIVOT_EXTRA = None               # fonti.py (A4): pivot con chiave -> esegue
+PIVOT_MENU_EXTRA = None          # fonti.py (A4): voci di menu delle fonti attive
 prove.VIA = _via_prove
 prove.POST = _post_bytes
 

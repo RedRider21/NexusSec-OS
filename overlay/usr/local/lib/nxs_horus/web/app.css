@@ -1145,3 +1145,31 @@ body.wall .leaflet-control-layers { display: none !important; }
 .key-row input { min-width: 0; }
 .key-row input:-webkit-autofill { -webkit-box-shadow: 0 0 0 30px #0b1220 inset; -webkit-text-fill-color: var(--text); }
 .key-row input { background: #0b1220 !important; }
+
+/* --- Grafo d'indagine (A2): archi dei pivot, pannello del nodo --- */
+.gedge-pivot { stroke: var(--accent); stroke-width: 1.4; }
+.gelab { font: 9px sans-serif; fill: var(--muted); text-anchor: middle; pointer-events: none; }
+.glg i.ln.pivot { border-top: 2px solid var(--accent); }
+#graph-enrich .ge-name { font-weight: bold; color: #fff; word-break: break-all; margin-bottom: 4px; }
+#graph-enrich .ge-sub { font-size: 11px; color: var(--muted); margin: 4px 0; }
+#graph-enrich .ge-sec { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 8px 0 3px; }
+.ge-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.ge-piv { display: flex; flex-direction: column; gap: 3px; }
+.ge-pv { text-align: left; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: 4px 7px; font-size: 11.5px; cursor: pointer; width: 100%; }
+.ge-pv:hover { border-color: var(--accent); }
+.ge-pv:disabled { opacity: .6; cursor: wait; }
+.ge-fonte { font-size: 9.5px; padding: 0 5px; border-radius: 6px; background: #3d2f05; color: #ffd27a; margin-left: 4px; }
+.ge-err { color: var(--alarm); font-size: 11px; margin: 2px 0 4px; }
+.ge-nota { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font: 12px inherit; padding: 4px 6px; resize: vertical; }
+.ge-tinte { display: flex; flex-wrap: wrap; gap: 3px; }
+.ge-tinta { background: transparent; border: 1px solid var(--c); color: var(--c); border-radius: 10px;
+  font-size: 10.5px; padding: 1px 8px; cursor: pointer; width: auto; }
+.ge-tinta.on { background: var(--c); color: #001018; }
+.ge-act { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+.ge-form { margin-top: 6px; }
+.ge-form .pv-form, #graph-enrich .pv-form { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+#graph-enrich .pv-form input, #graph-enrich .pv-form select { background-color: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 12px; padding: 4px 7px; width: 100%; box-sizing: border-box; }
+#graph-enrich { max-height: calc(100% - 16px); overflow: auto; }

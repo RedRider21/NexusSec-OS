@@ -1877,6 +1877,7 @@ async function loadCase(name, id, isDemo) {
     document.getElementById("report-operator").value = c.operator || "";
     document.getElementById("report-objective").value = c.objective || "";
     if (window.HORUS_rapporto) HORUS_rapporto.carica(c.rapporto || {});
+    window.HORUS_indagine = (c.indagine && typeof c.indagine === "object") ? c.indagine : null;
     // Aprire una DEMO NON la lega: al salvataggio se ne crea uno nuovo, così la
     // demo resta intatta.
     currentCase = isDemo ? null : { id: c.case_id || id };
@@ -1897,6 +1898,8 @@ async function loadCase(name, id, isDemo) {
 function newCase() {
   dossier.length = 0;
   if (window.HORUS_rapporto) HORUS_rapporto.carica({});
+  window.HORUS_indagine = null;
+  if (window.HORUS_graphRebuild) HORUS_graphRebuild();
   currentCase = null;
   caseLayer.clearLayers();
   document.getElementById("report-title").value = "";
@@ -1934,7 +1937,7 @@ const DOSSIER_LABEL = {
   geoint: "GEOINT", recon: "Ricognizione", socmint: "SOCMINT",
   email: "Email", correlazione: "Correlazione", area: "Area",
   exif: "Metadati foto", nota: "Nota", news: "Notizia", screenshot: "Schermata",
-  attore: "Attore delle minacce", pagina: "Pagina catturata",
+  attore: "Attore delle minacce", pagina: "Pagina catturata", pivot: "Pivot",
 };
 function dossierLabel(t) { return DOSSIER_LABEL[t] || t; }
 function renderDossier() {
@@ -2122,6 +2125,7 @@ function reportMeta() {
            case_id: (currentCase && currentCase.id) ? currentCase.id : "",
            graph_svg: (typeof window.HORUS_graphSVG === "string" ? window.HORUS_graphSVG : ""),
            rapporto: (window.HORUS_rapporto ? HORUS_rapporto.campi() : {}),
+           indagine: window.HORUS_indagine || null,
            entries: dossier };
 }
 document.getElementById("report-save").addEventListener("click", async () => {
@@ -2142,6 +2146,7 @@ document.getElementById("report-save").addEventListener("click", async () => {
   } catch (e) { note.textContent = "Errore: " + (e.message || e); }
 });
 document.getElementById("report-clear").addEventListener("click", newCase);
+document.getElementById("report-graph").addEventListener("click", () => { if (window.HORUS_openGraph) HORUS_openGraph(); });
 document.getElementById("report-close").addEventListener("click", closeCase);
 
 // --- Esportazioni fascicolo: indicatori (CSV / STIX) + stampa PDF -----------
