@@ -229,8 +229,11 @@ function renderUniform(color) {
     (data.features || []).forEach(f => {
       const g = f.geometry, p = f.properties || {};
       if (!g) return;
-      const html = popup(p.t || "",
+      let html = popup(p.t || "",
         (p.rows || []).map(r => [r[0], esc(r[1])]), p.links || []);
+      // Collegamento alla vista Minacce (minacce.js): gruppo ransomware o malware dei C2
+      if (p.actor) html += '<button class="actor-link" data-n="' + esc(p.actor) + '">&#128737; Scheda del gruppo</button>';
+      else if (p.actor_q) html += '<button class="actor-link" data-q="' + esc(p.actor_q) + '">&#128737; Chi usa questo malware</button>';
       const col = p.c || color;
       if (g.type === "Point" && p.pulse) {
         // Impulso animato (attaccanti, C2 attivi): marker DOM con anello CSS.
@@ -622,6 +625,9 @@ const VIEWS = {
     on: ["flights", "ships", "iss", "satellites", "launches"] },
   geopolitica: { nome: "Geopolitica", layers: ["military", "strategic", "hospitals", "cables",
     "outages", "gdacs", "ships", "ransomware"], on: ["military", "strategic", "outages", "gdacs"] },
+  // 2026-12: attori delle minacce (scheda Minacce aperta da sola, minacce.js)
+  minacce: { nome: "Minacce", layers: ["attackers", "c2", "ransomware", "outages", "cables"],
+    on: ["c2", "ransomware"] },
 };
 const VISTA = (() => {
   const v = new URLSearchParams(location.search).get("vista") || "completa";
@@ -1913,6 +1919,7 @@ const DOSSIER_LABEL = {
   geoint: "GEOINT", recon: "Ricognizione", socmint: "SOCMINT",
   email: "Email", correlazione: "Correlazione", area: "Area",
   exif: "Metadati foto", nota: "Nota", news: "Notizia", screenshot: "Schermata",
+  attore: "Attore delle minacce",
 };
 function dossierLabel(t) { return DOSSIER_LABEL[t] || t; }
 function renderDossier() {

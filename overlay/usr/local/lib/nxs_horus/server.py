@@ -1661,6 +1661,72 @@ def _fetch_text(url, headers=None, timeout=None):
         return r.read().decode("utf-8", "replace")
 
 
+def _fetch_bytes(url, headers=None, timeout=300):
+    """Download grezzo (dati degli attori delle minacce, decine di MB)."""
+    h = {"User-Agent": UA, "Accept": "*/*"}
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, headers=h)
+    with _opener().open(req, timeout=timeout) as r:
+        return r.read()
+
+
+# ---------------------------------------------------------------------------
+# LINGUA (2026-12): HORUS segue la lingua di NexusSec (~/.config/nxs/lang,
+# scelta dal pannello/Centro di Controllo), anche al volo. Il selettore dentro
+# HORUS imposta solo HORUS (~/.config/nxs/horus-lang; vuoto = segui il sistema).
+# ---------------------------------------------------------------------------
+_LANGS = ("it", "en", "fr", "es", "de")
+
+
+def _read_lang(name):
+    try:
+        v = (_CONF_DIR / name).read_text().strip().lower()
+    except OSError:
+        return ""
+    return v if v in _LANGS else ""
+
+
+def _lang_status():
+    sysl = os.environ.get("NXS_LANG", "").strip().lower()
+    sysl = sysl if sysl in _LANGS else (_read_lang("lang") or "it")
+    own = _read_lang("horus-lang")
+    return {"lang": own or sysl, "system": sysl, "override": own, "langs": list(_LANGS)}
+
+
+def _lang_set(code):
+    code = (code or "").strip().lower()
+    if code and code not in _LANGS:
+        return {"error": "lingua non valida"}
+    _CONF_DIR.mkdir(parents=True, exist_ok=True)
+    p = _CONF_DIR / "horus-lang"
+    if code:
+        p.write_text(code + "\n")
+    else:
+        try:
+            p.unlink()
+        except OSError:
+            pass
+    return _lang_status()
+
+
+def _actors_get(path, qs):
+    """Attori delle minacce (istantanea offline, vedi attori.py)."""
+    from nxs_horus import attori
+    g = lambda k: (qs.get(k, [""])[0] or "")[:80]      # noqa: E731
+    if path == "/api/actors/meta":
+        return attori.meta(_CONF_DIR)
+    if path == "/api/actors/byname":
+        return {"actor": attori.find_by_name(_CONF_DIR, g("n"))}
+    if path == "/api/actor":
+        return attori.actor(_CONF_DIR, g("id"))
+    if path == "/api/actors/update":
+        return attori.meta(_CONF_DIR).get("update", {})
+    return attori.search(_CONF_DIR, q=g("q"), country=g("country").upper(),
+                         sector=g("sector"), typ=g("type"), origin=g("origin").upper(),
+                         recent=g("recent") == "1")
+
+
 def _fetch(url, headers=None, timeout=None):
     # Accept largo: alcune sorgenti (Digitraffic) servono application/geo+json e
     # rifiutano (406) un Accept troppo stretto.
@@ -2930,6 +2996,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._file("index.html")
         if path == "/api/status":
             return self._json({"online": _online(), "tor": _tor_up()})
+        if path == "/api/lang":
+            return self._json(_lang_status())
+        if path.startswith("/api/actors") or path == "/api/actor":
+            return self._json(_actors_get(path, parse_qs(urlparse(self.path).query)))
         if path == "/api/settings":
             return self._json(_settings_status())
         if path == "/api/keycheck":
@@ -3255,6 +3325,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"gtk": False})
             OPEN_WINDOW(vista)
             return self._json({"gtk": True})
+        if path in ("/api/lang", "/api/actors/update"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if path == "/api/lang":
+                return self._json(_lang_set(body.get("lang", "")))
+            from nxs_horus import attori
+            return self._json(attori.update_async(_CONF_DIR, _fetch_bytes))
         if path not in ("/api/recon", "/api/recon/install", "/api/phone/start",
                         "/api/geoint", "/api/report", "/api/settings", "/api/exif",
                         "/api/socmint", "/api/email", "/api/recorder",

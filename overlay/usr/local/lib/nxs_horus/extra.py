@@ -252,6 +252,7 @@ def _ransomware(fetch, cd):
                      ["Posizione", "centro del Paese (indicativa)"],
                      ["Fonte", "ransomware.live (libero per uso personale)"]],
             "links": [["Scheda ransomware.live", v.get("url") or ""]],
+            "actor": v.get("group") or "",      # -> scheda nella vista Minacce
             "r": 5}))
     return _fc(feats)
 
@@ -684,6 +685,7 @@ def _c2(fetch, cd):
                      ["Ultima attività", r.get("last_online")],
                      ["Fonte", "abuse.ch Feodo Tracker (CC0)"]],
             "links": [["Scheda Feodo", "https://feodotracker.abuse.ch/browse/host/%s/" % ip]],
+            "actor_q": r.get("malware") or "",  # malware -> gruppi che lo usano
             "pulse": on, "c": "#7df9ff" if on else GREY, "r": 7 if on else 4}))
     return _fc(feats)
 

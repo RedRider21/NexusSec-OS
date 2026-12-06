@@ -6,6 +6,9 @@
   <title>HORUS</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="minacce.css">
+  <!-- Lingua: PRIMA di tutto, cosi' l'interfaccia nasce gia' tradotta -->
+  <script src="i18n.js"></script>
 </head>
 <body>
   <div id="app">
@@ -16,6 +19,10 @@
         <div class="brand-txt">
           <h1>HORUS</h1>
           <p>Occhio OSINT globale</p>
+        </div>
+        <div id="lang-pick">
+          <button id="lang-btn" title="Lingua di HORUS" aria-label="Lingua di HORUS">&#127760; <span id="lang-cur" class="notr">IT</span></button>
+          <ul id="lang-menu" hidden></ul>
         </div>
         <button id="settings-open" title="Impostazioni" aria-label="Impostazioni">&#9881;</button>
       </header>
@@ -29,6 +36,7 @@
           <option value="disastri">Disastri e clima</option>
           <option value="trasporti">Spazio e trasporti</option>
           <option value="geopolitica">Geopolitica</option>
+          <option value="minacce">Minacce</option>
         </select>
         <button id="view-new" title="Apri questa vista in una NUOVA finestra (per un altro monitor)">&#10697; nuova finestra</button>
         <button id="wall-on" title="Modalità schermo da parete (tasto F)">&#9974; parete</button>
@@ -39,6 +47,7 @@
         <button class="tab" data-panel="recon">Recon</button>
         <button class="tab" data-panel="geoint">GEOINT</button>
         <button class="tab" data-panel="socmint">Social</button>
+        <button class="tab" data-panel="minacce">Minacce</button>
         <button class="tab" data-panel="phone">Telefono</button>
         <button class="tab" data-panel="report">Report</button>
         <button class="tab" data-panel="ai">Assistente</button>
@@ -150,6 +159,35 @@
         <button id="soc-email-run" class="btn">Controlla email</button>
         <p class="hint" id="soc-email-note"></p>
         <div id="soc-email-results"></div>
+      </section>
+
+      <!-- Pannello MINACCE: attori delle minacce (MISP Galaxy + MITRE ATT&CK, offline) -->
+      <section class="panel" id="panel-minacce">
+        <input id="thr-q" class="thr-search" type="search" autocomplete="off"
+          placeholder="Cerca un gruppo, un alias, un malware, un Paese…">
+        <p class="hint">Scrivi un nome (APT28, Fancy Bear, Emotet…) oppure tocca una domanda pronta.</p>
+        <div class="thr-chips">
+          <button class="thr-chip" data-ask="country">Chi colpisce l'Italia?</button>
+          <button class="thr-chip" data-ask="rw">Gruppi ransomware attivi</button>
+          <button class="thr-chip" data-ask="health">Chi colpisce la sanità?</button>
+          <button class="thr-chip" data-ask="recent">Novità recenti</button>
+        </div>
+        <details class="thr-filters">
+          <summary>Filtri</summary>
+          <label>Paese colpito <select id="thr-country"><option value="">Tutti</option></select></label>
+          <label>Settore <select id="thr-sector"><option value="">Tutti</option></select></label>
+          <label>Tipo <select id="thr-type"><option value="">Tutti</option></select></label>
+          <label>Origine <select id="thr-origin"><option value="">Tutte</option></select></label>
+          <button id="thr-reset" class="btn btn-alt">Azzera</button>
+        </details>
+        <div id="thr-count" class="thr-count"></div>
+        <ul id="thr-list" class="thr-list"></ul>
+        <div class="thr-foot">
+          <button id="thr-update" class="btn btn-alt">&#10227; Aggiorna i dati</button>
+          <span id="thr-date" class="hint"></span>
+        </div>
+        <p class="hint">Fonti: MISP Galaxy (CC0) e MITRE ATT&amp;CK&reg;. Le attribuzioni
+          sono quelle dichiarate dalle fonti, non di HORUS. Funziona anche offline.</p>
       </section>
 
       <!-- Pannello TELEFONO (PhoneInfoga) -->
@@ -558,6 +596,9 @@
       </div>
     </div>
 
+    <!-- Scheda di un attore delle minacce (sopra la mappa, minacce.js) -->
+    <div id="actor-card" hidden></div>
+
     <!-- Modale di conferma (sostituisce confirm() nativo, integrato nel tema) -->
     <div id="confirm-modal" hidden>
       <div class="confirm-card">
@@ -585,5 +626,6 @@
   <script src="img-intel.js"></script>
   <script src="socmint.js"></script>
   <script src="graph.js"></script>
+  <script src="minacce.js"></script>
 </body>
 </html>

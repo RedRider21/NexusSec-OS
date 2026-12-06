@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+   HORUS - stile di: selettore lingua, scheda Minacce, scheda attore (2026-12). */
+
+/* ---- selettore della lingua ---- */
+#lang-pick { position: relative; margin-left: auto; flex: 0 0 auto; }
+#lang-pick + #settings-open { margin-left: 6px; }
+#lang-btn {
+  height: 32px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-size: 12px;
+}
+#lang-btn:hover { border-color: var(--accent); }
+#lang-menu {
+  position: absolute; right: 0; top: 36px; z-index: 3000; list-style: none; margin: 0; padding: 4px;
+  min-width: 210px; background: var(--panel-2); border: 1px solid var(--accent); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+#lang-menu li { padding: 7px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+#lang-menu li:hover { background: #0f3046; color: #fff; }
+#lang-menu li.sel { color: var(--accent); }
+#lang-menu li.sep { border-top: 1px solid var(--border); margin-top: 3px; padding-top: 9px; }
+#lang-menu .small { color: var(--muted); font-size: 11px; }
+
+/* ---- pannello Minacce ---- */
+.thr-search {
+  width: 100%; padding: 9px 10px; border-radius: 8px; font-size: 13px;
+  background: var(--panel-2); border: 1px solid var(--accent); color: var(--text);
+}
+.thr-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+.thr-chip {
+  border: 1px solid var(--border); border-radius: 13px; padding: 4px 10px; font-size: 11.5px;
+  background: var(--panel-2); color: var(--text); cursor: pointer;
+}
+.thr-chip:hover, .thr-chip.on { border-color: var(--accent); color: var(--accent); }
+.thr-filters { margin: 4px 0 8px; font-size: 12px; }
+.thr-filters summary { cursor: pointer; color: var(--muted); }
+.thr-filters label { display: grid; grid-template-columns: 105px 1fr; align-items: center; gap: 6px; margin: 5px 0; }
+.thr-filters select {
+  min-width: 0; padding: 5px; border-radius: 6px; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border);
+}
+.thr-count { color: var(--muted); font-size: 11.5px; margin: 4px 0 6px; }
+.thr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.thr-item {
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; background: var(--panel-2); cursor: pointer;
+}
+.thr-item:hover { border-color: #2a6a8a; }
+.thr-item.sel { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.thr-item .n { font-weight: bold; color: #fff; }
+.thr-item .n .o { font-weight: normal; color: var(--muted); font-size: 11px; }
+.thr-item .a { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thr-item .t { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.thr-empty { color: var(--muted); padding: 10px 2px; }
+.thr-foot { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+.pill { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 9px; background: #10324a; color: #9fe9ff; text-decoration: none; }
+.pill.r { background: #4a1022; color: #ffb3c8; }
+.pill.y { background: #3d2f05; color: #ffd27a; }
+.pill.v { background: #2e1d4a; color: #d8b8ff; }
+
+/* ---- scheda attore (sopra la mappa) ---- */
+#actor-card {
+  position: absolute; right: 14px; top: 14px; z-index: 1200; width: 460px; max-height: calc(100vh - 90px);
+  display: flex; flex-direction: column; background: rgba(10, 26, 38, .97);
+  border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+  -webkit-user-select: text; user-select: text;
+}
+#actor-card.wide { width: min(900px, calc(100vw - 380px)); }
+.ac-head { display: flex; gap: 6px; align-items: flex-start; padding: 10px 12px 8px; border-bottom: 1px solid var(--border); cursor: move; }
+.ac-head > div { flex: 1; }
+.ac-head h2 { margin: 0 0 4px; font-size: 18px; color: #fff; }
+.ac-sub { display: flex; gap: 5px; flex-wrap: wrap; }
+.ac-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; width: 28px; height: 26px; cursor: pointer; }
+.ac-btn:hover { color: var(--accent); border-color: var(--accent); }
+.ac-body { overflow: auto; padding: 4px 12px 12px; }
+.ac-body h3 { font-size: 11px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; margin: 12px 0 5px; }
+.ac-aka { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.ac-aka span:first-child { color: var(--text); }
+.ac-desc { margin: 4px 0; line-height: 1.45; }
+.ac-link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font-size: 12px; }
+.ac-kv { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.ac-kv td { padding: 4px 4px; vertical-align: top; border-top: 1px solid #0f2a3c; }
+.ac-kv td:first-child { color: var(--muted); width: 135px; }
+.ac-kv .small, .small { color: var(--muted); font-size: 11px; }
+.ac-tech { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+#actor-card.wide .ac-tech { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ac-tech .tt { border: 1px solid #0f2a3c; border-radius: 6px; padding: 4px 5px; opacity: .45; }
+.ac-tech .tt.on { opacity: 1; border-color: #3a2140; background: #1a1424; }
+.ac-tech .tn { font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+.ac-tech .tt.on .tn { color: #f5c2dd; }
+.ac-tech .tn b { color: #fff; float: right; }
+.ac-tech .tc {
+  display: block; font-size: 10.5px; padding: 2px 4px; margin: 2px 0; border-radius: 3px; color: #ffd6ea;
+  background: #4a1f3d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ac-tech .tc:hover { background: #7a1f3d; color: #fff; }
+.ac-sw { display: flex; flex-wrap: wrap; gap: 4px; }
+.ac-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ac-refs { margin: 0; padding-left: 16px; font-size: 11px; }
+.ac-refs a { color: #7fd6ea; }
+.ac-src { font-size: 10.5px; color: var(--muted); margin-top: 10px; border-top: 1px solid var(--border); padding-top: 6px; }
+.actor-link {
+  display: block; margin-top: 6px; width: 100%; padding: 5px; border-radius: 6px; cursor: pointer;
+  background: #0f2a3c; color: var(--accent); border: 1px solid var(--border); font-size: 12px;
+}
+.actor-link:hover { border-color: var(--accent); }
+
+#thr-toast {
+  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); border-radius: 8px;
+  padding: 8px 14px; z-index: 5000; transition: all .25s; pointer-events: none;
+}
+#thr-toast.on { opacity: 1; transform: translateX(-50%); }
+
+/* 8 schede (con Minacce) e nomi piu' lunghi nelle altre lingue: due righe da 4 */
+#tabs { flex-wrap: wrap; }
+#tabs .tab { flex: 1 0 25%; padding: 8px 3px; overflow: hidden; text-overflow: ellipsis; }

@@ -29,7 +29,7 @@ import webbrowser
 
 from nxs_horus import server
 
-VISTE = ("completa", "cyber", "disastri", "trasporti", "geopolitica")
+VISTE = ("completa", "cyber", "disastri", "trasporti", "geopolitica", "minacce")
 
 
 def _port_file():
@@ -69,7 +69,8 @@ class _Windows:
     """Gestore delle finestre WebKit di questo processo."""
 
     _TITOLI = {"cyber": "Cyber", "disastri": "Disastri e clima",
-               "trasporti": "Spazio e trasporti", "geopolitica": "Geopolitica"}
+               "trasporti": "Spazio e trasporti", "geopolitica": "Geopolitica",
+               "minacce": "Minacce"}
 
     def __init__(self, port):
         import gi
