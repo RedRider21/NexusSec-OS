@@ -663,6 +663,16 @@ ricorrenti su **musl + gcc 15**:
   Prima `python3 build/ottimizza-png.py overlay` (ricompressione PNG SENZA
   perdita, verifica pixel per pixel: -1 MB la prima volta); i generatori di
   sfondi e icone salvano gia' con `optimize=True`.
+- **Emoji/simboli VUOTI nella live (2026-12-06)**: la live ha solo DejaVu, niente
+  font emoji -> icone dei pulsanti vuote (HORUS, mappe, lingua...). Font di
+  sistema `usr/share/fonts/nexussec/NotoColorEmoji-NexusSec.ttf` generato da
+  `build/make-emoji-font.py` (simboli di TUTTO l'overlay + tutte le bandiere,
+  bitmap a 40 ppem a palette: ~330 KB compressi). Dopo aver aggiunto un'emoji o
+  un simbolo nuovo: rilanciarlo, e `--controlla` esce 1 se un simbolo non ha
+  glifo ne' li' ne' in DejaVu (es. ⛶ ⧉ ⤢ ＋: sostituiti). In WebKit i pulsanti
+  NON ereditano il font: in HORUS c'e' `button, input, select, textarea
+  { font-family: inherit; }`. Le tendine native (<option>) le disegna GTK:
+  niente simboli dentro le option.
 
 ## Vincoli (Alpine)
 

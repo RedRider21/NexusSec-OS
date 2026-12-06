@@ -1141,7 +1141,7 @@ async function pollLayer(id) {
     // "hint" e nessun elemento -> mostriamo l'invito a ingrandire, non "0".
     if (body.hint && !(body.features && body.features.length)) {
       layers[id].clearLayers();
-      cnt.textContent = "⤢"; cnt.classList.remove("err"); cnt.title = body.hint;
+      cnt.textContent = "🔍"; cnt.classList.remove("err"); cnt.title = body.hint;
       feedMsg(body.hint);
       return;
     }

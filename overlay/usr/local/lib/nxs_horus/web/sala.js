@@ -200,7 +200,7 @@
       (dup ? '<p class="msg">' + esc(_t("Alcuni schermi sono duplicati (mostrano la stessa immagine): basta una parete. Per usarli come schermi separati impostali come estesi in Centro di Controllo → Schermi.")) + "</p>" : "") +
       '<div class="sm-mons" style="height:' + Math.round((maxy - miny) * k + 34) + 'px">' + mons + "</div>" +
       '<div class="sm-sub">Pareti disponibili</div><div class="sm-walls">' + cards +
-      '<div class="sm-wc new" id="sm-newwall"><div class="ic">＋</div><b>Nuova parete</b><span>Componila con i riquadri che vuoi</span></div></div>' +
+      '<div class="sm-wc new" id="sm-newwall"><div class="ic">+</div><b>Nuova parete</b><span>Componila con i riquadri che vuoi</span></div></div>' +
       '<div class="sm-row">' +
       (lays.length ? '<label>Disposizioni salvate <select id="sm-lay"><option value="">—</option>' +
         lays.map(n => '<option class="notr"' + (n === CFG.autostart ? " selected" : "") + ">" + esc(n) + "</option>").join("") +
@@ -613,7 +613,7 @@
       '<div class="pw-title"><span class="nm notr">' + esc(WALL.icon + " HORUS · " + _t(WALL.name).toUpperCase()) + "</span>" +
       '<span id="pw-infocon" class="pill">INFOCON …</span><span id="pw-al" class="pill r" hidden></span>' +
       '<button id="pw-link" class="pill pw-pill"></button><span id="pw-ro" class="pill y" hidden>solo guardare</span>' +
-      '<span class="pw-sp"></span><button class="pw-b" id="pw-add">＋ Aggiungi un riquadro</button>' +
+      '<span class="pw-sp"></span><button class="pw-b" id="pw-add">+ Aggiungi un riquadro</button>' +
       '<button class="pw-b" id="pw-edit">&#9998; Sistema</button><button class="pw-b" id="pw-sala">&#128421;</button>' +
       '<button class="pw-b" id="pw-exit" title="Esci dalla parete">&#10005;</button><span class="clk notr" id="pw-clk"></span></div>' +
       '<div class="pw-grid" id="pw-grid"></div>';
@@ -654,7 +654,7 @@
       el.dataset.i = i; el.draggable = false;
       el.innerHTML = '<div class="pw-th"><span class="pw-h"><span>' + esc(def.icon) + "</span> <span>" + esc(def.name) + "</span></span>" +
         '<span class="pw-ctl"><button data-mv="-1" title="Sposta prima">&#9664;</button><button data-mv="1" title="Sposta dopo">&#9654;</button>' +
-        '<button data-big="1" title="Ingrandisci o riduci">&#10530;</button><button data-x="1" title="Togli il riquadro">&#10005;</button></span></div>' +
+        '<button data-big="1" title="Ingrandisci o riduci">&#11034;</button><button data-x="1" title="Togli il riquadro">&#10005;</button></span></div>' +
         '<div class="pw-tb"></div>';
       g.appendChild(el);
       el.querySelector("[data-x]").onclick = () => { WALL.tiles.splice(i, 1); saveWall(); buildTiles(); };

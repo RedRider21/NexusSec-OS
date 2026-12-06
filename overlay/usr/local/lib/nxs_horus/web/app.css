@@ -14,16 +14,23 @@
   --warn: #ffb000;
 }
 
+/* Icone/emoji: la live ha solo DejaVu; i simboli li disegna il font di
+   sistema "Noto Color Emoji" ridotto (usr/share/fonts/nexussec, generato da
+   build/make-emoji-font.py). Va dopo DejaVu: vale solo dove DejaVu non ha il glifo. */
+
 * { box-sizing: border-box; }
 /* [hidden] deve vincere sempre: un selettore id (#lightbox{display:flex})
    avrebbe la meglio sull'attributo [hidden] del browser e mostrerebbe
    l'overlay all'avvio (si vedrebbe solo la X). Questa regola lo impedisce. */
 [hidden] { display: none !important; }
+/* WebKit NON fa ereditare il font a pulsanti/campi: senza questa regola i
+   simboli nei pulsanti (globo della lingua, cartelle...) restavano vuoti. */
+button, input, select, textarea { font-family: inherit; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "DejaVu Sans", "Cantarell", sans-serif;
+  font-family: "DejaVu Sans", "Cantarell", "Noto Color Emoji", sans-serif;
   font-size: 13px;
   -webkit-user-select: none;
   user-select: none;
@@ -212,7 +219,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
-  font-family: "DejaVu Sans Mono", monospace;
+  font-family: "DejaVu Sans Mono", "Noto Color Emoji", monospace;
   font-size: 11px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -474,7 +481,7 @@ body {
 .settings-card textarea {
   width: 100%; background: var(--panel-2); color: var(--text);
   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-  font-size: 12px; font-family: "DejaVu Sans Mono", monospace; resize: vertical;
+  font-size: 12px; font-family: "DejaVu Sans Mono", "Noto Color Emoji", monospace; resize: vertical;
 }
 .settings-card textarea:focus { outline: none; border-color: var(--accent); }
 .settings-card .fld span a { color: var(--accent); text-decoration: none; }
@@ -1026,6 +1033,18 @@ select option, select optgroup {
 
 /* --- Assistente d'indagine (IA) --- */
 #panel-ai #ai-context { width: 100%; box-sizing: border-box; resize: vertical; }
+/* Campi dell'Assistente: la textarea non e' coperta da ".fld select, .fld input"
+   e domanda/dossier stanno fuori da .fld -> in WebKit uscivano come campi
+   bianchi di sistema. Stesso aspetto degli altri campi. */
+#panel-ai textarea, #ai-question, #ai-dossier {
+  background-color: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 10px; font-size: 13px; font-family: inherit;
+  -webkit-user-select: text; user-select: text;
+}
+#ai-dossier { padding-right: 24px; }
+#panel-ai textarea:focus, #ai-question:focus, #ai-dossier:focus { outline: none; border-color: var(--accent); }
+#panel-ai textarea::placeholder, #ai-question::placeholder { color: var(--muted); }
 #ai-dossier-row, #ai-tasks, #ai-ask-row {
   display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;
 }

@@ -65,7 +65,11 @@ AUDIO_EXT = (".mp3", ".flac", ".ogg", ".oga", ".opus", ".wav", ".m4a",
              ".aac", ".wma", ".aiff", ".ape", ".mka", ".mp2", ".m4b")
 
 # Brano campione bundle (per il pulsante "Prova audio").
+# Dal 2026-12-06 e' Ogg Vorbis (23 KB invece di 600 KB: spazio della ISO ARM);
+# il .wav resta in elenco per le home persistenti di prima.
 SAMPLE_CANDIDATES = [
+    os.path.expanduser("~/Music/nxs-suono-prova.ogg"),
+    "/home/nexus/Music/nxs-suono-prova.ogg",
     os.path.expanduser("~/Music/nxs-suono-prova.wav"),
     "/home/nexus/Music/nxs-suono-prova.wav",
 ]

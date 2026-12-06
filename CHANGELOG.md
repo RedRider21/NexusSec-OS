@@ -15,6 +15,11 @@ HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT
 - **Chiavi in un solo posto**: Centro di Controllo → *Canali dati di HORUS* (in HORUS: Impostazioni → *Gestisci*).
 - **Guida per principianti** (pulsante **?**) in cinque lingue, nella lingua di HORUS: percorsi passo passo, glossario delle sigle con esempi (TLP, ASN, IOC, codice dell'Ammiragliato…), prove, rapporto, squadra, fonti, regole e privacy.
 
+#### Icone e simboli sempre visibili
+- La live non aveva un font emoji: in HORUS (lingua, report, riquadro d'avvio, mappe…) e in altre finestre molte icone dei pulsanti restavano **vuote**. Ora c'è un font emoji di sistema ridotto (Noto Color Emoji, OFL) con i simboli usati da NexusSec e tutte le bandiere: ~450 KB invece di ~10 MB.
+- HORUS, **Assistente**: il riquadro del contesto, la domanda e la scelta del dossier hanno ora lo stesso aspetto degli altri campi (prima comparivano come campi bianchi di sistema).
+- Il suono di prova del lettore musicale è ora in Ogg Vorbis (23 KB invece di 600 KB); immagini PNG ricompresse senza perdita.
+
 #### HORUS: prove difendibili (A1)
 - Ogni risposta delle fonti è salvata così com'è, con **impronta SHA-256**, ora UTC e uscita (Tor o diretta), in una **catena di custodia** concatenata.
 - *Verifica tutto*, **pacchetto prove** ZIP verificabile anche senza HORUS, **cattura pagina** (HTML, WARC, intestazioni, testo, risorse, schermata), marca temporale esterna RFC 3161 facoltativa (invia solo l'impronta).

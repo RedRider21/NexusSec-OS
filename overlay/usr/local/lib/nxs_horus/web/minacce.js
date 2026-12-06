@@ -219,7 +219,7 @@
       '<div class="ac-sub"><span class="pill ' + (TYPE_CLS[a.type] || "") + '">' + esc(TYPE[a.type] || a.type) + "</span> " +
       (a.g ? '<a class="pill notr" href="https://attack.mitre.org/groups/' + esc(a.g) + '/" target="_blank" rel="noopener">ATT&amp;CK ' + esc(a.g) + "</a>" : "") +
       "</div></div>" +
-      '<button class="ac-btn" id="ac-wide" title="Allarga">&#10697;</button>' +
+      '<button class="ac-btn" id="ac-wide" title="Allarga">&#10064;</button>' +
       '<button class="ac-btn" id="ac-close" title="Chiudi">&#10005;</button></div>' +
       '<div class="ac-body">' +
       (a.aka && a.aka.length ? '<div class="ac-aka"><span>Conosciuto anche come</span> <span class="notr">' + esc(a.aka.join(" · ")) + "</span></div>" : "") +
