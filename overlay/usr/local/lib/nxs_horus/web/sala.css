@@ -116,17 +116,23 @@ body.parete #pw { display: flex; flex-direction: column; position: absolute; ins
 .pw-tile.alarm { border-color: var(--alarm); animation: salaPulse 1.4s infinite; }
 .pw-th { display: flex; align-items: center; padding: 6px 9px; border-bottom: 1px solid #0f2a3c; flex: 0 0 auto; }
 .pw-h { font-size: 11px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; flex: 1; }
-.pw-ctl { display: none; gap: 3px; }
-#pw.editing .pw-ctl { display: flex; }
+/* ✕ sempre visibile (prima solo in «Sistema»: un riquadro aggiunto non si
+   poteva togliere); sposta/ingrandisci restano in modalita' «Sistema» */
+.pw-ctl { display: flex; gap: 3px; }
+.pw-ctl [data-mv], .pw-ctl [data-big] { display: none; }
+#pw.editing .pw-ctl [data-mv], #pw.editing .pw-ctl [data-big] { display: inline-block; }
+.pw-ctl [data-x]:hover { color: var(--alarm, #ff5a8a); border-color: var(--alarm, #ff5a8a); }
 #pw.editing .pw-tile { border-style: dashed; border-color: var(--accent); }
 .pw-ctl button { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; cursor: pointer; }
 .pw-ctl button:hover { color: var(--accent); }
 .pw-tb { flex: 1; min-height: 0; overflow: auto; padding: 8px 10px; position: relative; }
-.t-map .pw-tb { padding: 0; overflow: hidden; }
+/* isolation: gli z-index di Leaflet (zoom, livelli: 1000) restano DENTRO il
+   riquadro e non passano sopra il menu «Aggiungi un riquadro» */
+.t-map .pw-tb { padding: 0; overflow: hidden; isolation: isolate; }
 .t-map .pw-tb #map { position: absolute; inset: 0; }
 #map.pw-hidden { visibility: hidden; }
 #pw-menu {
-  position: absolute; right: 180px; top: 44px; z-index: 600; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  position: absolute; right: 180px; top: 44px; z-index: 2000; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
   background: var(--panel-2); border: 1px solid var(--accent); border-radius: 10px; padding: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
 }
 #pw-menu button { text-align: left; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; cursor: pointer; }

@@ -1347,7 +1347,8 @@ chi lavora con più schermi, in un ufficio o in una sala di monitoraggio.
   INFOCON, orologio e una griglia di riquadri: mappa, allarmi, situazione cyber,
   gruppo in primo piano, notizie, orologi del mondo, coda dell'analista,
   fascicolo aperto, terremoti, vittime ransomware, sorveglianze. *+ Aggiungi un
-  riquadro* e *✎ Sistema* (sposta, ingrandisci, togli) la adattano; si possono
+  riquadro* e *✎ Sistema* (sposta, ingrandisci) la adattano, il ✕ in alto a
+  destra di ogni riquadro lo toglie; si possono
   creare pareti nuove. *Apri in una finestra* apre una parete come finestra
   normale (ingrandita, con la X); *▶ Avvia* le mette a tutto schermo, una per
   monitor. *✕ Chiudi* chiude solo la finestra della parete: HORUS resta aperto.
