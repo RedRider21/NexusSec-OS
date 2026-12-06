@@ -563,7 +563,7 @@ def write_theme(key, theme_name, accent_hex):
         for s in SIZES:
             outdir = base / ctx / str(s)
             outdir.mkdir(parents=True, exist_ok=True)
-            master.resize((s, s), Image.LANCZOS).save(outdir / f"{name}.png")
+            master.resize((s, s), Image.LANCZOS).save(outdir / f"{name}.png", optimize=True)
     return base
 
 

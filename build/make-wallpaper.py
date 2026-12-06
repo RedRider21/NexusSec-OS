@@ -295,7 +295,7 @@ def make(name, accent_hex, deep_hex, label, focal=(W // 2, H // 2)):
         d.text((cx - lw / 2, py + 11), spaced, font=ft, fill=accent + (255,))
 
     out = os.path.join(DEST, name_to_file(name))
-    img.convert("RGB").save(out, "PNG")
+    img.convert("RGB").save(out, "PNG", optimize=True)
     print("generato", out)
 
 

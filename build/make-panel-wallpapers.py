@@ -75,7 +75,7 @@ def make_white(mw):
     d.text((cx - ww / 2, cy + 180), wm, font=fW, fill=ink + (255,))
     # (nessuna scritta del colore: solo emblema + wordmark)
     out = os.path.join(OUT, "skin-white.png")
-    img.convert("RGB").save(out, "PNG")
+    img.convert("RGB").save(out, "PNG", optimize=True)
     print("generato", out)
 
 
@@ -111,7 +111,7 @@ def make_white_cyan(mw):
     wm = "NexusSec"; ww = d.textlength(wm, font=fW)
     d.text((cx - ww / 2, cy + 180), wm, font=fW, fill=ink + (255,))
     out = os.path.join(OUT, "skin-celeste.png")
-    img.convert("RGB").save(out, "PNG")
+    img.convert("RGB").save(out, "PNG", optimize=True)
     print("generato", out)
 
 
@@ -144,7 +144,7 @@ def make_light(mw):
     wm = "NexusSec"; ww = d.textlength(wm, font=fW)
     d.text((cx - ww / 2, cy + 180), wm, font=fW, fill=ink + (255,))
     out = os.path.join(OUT, "skin-light.png")
-    img.convert("RGB").save(out, "PNG")
+    img.convert("RGB").save(out, "PNG", optimize=True)
     print("generato", out)
 
 
