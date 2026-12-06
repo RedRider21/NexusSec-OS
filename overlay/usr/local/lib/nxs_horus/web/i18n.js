@@ -24,6 +24,7 @@
   const ORIG = "__hIt";            // testo italiano originale su nodo di testo
   const ORIG_A = "__hItA";         // attributi originali su elemento
   const DONE = "__hOut";           // ultimo valore scritto da noi (evita cicli)
+  const MISS = new Set();
   let dict = {}, pats = [], lang = "it", status = { lang: "it", system: "it", override: "" };
 
   function getJSON(url) {
@@ -63,6 +64,7 @@
   // Traduce un testo (gia' senza spazi ai bordi). null = nessuna traduzione.
   function tr(s) {
     if (lang === "it" || !s) return null;
+    s = s.replace(/\s+/g, " ");               // l'HTML va a capo dentro le frasi
     const v = dict[s];
     if (typeof v === "string" && v) return v;
     for (const p of pats) {
@@ -74,6 +76,8 @@
         return fill(p.out, args);
       }
     }
+    // frasi senza traduzione: HorusLang.missing() le elenca (per completare i dizionari)
+    if (/[a-zà-ÿ]{3}/i.test(s) && MISS.size < 3000) MISS.add(s);
     return null;
   }
   // Un pezzo variabile dentro un modello puo' essere a sua volta un testo noto
@@ -176,6 +180,7 @@
     get lang() { return lang; },
     get status() { return status; },
     names: NAMES, flags: FLAGS,
+    missing() { return Array.from(MISS).sort(); },
     tr: s => { const x = tr(String(s).trim()); return x === null ? s : x; },
     translate: walk,
     // Cambia lingua: "" = segui la lingua di NexusSec

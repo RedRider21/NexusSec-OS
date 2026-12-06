@@ -174,16 +174,16 @@
       const w = it ? wall(it.wall) : null;
       mons += '<div class="sm-mon' + (it ? " has" : "") + '" data-n="' + s.n + '" style="left:' + Math.round((s.x - minx) * k) +
         "px;top:" + Math.round((s.y - miny) * k) + "px;width:" + Math.round(s.w * k - 8) + "px;height:" + Math.round(s.h * k - 8) + 'px">' +
-        (w ? '<div class="sm-wi">' + esc(w.icon) + '</div><div class="sm-wn">' + esc(w.name) + "</div>" : '<div class="sm-wn dim">Nessuna parete</div>') +
+        (w ? '<div class="sm-wi">' + esc(w.icon) + '</div><div class="sm-wn notr">' + esc(_t(w.name)) + "</div>" : '<div class="sm-wn dim">Nessuna parete</div>') +
         '<select class="sm-sel" data-n="' + s.n + '"><option value="">— nessuna —</option>' +
         Object.keys(CFG.walls).map(id => '<option value="' + esc(id) + '"' + (it && it.wall === id ? " selected" : "") + ">" +
-          esc(CFG.walls[id].icon + " " + CFG.walls[id].name) + "</option>").join("") + "</select>" +
+          esc(CFG.walls[id].icon + " " + _t(CFG.walls[id].name)) + "</option>").join("") + "</select>" +
         '<div class="sm-ml notr">' + esc(_t("Schermo {0}", i + 1)) + " · " + s.w + "×" + s.h + (s.primary ? " · " + _t("principale") : "") + "</div></div>";
     });
     const cards = Object.keys(CFG.walls).map(id => {
       const w = CFG.walls[id], used = plan.some(p => p.wall === id);
       return '<div class="sm-wc' + (used ? " used" : "") + '" draggable="true" data-w="' + esc(id) + '">' +
-        '<div class="ic">' + esc(w.icon) + "</div><b>" + esc(w.name) + "</b><span>" +
+        '<div class="ic">' + esc(w.icon) + "</div><b class=\"notr\">" + esc(_t(w.name)) + "</b><span>" +
         esc((w.tiles || []).map(t => _t((TILE[t.t] || {}).name || t.t)).join(" · ")) + "</span>" +
         '<div class="sm-wc-act"><button class="ac-link" data-open="' + esc(id) + '">Apri qui</button>' +
         (/^parete-/.test(id) ? ' <button class="ac-link" data-del="' + esc(id) + '">Elimina</button>' : "") + "</div></div>";
@@ -480,12 +480,12 @@
       QS.set("vista", v); location.replace("?" + QS.toString()); return;
     }
     document.body.classList.add("parete");
-    document.title = "HORUS · " + WALL.name;
+    document.title = "HORUS · " + _t(WALL.name);
     const stage = $("stage");
     const pw = document.createElement("div");
     pw.id = "pw";
     pw.innerHTML =
-      '<div class="pw-title"><span class="nm notr">' + esc(WALL.icon + " HORUS · " + WALL.name.toUpperCase()) + "</span>" +
+      '<div class="pw-title"><span class="nm notr">' + esc(WALL.icon + " HORUS · " + _t(WALL.name).toUpperCase()) + "</span>" +
       '<span id="pw-infocon" class="pill">INFOCON …</span><span id="pw-al" class="pill r" hidden></span>' +
       '<button id="pw-link" class="pill pw-pill"></button><span id="pw-ro" class="pill y" hidden>solo guardare</span>' +
       '<span class="pw-sp"></span><button class="pw-b" id="pw-add">＋ Aggiungi un riquadro</button>' +
@@ -527,7 +527,7 @@
       const el = document.createElement("div");
       el.className = "pw-tile" + (t.big ? " big" : "") + " t-" + t.t;
       el.dataset.i = i; el.draggable = false;
-      el.innerHTML = '<div class="pw-th"><span class="pw-h">' + esc(def.icon) + " " + esc(def.name) + "</span>" +
+      el.innerHTML = '<div class="pw-th"><span class="pw-h"><span>' + esc(def.icon) + "</span> <span>" + esc(def.name) + "</span></span>" +
         '<span class="pw-ctl"><button data-mv="-1" title="Sposta prima">&#9664;</button><button data-mv="1" title="Sposta dopo">&#9654;</button>' +
         '<button data-big="1" title="Ingrandisci o riduci">&#10530;</button><button data-x="1" title="Togli il riquadro">&#10005;</button></span></div>' +
         '<div class="pw-tb"></div>';
