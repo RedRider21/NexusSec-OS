@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HORUS guide</title><link rel="stylesheet" href="../guida.css"></head>
+<body>
+<nav><b>HORUS</b>
+  <a href="#inizio">Where do I start</a>
+  <a href="#flusso">How to work</a>
+  <a href="#percorsi">Step-by-step paths</a>
+  <a href="#glossario">Glossary (acronyms)</a>
+  <a href="#prove">Evidence</a>
+  <a href="#rapporto">The report</a>
+  <a href="#squadra">Working as a team</a>
+  <a href="#fonti">Sources and keys</a>
+  <a href="#regole">Rules and privacy</a>
+</nav>
+<main>
+<h1>HORUS guide</h1>
+<p class="sub">HORUS collects public information (OSINT) and puts it on the map, in the graph and in a case file with evidence. This guide is for beginners.</p>
+
+<h2 id="inizio">Where do I start</h2>
+<p>The first time you open HORUS it asks <b>“Where do I start?”</b>. You can reopen it any time from the <b>?</b> button → <b>Where do I start?</b>. There are four paths:</p>
+<div class="strade">
+  <div class="strada"><b>A website or an IP address</b>Who is behind it, where it is, what it exposes, whether it is reported as dangerous. <b>Recon</b> tab.</div>
+  <div class="strada"><b>A person, a group or a company</b>Social profiles, email, phone, news, company registers. <b>Social</b> tab.</div>
+  <div class="strada"><b>A place or an area</b>What is happening there: conflicts, disasters, ships, aircraft, cameras. <b>Feeds</b> tab and map.</div>
+  <div class="strada"><b>Working as a team</b>Several stations on the local network, with roles and a shared case file. <b>Operations room</b>.</div>
+</div>
+<p>At the top of every tab you find <b>numbered steps</b>: the highlighted one is the next to do, green ones are done. Click a step and HORUS takes you to the right place. Expert options are still there, folded under <b>“Advanced options”</b>.</p>
+
+<h2 id="flusso">How to work</h2>
+<div class="flow"><span>Find</span><i>→</i><span>Verify</span><i>→</i><span>Case file</span><i>→</i><span>Report</span><i>→</i><span>Share</span></div>
+<ul>
+  <li><b>Find</b>: run a search (Recon, Social, GEOINT, map).</li>
+  <li><b>Verify</b>: check the sources. One clue is not enough: look for confirmation from a different source.</li>
+  <li><b>Case file</b>: keep only what matters. Every entry carries its own evidence.</li>
+  <li><b>Report</b>: grade every entry (Admiralty code) and download the PDF.</li>
+  <li><b>Share</b>: with the right TLP, to your SOC (STIX, MISP) or to the team.</li>
+</ul>
+
+<h2 id="percorsi">Step-by-step paths</h2>
+<h3>A website or an IP address</h3>
+<ol class="passi">
+  <li><b>Recon</b> tab: type the domain or IP (e.g. <code>example.com</code> or <code>8.8.8.8</code>).</li>
+  <li>Press <b>“Start reconnaissance”</b>: HORUS queries all active sources and saves the evidence.</li>
+  <li>Press <b>“All to the graph”</b> to see the links, or <b>“All to the case file”</b>.</li>
+  <li>In the graph click a node and choose a new <b>pivot</b> to go further.</li>
+  <li><b>Report</b> tab → <b>Professional report</b> → <b>PDF report</b>.</li>
+</ol>
+<h3>A person, a group or a company</h3>
+<ol class="passi">
+  <li><b>Social</b> tab: choose <b>A person</b> or <b>A group or a company</b>.</li>
+  <li>Type what you know, even a single item: full name, nickname, email, phone, website, web address of a photo.</li>
+  <li>Type the <b>reason</b> (required) and press <b>“Search everything”</b>.</li>
+  <li>Read the sections. If HORUS suggests possible nicknames, click them to search social networks.</li>
+  <li><b>“All to the graph”</b> or <b>“All to the case file”</b>, then the report.</li>
+</ol>
+<p class="nota"><b>Careful:</b> the same name or nickname does <b>not</b> prove it is the same person. Always look for at least two independent elements (photo, city, job, mutual contacts).</p>
+<h3>A place or an area</h3>
+<ol class="passi">
+  <li>At the top choose a <b>view</b>: Geopolitics, Cyber, Disasters, Transport…</li>
+  <li>Turn <b>layers</b> on or off with the switch next to each item.</li>
+  <li>Zoom in on the map and click a point: a card opens with details and the source.</li>
+  <li>From the card you can add the point to the case file.</li>
+</ol>
+<h3>Indicators from your SOC</h3>
+<ol class="passi">
+  <li><b>Threats</b> tab → <b>CTI exchange</b>.</li>
+  <li>Drop a file (STIX, MISP event, list of indicators) or connect to TAXII, MISP or OpenCTI.</li>
+  <li>Look at the summary and choose where to send them: map, graph, watches or case file.</li>
+</ol>
+
+<h2 id="glossario">Glossary (acronyms)</h2>
+<div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): information from open, i.e. public, sources: websites, registers, social networks, news.<span class="es">Example: finding out from the domain register when a website was created.</span></div>
+<div class="sigla" id="geoint"><b>GEOINT</b>: information tied to a place: maps, positions, satellite images.<span class="es">Example: where a website's server is located.</span></div>
+<div class="sigla" id="socmint"><b>SOCMINT</b>: information from social networks.<span class="es">Example: on which platforms the nickname “jsmith87” exists.</span></div>
+<div class="sigla" id="cti"><b>CTI</b> (Cyber Threat Intelligence): information about cyber threats: who attacks, how, with which tools.</div>
+<div class="sigla" id="soc"><b>SOC</b> (Security Operations Center): the team that monitors an organisation's cyber security.</div>
+<div class="sigla" id="ioc"><b>IOC</b> (Indicator of compromise): a technical clue of an attack: an IP, a domain, a file fingerprint, an email address.<span class="es">Example: 203.0.113.7 used by a piece of malware.</span></div>
+<div class="sigla" id="ip"><b>IP</b>: the numeric address of a computer on the Internet.<span class="es">Example: 8.8.8.8 (a Google server).</span></div>
+<div class="sigla" id="dns"><b>DNS</b>: the Internet's “phone book”: it turns a name (example.com) into the server's IP.</div>
+<div class="sigla" id="rdap"><b>WHOIS / RDAP</b>: the domain register: who registered it (if public), when and with which provider.</div>
+<div class="sigla" id="asn"><b>ASN</b>: the “licence plate” of a network on the Internet, for example a provider's or a large company's.<span class="es">AS15169 = Google · AS3320 = Deutsche Telekom</span></div>
+<div class="sigla" id="tlp"><b>TLP</b> (Traffic Light Protocol): a traffic light saying who you may share a piece of information with.<span class="es">RED = only those present · AMBER = your organisation · GREEN = your community · CLEAR (white) = everyone</span></div>
+<div class="sigla" id="ammiragliato"><b>Admiralty code</b>: two signs saying how much you trust something: a letter for the <b>source</b>, a number for the <b>information</b>.
+  <table><tr><th>Source</th><th>Information</th></tr>
+  <tr><td>A: completely reliable</td><td>1: confirmed by other sources</td></tr>
+  <tr><td>B: usually reliable</td><td>2: probably true</td></tr>
+  <tr><td>C: fairly reliable</td><td>3: possibly true</td></tr>
+  <tr><td>D: not usually reliable</td><td>4: doubtful</td></tr>
+  <tr><td>E: unreliable</td><td>5: improbable</td></tr>
+  <tr><td>F: cannot be judged</td><td>6: cannot be judged</td></tr></table>
+  <span class="es">B2 = usually reliable source, probably true information. HORUS suggests a grade; you confirm or change it.</span></div>
+<div class="sigla" id="hash"><b>Fingerprint (SHA-256)</b>: a code computed from a file's content. If the file changes even by one comma, the fingerprint changes: that is how it proves the file is intact.</div>
+<div class="sigla" id="custodia"><b>Chain of custody</b>: the ordered list of who collected a piece of evidence, when and how. Each step is linked to the previous one, so any change shows.</div>
+<div class="sigla" id="warc"><b>WARC</b>: the web archive format (the one Internet Archive uses): it saves the page as it was, with the server's headers.</div>
+<div class="sigla" id="pivot"><b>Pivot</b>: starting from a found item to look for others.<span class="es">Example: from the domain you find the IP, from the IP other domains on the same server.</span></div>
+<div class="sigla" id="grafo"><b>Graph</b>: the drawing of nodes (people, domains, IPs…) and the lines connecting them.</div>
+<div class="sigla" id="fascicolo"><b>Case file</b>: the collection of an investigation's entries, with evidence. Save it and reopen it whenever you like.</div>
+<div class="sigla" id="stix"><b>STIX / TAXII</b>: STIX is the standard format for exchanging indicators and threats; TAXII is the “postal service” that carries them.</div>
+<div class="sigla" id="misp"><b>MISP / OpenCTI</b>: platforms where SOCs collect and share indicators.</div>
+<div class="sigla" id="apt"><b>APT</b>: an organised, persistent attack group, often linked to a state.<span class="es">Example: APT28 (also called Fancy Bear).</span></div>
+<div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: the public encyclopedia of attack techniques, each with a code.<span class="es">T1566 = phishing</span></div>
+<div class="sigla" id="ransomware"><b>Ransomware</b>: a program that encrypts files and demands a ransom.</div>
+<div class="sigla" id="breach"><b>Data breach</b>: data stolen from a service and leaked. An email “appears in a breach” if it was part of that data.</div>
+<div class="sigla" id="pep"><b>PEP</b> (Politically exposed person): someone who holds or held important public office. Banks and companies must screen them.</div>
+<div class="sigla" id="lei"><b>LEI / GLEIF</b>: the LEI is the worldwide code of a company active on financial markets; GLEIF is the public register that collects them, with parent companies.</div>
+<div class="sigla" id="inversa"><b>Reverse image search</b>: starting from a photo to find where else it appears on the Internet.</div>
+<div class="sigla" id="ais"><b>AIS / ADS-B</b>: signals that ships (AIS) and aircraft (ADS-B) broadcast with their position.</div>
+<div class="sigla" id="gdelt"><b>GDELT / ACLED / CAMEO</b>: GDELT automatically extracts events from news worldwide; ACLED collects conflicts and protests verified by researchers; CAMEO is the event-type code (18 assault, 19 fighting, 20 mass violence).</div>
+<div class="sigla" id="tor"><b>Tor</b>: a network that hides your IP address from the websites you visit. HORUS can send its searches through Tor.</div>
+<div class="sigla" id="gdpr"><b>GDPR</b>: the European law on personal data protection.</div>
+
+<h2 id="prove">Evidence</h2>
+<p>Every answer from the sources is saved <b>automatically</b>, with no extra steps: the original file, its SHA-256 fingerprint, the time, the source and the route used (direct or Tor). Everything goes into the <b>chain of custody</b>.</p>
+<ul>
+  <li><b>Verify all</b> (Report tab): recomputes the fingerprints and checks the chain.</li>
+  <li><b>Evidence package</b>: a ZIP with the original files, fingerprints and instructions to verify them even without HORUS.</li>
+  <li><b>Capture page</b>: saves a web page as evidence (HTML, WARC, headers, text, screenshot).</li>
+</ul>
+
+<h2 id="rapporto">The report</h2>
+<ol class="passi">
+  <li><b>Report</b> tab: type the investigation title and your name.</li>
+  <li>Check the <b>grade</b> of every entry (letter + number, see <a href="#ammiragliato">Admiralty code</a>): click it to change it.</li>
+  <li>Open <b>Professional report</b>: choose classification, template (full, short note, technical) and language.</li>
+  <li>Write summary, limits and conclusions, then press <b>PDF report</b>.</li>
+</ol>
+
+<h2 id="squadra">Working as a team</h2>
+<ol class="passi">
+  <li>On the main station: <b>Operations room</b> → <b>Share the room on the local network</b>.</li>
+  <li>Give the 6-digit <b>code</b> to your colleagues: they type it in <b>Join a room</b>.</li>
+  <li>Let each one in by choosing a <b>role</b>: observer (looks), analyst (adds entries), lead (adds and removes).</li>
+  <li>Open the <b>Team case file</b>: removed entries stay struck through, with who removed them and why.</li>
+</ol>
+
+<h2 id="fonti">Sources and keys</h2>
+<p>HORUS works right away with <b>free, keyless</b> sources. All the others are managed in one place: <b>Control Center → HORUS data channels</b> (in HORUS: <b>Settings → Optional keys and sources → Manage</b>).</p>
+<table>
+  <tr><th>Group</th><th>What it means</th></tr>
+  <tr><td>Free</td><td>Always on, no sign-up.</td></tr>
+  <tr><td>With a personal key</td><td>Free, but you sign up to get a key. Each one has the steps and the link.</td></tr>
+  <tr><td>Paid</td><td><b>Off by default.</b> They switch on only if you enter the key <b>and</b> flip the switch. Entirely optional.</td></tr>
+  <tr><td>Your organisation's</td><td>Your SOC's MISP, OpenCTI, TAXII.</td></tr>
+</table>
+<p>Keys stay only on this computer, in <code>~/.config/nxs</code>, and nobody sees them.</p>
+
+<h2 id="regole">Rules and privacy</h2>
+<ul>
+  <li>Use HORUS only for lawful purposes: assignments, your organisation's security, journalism, research.</li>
+  <li>Looking up a person is <b>processing personal data</b> (GDPR): that is why the person card asks for the <b>reason</b>, which stays in the assignment log.</li>
+  <li>Requests leave from your IP, or from Tor if you choose it. The websites queried can see them.</li>
+  <li>HORUS does not log into accounts and does not bypass protections: it only reads what is public.</li>
+</ul>
+</main>
+</body></html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS. -->
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida di HORUS</title><link rel="stylesheet" href="../guida.css"></head>
+<body>
+<nav><b>HORUS</b>
+  <a href="#inizio">Da dove comincio</a>
+  <a href="#flusso">Il modo di lavorare</a>
+  <a href="#percorsi">Percorsi passo passo</a>
+  <a href="#glossario">Glossario (sigle)</a>
+  <a href="#prove">Le prove</a>
+  <a href="#rapporto">Il rapporto</a>
+  <a href="#squadra">Lavorare in squadra</a>
+  <a href="#fonti">Fonti e chiavi</a>
+  <a href="#regole">Regole e privacy</a>
+</nav>
+<main>
+<h1>Guida di HORUS</h1>
+<p class="sub">HORUS raccoglie informazioni pubbliche (OSINT) e le mette sulla mappa, nel grafo e in un fascicolo con le prove. Questa guida è pensata per chi comincia.</p>
+
+<h2 id="inizio">Da dove comincio</h2>
+<p>Alla prima apertura HORUS chiede <b>«Da dove comincio?»</b>. Puoi riaprire questa scelta quando vuoi dal pulsante <b>?</b> → <b>Da dove comincio?</b>. Ci sono quattro strade:</p>
+<div class="strade">
+  <div class="strada"><b>Un sito o un indirizzo IP</b>Chi c'è dietro, dove si trova, cosa espone, se è segnalato come pericoloso. Scheda <b>Recon</b>.</div>
+  <div class="strada"><b>Una persona, un gruppo o un'azienda</b>Profili social, email, telefono, notizie, registri delle imprese. Scheda <b>Social</b>.</div>
+  <div class="strada"><b>Un luogo o una zona</b>Cosa succede lì: conflitti, disastri, navi, aerei, telecamere. Scheda <b>Feed</b> e mappa.</div>
+  <div class="strada"><b>Lavorare in squadra</b>Più postazioni in rete locale, con ruoli e un fascicolo comune. <b>Sala operativa</b>.</div>
+</div>
+<p>In cima a ogni scheda trovi i <b>passi numerati</b>: quello acceso è il prossimo da fare, quelli verdi sono fatti. Cliccando un passo HORUS ti porta al punto giusto. Le opzioni per esperti restano, ma chiuse sotto <b>«Opzioni avanzate»</b>.</p>
+
+<h2 id="flusso">Il modo di lavorare</h2>
+<div class="flow"><span>Trova</span><i>→</i><span>Verifica</span><i>→</i><span>Fascicolo</span><i>→</i><span>Rapporto</span><i>→</i><span>Condividi</span></div>
+<ul>
+  <li><b>Trova</b>: fai una ricerca (Recon, Social, GEOINT, mappa).</li>
+  <li><b>Verifica</b>: controlla le fonti. Un solo indizio non basta: cerca una conferma da una fonte diversa.</li>
+  <li><b>Fascicolo</b>: tieni solo quello che serve. Ogni voce porta con sé le sue prove.</li>
+  <li><b>Rapporto</b>: dai un voto a ogni voce (codice dell'Ammiragliato) e scarica il PDF.</li>
+  <li><b>Condividi</b>: con il TLP giusto, al tuo SOC (STIX, MISP) o alla squadra.</li>
+</ul>
+
+<h2 id="percorsi">Percorsi passo passo</h2>
+<h3>Un sito o un indirizzo IP</h3>
+<ol class="passi">
+  <li>Scheda <b>Recon</b>: scrivi il dominio o l'IP (es. <code>esempio.it</code> o <code>8.8.8.8</code>).</li>
+  <li>Premi <b>«Avvia la ricognizione»</b>: HORUS interroga tutte le fonti attive e salva le prove.</li>
+  <li>Premi <b>«Tutto nel grafo»</b> per vedere i collegamenti, o <b>«Tutto nel fascicolo»</b>.</li>
+  <li>Nel grafo clicca un nodo e scegli un nuovo <b>pivot</b> per andare avanti.</li>
+  <li>Scheda <b>Report</b> → <b>Rapporto professionale</b> → <b>Rapporto PDF</b>.</li>
+</ol>
+<h3>Una persona, un gruppo o un'azienda</h3>
+<ol class="passi">
+  <li>Scheda <b>Social</b>: scegli <b>Una persona</b> o <b>Un gruppo o un'azienda</b>.</li>
+  <li>Scrivi quello che sai, anche un solo dato: nome e cognome, nickname, email, telefono, sito, indirizzo web di una foto.</li>
+  <li>Scrivi il <b>motivo</b> (obbligatorio) e premi <b>«Cerca tutto»</b>.</li>
+  <li>Leggi le sezioni. Se HORUS propone dei nickname possibili, cliccali per cercarli sui social.</li>
+  <li><b>«Tutto nel grafo»</b> o <b>«Tutto nel fascicolo»</b>, poi il rapporto.</li>
+</ol>
+<p class="nota"><b>Attenzione:</b> lo stesso nome o lo stesso nickname <b>non</b> provano che si tratti della stessa persona. Cerca sempre almeno due elementi indipendenti (foto, città, lavoro, contatti in comune).</p>
+<h3>Un luogo o una zona</h3>
+<ol class="passi">
+  <li>In alto scegli una <b>vista</b>: Geopolitica, Cyber, Disastri, Trasporti…</li>
+  <li>Accendi o spegni i <b>livelli</b> con l'interruttore accanto a ogni voce.</li>
+  <li>Avvicinati sulla mappa e clicca un punto: si apre la scheda con i dettagli e la fonte.</li>
+  <li>Dalla scheda del punto puoi aggiungerlo al fascicolo.</li>
+</ol>
+<h3>Indicatori del tuo SOC</h3>
+<ol class="passi">
+  <li>Scheda <b>Minacce</b> → <b>Scambio CTI</b>.</li>
+  <li>Trascina un file (STIX, evento MISP, elenco di indicatori) oppure collegati a TAXII, MISP o OpenCTI.</li>
+  <li>Guarda il riepilogo e scegli dove portarli: mappa, grafo, sorveglianze o fascicolo.</li>
+</ol>
+
+<h2 id="glossario">Glossario (sigle)</h2>
+<div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): informazioni ricavate da fonti aperte, cioè pubbliche: siti, registri, social, notizie.<span class="es">Esempio: scoprire dal registro dei domini quando è stato creato un sito.</span></div>
+<div class="sigla" id="geoint"><b>GEOINT</b>: informazioni legate a un luogo, cioè mappe, posizioni, immagini satellitari.<span class="es">Esempio: dove si trova il server di un sito.</span></div>
+<div class="sigla" id="socmint"><b>SOCMINT</b>: informazioni dai social network.<span class="es">Esempio: su quali piattaforme esiste il nickname «mrossi87».</span></div>
+<div class="sigla" id="cti"><b>CTI</b> (Cyber Threat Intelligence): informazioni sulle minacce informatiche, cioè chi attacca, come, con quali strumenti.</div>
+<div class="sigla" id="soc"><b>SOC</b> (Security Operations Center): il gruppo che sorveglia la sicurezza informatica di un'organizzazione.</div>
+<div class="sigla" id="ioc"><b>IOC</b> (Indicatore di compromissione): un dato tecnico che segnala un attacco, come un IP, un dominio, un'impronta di file o un indirizzo email.<span class="es">Esempio: 203.0.113.7 usato da un malware.</span></div>
+<div class="sigla" id="ip"><b>IP</b>: l'indirizzo numerico di un computer su Internet.<span class="es">Esempio: 8.8.8.8 (un server di Google).</span></div>
+<div class="sigla" id="dns"><b>DNS</b>: la «rubrica» di Internet, che traduce un nome (esempio.it) nell'IP del server.</div>
+<div class="sigla" id="rdap"><b>WHOIS / RDAP</b>: il registro dei domini, che dice chi lo ha registrato (se pubblico), quando e con quale fornitore.</div>
+<div class="sigla" id="asn"><b>ASN</b>: il «numero di targa» di una rete su Internet, per esempio quella di un provider o di una grande azienda.<span class="es">AS15169 = Google · AS3269 = TIM</span></div>
+<div class="sigla" id="tlp"><b>TLP</b> (Traffic Light Protocol): un semaforo che dice con chi puoi condividere un'informazione.<span class="es">ROSSO = solo i presenti · AMBRA = la tua organizzazione · VERDE = la tua comunità · CLEAR (bianco) = tutti</span></div>
+<div class="sigla" id="ammiragliato"><b>Codice dell'Ammiragliato</b>: due segni per dire quanto ti fidi. Una lettera per la <b>fonte</b> e un numero per l'<b>informazione</b>.
+  <table><tr><th>Fonte</th><th>Informazione</th></tr>
+  <tr><td>A: completamente affidabile</td><td>1: confermata da altre fonti</td></tr>
+  <tr><td>B: di solito affidabile</td><td>2: probabilmente vera</td></tr>
+  <tr><td>C: abbastanza affidabile</td><td>3: forse vera</td></tr>
+  <tr><td>D: di solito non affidabile</td><td>4: dubbia</td></tr>
+  <tr><td>E: non affidabile</td><td>5: improbabile</td></tr>
+  <tr><td>F: non si può giudicare</td><td>6: non si può giudicare</td></tr></table>
+  <span class="es">B2 = fonte di solito affidabile, informazione probabilmente vera. HORUS propone un voto; tu lo confermi o lo cambi.</span></div>
+<div class="sigla" id="hash"><b>Impronta (SHA-256)</b>: un codice calcolato dal contenuto di un file. Se il file cambia anche di una virgola, l'impronta cambia: per questo prova che il file è rimasto intatto.</div>
+<div class="sigla" id="custodia"><b>Catena di custodia</b>: l'elenco in ordine di chi ha raccolto una prova, quando e come. Ogni passaggio è legato al precedente, così una modifica si nota.</div>
+<div class="sigla" id="warc"><b>WARC</b>: il formato degli archivi web (quello usato da Internet Archive): salva la pagina com'era, con le intestazioni del server.</div>
+<div class="sigla" id="pivot"><b>Pivot</b>: partire da un dato trovato per cercarne altri.<span class="es">Esempio: dal dominio trovi l'IP, dall'IP gli altri domini sullo stesso server.</span></div>
+<div class="sigla" id="grafo"><b>Grafo</b>: il disegno con i nodi (persone, domini, IP…) e le linee che li collegano.</div>
+<div class="sigla" id="fascicolo"><b>Fascicolo</b>: la raccolta delle voci di un'indagine, con le prove. Si salva e si riapre quando vuoi.</div>
+<div class="sigla" id="stix"><b>STIX / TAXII</b>: STIX è il formato standard per scambiarsi indicatori e minacce; TAXII è il «servizio postale» che li trasporta.</div>
+<div class="sigla" id="misp"><b>MISP / OpenCTI</b>: piattaforme dove i SOC raccolgono e condividono indicatori.</div>
+<div class="sigla" id="apt"><b>APT</b>: gruppo di attacco organizzato e persistente, spesso legato a uno Stato.<span class="es">Esempio: APT28 (chiamato anche Fancy Bear).</span></div>
+<div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: l'enciclopedia pubblica delle tecniche di attacco, ognuna con un codice.<span class="es">T1566 = phishing</span></div>
+<div class="sigla" id="ransomware"><b>Ransomware</b>: un programma che cifra i file e chiede un riscatto.</div>
+<div class="sigla" id="breach"><b>Violazione di dati (breach)</b>: dati rubati da un servizio e diffusi. Un'email «compare in una violazione» se era fra quei dati.</div>
+<div class="sigla" id="pep"><b>PEP</b> (Persona politicamente esposta): chi ha o ha avuto incarichi pubblici importanti. Banche e aziende devono controllarli.</div>
+<div class="sigla" id="lei"><b>LEI / GLEIF</b>: il LEI è il codice mondiale di un'impresa che opera sui mercati finanziari; GLEIF è il registro pubblico che li raccoglie, con le società capogruppo.</div>
+<div class="sigla" id="inversa"><b>Ricerca inversa delle immagini</b>: si parte da una foto per scoprire dove altro compare su Internet.</div>
+<div class="sigla" id="ais"><b>AIS / ADS-B</b>: segnali che navi (AIS) e aerei (ADS-B) trasmettono con la loro posizione.</div>
+<div class="sigla" id="gdelt"><b>GDELT / ACLED / CAMEO</b>: GDELT ricava eventi in automatico dalle notizie di tutto il mondo; ACLED raccoglie conflitti e proteste verificati da ricercatori; CAMEO è il codice del tipo di evento (18 aggressione, 19 combattimenti, 20 violenza di massa).</div>
+<div class="sigla" id="tor"><b>Tor</b>: una rete che nasconde il tuo indirizzo IP ai siti che consulti. HORUS può far passare le ricerche da Tor.</div>
+<div class="sigla" id="gdpr"><b>GDPR</b>: la legge europea sulla protezione dei dati personali.</div>
+
+<h2 id="prove">Le prove</h2>
+<p>Ogni risposta delle fonti viene salvata <b>da sola</b>, senza passi in più: il file originale, l'impronta SHA-256, l'ora, la fonte e la strada usata (diretta o Tor). Tutto finisce nella <b>catena di custodia</b>.</p>
+<ul>
+  <li><b>Verifica tutto</b> (scheda Report): ricalcola le impronte e controlla la catena.</li>
+  <li><b>Pacchetto prove</b>: uno ZIP con i file originali, le impronte e le istruzioni per verificarli anche senza HORUS.</li>
+  <li><b>Cattura pagina</b>: salva una pagina web come prova (HTML, WARC, intestazioni, testo, schermata).</li>
+</ul>
+
+<h2 id="rapporto">Il rapporto</h2>
+<ol class="passi">
+  <li>Scheda <b>Report</b>: scrivi il titolo dell'indagine e il tuo nome.</li>
+  <li>Controlla il <b>voto</b> di ogni voce (lettera + numero, vedi <a href="#ammiragliato">codice dell'Ammiragliato</a>): cliccalo per cambiarlo.</li>
+  <li>Apri <b>Rapporto professionale</b>: scegli classificazione, modello (completo, nota breve, tecnico) e lingua.</li>
+  <li>Scrivi sommario, limiti e conclusioni, poi premi <b>Rapporto PDF</b>.</li>
+</ol>
+
+<h2 id="squadra">Lavorare in squadra</h2>
+<ol class="passi">
+  <li>Sulla postazione principale: <b>Sala operativa</b> → <b>Condividi la sala in rete locale</b>.</li>
+  <li>Dai il <b>codice</b> di 6 cifre ai colleghi: lo scrivono in <b>Unisciti a una sala</b>.</li>
+  <li>Fai entrare ognuno scegliendo il <b>ruolo</b>: osservatore (guarda), analista (aggiunge voci), responsabile (aggiunge e toglie).</li>
+  <li>Aprite il <b>Fascicolo di squadra</b>: le voci tolte restano barrate, con chi le ha tolte e perché.</li>
+</ol>
+
+<h2 id="fonti">Fonti e chiavi</h2>
+<p>HORUS funziona subito con fonti <b>gratuite e senza chiave</b>. Le altre si gestiscono tutte in un solo posto: <b>Centro di Controllo → Canali dati di HORUS</b> (in HORUS: <b>Impostazioni → Chiavi e fonti facoltative → Gestisci</b>).</p>
+<table>
+  <tr><th>Gruppo</th><th>Cosa vuol dire</th></tr>
+  <tr><td>Gratuite</td><td>Sempre attive, nessuna registrazione.</td></tr>
+  <tr><td>Con chiave personale</td><td>Gratuite, ma serve registrarsi per avere una chiave. Per ognuna ci sono i passi e il collegamento.</td></tr>
+  <tr><td>A pagamento</td><td><b>Spente di serie.</b> Si accendono solo se metti la chiave <b>e</b> giri l'interruttore. Sono facoltative.</td></tr>
+  <tr><td>Della tua organizzazione</td><td>MISP, OpenCTI, TAXII del tuo SOC.</td></tr>
+</table>
+<p>Le chiavi restano solo su questo computer, in <code>~/.config/nxs</code>, e nessuno le vede.</p>
+
+<h2 id="regole">Regole e privacy</h2>
+<ul>
+  <li>Usa HORUS solo per scopi leciti: incarichi, sicurezza della tua organizzazione, giornalismo, ricerca.</li>
+  <li>Cercare dati su una persona è un <b>trattamento di dati personali</b> (GDPR): per questo la scheda persona chiede il <b>motivo</b>, che resta nel registro degli incarichi.</li>
+  <li>Le richieste partono dal tuo IP, o da Tor se lo scegli. I siti consultati possono vederle.</li>
+  <li>HORUS non entra in account e non aggira protezioni: legge solo quello che è pubblico.</li>
+</ul>
+</main>
+</body></html>

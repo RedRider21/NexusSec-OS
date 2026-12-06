@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+   Guida di HORUS (pagine aperte dal pulsante «?»): stile comune alle 5 lingue. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #050a14; color: #c8f5ff; font: 14px/1.55 system-ui, "DejaVu Sans", sans-serif; display: flex; }
+nav { position: sticky; top: 0; height: 100vh; overflow: auto; flex: 0 0 210px; border-right: 1px solid #1a3a52; padding: 14px 10px; background: #08111b; }
+nav b { display: block; color: #00e5ff; letter-spacing: 2px; margin: 0 6px 10px; }
+nav a { display: block; color: #9fb0c0; text-decoration: none; padding: 4px 6px; border-radius: 5px; font-size: 13px; }
+nav a:hover { background: #0d1c2a; color: #e6edf3; }
+main { flex: 1; padding: 6px 28px 60px; max-width: 900px; }
+h1 { font-size: 20px; color: #e6edf3; margin: 18px 0 4px; }
+h2 { font-size: 17px; color: #00e5ff; margin: 34px 0 8px; padding-top: 8px; border-top: 1px solid #1a3a52; }
+h3 { font-size: 14px; color: #e6edf3; margin: 18px 0 6px; }
+p, li { color: #b9cad6; }
+b, strong { color: #e6edf3; }
+code { background: #0b1520; border: 1px solid #1c2a3a; border-radius: 4px; padding: 0 4px; color: #7fd6ff; font-size: 12px; }
+.sub { color: #7d8b99; margin-top: 0; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
+.flow span { background: #0b1a28; border: 1px solid #1c3a52; border-radius: 14px; padding: 3px 12px; color: #e6edf3; }
+.flow i { color: #5a8a9a; font-style: normal; }
+.strade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.strada { background: #0b1a28; border: 1px solid #1c3a52; border-radius: 10px; padding: 10px 14px; }
+.strada b { display: block; margin-bottom: 4px; }
+ol.passi { padding-left: 0; list-style: none; counter-reset: p; }
+ol.passi li { counter-increment: p; position: relative; padding: 4px 0 6px 34px; }
+ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 4px; width: 22px; height: 22px; border-radius: 50%;
+  background: #00e5ff; color: #04121c; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.sigla { background: #0b1520; border: 1px solid #1c2a3a; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+.sigla > b { color: #00e5ff; }
+.sigla:target { border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0, 229, 255, .25); }
+.es { display: block; color: #7fd6ff; font-family: "DejaVu Sans Mono", monospace; font-size: 12px; margin-top: 3px; }
+.nota { border-left: 3px solid #ffd166; background: #1a1608; padding: 8px 12px; border-radius: 0 6px 6px 0; }
+.nota b { color: #ffd166; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+th, td { border: 1px solid #1c2a3a; padding: 5px 8px; text-align: left; vertical-align: top; color: #b9cad6; }
+th { background: #0b1a28; color: #e6edf3; }
+@media (max-width: 700px) { nav { display: none; } .strade { grid-template-columns: 1fr; } }
