@@ -5,7 +5,7 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
-## Prossima versione (non ancora pubblicata)
+## v2026.12.06
 
 HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue. In più: prove difendibili, rapporto professionale, grafo d'indagine con pivot, canali dati (gratuiti, con chiave, a pagamento facoltativi), scambio CTI col SOC, lavoro di squadra con ruoli, nuovi livelli geopolitici, scheda persona/gruppo, e un'interfaccia molto più semplice con guida per principianti.
 

@@ -16,6 +16,22 @@ Dimensioni: **ISO ~0.7 GB** (kernel linux-lts + desktop GTK + Podman + browser
 webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 (contro i ~4 GB di Kali, ~2.2 GB di Parrot).
 
+## Novità — v2026.12.06
+
+- **HORUS diventa una sala operativa**: gruppi di attaccanti con le tecniche
+  MITRE ATT&CK e la mappa di chi colpisce chi; una **parete** per ogni schermo
+  (o in una finestra normale) con riquadri a scelta; **sorveglianze** con
+  allarmi; più postazioni unite in rete locale.
+- **HORUS per principianti**: «Da dove comincio?», passi numerati in cima alle
+  schede, guida con glossario in cinque lingue.
+- **Lavoro da professionisti**: prove con impronta SHA-256 e catena di
+  custodia, rapporto professionale, grafo d'indagine con pivot, canali dati
+  (gratuiti, con chiave, a pagamento facoltativi), scambio CTI col SOC,
+  squadra con ruoli, nuovi livelli geopolitici, scheda persona/gruppo.
+- **Interfaccia in cinque lingue** con cambio di lingua completo.
+- **Icone e simboli sempre visibili**: font emoji di sistema ridotto (prima
+  molte icone dei pulsanti restavano vuote).
+
 ## Novità — v2026.12.05
 
 - **Centro di Controllo rinnovato**: stile sobrio, **ricerca** in alto, una
