@@ -647,7 +647,7 @@ apk add foremost medusa bulk-extractor</code></pre>
   clima, Spazio e trasporti, Geopolitica, Minacce; ogni vista mostra solo i suoi layer. <em>⧉ nuova finestra</em> o
   <code>nxs-horus --vista cyber</code> aprono un'altra finestra sullo <strong>stesso server</strong> (dati scaricati
   una volta sola anche con più monitor); sottomenu HORUS nel menu. <em>Modalità parete</em> con il tasto
-  <kbd>F</kbd>: schermo intero, titolo e orologio. <strong>Vista Cyber</strong>: attaccanti reali dagli honeypot
+  <kbd>F</kbd>: schermo intero, titolo e orologio; si esce con <em>✕ Esci</em> in alto, Esc o F. <strong>Vista Cyber</strong>: attaccanti reali dagli honeypot
   SANS ISC/DShield con impulso animato, server di comando di botnet (Feodo Tracker), ransomware, blackout, e
   pannello «Situazione cyber» (INFOCON, porte più attaccate, ultime CVE KEV). Niente archi sorgente→bersaglio:
   le fonti aperte dicono chi attacca, non chi viene colpito. Il server locale rifiuta le richieste di altri
@@ -676,7 +676,7 @@ apk add foremost medusa bulk-extractor</code></pre>
   climate, Space and transport, Geopolitics, Threats; each view shows only its layers. <em>⧉ new window</em> or
   <code>nxs-horus --vista cyber</code> open another window on the <strong>same server</strong> (data downloaded
   once even with several monitors); HORUS submenu in the menu. <em>Wall mode</em> with the <kbd>F</kbd> key:
-  full screen, title and clock. <strong>Cyber view</strong>: real attackers from the SANS ISC/DShield honeypots
+  full screen, title and clock; leave with <em>✕ Exit</em> at the top, Esc or F. <strong>Cyber view</strong>: real attackers from the SANS ISC/DShield honeypots
   with an animated pulse, botnet command servers (Feodo Tracker), ransomware, outages, and a “Cyber situation”
   panel (INFOCON, most attacked ports, latest KEV CVEs). No source→target arcs: open sources say who attacks,
   not who is hit. The local server rejects requests from other sites (CSRF and DNS rebinding protection).</p>
@@ -684,7 +684,9 @@ apk add foremost medusa bulk-extractor</code></pre>
   <p data-lang="it"><strong>Attori delle minacce</strong> (scheda e vista <em>Minacce</em>). 1650 gruppi (APT,
   criminalità, ransomware, hacktivisti) con ricerca per nome, alias, malware o Paese, filtri e domande pronte
   (<em>Chi colpisce l'Italia?</em>, <em>Gruppi ransomware attivi</em>, <em>Chi colpisce la sanità?</em>,
-  <em>Novità recenti</em>). Toccando un gruppo: origine e Paesi colpiti sulla mappa, scheda con settori, tecniche
+  <em>Novità recenti</em>). Sulla mappa, un cerchio apre un fumetto: i gruppi di quel Paese (un tocco apre la scheda),
+  oppure, nella scheda di un gruppo, <em>Altri gruppi che colpiscono questo Paese</em> / <em>da questo Paese</em>.
+  Toccando un gruppo: origine e Paesi colpiti sulla mappa, scheda con settori, tecniche
   <strong>MITRE ATT&amp;CK</strong> per tattica (tocca una tecnica per la descrizione ufficiale), malware, fonti, e i
   collegamenti con quello che HORUS vede ora (vittime ransomware recenti, server C2 attivi). Pulsanti: Aggiungi al
   fascicolo, Mostra nel grafo, Notizie, Avvisami se torna nelle notizie, ➜ Passa all'analista. Dati MISP Galaxy
@@ -696,7 +698,8 @@ apk add foremost medusa bulk-extractor</code></pre>
   <em>▶ Avvia</em>, oppure trascina una parete su uno schermo; le disposizioni si salvano con un nome e possono
   riaprirsi all'avvio (<code>nxs-horus --nosala</code> per saltarla). Ogni parete è a tutto schermo con riquadri
   (mappa, allarmi, situazione cyber, gruppo in primo piano, notizie, orologi, coda, fascicolo, terremoti, vittime
-  ransomware, sorveglianze): <em>＋ Aggiungi un riquadro</em>, <em>✎ Sistema</em> per spostare, ingrandire o togliere.
+  ransomware, sorveglianze): <em>+ Aggiungi un riquadro</em>, <em>✎ Sistema</em> per spostare, ingrandire o togliere;
+  <em>✕ Chiudi</em> chiude la parete.
   Le pareti sono <strong>collegate</strong>: una selezione su una fa reagire le altre (🔗 per scollegarla).
   <em>Coda dell'analista</em>: le voci arrivano da «➜ Passa all'analista»; Prendo io, Nota, Al fascicolo, Fatto.
   <em>Sorveglianze e allarmi</em>: «Avvisami se…» nuova vittima ransomware, parola nelle notizie, terremoto forte,
@@ -711,7 +714,9 @@ apk add foremost medusa bulk-extractor</code></pre>
   <p data-lang="en"><strong>Threat actors</strong> (<em>Threats</em> tab and view). 1,650 groups (APT, crime,
   ransomware, hacktivists) with search by name, alias, malware or country, filters and ready-made questions
   (<em>Who targets Italy?</em>, <em>Active ransomware groups</em>, <em>Who targets healthcare?</em>,
-  <em>Recent changes</em>). Tapping a group: origin and targeted countries on the map, a profile with sectors,
+  <em>Recent changes</em>). On the map a circle opens a balloon: the groups of that country (a tap opens the profile)
+  or, in a group's profile, <em>Other groups targeting this country</em> / <em>from this country</em>.
+  Tapping a group: origin and targeted countries on the map, a profile with sectors,
   <strong>MITRE ATT&amp;CK</strong> techniques by tactic (tap a technique for the official description), malware,
   sources, and links with what HORUS sees now (recent ransomware victims, active C2 servers). Buttons: Add to the
   case, Show in the graph, News, Alert me if it returns to the news, ➜ Pass to the analyst. MISP Galaxy (CC0),
@@ -722,8 +727,8 @@ apk add foremost medusa bulk-extractor</code></pre>
   HORUS finds the screens and suggests one wall per screen (Threats, GEOINT, News and Social, Analysis);
   <em>▶ Start</em>, or drag a wall onto a screen; layouts are saved with a name and can reopen at startup
   (<code>nxs-horus --nosala</code> skips it). Each wall is full screen with tiles (map, alarms, cyber situation,
-  group in focus, news, clocks, queue, case, earthquakes, ransomware victims, watches): <em>＋ Add a tile</em>,
-  <em>✎ Arrange</em> to move, enlarge or remove. Walls are <strong>linked</strong>: a selection on one makes the
+  group in focus, news, clocks, queue, case, earthquakes, ransomware victims, watches): <em>+ Add a tile</em>,
+  <em>✎ Arrange</em> to move, enlarge or remove; <em>✕ Close</em> closes the wall. Walls are <strong>linked</strong>: a selection on one makes the
   others react (🔗 to unlink it). <em>Analyst queue</em>: entries come from «➜ Pass to the analyst»; I'll take it,
   Note, To the case, Done. <em>Watches and alarms</em>: «Alert me if…» new ransomware victim, word in the news,
   strong earthquake, aircraft in the drawn area, IP/domain in the threat feeds, port among the most attacked;
