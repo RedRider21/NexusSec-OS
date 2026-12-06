@@ -511,6 +511,13 @@ def _parse_rss(raw, source_hint=""):
                     break
         if not title:
             continue
+        # alcuni feed codificano DUE volte i simboli ("Q&#x26;amp;A"): si
+        # decodifica finche' restano entita' (al massimo due giri)
+        import html as _h
+        for _ in range(2):
+            if not re.search(r"&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);", title):
+                break
+            title = _h.unescape(title)
         link = (it.findtext("link") or "").strip()
         if not link:
             for ch in it:  # Atom: <link href="...">
