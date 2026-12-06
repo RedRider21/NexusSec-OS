@@ -161,7 +161,16 @@
       '<table class="exif-tbl">' + rows + "</table></div>"
       : '<p class="corr-empty">Nessun metadato EXIF leggibile (foto ripulita o formato non JPEG).</p>';
     h += reverseSearchBlock(srcUrl);
+    h += '<button id="exif-dossier" class="btn btn-alt">&#128204; Nel fascicolo</button>';
     body.innerHTML = h;
+    const xb = document.getElementById("exif-dossier");
+    if (xb && typeof addDossier === "function") xb.addEventListener("click", () => {
+      const det = Object.keys(tags).slice(0, 30).map(k => k + ": " + (Array.isArray(tags[k]) ? tags[k].join(", ") : tags[k]));
+      const ex = { target: srcUrl || d.name, prove: d._prove || [], tags: ["foto"] };
+      if (d.gps) { ex.lat = d.gps.lat; ex.lon = d.gps.lon; }
+      addDossier("exif", d.name || "Foto", det.join("\n"), ex);
+      xb.disabled = true; xb.innerHTML = "&#10003; " + _t("Aggiunta");
+    });
 
     // Resa grafica immediata: se c'e' il GPS, plotta e correla.
     if (d.gps && typeof HORUS_addPhoto === "function") {

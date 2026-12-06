@@ -42,6 +42,7 @@ from pathlib import Path
 
 from nxs_horus import recorder   # storico in background (SQLite): NON importa server
 from nxs_horus import chiavi     # chiavi facoltative (FIRMS, YouTube)
+from nxs_horus import prove      # prove difendibili (A1): originali + SHA-256 + catena
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -577,6 +578,7 @@ def _http_text(url, data=None, headers=None, timeout=None):
         if (r.headers.get("Content-Encoding", "") or "").lower() == "gzip":
             import gzip
             raw = gzip.decompress(raw)
+        prove.http(url, getattr(r, "status", 200), r.headers, raw)
     return raw.decode("utf-8", "replace")
 
 
@@ -1326,14 +1328,17 @@ def _socmint_check(site, user):
     url = site["url"].format(u=user)
     need_body = bool(site.get("present") or site.get("absent"))
     status, body = None, ""
+    hdrs, raw = None, b""
     try:
         req = urllib.request.Request(url, headers={
             "User-Agent": UA, "Accept-Language": "en;q=0.8",
             "Accept": "text/html,application/xhtml+xml,*/*"})
         with _opener().open(req, timeout=8) as r:
             status = getattr(r, "status", r.getcode())
-            if need_body:
-                body = r.read(200000).decode("utf-8", "replace")
+            hdrs = r.headers
+            if need_body or prove.corrente() is not None:
+                raw = r.read(2000000 if not need_body else 200000)
+                body = raw.decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         status = e.code
     except Exception:
@@ -1348,6 +1353,10 @@ def _socmint_check(site, user):
         found = False
     else:
         found = None                      # ambiguo (blocco, redirect, rate-limit)
+    if found is True:
+        # Prova (A1): la pagina del profilo trovato, come e' arrivata
+        prove.registra("http", url, raw, (hdrs.get("Content-Type", "") if hdrs else ""),
+                       status, hdrs, "profilo trovato su %s" % site["name"])
     return {"site": site["name"], "url": url, "status": status, "found": found}
 
 
@@ -1356,9 +1365,17 @@ def _socmint(username):
     if not re.match(r"^[A-Za-z0-9._-]{2,64}$", username):
         return {"error": "username non valido (lettere, numeri, . _ - ; 2-64 caratteri)"}
     from concurrent.futures import ThreadPoolExecutor
+    rac = prove.corrente()
+
+    def _uno(s):
+        with prove.usa(rac):
+            return _socmint_check(s, username)
     with ThreadPoolExecutor(max_workers=12) as ex:
-        results = list(ex.map(lambda s: _socmint_check(s, username), SOCMINT_SITES))
+        results = list(ex.map(_uno, SOCMINT_SITES))
     results.sort(key=lambda r: (r["found"] is not True, r["site"].lower()))
+    prove.registra("esito", "SOCMINT username %s: %d siti controllati" % (username, len(results)),
+                   json.dumps(results, indent=1, ensure_ascii=False), "application/json; esito",
+                   nota="elenco dei siti controllati con lo stato HTTP di ciascuno")
     return {"username": username, "checked": len(results),
             "found_count": sum(1 for r in results if r["found"] is True),
             "results": results}
@@ -1462,6 +1479,7 @@ def _extract_article(url):
         if (r.headers.get("Content-Encoding", "") or "").lower() == "gzip":
             import gzip
             raw = gzip.decompress(raw)
+        prove.http(final, getattr(r, "status", 200), r.headers, raw)
     if "html" not in ctype and b"<html" not in raw[:2000].lower():
         return {"url": final, "paragraphs": [], "error": "la pagina non e' HTML"}
     enc = "utf-8"
@@ -1658,7 +1676,9 @@ def _fetch_text(url, headers=None, timeout=None):
         h.update(headers)
     req = urllib.request.Request(url, headers=h)
     with _opener().open(req, timeout=(timeout or TIMEOUT)) as r:
-        return r.read().decode("utf-8", "replace")
+        raw = r.read()
+        prove.http(url, getattr(r, "status", 200), r.headers, raw)
+        return raw.decode("utf-8", "replace")
 
 
 def _fetch_bytes(url, headers=None, timeout=300):
@@ -1819,6 +1839,7 @@ def _fetch(url, headers=None, timeout=None):
         if (r.headers.get("Content-Encoding", "") or "").lower() == "gzip":
             import gzip
             raw = gzip.decompress(raw)
+        prove.http(url, getattr(r, "status", 200), r.headers, raw)
         return json.loads(raw.decode("utf-8", "replace"))
 
 
@@ -2724,6 +2745,191 @@ def _delete_report(name):
     return removed
 
 
+def _prove_voce(e):
+    out = []
+    for x in (e.get("prove") or []):
+        if isinstance(x, dict) and prove.id_valido(x.get("id", "")):
+            out.append(x)
+    return out
+
+
+def _prove_appendice(entries, esc):
+    """Appendice del rapporto (A1): ogni prova con l'esito della verifica
+    fatta ADESSO (impronta del file + catena di custodia)."""
+    ids = [x["id"] for e in entries for x in _prove_voce(e)]
+    if not ids:
+        return ""
+    v = prove.verifica_tutte(ids)
+    cat = v["catena"]
+    righe = []
+    for r in v["prove"]:
+        m = prove.leggi(r["id"]) or {}
+        st = r.get("stato")
+        cl = "ok" if st == "integra" else "ko"
+        righe.append("<tr><td class='mono'>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+                     "<td class='mono'>%s</td><td class='%s'>%s</td></tr>" % (
+                         esc(r["id"]), esc((m.get("recuperata") or "").replace("T", " ").rstrip("Z")),
+                         esc((m.get("fonte") or "")[:90]), esc(m.get("uscita", "")),
+                         esc(m.get("sha256", "")), cl,
+                         esc({"integra": "integra", "alterata": "ALTERATA",
+                              "mancante": "MANCANTE"}.get(st, st or "?"))))
+    return ("<h2>Prove e catena di custodia</h2>"
+            "<p class='ghint'>Ogni prova e' il file originale ricevuto dalla fonte, "
+            "conservato in <code>~/NexusSec-loot/horus/prove/</code> con la sua impronta "
+            "SHA-256. Verifica eseguita alla generazione del rapporto. Catena di custodia: "
+            "<b class='%s'>%s</b> (%d anelli).</p>"
+            "<table class='tbl'><thead><tr><th>Prova</th><th>Recuperata (UTC)</th><th>Fonte</th>"
+            "<th>Uscita</th><th>SHA-256</th><th>Stato</th></tr></thead><tbody>%s</tbody></table>" % (
+                "ok" if cat["ok"] else "ko", "integra" if cat["ok"] else esc(cat["motivo"]),
+                cat["anelli"], "".join(righe)))
+
+
+def _via_prove():
+    """Da dove escono le richieste delle prove: Tor solo se davvero usato."""
+    if _tor_up():
+        try:
+            import socks  # noqa: F401
+            return "Tor"
+        except Exception:                               # noqa: BLE001
+            pass
+    return "IP diretto"
+
+
+def _post_bytes(url, data, headers=None):
+    h = {"User-Agent": UA}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h)
+    with _opener().open(req, timeout=40) as r:
+        return r.read()
+
+
+def _cert_semplice(c):
+    if not c:
+        return None
+
+    def nome(seq):
+        return ", ".join("%s=%s" % kv for rdn in (seq or ()) for kv in rdn)
+    return {"soggetto": nome(c.get("subject")), "emittente": nome(c.get("issuer")),
+            "dal": c.get("notBefore", ""), "al": c.get("notAfter", ""),
+            "nomi": [v for _k, v in (c.get("subjectAltName") or ())][:40],
+            "seriale": c.get("serialNumber", "")}
+
+
+def _apri_pagina(url):
+    """Per la cattura completa (A1): una sola GET, tutto quello che serve per
+    HTML/WARC/intestazioni. Le pagine 403/404 sono comunque prove."""
+    import urllib.error
+    h = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+         "Accept-Language": "it,en;q=0.8", "Accept-Encoding": "identity"}
+    req = urllib.request.Request(url, headers=h)
+    try:
+        r = _opener().open(req, timeout=TIMEOUT + 10)
+    except urllib.error.HTTPError as e:
+        r = e
+    cert = None
+    try:
+        cert = _cert_semplice(r.fp.raw._sock.getpeercert())
+    except Exception:                                   # noqa: BLE001
+        cert = None
+    try:
+        corpo = r.read(30 * 1024 * 1024)
+        status = getattr(r, "status", None) or getattr(r, "code", 200)
+        reason = getattr(r, "reason", "") or ""
+        hdr = list(r.headers.items())
+        finale = r.geturl() if hasattr(r, "geturl") else url
+    finally:
+        try:
+            r.close()
+        except Exception:                               # noqa: BLE001
+            pass
+    from urllib.parse import urlsplit
+    rich = dict(h)
+    rich["Host"] = urlsplit(url).netloc
+    return {"status": int(status), "reason": str(reason), "headers": hdr, "corpo": corpo,
+            "richiesta": rich, "finale": finale or url, "cert": cert}
+
+
+def _prove_get(handler, path, qs):
+    pid = qs.get("id", [""])[0]
+    if path == "/api/prove/settings":
+        return handler._json(prove.impostazioni())
+    if path == "/api/prove/catena":
+        return handler._json(prove.verifica_catena())
+    if path == "/api/prove/info":
+        m = prove.leggi(pid)
+        if not m:
+            return handler._json({"error": "prova non trovata"}, 404)
+        return handler._json({"meta": m, "verifica": prove.verifica(pid)})
+    if path == "/api/prove/file":
+        p, m = prove.percorso_file(pid)
+        if not p:
+            return handler.send_error(404)
+        data = p.read_bytes()
+        dl = qs.get("dl", ["0"])[0] == "1"
+        ct = (m.get("content_type") or "").lower()
+        handler.send_response(200)
+        if dl:
+            handler.send_header("Content-Type", "application/octet-stream")
+            handler.send_header("Content-Disposition", 'attachment; filename="%s"' % p.name)
+        elif ct.startswith("image/png") or ct.startswith("image/jpeg"):
+            handler.send_header("Content-Type", ct.split(";")[0])
+        else:
+            # MAI interpretato: una pagina catturata e' un dato non fidato.
+            handler.send_header("Content-Type", "text/plain; charset=utf-8")
+        handler.send_header("Content-Security-Policy", "sandbox; default-src 'none'; img-src data:")
+        handler.send_header("X-Content-Type-Options", "nosniff")
+        handler.send_header("Content-Length", str(len(data)))
+        handler.end_headers()
+        handler.wfile.write(data)
+        return None
+    if path == "/api/prove/zip":
+        name = Path(qs.get("name", [""])[0]).name
+        p = (prove.LOOT / name).resolve()
+        if not re.fullmatch(r"[A-Za-z0-9_-]+-prove-\d{8}-\d{6}\.zip", name) or not p.is_file() \
+                or p.parent != prove.LOOT.resolve():
+            return handler.send_error(404)
+        data = p.read_bytes()
+        handler.send_response(200)
+        handler.send_header("Content-Type", "application/zip")
+        handler.send_header("Content-Disposition", 'attachment; filename="%s"' % name)
+        handler.send_header("Content-Length", str(len(data)))
+        handler.end_headers()
+        handler.wfile.write(data)
+        return None
+    return handler.send_error(404)
+
+
+def _prove_post(action, body):
+    ids = [str(x) for x in (body.get("ids") or [])][:5000]
+    caso = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("caso") or ""))[:64]
+    if action == "conferma":
+        return {"prove": prove.conferma(ids, caso)}
+    if action == "verifica":
+        return prove.verifica_tutte(ids)
+    if action == "cattura":
+        return prove.cattura_pagina((body.get("url") or "").strip(), _apri_pagina, caso)
+    if action == "marca":
+        pid = str(body.get("id") or "")
+        if not prove.leggi(pid):
+            return {"error": "prova non trovata"}
+        return prove.marca(pid, _post_bytes)
+    if action == "settings":
+        return prove.salva_impostazioni(body)
+    if action == "pacchetto":
+        cid = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("case_id") or ""))[:64]
+        allegati = []
+        if cid:
+            for ext in (".html", ".json"):
+                q = _reports_dir() / (cid + ext)
+                if q.is_file():
+                    allegati.append(q)
+        nome, err = prove.pacchetto(ids, str(body.get("title") or "")[:200], cid, allegati)
+        if err:
+            return {"error": err}
+        return {"name": nome, "path": str(prove.LOOT / nome)}
+    return {"error": "azione sconosciuta"}
+
+
 def _save_report(meta):
     """Scrive un dossier d'indagine come report HTML autonomo + copia JSON in
     ~/NexusSec-loot/horus/. `meta` = {title, operator, objective, via, entries}.
@@ -2857,12 +3063,22 @@ def _save_report(meta):
                 badges.append("<span class='b geo'>&#128205; %.4f, %.4f</span>" % (e["lat"], e["lon"]))
             for tag in (e.get("tags") or [])[:6]:
                 badges.append("<span class='tag'>%s</span>" % esc(tag))
+            pv = _prove_voce(e)
+            if pv:
+                badges.append("<span class='b pv'>&#128274; %d %s</span>" % (
+                    len(pv), "prova" if len(pv) == 1 else "prove"))
             sect.append(
                 "<section class='e'><h3>%s</h3>"
                 "<div class='badges'>%s</div>"
-                "<div class='t'>%s</div><pre>%s</pre></section>" % (
+                "<div class='t'>%s</div><pre>%s</pre>%s</section>" % (
                     esc(e.get("title", "")), " ".join(badges),
-                    esc(e.get("time", "")), esc(e.get("detail", ""))))
+                    esc(e.get("time", "")), esc(e.get("detail", "")),
+                    "".join("<div class='pvr'>&#128274; <span class='mono'>%s</span> &middot; %s UTC &middot; %s &middot; "
+                            "SHA-256 <span class='mono'>%s</span></div>" % (
+                                esc(x.get("id", "")), esc((x.get("recuperata") or "").replace("T", " ").rstrip("Z")),
+                                esc((x.get("fonte") or "")[:110]), esc(x.get("sha256", "")))
+                            for x in pv)))
+    prove_html = _prove_appendice(entries, esc)
 
     gen = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     html = (
@@ -2896,6 +3112,8 @@ def _save_report(meta):
         ".ghint{color:#5a8a9a;font-size:12px;margin:2px 0 8px}"
         ".gwrap{border:1px solid #1a3a52;border-radius:8px;background:#030710;padding:6px;overflow:auto}"
         ".gwrap svg{max-width:100%%;height:auto;display:block;margin:0 auto}"
+        ".b.pv{color:#2ec27e;border-color:#1d5a3c}.pvr{font-size:11px;color:#5a8a9a;margin:3px 0;word-break:break-all}"
+        ".ok{color:#2ec27e}.ko{color:#ff5a8a}"
         "footer{color:#5a8a9a;font-size:11px;margin-top:26px;border-top:1px solid #1a3a52;padding-top:10px}"
         "a{color:#00e5ff}"
         "</style></head><body>"
@@ -2913,6 +3131,7 @@ def _save_report(meta):
         "%s"        # coords
         "%s"        # timeline
         "<h2>Dettaglio voci</h2>%s"
+        "%s"        # prove
         "<footer>Generato da HORUS &middot; NexusSec OS &middot; gli scan sono "
         "partiti da %s. Report autonomo: apribile offline (le tile mappa "
         "richiedono rete; i marcatori restano posizionati anche offline). "
@@ -2922,7 +3141,7 @@ def _save_report(meta):
             "".join(chips),
             ("<h2>Obiettivo</h2><div class='obj'>%s</div>" % esc(objective)) if objective else "",
             map_html, graph_html, coord_html, timeline_html, "".join(sect),
-            esc(via), esc(jpath.name)))
+            prove_html, esc(via), esc(jpath.name)))
     path.write_text(html, encoding="utf-8")
     return str(path), str(jpath), case_id
 
@@ -3074,6 +3293,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._file("index.html")
         if path == "/api/status":
             return self._json({"online": _online(), "tor": _tor_up()})
+        if path.startswith("/api/prove/"):
+            return _prove_get(self, path, parse_qs(urlparse(self.path).query))
         if path == "/api/lang":
             return self._json(_lang_status())
         if path.startswith("/api/sala/"):
@@ -3156,7 +3377,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(
                     {"error": "scrot non disponibile o cattura fallita"}, 502)
             b64 = base64.b64encode(png).decode("ascii")
-            return self._json({"png": "data:image/png;base64," + b64})
+            pid = prove.registra("schermata", "schermo dell'analista (scrot)", png, "image/png",
+                                 nota="schermata di cio' che l'analista vedeva", forza=True)
+            return self._json({"png": "data:image/png;base64," + b64, "_prove": [pid] if pid else []})
         if path == "/api/reports":
             return self._json({"reports": _list_reports()})
         if path == "/api/report/file":
@@ -3179,7 +3402,10 @@ class Handler(BaseHTTPRequestHandler):
             if not u.startswith(("http://", "https://")):
                 return self._json({"error": "url non valida"}, 400)
             try:
-                return self._json(_extract_article(u))
+                with prove.Raccolta("news") as rac:
+                    art = _extract_article(u)
+                art["_prove"] = rac.ids
+                return self._json(art)
             except Exception as e:
                 return self._json({"url": u, "paragraphs": [], "error": str(e)})
         if path == "/api/live":
@@ -3414,6 +3640,15 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 return self._json({"error": "richiesta non valida"}, 400)
             return self._json(_sala_post(path[len("/api/sala/"):], body))
+        if path.startswith("/api/prove/"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if not isinstance(body, dict):
+                return self._json({"error": "richiesta non valida"}, 400)
+            return self._json(_prove_post(path[len("/api/prove/"):], body))
         if path in ("/api/lang", "/api/actors/update"):
             try:
                 n = int(self.headers.get("Content-Length", 0))
@@ -3493,12 +3728,18 @@ class Handler(BaseHTTPRequestHandler):
             u = (body.get("username", "") or "").strip()
             if not u:
                 return self._json({"error": "inserisci uno username"}, 400)
-            return self._json(_socmint(u))
+            with prove.Raccolta("socmint") as rac:
+                out = _socmint(u)
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/email":
             em = (body.get("email", "") or "").strip()
             if not em:
                 return self._json({"error": "inserisci un'email"}, 400)
-            return self._json(_email_intel(em))
+            with prove.Raccolta("email") as rac:
+                out = _email_intel(em)
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/exif":
             url = (body.get("url", "") or "").strip()
             if url:                       # foto presa da un link (anche social)
@@ -3518,6 +3759,9 @@ class Handler(BaseHTTPRequestHandler):
                 name = url.split("?", 1)[0].rstrip("/").split("/")[-1][:120] or "foto"
                 out = _exif_extract(raw, name)
                 out["url"] = url
+                pid = prove.registra("http", url, raw, ct, 200, r.headers,
+                                     "foto scaricata per l'analisi dei metadati", forza=True)
+                out["_prove"] = [pid] if pid else []
                 return self._json(out)
             b64 = body.get("data", "")
             if not b64:
@@ -3528,14 +3772,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "immagine non valida"}, 400)
             if len(raw) > 40 * 1024 * 1024:
                 return self._json({"error": "immagine troppo grande (max 40MB)"}, 400)
-            return self._json(_exif_extract(raw, (body.get("name", "") or "foto")[:120]))
+            out = _exif_extract(raw, (body.get("name", "") or "foto")[:120])
+            pid = prove.registra("file", "file caricato dall'analista: %s" % (body.get("name", "") or "foto")[:120],
+                                 raw, "application/octet-stream", nota="foto caricata per l'analisi dei metadati",
+                                 forza=True)
+            if isinstance(out, dict):
+                out["_prove"] = [pid] if pid else []
+            return self._json(out)
         if path == "/api/phone/start":
             return self._phone_start()
         if path == "/api/geoint":
             target = (body.get("target", "") or "").strip()
             if not _valido("host", target):
                 return self._json({"error": "inserisci un IP o un dominio valido"}, 400)
-            return self._json(_geoint(target))
+            with prove.Raccolta("geoint") as rac:
+                out = _geoint(target)
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/report":
             entries = body.get("entries") or []
             if not entries:
@@ -3631,9 +3884,12 @@ class Handler(BaseHTTPRequestHandler):
             if _lancio.rc is None:
                 _lancio.rc = out[:80]
             _lancio.__exit__(None, None, None)
+        pid = prove.registra("comando", "$ " + " ".join(argv), out, "text/plain; output del comando",
+                             nota="output completo del comando eseguito da HORUS", forza=True)
         if len(out) > OUT_MAX:
             out = out[:OUT_MAX] + "\n... (output troncato)"
-        return self._json({"output": "$ %s\n\n%s" % (" ".join(argv), out)})
+        return self._json({"output": "$ %s\n\n%s" % (" ".join(argv), out),
+                           "_prove": [pid] if pid else []})
 
 
 def make_server():
@@ -3667,6 +3923,8 @@ _CSP_PAGE = ("script-src 'self'; object-src 'none'; base-uri 'self'; "
 # a una seconda invocazione (o al pulsante "nuova finestra") di aprire un'altra
 # finestra NELLO STESSO processo/server. None = nessuna GUI (browser esterno).
 OPEN_WINDOW = None
+prove.VIA = _via_prove
+prove.POST = _post_bytes
 
 
 def serve_in_thread():

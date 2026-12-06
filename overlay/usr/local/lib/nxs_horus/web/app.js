@@ -1510,7 +1510,7 @@ document.getElementById("recon-run").addEventListener("click", async () => {
     });
     const body = await r.json();
     reconOut.textContent = body.output || body.error || "(nessun output)";
-    if (body.output) addDossier("recon", tool + " " + target, body.output, { target: target });
+    if (body.output) addDossier("recon", tool + " " + target, body.output, { target: target, prove: body._prove });
   } catch (e) {
     reconOut.textContent = "Errore: " + (e.message || e);
   } finally {
@@ -1917,6 +1917,12 @@ function addDossier(kind, title, detail, extra) {
       !isNaN(extra.lat) && !isNaN(extra.lon)) { e.lat = extra.lat; e.lon = extra.lon; }
   if (extra.tags && extra.tags.length) e.tags = extra.tags;
   if (extra.img) e.img = extra.img;                 // schermata (data URL PNG)
+  // Prove difendibili (A1): ids delle risposte originali raccolte dal server.
+  // Si confermano su disco ora (catena di custodia) e la voce ne tiene il riassunto.
+  if (extra.prove && extra.prove.length) {
+    e.prove = extra.prove.map(x => (typeof x === "string" ? { id: x } : x));
+    if (window.HORUS_prove) HORUS_prove.conferma(e);
+  }
   dossier.push(e);
   renderDossier();
 }
@@ -1924,7 +1930,7 @@ const DOSSIER_LABEL = {
   geoint: "GEOINT", recon: "Ricognizione", socmint: "SOCMINT",
   email: "Email", correlazione: "Correlazione", area: "Area",
   exif: "Metadati foto", nota: "Nota", news: "Notizia", screenshot: "Schermata",
-  attore: "Attore delle minacce",
+  attore: "Attore delle minacce", pagina: "Pagina catturata",
 };
 function dossierLabel(t) { return DOSSIER_LABEL[t] || t; }
 function renderDossier() {
@@ -1958,11 +1964,18 @@ function renderDossier() {
     let meta = e.time + " · " + esc(e.via);
     if (e.lat != null) meta += " · &#128205; " + e.lat.toFixed(4) + ", " + e.lon.toFixed(4);
     const thumb = e.img ? '<img class="rep-thumb" src="' + e.img + '" alt="schermata">' : "";
-    li.innerHTML = '<div class="rk">' + esc(dossierLabel(e.type)) + "</div><div class='rt'>" +
+    const np = (e.prove || []).length;
+    const pv = np ? ' <button class="pv-pill" data-i="' + i + '" title="Apri la scheda della prova">&#128274; ' +
+      (np === 1 ? _t("prova") : np + " " + _t("prove")) + "</button>" : "";
+    li.innerHTML = '<div class="rk">' + esc(dossierLabel(e.type)) + pv + "</div><div class='rt'>" +
       esc(e.title) + "</div>" + thumb + "<div class='rd'>" + meta + "</div>" +
       '<button class="rep-del" data-i="' + i + '" title="Rimuovi questa voce">&times;</button>';
     ul.appendChild(li);
   });
+  ul.querySelectorAll(".pv-pill").forEach(b => b.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (window.HORUS_prove) HORUS_prove.apriVoce(dossier[parseInt(b.dataset.i, 10)]);
+  }));
   ul.querySelectorAll(".rep-del").forEach(b => b.addEventListener("click", (ev) => {
     ev.stopPropagation();
     dossier.splice(parseInt(b.dataset.i, 10), 1); renderDossier();
@@ -2350,7 +2363,7 @@ async function addScreenshotToDossier() {
     const d = await (await fetch("api/screenshot")).json();
     if (!d.png) { note.textContent = d.error || "cattura non riuscita"; return; }
     const now = new Date();
-    addDossier("screenshot", "Schermata " + now.toLocaleString(), "", { img: d.png });
+    addDossier("screenshot", "Schermata " + now.toLocaleString(), "", { img: d.png, prove: d._prove });
     note.textContent = "Schermata aggiunta al dossier.";
   } catch (e) { note.textContent = "Errore schermata: " + (e.message || e); }
 }
@@ -2405,7 +2418,7 @@ document.getElementById("geoint-run").addEventListener("click", async () => {
     } else {
       out.textContent += "\n(nessuna geolocalizzazione: " + (d.geo_error || "?") + ")";
     }
-    const gx = { target: target };
+    const gx = { target: target, prove: d._prove };
   if (typeof d.lat === "number" && typeof d.lon === "number") { gx.lat = d.lat; gx.lon = d.lon; }
   if (d.country) gx.tags = [d.country].concat((d.tags || []).slice(0, 4));
   addDossier("geoint", target + " -> " + d.ip, out.textContent, gx);
@@ -2656,9 +2669,10 @@ async function openReader(url, title, src) {
     readerState = {
       url: d.url || url, src: src, date: d.date, image: d.image,
       origTitle: d.title || title || "", origParas: paras,
-      trTitle: null, trParas: null, translated: false,
+      trTitle: null, trParas: null, translated: false, prove: d._prove || [],
     };
     renderReader();
+    if (window.HORUS_prove) HORUS_prove.autoCattura(readerState.url, readerState.origTitle);
     // "Traduci sempre": se attivo, traduce subito dopo il caricamento.
     if (newsAutoTr()) translateReader(true);
   } catch (e) {
@@ -2790,7 +2804,7 @@ document.getElementById("reader-save").addEventListener("click", () => {
   const excerpt = (st && st.origParas) ? st.origParas.slice(0, 2).join(" ") : "";
   const detail = (src ? ("Fonte: " + src + "\n") : "") + url +
     (excerpt ? ("\n\n" + excerpt) : "");
-  addDossier("news", title || url, detail, { target: url, tags: ["news"] });
+  addDossier("news", title || url, detail, { target: url, tags: ["news"], prove: (st && st.prove) || [] });
   const b = document.getElementById("reader-save");
   const old = b.innerHTML; b.innerHTML = "&#10003; Aggiunta"; b.disabled = true;
   setTimeout(() => { b.innerHTML = old; b.disabled = false; }, 1600);

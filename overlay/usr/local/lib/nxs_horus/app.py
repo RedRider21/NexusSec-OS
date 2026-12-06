@@ -160,6 +160,82 @@ class _Windows:
         ev.wait(3)
         return box.get("v") or []
 
+    def snapshot(self, url):
+        """Schermata dell'INTERA pagina (prove A1), dal thread del server. Vista
+        WebKit fuori schermo e con contesto effimero (niente cookie/cache
+        condivisi). Se le richieste escono da Tor e non riesco a mettere Tor
+        anche qui, NIENTE schermata: non deve mai scoprire l'IP reale."""
+        import threading
+        box, ev = {}, threading.Event()
+        GLib, Gtk, WebKit2 = self.GLib, self.Gtk, self.WebKit2
+
+        def finito(png=None):
+            if "fatto" in box:
+                return
+            box["fatto"] = True
+            box["png"] = png
+            try:
+                box["win"].destroy()
+            except Exception:              # noqa: BLE001
+                pass
+            ev.set()
+
+        def job():
+            try:
+                from nxs_horus import server as _srv
+                tor = _srv._via_prove() == "Tor"
+                ctx = WebKit2.WebContext.new_ephemeral()
+                if tor:
+                    ok = False
+                    try:
+                        ps = WebKit2.NetworkProxySettings.new("socks5://127.0.0.1:9050", None)
+                        try:
+                            ctx.get_website_data_manager().set_network_proxy_settings(
+                                WebKit2.NetworkProxyMode.CUSTOM, ps)
+                        except AttributeError:
+                            ctx.set_network_proxy_settings(WebKit2.NetworkProxyMode.CUSTOM, ps)
+                        ok = True
+                    except Exception:      # noqa: BLE001
+                        ok = False
+                    if not ok:
+                        finito(None)
+                        return False
+                view = WebKit2.WebView.new_with_context(ctx)
+                win = Gtk.OffscreenWindow()
+                win.set_default_size(1280, 900)
+                win.add(view)
+                win.show_all()
+                box["win"] = win
+
+                def fatto(v, res):
+                    try:
+                        surf = v.get_snapshot_finish(res)
+                        import io
+                        buf = io.BytesIO()
+                        surf.write_to_png(buf)
+                        finito(buf.getvalue())
+                    except Exception:      # noqa: BLE001
+                        finito(None)
+
+                def scatta():
+                    if "fatto" not in box:
+                        view.get_snapshot(WebKit2.SnapshotRegion.FULL_DOCUMENT,
+                                          WebKit2.SnapshotOptions.NONE, None, fatto)
+                    return False
+
+                def carico(_v, evento):
+                    if evento == WebKit2.LoadEvent.FINISHED:
+                        GLib.timeout_add(1500, scatta)
+                view.connect("load-changed", carico)
+                view.load_uri(url)
+                GLib.timeout_add(35000, lambda: (finito(None), False)[1])
+            except Exception:              # noqa: BLE001
+                finito(None)
+            return False
+        GLib.idle_add(job)
+        ev.wait(45)
+        return box.get("png")
+
     def walls(self, items):
         """Apre una parete per schermo (dal thread del server)."""
         for it in items:
@@ -229,6 +305,8 @@ def main(argv=None):
             return 0
         server.OPEN_WINDOW = wins.request
         server.OPEN_WALLS = wins.walls
+        from nxs_horus import prove as _prove
+        _prove.SNAPSHOT = wins.snapshot
         from nxs_horus import sala
         sala.SCREENS = wins.screens
         # Disposizione della sala da riaprire all'avvio (se scelta dall'utente)

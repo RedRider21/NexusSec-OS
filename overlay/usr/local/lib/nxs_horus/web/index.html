@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="minacce.css">
   <link rel="stylesheet" href="sala.css">
+  <link rel="stylesheet" href="prove.css">
   <!-- Lingua: PRIMA di tutto, cosi' l'interfaccia nasce gia' tradotta -->
   <script src="i18n.js"></script>
 </head>
@@ -228,6 +229,12 @@
         <button id="report-clear" class="btn btn-alt">Nuovo fascicolo</button>
         <button id="report-close" class="btn btn-alt" hidden>Chiudi fascicolo</button>
         <button id="report-shot" class="btn btn-alt" title="Allega al dossier una schermata di ciò che vedi ora">+ Schermata</button>
+        <div class="pv-bar">
+          <span>&#128274; Prove:</span>
+          <button id="report-verify" class="mini-btn" title="Ricalcola le impronte di tutte le prove e controlla la catena di custodia">Verifica tutto</button>
+          <button id="report-pack" class="mini-btn" title="ZIP con i file originali, le impronte, la catena di custodia e le istruzioni per verificarli anche senza HORUS">Pacchetto prove</button>
+          <button id="report-capture" class="mini-btn" title="Salva una pagina web come prova: HTML, WARC, intestazioni, testo, schermata">Cattura pagina</button>
+        </div>
         <div class="rep-exports">
           <span>Esporta:</span>
           <button id="report-pdf" class="mini-btn" title="Stampa / salva come PDF">PDF</button>
@@ -297,6 +304,7 @@
           <label id="reader-tr-always" class="reader-tr-always" title="Traduci sempre all'apertura">
             <input type="checkbox" id="reader-tr-auto"> sempre</label>
           <button id="reader-save" class="reader-tr" title="Aggiungi questa notizia al fascicolo aperto">&#128193; Nel fascicolo</button>
+          <button id="reader-capture" class="reader-tr" title="Salva la pagina come prova (HTML, WARC, schermata, impronte)">&#128248; Cattura</button>
           <a id="reader-ext" href="#" target="_blank" rel="noopener" class="linklike">apri &#8599;</a>
           <button id="reader-expand" title="Espandi/riduci" aria-label="Espandi">&#9974;</button>
           <button id="reader-close" aria-label="Chiudi">&times;</button>
@@ -589,6 +597,22 @@
             <code>IndexedDB</code>, solo su questo computer.</p>
         </label>
 
+        <section class="keys-box pv-set">
+          <h3>&#128274; Prove difendibili</h3>
+          <p class="hint">Ogni voce del fascicolo conserva il file <b>originale</b>
+            ricevuto dalla fonte, con ora UTC, uscita (Tor o IP diretto) e
+            impronta SHA-256, in <code>~/NexusSec-loot/horus/prove/</code>.
+            Le scelte qui sotto valgono subito.</p>
+          <label class="pv-chk"><input type="checkbox" id="pv-set-originali" checked>
+            <span>Salva sempre la risposta originale delle fonti</span></label>
+          <label class="pv-chk"><input type="checkbox" id="pv-set-marca">
+            <span>Marca temporale esterna (RFC 3161, FreeTSA): invia <b>solo
+            l'impronta</b>, mai il contenuto. Prova che il file esisteva a quell'ora.</span></label>
+          <label class="pv-chk"><input type="checkbox" id="pv-set-autocattura">
+            <span>Cattura completa automatica delle pagine aperte nel lettore
+            mentre un fascicolo è aperto</span></label>
+        </section>
+
         <div class="settings-actions">
           <button id="settings-save" class="btn">Salva</button>
           <button id="settings-close" class="btn btn-alt">Chiudi</button>
@@ -629,5 +653,6 @@
   <script src="graph.js"></script>
   <script src="minacce.js"></script>
   <script src="sala.js"></script>
+  <script src="prove.js"></script>
 </body>
 </html>
