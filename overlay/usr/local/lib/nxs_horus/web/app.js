@@ -234,6 +234,11 @@ function renderUniform(color) {
       // Collegamento alla vista Minacce (minacce.js): gruppo ransomware o malware dei C2
       if (p.actor) html += '<button class="actor-link" data-n="' + esc(p.actor) + '">&#128737; Scheda del gruppo</button>';
       else if (p.actor_q) html += '<button class="actor-link" data-q="' + esc(p.actor_q) + '">&#128737; Chi usa questo malware</button>';
+      // Sala operativa (sala.js): segnala questo punto a chi analizza
+      if (g.type === "Point") html += '<button class="pass-analyst" data-t="' + esc(p.t || "") + '" data-d="' +
+        esc((p.rows || []).slice(0, 3).map(r => r[0] + ": " + (r[1] == null ? "" : r[1])).join(" · ")) +
+        '" data-lat="' + g.coordinates[1] + '" data-lon="' + g.coordinates[0] + '"' +
+        (p.actor ? ' data-actor="' + esc(p.actor) + '"' : "") + '>&#10140; Passa all\'analista</button>';
       const col = p.c || color;
       if (g.type === "Point" && p.pulse) {
         // Impulso animato (attaccanti, C2 attivi): marker DOM con anello CSS.

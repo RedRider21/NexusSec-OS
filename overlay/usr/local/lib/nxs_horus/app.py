@@ -89,9 +89,11 @@ class _Windows:
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    def open(self, vista=""):
+    def open(self, vista="", parete=None, monitor=None):
         Gtk, WebKit2 = self.Gtk, self.WebKit2
         t = self._TITOLI.get(vista)
+        if parete:
+            t = "Parete"
         win = Gtk.Window(title="HORUS" + (" - " + t if t else " - Occhio OSINT globale"))
         win.set_default_size(1280, 800)
         win.set_icon_name("nxs-horus")
@@ -102,11 +104,64 @@ class _Windows:
         # finestra" -> /api/open-window invece di window.open).
         st.set_user_agent_with_application_details("NexusSecHORUS", "1")
         win.add(view)
-        view.load_uri(_url(self.port, vista))
+        url = _url(self.port, vista)
+        if parete:
+            url = "http://127.0.0.1:%d/?parete=%s" % (self.port, parete)
+        view.load_uri(url)
         win.connect("destroy", self._closed)
+        if monitor is not None:
+            # Parete della sala operativa: a tutto schermo sul SUO monitor
+            g = self._geom(monitor)
+            if g:
+                win.move(g["x"] + 40, g["y"] + 40)
+                win.set_default_size(max(640, g["w"] - 80), max(480, g["h"] - 80))
         win.show_all()
+        if monitor is not None:
+            try:
+                win.fullscreen_on_monitor(win.get_screen(), int(monitor))
+            except Exception:              # noqa: BLE001 - GTK vecchio: fullscreen semplice
+                win.fullscreen()
         self.count += 1
         return False                       # per GLib.idle_add
+
+    # ---- schermi (sala operativa) ----
+    def _monitors(self):
+        from gi.repository import Gdk
+        disp = Gdk.Display.get_default()
+        out = []
+        for i in range(disp.get_n_monitors()):
+            m = disp.get_monitor(i)
+            g = m.get_geometry()
+            out.append({"n": i, "x": g.x, "y": g.y, "w": g.width, "h": g.height,
+                        "name": m.get_model() or ("Schermo %d" % (i + 1)),
+                        "primary": bool(m.is_primary())})
+        return out
+
+    def _geom(self, n):
+        for m in self._monitors():
+            if m["n"] == int(n):
+                return m
+        return None
+
+    def screens(self):
+        """Dal thread del server: chiede gli schermi al main loop e aspetta."""
+        import threading
+        box, ev = {}, threading.Event()
+
+        def job():
+            try:
+                box["v"] = self._monitors()
+            finally:
+                ev.set()
+            return False
+        self.GLib.idle_add(job)
+        ev.wait(3)
+        return box.get("v") or []
+
+    def walls(self, items):
+        """Apre una parete per schermo (dal thread del server)."""
+        for it in items:
+            self.GLib.idle_add(lambda it=it: self.open("", parete=it["wall"], monitor=it["monitor"]))
 
     def _closed(self, _w):
         self.count -= 1
@@ -171,7 +226,19 @@ def main(argv=None):
                 pass
             return 0
         server.OPEN_WINDOW = wins.request
-        wins.open(vista)
+        server.OPEN_WALLS = wins.walls
+        from nxs_horus import sala
+        sala.SCREENS = wins.screens
+        # Disposizione della sala da riaprire all'avvio (se scelta dall'utente)
+        auto = None if (vista or "--nosala" in argv) else sala.autostart_items()
+        if auto:
+            mons = {m["n"] for m in wins._monitors()}
+            auto = [it for it in auto if it["monitor"] in mons and it["wall"] in sala._load()["walls"]]
+        if auto:
+            for it in auto:
+                wins.open("", parete=it["wall"], monitor=it["monitor"])
+        else:
+            wins.open(vista)
         wins.Gtk.main()
     finally:
         if pf:

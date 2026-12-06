@@ -245,6 +245,8 @@
       '<button class="btn btn-alt" id="ac-graph">&#128376; Mostra nel grafo</button>' +
       '<button class="btn btn-alt" id="ac-news">&#128240; Notizie su questo gruppo</button>' +
       '<button class="btn btn-alt" id="ac-watch">&#128276; Avvisami se torna nelle notizie</button>' +
+      '<button class="btn btn-alt pass-analyst" data-t="' + esc(a.name) + '" data-d="' + esc(_t(TYPE[a.type] || "")) +
+      '" data-actor="' + esc(a.name) + '">&#10140; Passa all\'analista</button>' +
       "</div>" +
       ((a.refs || []).length ? '<h3>Fonti</h3><ul class="ac-refs">' + a.refs.map(r =>
         '<li><a class="notr" href="' + esc(r) + '" target="_blank" rel="noopener">' + esc(r.replace(/^https?:\/\//, "").slice(0, 70)) + "</a></li>").join("") + "</ul>" : "") +

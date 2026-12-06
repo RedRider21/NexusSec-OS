@@ -1710,6 +1710,84 @@ def _lang_set(code):
     return _lang_status()
 
 
+# ---------------------------------------------------------------------------
+# SALA OPERATIVA (2026-12): pareti, selezione condivisa, coda dell'analista,
+# sorveglianze, rete locale. Logica in sala.py e lan.py.
+# ---------------------------------------------------------------------------
+OPEN_WALLS = None     # gancio di app.py: apre le pareti sugli schermi
+
+
+def _sala_get(path, qs):
+    from nxs_horus import sala, lan
+    g = lambda k, d="": (qs.get(k, [d])[0] or d)                 # noqa: E731
+    if path == "/api/sala/config":
+        c = sala.config()
+        c["gtk"] = OPEN_WALLS is not None
+        return c
+    if path == "/api/sala/state":
+        try:
+            return sala.state(int(g("since", "0")), float(g("wait", "0")))
+        except ValueError:
+            return sala.snapshot()
+    if path == "/api/sala/discover":
+        return lan.discover()
+    return {"error": "sconosciuto"}
+
+
+_SALA_RW = ("select", "queue-add", "queue-set", "watch-add", "watch-set", "alarm-ack")
+
+
+def _sala_post(action, body):
+    from nxs_horus import sala, lan
+    if action in _SALA_RW and sala.readonly():
+        return {"error": "readonly"}
+    if action == "select":
+        return sala.select(body)
+    if action == "wall":
+        return sala.save_wall(body)
+    if action == "wall-delete":
+        return sala.delete_wall(body.get("id"))
+    if action == "layout":
+        return sala.save_layout(body)
+    if action == "layout-delete":
+        return sala.delete_layout(str(body.get("name") or ""))
+    if action == "autostart":
+        return sala.set_autostart(str(body.get("name") or ""))
+    if action == "start":
+        items = [it for it in (body.get("items") or []) if isinstance(it, dict)]
+        walls = sala.config()["walls"]
+        items = [{"monitor": int(it.get("monitor", 0)), "wall": str(it.get("wall"))}
+                 for it in items if str(it.get("wall")) in walls][:8]
+        if not items:
+            return {"error": "nessuna parete scelta"}
+        if OPEN_WALLS is None:
+            return {"gtk": False, "items": items}
+        OPEN_WALLS(items)
+        return {"gtk": True}
+    if action == "queue-add":
+        return sala.queue_add(body)
+    if action == "queue-set":
+        return sala.queue_set(body)
+    if action == "watch-add":
+        return sala.watch_add(body)
+    if action == "watch-set":
+        return sala.watch_set(body)
+    if action == "alarm-ack":
+        return sala.alarm_ack(str(body.get("id") or "*"))
+    if action == "lan-on":
+        return lan.enable()
+    if action == "lan-off":
+        return lan.disable()
+    if action == "lan-kick":
+        return lan.kick(str(body.get("id") or ""))
+    if action == "lan-join":
+        return lan.join(str(body.get("ip") or ""), body.get("port"), str(body.get("code") or ""),
+                        str(body.get("name") or ""))
+    if action == "lan-leave":
+        return lan.leave()
+    return {"error": "azione sconosciuta"}
+
+
 def _actors_get(path, qs):
     """Attori delle minacce (istantanea offline, vedi attori.py)."""
     from nxs_horus import attori
@@ -2998,6 +3076,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"online": _online(), "tor": _tor_up()})
         if path == "/api/lang":
             return self._json(_lang_status())
+        if path.startswith("/api/sala/"):
+            return self._json(_sala_get(path, parse_qs(urlparse(self.path).query)))
         if path.startswith("/api/actors") or path == "/api/actor":
             return self._json(_actors_get(path, parse_qs(urlparse(self.path).query)))
         if path == "/api/settings":
@@ -3325,6 +3405,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"gtk": False})
             OPEN_WINDOW(vista)
             return self._json({"gtk": True})
+        if path.startswith("/api/sala/"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if not isinstance(body, dict):
+                return self._json({"error": "richiesta non valida"}, 400)
+            return self._json(_sala_post(path[len("/api/sala/"):], body))
         if path in ("/api/lang", "/api/actors/update"):
             try:
                 n = int(self.headers.get("Content-Length", 0))
@@ -3582,6 +3671,8 @@ OPEN_WINDOW = None
 
 def serve_in_thread():
     httpd, port = make_server()
+    from nxs_horus import sala
+    sala.start(port)          # sorveglianze in background (interrogano questo server)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     return httpd, port
