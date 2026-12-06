@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+   HORUS piu' semplice (2026-12): passi numerati, «Da dove comincio?», guida. */
+
+/* ---- passi numerati in cima alle schede ---- */
+ol.passi { list-style: none; margin: 0 0 12px; padding: 8px; background: #08111b; border: 1px solid #1a3a52; border-radius: 8px; }
+ol.passi li { display: flex; gap: 9px; align-items: flex-start; padding: 5px 4px; border-radius: 6px; cursor: pointer; }
+ol.passi li:hover { background: #0d1c2a; }
+ol.passi .ps-n { flex: 0 0 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 12px; background: #1a3a52; color: #9fb0c0; }
+ol.passi .ps-t { font-size: 12px; line-height: 1.35; color: #9fb0c0; }
+ol.passi .ps-t b { color: #c8f5ff; }
+ol.passi .ps-t small { display: block; color: #7d8b99; font-size: 11px; }
+ol.passi li.ora .ps-n { background: #00e5ff; color: #04121c; box-shadow: 0 0 0 3px rgba(0, 229, 255, .18); }
+ol.passi li.ora .ps-t b { color: #fff; }
+ol.passi li.fatto .ps-n { background: #2ec27e; color: #04130b; }
+ol.passi li.fatto .ps-t b { color: #8fd9b3; }
+ol.passi li.dopo { opacity: .5; }
+.ps-lampo { animation: ps-lampo 1.2s ease-out; }
+@keyframes ps-lampo { 0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, .8); } 100% { box-shadow: 0 0 0 10px rgba(0, 229, 255, 0); } }
+
+/* ---- opzioni avanzate chiuse di serie ---- */
+details.avanzate { margin-top: 14px; border-top: 1px dashed #1c2a3a; padding-top: 8px; }
+details.avanzate > summary { cursor: pointer; color: #7d8b99; font-size: 12px; }
+details.avanzate[open] > summary { color: #9fe8ff; margin-bottom: 8px; }
+
+/* ---- chiavi in un solo posto (Impostazioni) ---- */
+.chiavi-cc { display: flex; gap: 12px; align-items: center; background: #0b1520; border: 1px solid #1a3a52; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.chiavi-cc .chiavi-ic { font-size: 22px; }
+.chiavi-cc > div { flex: 1; }
+.chiavi-cc small { display: block; color: #7d8b99; margin-top: 2px; }
+.chiavi-cc .btn { width: auto; margin: 0; }
+
+/* ---- pulsante «?» ---- */
+#guida-btn {
+  margin-left: auto; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+  background: var(--panel-2); color: var(--accent); border: 1px solid var(--border);
+  font-size: 16px; font-weight: bold; line-height: 1;
+}
+#guida-btn:hover { border-color: var(--accent); }
+#guida-btn + #lang-pick { margin-left: 6px; }
+
+/* ---- «Da dove comincio?» ---- */
+#inizio-modal, #guida-modal { position: fixed; inset: 0; z-index: 4000; background: rgba(2, 6, 12, .78);
+  display: flex; align-items: center; justify-content: center; }
+#guida-modal[hidden] { display: none; }
+.in-card { width: min(920px, 94vw); background: #0a1422; border: 1px solid #1a3a52; border-radius: 12px; padding: 20px 22px; }
+.in-card h2 { margin: 0 0 4px; color: #e6edf3; font-size: 20px; }
+.in-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+.in-scelta { text-align: left; background: #0b1a28; border: 1px solid #1c3a52; border-radius: 10px; padding: 14px; cursor: pointer; color: #c8f5ff; font: inherit; }
+.in-scelta:hover, .in-scelta:focus { border-color: #00e5ff; outline: none; }
+.in-scelta .in-ic { font-size: 26px; display: block; }
+.in-scelta b { display: block; font-size: 15px; color: #e6edf3; margin: 6px 0 4px; }
+.in-scelta small { color: #7d8b99; }
+.in-piede { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+@media (max-width: 760px) { .in-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- guida ---- */
+.gd-card { width: min(1100px, 96vw); height: min(820px, 92vh); background: #0a1422; border: 1px solid #1a3a52; border-radius: 12px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.gd-head { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #1a3a52; }
+.gd-head b { flex: 1; color: #e6edf3; }
+.gd-head .btn { width: auto; margin: 0; padding: 4px 10px; }
+#gd-frame { flex: 1; border: 0; width: 100%; background: #050a14; }
+ol.passi.statico li { cursor: default; }

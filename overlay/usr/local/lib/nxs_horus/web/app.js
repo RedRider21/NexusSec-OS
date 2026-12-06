@@ -761,7 +761,24 @@ async function loadKeys() {
 }
 loadKeys();
 // Apre le Impostazioni sulla scheda della chiave che serve.
+// Chiavi in UN SOLO POSTO (2026-12): Centro di Controllo → Canali dati di HORUS.
+// Se il Centro di Controllo non c'e' (HORUS fuori da NexusSec) ricompaiono i
+// campi delle Impostazioni.
+async function gestisciChiavi() {
+  const r = await fetch("api/fonti/apri-cc", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    .then(x => x.json()).catch(() => ({ error: "rete" }));
+  const nota = document.getElementById("chiavi-nota");
+  if (r.error) {
+    document.getElementById("chiavi-vecchie").hidden = false;
+    if (nota) nota.textContent = _t("Il Centro di Controllo non è disponibile qui: usa i campi qui sotto.");
+    return false;
+  }
+  if (nota) nota.textContent = _t("Ho aperto il Centro di Controllo → Canali dati di HORUS. Dopo aver salvato, torna qui.");
+  return true;
+}
+document.getElementById("chiavi-gestisci").addEventListener("click", gestisciChiavi);
 async function openKeyHelp(nome) {
+  if (await gestisciChiavi()) { feedMsg(_t("Ho aperto il Centro di Controllo: lì trovi la chiave e i passi per averla.")); return; }
   await openSettings();
   const box = document.getElementById("keys-box");
   const card = document.querySelector('.key-card[data-key="' + nome + '"]');

@@ -57,7 +57,9 @@
       (pagNonAttive.length ? '<div class="rp-off">' + esc(T("Disponibili se le attivi")) + ": " + pagNonAttive.map(c => esc(c.nome)).join(", ") + "</div>" : "") +
       '</div><div class="rp-cc">' + esc(T("Chiavi e fonti a pagamento si gestiscono nel Centro di Controllo → Canali dati di HORUS.")) +
       ' <button class="mini-btn" id="rp-apri-cc">' + esc(T("Apri")) + "</button></div></div>";
-    box.innerHTML = h;
+    // una riga sola; l'elenco delle fonti si apre solo se interessa
+    box.innerHTML = '<details class="rp-dett"><summary>' + esc(T("Userò {0} fonti gratuite · {1} con chiave · {2} a pagamento", libere.length, chiave.length, pagam.length)) +
+      ' <span class="hint">(' + esc(T("dettagli")) + ")</span></summary>" + h + "</details>";
     const b = $("rp-apri-cc");
     if (b) b.addEventListener("click", apriCC);
   }

@@ -146,6 +146,7 @@
     $("sala-modal").hidden = false;
     renderModal();
   }
+  window.HORUS_sala = { apri: (tab) => openModal(tab) };
   function renderModal(soft) {
     const body = $("sm-body");
     if (soft && body.contains(document.activeElement) && document.activeElement.tagName !== "BUTTON") return;
@@ -434,6 +435,11 @@
           : '<span class="badge ro">' + esc(_t("Il tuo ruolo")) + ": " + esc(_t(NOME_RUOLO[L2.joined.ruolo] || L2.joined.ruolo)) + "</span> ") +
         '<p class="small notr">TLS ' + esc(L2.joined.fp || "") + '</p><button class="btn btn-alt" id="ln-leave">Esci dalla sala</button></div>';
     } else {
+      const fasi = [_t("Accendi «Condividi la sala in rete locale»"), _t("Dai il codice ai colleghi: lo scrivono in «Unisciti a una sala»"),
+        _t("Fai entrare ognuno scegliendo il ruolo"), _t("Apri il «Fascicolo di squadra» (scheda in alto)")];
+      const fase = !L2.on ? 0 : !(L2.peers || []).length ? 1 : (L2.peers || []).some(p => p.attesa) ? 2 : 3;
+      h += '<ol class="passi">' + fasi.map((f, i) => '<li class="' + (i < fase ? "fatto" : i === fase ? "ora" : "dopo") + '"><span class="ps-n">' +
+        (i < fase ? "&#10003;" : i + 1) + '</span><span class="ps-t"><b>' + esc(f) + "</b></span></li>").join("") + "</ol>";
       h += '<div class="cols2"><div class="box2"><h3>Su questa postazione (principale)</h3>' +
         '<label class="sm-chk big"><input type="checkbox" id="ln-on"' + (L2.on ? " checked" : "") + "> Condividi la sala in rete locale</label>" +
         (L2.on ? '<div class="small">Codice per entrare:</div><div class="code notr">' + esc((L2.code || "").replace(/(\d{3})(\d{3})/, "$1 $2")) + "</div>" : "") +
