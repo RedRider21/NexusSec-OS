@@ -63,3 +63,24 @@ details.avanzate[open] > summary { color: #9fe8ff; margin-bottom: 8px; }
 .gd-head .btn { width: auto; margin: 0; padding: 4px 10px; }
 #gd-frame { flex: 1; border: 0; width: 100%; background: #050a14; }
 ol.passi.statico li { cursor: default; }
+
+/* ---- scheda persona / gruppo (A8) ---- */
+.sg-box { margin-bottom: 8px; }
+.sg-tipo { display: flex; gap: 6px; margin-bottom: 6px; }
+.sg-tipo button { flex: 1; background: #0b1a28; border: 1px solid #1c3a52; color: #9fb0c0; border-radius: 8px; padding: 7px 6px; cursor: pointer; font: inherit; font-size: 12px; }
+.sg-tipo button.on { border-color: #00e5ff; color: #e6edf3; background: #0d2233; }
+.sg-motivo span { color: #ffd166; }
+.sg-gdpr { font-size: 11px; }
+.sg-sez { background: #08111b; border: 1px solid #1a3a52; border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 12px; }
+.sg-sez.ko { border-color: #5a2a3a; }
+.sg-tit { color: #c8f5ff; font-weight: bold; margin-bottom: 4px; }
+.sg-sez ul { margin: 0; padding-left: 16px; color: #9fb0c0; }
+.sg-sez li { margin-bottom: 2px; word-break: break-word; }
+.sg-err { color: #ff8fab; margin: 0; }
+.sg-link { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; }
+.sg-link a { color: #7fd6ff; text-decoration: none; }
+.sg-link a:hover { text-decoration: underline; }
+.sg-var { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sg-azioni { display: flex; gap: 6px; }
+.sg-azioni .btn { width: auto; flex: 1; }
+.sg-sez li a { color: #c8f5ff; text-decoration: none; } .sg-sez li a:hover { color: #7fd6ff; text-decoration: underline; }

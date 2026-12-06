@@ -47,6 +47,7 @@ from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, mo
 from nxs_horus import pivot      # pivot del grafo d'indagine (A2)
 from nxs_horus import fonti      # canali dati: gratuiti / chiave / a pagamento / organizzazione (A4)
 from nxs_horus import cti        # scambio CTI: STIX, TAXII, MISP, OpenCTI (A5)
+from nxs_horus import soggetto   # scheda persona / gruppo (A8)
 from nxs_horus import geo7       # nuovi livelli: conflitti GDELT, ACLED, zone contese (A7)
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -3407,6 +3408,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"menu": pivot.menu(k, PIVOT_MENU_EXTRA() if PIVOT_MENU_EXTRA else None)})
         if path == "/api/lang":
             return self._json(_lang_status())
+        if path == "/api/inizio":     # «Da dove comincio?» gia' visto (la porta cambia: niente localStorage)
+            return self._json({"visto": (_CONF_DIR / "horus-inizio-visto").exists()})
         if path.startswith("/api/sala/"):
             return self._json(_sala_get(path, parse_qs(urlparse(self.path).query)))
         if path.startswith("/api/actors") or path == "/api/actor":
@@ -3793,6 +3796,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 return self._json({"error": "richiesta non valida"}, 400)
             return self._json(_prove_post(path[len("/api/prove/"):], body))
+        if path == "/api/inizio":
+            try:
+                _CONF_DIR.mkdir(parents=True, exist_ok=True)
+                (_CONF_DIR / "horus-inizio-visto").write_text("1\n")
+            except OSError:
+                pass
+            return self._json({"ok": True})
         if path in ("/api/lang", "/api/actors/update"):
             try:
                 n = int(self.headers.get("Content-Length", 0))
@@ -3808,7 +3818,7 @@ class Handler(BaseHTTPRequestHandler):
                         "/api/socmint", "/api/email", "/api/recorder",
                         "/api/recorder/follow", "/api/track/import",
                         "/api/translate", "/api/report/delete", "/api/ai", "/api/rapporto", "/api/pivot",
-                        "/api/fonti/verifica", "/api/fonti/apri-cc"):
+                        "/api/fonti/verifica", "/api/fonti/apri-cc", "/api/soggetto"):
             return self.send_error(404)
         try:
             n = int(self.headers.get("Content-Length", 0))
@@ -3953,6 +3963,11 @@ class Handler(BaseHTTPRequestHandler):
             subprocess.Popen([exe, "canali"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
             return self._json({"ok": True})
+        if path == "/api/soggetto":
+            with prove.Raccolta("scheda soggetto") as rac:
+                out = soggetto.scheda(sys.modules[__name__], body)
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/pivot":
             with prove.Raccolta("pivot") as rac:
                 out = pivot.esegui(str(body.get("kind") or ""), str(body.get("value") or ""),

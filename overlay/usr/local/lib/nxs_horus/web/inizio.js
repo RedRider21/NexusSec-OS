@@ -51,16 +51,20 @@
   const STRADE = [
     { ic: "&#127760;", t: "Un sito o un indirizzo IP", d: "Chi c'è dietro, dove sta, cosa espone, se è pericoloso",
       vai() { scheda("recon"); setTimeout(() => $("rp-target") && $("rp-target").focus(), 150); } },
-    { ic: "&#128100;", t: "Una persona o un nickname", d: "Profili social, email, numeri di telefono, foto",
-      vai() { scheda("socmint"); setTimeout(() => $("soc-user") && $("soc-user").focus(), 150); } },
+    { ic: "&#128100;", t: "Una persona, un gruppo o un'azienda", d: "Profili social, email, telefono, foto, registri delle imprese, notizie",
+      vai() { scheda("socmint"); setTimeout(() => $("sg-nome") && $("sg-nome").focus(), 150); } },
     { ic: "&#128205;", t: "Un luogo o una zona", d: "Cosa succede lì: conflitti, disastri, navi, aerei, telecamere",
       vai() { scheda("feeds"); } },
     { ic: "&#128101;", t: "Lavorare in squadra", d: "Più postazioni, ruoli, un fascicolo comune",
       vai() { if (window.HORUS_sala) HORUS_sala.apri("rete"); } },
   ];
-  function apriInizio(forza) {
+  async function apriInizio(forza) {
     if (!forza && (localStorage.getItem("horus-inizio-visto") || QS.get("parete") ||
         (QS.get("vista") && QS.get("vista") !== "completa") || QS.has("sala"))) return;
+    if (!forza) {
+      const st = await fetch("api/inizio").then(r => r.json()).catch(() => ({}));
+      if (st.visto) { localStorage.setItem("horus-inizio-visto", "1"); return; }
+    }
     let m = $("inizio-modal");
     if (m) m.remove();
     m = document.createElement("div");
@@ -73,7 +77,11 @@
       '<button class="mini-btn" id="in-guida">' + esc(T("Leggi la guida e il glossario")) + "</button>" +
       '<button class="mini-btn" id="in-chiudi">' + esc(T("So già cosa fare, chiudi")) + "</button></div></div>";
     document.body.appendChild(m);
-    const chiudi = () => { localStorage.setItem("horus-inizio-visto", "1"); m.remove(); };
+    const chiudi = () => {
+      localStorage.setItem("horus-inizio-visto", "1");
+      fetch("api/inizio", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+      m.remove();
+    };
     m.querySelectorAll(".in-scelta").forEach(b => b.onclick = () => { chiudi(); STRADE[+b.dataset.i].vai(); });
     $("in-cti").onclick = () => { chiudi(); scheda("minacce"); const c = $("cti-box"); if (c) { c.open = true; c.scrollIntoView({ block: "start" }); } };
     $("in-guida").onclick = () => { chiudi(); apriGuida("percorsi"); };
@@ -104,10 +112,11 @@
       { t: "Lo trovi già nel fascicolo", d: "con le prove: scheda Report", tab: "report", fatto: () => false },
     ],
     "panel-socmint": [
-      { t: "Scrivi il nickname (o l'email più sotto)", d: "lo stesso nome su decine di siti", vai: "soc-user", fatto: () => pieno("soc-user") || pieno("soc-email") },
-      { t: "Premi «Cerca sui social»", d: "attenzione: nomi uguali non provano che sia la stessa persona", vai: "soc-run",
-        fatto: () => contenuto("soc-results") || contenuto("soc-email-results") },
-      { t: "Lo trovi già nel fascicolo", d: "apri i profili trovati per controllarli", tab: "report", fatto: () => false },
+      { t: "Scegli: una persona o un gruppo", d: "un gruppo può essere anche un'azienda o un'associazione", vai: "sg-tipo", fatto: () => true },
+      { t: "Scrivi quello che sai", d: "anche un solo dato: nome, nickname, email, telefono, sito, foto", vai: "sg-nome",
+        fatto: () => ["sg-nome", "sg-nick", "sg-email", "sg-tel", "sg-dom", "sg-img"].some(pieno) },
+      { t: "Scrivi il motivo e premi «Cerca tutto»", d: "il motivo è obbligatorio e resta nel registro", vai: "sg-motivo", fatto: () => contenuto("sg-out") },
+      { t: "Controlla e tieni quello che serve", d: "«Tutto nel grafo» o «Tutto nel fascicolo»", vai: "sg-azioni", fatto: () => false },
     ],
     "panel-minacce": [
       { t: "Scrivi un gruppo o tocca una domanda pronta", d: "per esempio APT28 o «Chi colpisce l'Italia?»", vai: "thr-q",

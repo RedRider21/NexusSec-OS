@@ -158,6 +158,32 @@
 
       <!-- Pannello SOCMINT (username sui social) -->
       <section class="panel" id="panel-socmint">
+        <div id="sg-box" class="sg-box">
+          <div id="sg-tipo" class="sg-tipo">
+            <button type="button" data-t="persona" class="on">&#128100; Una persona</button>
+            <button type="button" data-t="gruppo">&#128101; Un gruppo o un'azienda</button>
+          </div>
+          <p class="hint">Scrivi quello che sai, anche un solo dato: HORUS fa tutte le ricerche adatte insieme e salva le prove.</p>
+          <label class="fld"><span id="sg-nome-lbl">Nome e cognome</span><input id="sg-nome" type="text" autocomplete="off"></label>
+          <label class="fld" hidden><span>Paese</span><input id="sg-paese" type="text" placeholder="sigla, es. IT" autocomplete="off"></label>
+          <label class="fld"><span>Nickname</span><input id="sg-nick" type="text" placeholder="es. mrossi87" autocomplete="off"></label>
+          <label class="fld"><span>Email</span><input id="sg-email" type="text" placeholder="es. nome@dominio.it" autocomplete="off"></label>
+          <label class="fld"><span>Telefono</span><input id="sg-tel" type="text" placeholder="con il prefisso, es. +39 …" autocomplete="off"></label>
+          <label class="fld"><span>Sito web</span><input id="sg-dom" type="text" placeholder="es. esempio.it" autocomplete="off"></label>
+          <label class="fld"><span>Foto (indirizzo web)</span><input id="sg-img" type="text" placeholder="https://… .jpg" autocomplete="off"></label>
+          <label class="fld sg-motivo"><span>Motivo della ricerca (obbligatorio)</span>
+            <input id="sg-motivo" type="text" placeholder="es. incarico n. 12, verifica di un fornitore, truffa subita…" autocomplete="off"></label>
+          <p class="hint sg-gdpr">&#9878; Cercare dati su una persona è un trattamento di dati personali: il motivo resta nel registro degli incarichi e nel fascicolo.</p>
+          <button id="sg-go" class="btn">Cerca tutto</button>
+          <p class="hint" id="sg-note"></p>
+          <div id="sg-out"></div>
+          <div id="sg-azioni" class="sg-azioni" hidden>
+            <button id="sg-grafo" class="btn btn-alt">Tutto nel grafo</button>
+            <button id="sg-fasc" class="btn btn-alt">Tutto nel fascicolo</button>
+          </div>
+        </div>
+        <details class="avanzate">
+          <summary>Opzioni avanzate: ricerche singole (solo nickname, solo email)</summary>
         <p class="hint">Cerca uno <b>username</b> sulle principali piattaforme
           (stile sherlock/maigret, senza chiavi). Le richieste partono dal
           <b>tuo</b> IP o da Tor. Attenzione: username uguali <b>non</b> provano
@@ -180,6 +206,7 @@
         <button id="soc-email-run" class="btn">Controlla email</button>
         <p class="hint" id="soc-email-note"></p>
         <div id="soc-email-results"></div>
+        </details>
       </section>
 
       <!-- Pannello MINACCE: attori delle minacce (MISP Galaxy + MITRE ATT&CK, offline) -->
@@ -760,6 +787,7 @@
   <script src="rapporto.js"></script>
   <script src="ricognizione.js"></script>
   <script src="cti.js"></script>
+  <script src="soggetto.js"></script>
   <script src="inizio.js"></script>
 </body>
 </html>
