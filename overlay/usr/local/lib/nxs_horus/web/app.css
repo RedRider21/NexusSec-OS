@@ -1116,6 +1116,7 @@ body.wall .leaflet-control-layers { display: none !important; }
   border-radius: 8px; padding: 6px 14px; display: flex; gap: 16px; align-items: baseline;
   pointer-events: none; }
 #wall-name { color: var(--accent); font-weight: 700; letter-spacing: .12em; }
+#wall-name .wall-vista { text-transform: uppercase; }
 #wall-clock { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
 #cyber-dash.floating { position: absolute; top: 60px; right: 12px; width: 330px; z-index: 1150;
   max-height: calc(100% - 110px); overflow-y: auto; background: rgba(10,26,38,.92);

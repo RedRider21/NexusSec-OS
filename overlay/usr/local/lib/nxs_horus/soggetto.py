@@ -356,7 +356,8 @@ def scheda(S, body):
     elif not img and tipo == "persona":
         aiuti["righe"].append("Hai una foto? Scrivi il suo indirizzo web per la ricerca inversa; "
                               "per una foto sul computer usa «Metadati foto» e caricala tu nei motori.")
-    mancanti = [c["nome"] for c in fonti.CANALI if c["id"] in ("opensanctions", "opencorporates")
+    # solo il nome del servizio (la descrizione tra parentesi non si tradurrebbe)
+    mancanti = [c["nome"].split(" (")[0] for c in fonti.CANALI if c["id"] in ("opensanctions", "opencorporates")
                 and not fonti.attivo(c["id"])]
     if mancanti and nome:
         aiuti["righe"].append("Fonti in più con chiave gratuita (Centro di Controllo → Canali dati di HORUS): "

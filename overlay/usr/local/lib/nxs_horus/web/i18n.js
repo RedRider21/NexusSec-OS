@@ -24,7 +24,10 @@
   const ORIG = "__hIt";            // testo italiano originale su nodo di testo
   const ORIG_A = "__hItA";         // attributi originali su elemento
   const DONE = "__hOut";           // ultimo valore scritto da noi (evita cicli)
+  const GEN = "__hGen";            // lingua (generazione) con cui il nodo e' stato tradotto
+  let gen = 0;                     // cresce a ogni load(): forza la ritraduzione
   const MISS = new Set();
+  let rev = {}, rpats = [];        // al contrario: traduzione -> frase italiana
   let dict = {}, pats = [], lang = "it", status = { lang: "it", system: "it", override: "" };
 
   function getJSON(url) {
@@ -44,8 +47,17 @@
   function compile(d) {
     dict = d || {};
     pats = [];
+    rev = {}; rpats = [];
     Object.keys(dict).forEach(k => {
-      if (k.indexOf("{0}") < 0) return;
+      const v = dict[k];
+      if (typeof v !== "string" || !v) return;
+      if (k.indexOf("{0}") < 0) { if (rev[v] === undefined) rev[v] = k; return; }
+      // modello al contrario: dalla frase tradotta si risale a quella italiana
+      const vp = v.split(/\{(\d)\}/);
+      let rre = "^";
+      const rorder = [];
+      vp.forEach((p, i) => { if (i % 2) { rre += "(.+?)"; rorder.push(+p); } else rre += esc(p); });
+      if (rorder.length) rpats.push({ re: new RegExp(rre + "$"), out: k, order: rorder, lit: vp[0] });
       const parts = k.split(/\{(\d)\}/);
       let re = "^";
       const order = [];
@@ -55,6 +67,31 @@
       pats.push({ re: new RegExp(re + "$"), out: dict[k], order: order, lit: parts[0] });
     });
     pats.sort((a, b) => b.lit.length - a.lit.length);
+    rpats.sort((a, b) => b.lit.length - a.lit.length);
+  }
+
+  // Il codice delle schede scrive spesso testi GIA' tradotti (HorusLang.tr, _t):
+  // per poterli ritradurre al cambio di lingua serve la frase italiana di
+  // partenza. null = non e' una nostra traduzione (testo italiano o dati).
+  function toIt(s) {
+    if (lang === "it" || !s) return null;
+    s = s.replace(/\s+/g, " ");
+    if (rev[s] !== undefined) return rev[s] === s ? null : rev[s];
+    for (const p of rpats) {
+      if (p.lit && s.indexOf(p.lit) !== 0) continue;
+      const m = p.re.exec(s);
+      if (m) {
+        const args = [];
+        p.order.forEach((n, i) => { const x = m[i + 1]; args[n] = rev[x] !== undefined ? rev[x] : x; });
+        return fill(p.out, args);
+      }
+    }
+    return null;
+  }
+  function itOf(cur) {
+    const t = cur.trim();
+    const it = toIt(t);
+    return it === null ? cur : cur.replace(t, it);
   }
 
   function fill(tpl, args) {
@@ -97,8 +134,12 @@
 
   function doText(n) {
     const cur = n.nodeValue;
-    if (n[DONE] !== undefined && cur === n[DONE]) return;          // scritto da noi
-    if (n[DONE] === undefined || cur !== n[DONE]) n[ORIG] = cur;    // nuovo testo dal codice
+    // scritto da noi: se la lingua non e' cambiata non c'e' nulla da fare,
+    // altrimenti si ritraduce dall'italiano originale (bug 2026-12-06: dopo il
+    // primo cambio di lingua i testi restavano nella lingua precedente)
+    if (n[DONE] !== undefined && cur === n[DONE] && n[GEN] === gen) return;
+    if (n[DONE] === undefined || cur !== n[DONE]) n[ORIG] = itOf(cur);   // nuovo testo dal codice
+    n[GEN] = gen;
     const orig = n[ORIG];
     const t = orig.trim();
     if (!t || !/[A-Za-zÀ-ÿ]/.test(t)) return;
@@ -116,7 +157,7 @@
       if (!el.hasAttribute(a)) return;
       const cur = el.getAttribute(a);
       if (!o) o = el[ORIG_A] = {};
-      if (o[a] === undefined || (o["_" + a] !== cur)) o[a] = cur;   // cambiato dal codice
+      if (o[a] === undefined || (o["_" + a] !== cur)) o[a] = itOf(cur);   // cambiato dal codice
       const x = tr(o[a].trim());
       const out = x === null ? o[a] : x;
       o["_" + a] = out;
@@ -125,7 +166,7 @@
     // pulsanti <input type=button value="...">
     if (el.tagName === "INPUT" && (el.type === "button" || el.type === "submit") && el.value) {
       if (!o) o = el[ORIG_A] = {};
-      if (o.value === undefined || o._value !== el.value) o.value = el.value;
+      if (o.value === undefined || o._value !== el.value) o.value = itOf(el.value);
       const x = tr(o.value.trim());
       o._value = x === null ? o.value : x;
       el.value = o._value;
@@ -158,7 +199,7 @@
 
   let titleOrig = null;
   function doTitle() {
-    if (titleOrig === null || (document.title !== doTitle.out)) titleOrig = document.title;
+    if (titleOrig === null || (document.title !== doTitle.out)) titleOrig = itOf(document.title);
     const x = tr(titleOrig.trim());
     doTitle.out = x === null ? titleOrig : x;
     if (document.title !== doTitle.out) document.title = doTitle.out;
@@ -166,6 +207,8 @@
 
   function load(code) {
     lang = NAMES[code] ? code : "it";
+    gen++;
+    MISS.clear();                  // missing() riguarda la lingua attiva
     compile(lang === "it" ? {} : getJSON("i18n/" + lang + ".json"));
     document.documentElement.lang = lang;
   }

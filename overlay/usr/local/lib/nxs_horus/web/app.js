@@ -157,8 +157,15 @@ const map = L.map("map", {
   zoomControl: false,   // lo rimettiamo (in alto a sx c'e' il toggle)
   attributionControl: true,
 });
-L.control.zoom({ position: "topright" }).addTo(map);
-L.control.layers(bases, null, { position: "topright" }).addTo(map);
+L.control.zoom({ position: "topright", zoomInTitle: "Ingrandisci", zoomOutTitle: "Riduci" }).addTo(map);
+// Leaflet scrive "Layers" in inglese: lo riportiamo all'italiano (poi lo traduce i18n)
+(function () {
+  const c = L.control.layers(bases, null, { position: "topright" }).addTo(map).getContainer();
+  const t = c && c.querySelector(".leaflet-control-layers-toggle");
+  if (t) { t.title = "Livelli della mappa"; t.setAttribute("aria-label", "Livelli della mappa"); }
+  const sp = t && t.querySelector("span");
+  if (sp) sp.textContent = "Livelli della mappa";
+})();
 
 // ---------------------------------------------------------------------------
 // Definizione feed globali. `render` disegna la risposta del backend.
@@ -3401,7 +3408,10 @@ restoreActive();   // riattiva i layer che erano accesi (persistono al refresh)
   // Modalita' parete: solo mappa (+ pannello Cyber in quella vista), schermo
   // intero, titolo e orologio. Tasto F o pulsante; Esc o F per uscire.
   const wallName = document.getElementById("wall-name");
-  wallName.textContent = "HORUS · " + VIEW.nome.toUpperCase();
+  // nome della vista in un nodo a parte (maiuscolo via CSS): cosi' i18n lo
+  // traduce e lo ritraduce al cambio di lingua
+  wallName.innerHTML = '<span class="notr">HORUS · </span><span class="wall-vista"></span>';
+  wallName.querySelector(".wall-vista").textContent = VIEW.nome;
   function setWall(on) {
     document.body.classList.toggle("wall", on);
     document.getElementById("wall-title").hidden = !on;

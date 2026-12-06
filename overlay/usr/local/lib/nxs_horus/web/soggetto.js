@@ -62,20 +62,20 @@
       const vuota = !z.righe.length && !z.link.length && !z.errore;
       if (vuota) return;
       h += '<div class="sg-sez' + (z.errore ? " ko" : "") + '"><div class="sg-tit">' + esc(T(z.titolo)) +
-        (z.fonte ? ' <span class="hint">· ' + esc(z.fonte) + "</span>" : "") + "</div>";
+        (z.fonte ? ' <span class="hint"><span class="notr">· </span>' + esc(z.fonte) + "</span>" : "") + "</div>";
       if (z.errore) h += '<p class="sg-err">' + esc(T(z.errore)) + "</p>";
       const unoAUno = (z.id === "wikidata" || z.id === "notizie") && z.link.length === z.righe.length;
       const max = z.id === "notizie" ? 8 : 12;
       if (unoAUno) {
         h += "<ul>" + z.righe.slice(0, max).map((x, k) => '<li><a href="' + esc(z.link[k][1]) +
-          '" target="_blank" rel="noopener noreferrer">' + esc(x) + " &#8599;</a></li>").join("") + "</ul>";
+          '" target="_blank" rel="noopener noreferrer">' + esc(x) + ' <span class="notr">&#8599;</span></a></li>').join("") + "</ul>";
       } else if (z.righe.length) h += "<ul>" + z.righe.slice(0, max).map(x => "<li>" + esc(T(x)) + "</li>").join("") + "</ul>";
       if (z.righe.length > max) h += '<p class="hint">' + esc(T("e altre {0}: tutte nel fascicolo", z.righe.length - max)) + "</p>";
       if (z.varianti) h += '<div class="sg-var">' + z.varianti.map(n =>
         '<button class="mini-btn" data-nick="' + esc(n) + '">' + esc(n) + "</button>").join("") +
         ' <span class="hint">' + esc(T("clicca per cercarlo sui social")) + "</span></div>";
       if (z.link.length && !unoAUno) h += '<div class="sg-link">' + z.link.slice(0, 25).map(l =>
-        '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(T(l[0])) + " &#8599;</a>").join("") + "</div>";
+        '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(T(l[0])) + ' <span class="notr">&#8599;</span></a>').join("") + "</div>";
       h += "</div>";
     });
     $("sg-out").innerHTML = h;
