@@ -658,6 +658,11 @@ ricorrenti su **musl + gcc 15**:
   con un pattern che compare nel proprio comando (uccide la shell stessa).
 - Apkovl ARM/RPi: escludere `grub-disco`, `icons/NexusSec-Blu`, `splash/pulse.bin`
   (spazio della ISO aarch64: ~12,8 MB disponibili).
+  Se il remaster aarch64 dice "il nuovo apkovl non entra nello spazio del
+  vecchio" (2026-12-06, +422 KB di attori.json.gz): NON togliere funzioni.
+  Prima `python3 build/ottimizza-png.py overlay` (ricompressione PNG SENZA
+  perdita, verifica pixel per pixel: -1 MB la prima volta); i generatori di
+  sfondi e icone salvano gia' con `optimize=True`.
 
 ## Vincoli (Alpine)
 
