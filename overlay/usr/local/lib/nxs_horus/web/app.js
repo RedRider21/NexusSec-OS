@@ -3433,6 +3433,7 @@ restoreActive();   // riattiva i layer che erano accesi (persistono al refresh)
     setTimeout(() => map.invalidateSize(), 300);
   }
   document.getElementById("wall-on").addEventListener("click", () => setWall(true));
+  document.getElementById("wall-exit").addEventListener("click", () => setWall(false));
   document.addEventListener("keydown", e => {
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.altKey && !e.metaKey)

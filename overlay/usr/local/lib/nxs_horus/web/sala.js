@@ -615,14 +615,21 @@
       '<button id="pw-link" class="pill pw-pill"></button><span id="pw-ro" class="pill y" hidden>solo guardare</span>' +
       '<span class="pw-sp"></span><button class="pw-b" id="pw-add">+ Aggiungi un riquadro</button>' +
       '<button class="pw-b" id="pw-edit">&#9998; Sistema</button><button class="pw-b" id="pw-sala">&#128421;</button>' +
-      '<button class="pw-b" id="pw-exit" title="Esci dalla parete">&#10005;</button><span class="clk notr" id="pw-clk"></span></div>' +
+      '<button class="pw-b pw-exit" id="pw-exit" title="Chiudi questa parete">&#10005; Chiudi</button><span class="clk notr" id="pw-clk"></span></div>' +
       '<div class="pw-grid" id="pw-grid"></div>';
     stage.appendChild(pw);
     buildTiles();
     $("pw-add").onclick = addTileMenu;
     $("pw-edit").onclick = () => { editing = !editing; pw.classList.toggle("editing", editing); $("pw-edit").classList.toggle("on", editing); };
     $("pw-sala").onclick = () => openModal("avvia");
-    $("pw-exit").onclick = () => { if (navigator.userAgent.includes("NexusSecHORUS")) window.close(); location.search = ""; };
+    // Nella finestra nativa la chiude app.py (window.close() li' non funziona e la
+    // parete e' a tutto schermo senza bordi); nel browser si torna a HORUS.
+    $("pw-exit").onclick = () => {
+      const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.horus;
+      if (h) { h.postMessage("chiudi"); return; }
+      window.close();
+      location.search = "";
+    };
     const linkBtn = () => { $("pw-link").textContent = linked() ? "🔗 " + _t("collegata") : "⛓ " + _t("scollegata");
       $("pw-link").title = _t("Collegata: segue le selezioni delle altre pareti. Tocca per scollegarla."); };
     $("pw-link").onclick = () => { localStorage.setItem(LINK_KEY, linked() ? "0" : "1"); linkBtn(); };

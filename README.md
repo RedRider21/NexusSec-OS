@@ -1279,7 +1279,7 @@ e ricorda le scelte separatamente.
   dati si scaricano una volta sola anche con 4 schermi. Il processo termina
   alla chiusura dell'ultima finestra.
 - **Modalità parete** (tasto **F** o pulsante «parete»): schermo intero, niente
-  menu, titolo della vista e orologio; Esc o F per uscire.
+  menu, titolo della vista e orologio; si esce con **✕ Esci** in alto, Esc o F.
 
 **Vista Cyber.** Attaccanti reali dalla rete di honeypot **SANS ISC / DShield**
 (i 100 IP più attivi di oggi, con impulso animato, geolocalizzati con cache),
@@ -1314,7 +1314,9 @@ Chi sono i gruppi che attaccano, da dove vengono, chi colpiscono e come:
 **1650 gruppi** (APT, criminalità, ransomware, hacktivisti) in una scheda con
 ricerca per nome, alias, malware o Paese e quattro **domande pronte** (*Chi
 colpisce l'Italia?*, *Gruppi ransomware attivi*, *Chi colpisce la sanità?*,
-*Novità recenti*). Toccando un gruppo la mappa mostra **origine e Paesi colpiti**
+*Novità recenti*). Un cerchio sulla mappa apre un fumetto con i gruppi di quel Paese
+(o, nella scheda di un gruppo, *Altri gruppi che colpiscono questo Paese* / *da
+questo Paese*). Toccando un gruppo la mappa mostra **origine e Paesi colpiti**
 con gli archi, e si apre la scheda: in breve, settori colpiti, tecniche
 **MITRE ATT&CK** divise per tattica (con la descrizione ufficiale), malware,
 fonti. La scheda è **collegata a quello che HORUS vede in quel momento**: vittime
@@ -1344,9 +1346,9 @@ chi lavora con più schermi, in un ufficio o in una sala di monitoraggio.
 - **Pareti a riquadri**: ogni parete è a tutto schermo, senza menu, con titolo,
   INFOCON, orologio e una griglia di riquadri: mappa, allarmi, situazione cyber,
   gruppo in primo piano, notizie, orologi del mondo, coda dell'analista,
-  fascicolo aperto, terremoti, vittime ransomware, sorveglianze. *＋ Aggiungi un
+  fascicolo aperto, terremoti, vittime ransomware, sorveglianze. *+ Aggiungi un
   riquadro* e *✎ Sistema* (sposta, ingrandisci, togli) la adattano; si possono
-  creare pareti nuove.
+  creare pareti nuove. *✕ Chiudi* chiude la finestra della parete.
 - **Pareti collegate**: toccando un gruppo, un punto o una notizia su una parete,
   le altre seguono (la scheda si apre, la mappa si sposta, le notizie si
   filtrano). Ogni parete si può scollegare con un tocco (🔗).

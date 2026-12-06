@@ -143,6 +143,34 @@
     }
     return pts;
   }
+  // Clic su un cerchio: fumetto con azioni (prima il clic filtrava solo
+  // l'elenco laterale, spesso non visibile: sembrava che non succedesse nulla).
+  function mostraScheda() {
+    const t = document.querySelector('.tab[data-panel="minacce"]');
+    if (t && !t.classList.contains("is-active")) t.click();
+  }
+  function filtra(campo, iso) {
+    current = null; $("actor-card").hidden = true;
+    $("thr-q").value = ""; ["thr-sector", "thr-type", "thr-origin", "thr-country"].forEach(id => $(id).value = "");
+    $(campo).value = iso;
+    map.closePopup(); mostraScheda(); search(params());
+  }
+  function fumetto(iso, sotto, gruppi, azioni) {
+    const box = document.createElement("div");
+    box.className = "thr-pop";
+    box.innerHTML = '<b class="notr">' + flag(iso) + " " + esc(cname(iso)) + "</b>" +
+      (sotto ? '<div class="hint">' + esc(sotto) + "</div>" : "") +
+      (gruppi.length ? "<ul>" + gruppi.map(a => '<li><a href="#" class="notr" data-id="' + esc(a.id) + '">' +
+        esc(a.name) + "</a></li>").join("") + "</ul>" : "") +
+      azioni.map((x, i) => '<button type="button" class="btn btn-alt" data-az="' + i + '">' + esc(x[0]) + "</button>").join("");
+    box.addEventListener("click", ev => {
+      const g = ev.target.closest("[data-id]");
+      if (g) { ev.preventDefault(); map.closePopup(); mostraScheda(); openActor(g.dataset.id); return; }
+      const b = ev.target.closest("[data-az]");
+      if (b) azioni[+b.dataset.az][1]();
+    });
+    return box;
+  }
   function drawOverview(items, p) {
     actLayer.clearLayers();
     if (current) return drawActor(current);
@@ -155,7 +183,8 @@
         fillColor: "#00e5ff", fillOpacity: 0.28 })
         .bindTooltip('<span class="notr">' + flag(iso) + " " + esc(cname(iso)) + "</span>: " +
           esc(_t("{0} gruppi", cnt[iso])))
-        .on("click", () => { $("thr-origin").value = iso; search(params()); })
+        .bindPopup(() => fumetto(iso, _t("{0} gruppi", cnt[iso]), items.filter(a => a.origin === iso).slice(0, 8),
+          [[_t("Mostra tutti nell'elenco"), () => filtra("thr-origin", iso)]]), { maxWidth: 280 })
         .addTo(actLayer);
     });
     if (p && p.country) {
@@ -172,7 +201,10 @@
       const c = ll(iso); if (!c) return;
       pts.push(c);
       L.circleMarker(c, { radius: 6, color: "#ff5a8a", weight: 1.5, fillColor: "#ff5a8a", fillOpacity: 0.45 })
-        .bindTooltip('<span class="notr">' + flag(iso) + " " + esc(cname(iso)) + "</span>").addTo(actLayer);
+        .bindTooltip('<span class="notr">' + flag(iso) + " " + esc(cname(iso)) + "</span>")
+        .bindPopup(() => fumetto(iso, _t("Paese colpito da {0}", a.name), [],
+          [[_t("Altri gruppi che colpiscono questo Paese"), () => filtra("thr-country", iso)]]), { maxWidth: 280 })
+        .addTo(actLayer);
       if (o) L.polyline(arc(o, c), { color: "#ff5a8a", weight: 1.3, opacity: 0.7, dashArray: "5 5",
         interactive: false }).addTo(actLayer);
     });
@@ -180,7 +212,10 @@
       pts.push(o);
       L.circleMarker(o, { radius: 10, color: "#00e5ff", weight: 2, fillColor: "#00e5ff", fillOpacity: 0.45 })
         .bindTooltip('<span class="notr">' + flag(a.origin) + " " + esc(cname(a.origin)) + "</span> — " +
-          esc(_t("origine attribuita"))).addTo(actLayer);
+          esc(_t("origine attribuita")))
+        .bindPopup(() => fumetto(a.origin, _t("origine attribuita"), [],
+          [[_t("Altri gruppi da questo Paese"), () => filtra("thr-origin", a.origin)]]), { maxWidth: 280 })
+        .addTo(actLayer);
     }
     // la scheda copre la destra della mappa: si inquadra nello spazio libero
     const card = $("actor-card"), padR = card && !card.hidden ? card.offsetWidth + 30 : 30;

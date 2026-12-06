@@ -1118,6 +1118,10 @@ body.wall .leaflet-control-layers { display: none !important; }
 #wall-name { color: var(--accent); font-weight: 700; letter-spacing: .12em; }
 #wall-name .wall-vista { text-transform: uppercase; }
 #wall-clock { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+/* uscita dalla parete sempre visibile (prima solo Esc/F: chi non li conosceva restava bloccato) */
+#wall-exit { pointer-events: auto; align-self: center; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+#wall-exit:hover { border-color: var(--alarm); color: var(--alarm); }
 #cyber-dash.floating { position: absolute; top: 60px; right: 12px; width: 330px; z-index: 1150;
   max-height: calc(100% - 110px); overflow-y: auto; background: rgba(10,26,38,.92);
   box-shadow: 0 12px 40px rgba(0,0,0,.6); }

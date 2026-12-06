@@ -407,6 +407,19 @@ ricorrenti su **musl + gcc 15**:
     NON passano da i18n.js: ogni modifica va fatta nelle 5 lingue.
   - *Traduzioni*: `i18n/*.json` sono ORDINATI per chiave, una voce per riga
     (niente `indent=1` di json.dump: riformatterebbe tutto il file).
+  - *Cambio di lingua (2026-12-06)*: `doText` ritraduce quando cambia `gen`
+    (contatore incrementato in `load()`); i testi che il codice scrive GIA'
+    tradotti (`_t`, `HorusLang.tr`) risalgono alla frase italiana con
+    `toIt()` (dizionario e modelli al contrario), altrimenti al cambio
+    successivo restavano bloccati. MISS si azzera a ogni lingua. Mai simboli
+    (↗, ·) nello stesso nodo di testo di una frase: span `notr` a parte.
+    Collaudo: Chrome headless + DevTools (giro di tutte le schede, catena
+    it->en->fr->de->es->it, il testo finale deve essere identico all'iniziale).
+  - *Finestre native (app.py)*: strumenti di sviluppo e menu completo del
+    tasto destro solo con `NXS_HORUS_DEBUG=1`; la pagina chiude la propria
+    finestra con `window.webkit.messageHandlers.horus.postMessage("chiudi")`
+    (window.close() e' ignorato da WebKit). Mappa su canvas (`preferCanvas`):
+    i cerchi non sono nel DOM, per collaudarli si clicca alle coordinate.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO

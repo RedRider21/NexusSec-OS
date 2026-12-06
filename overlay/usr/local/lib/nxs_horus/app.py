@@ -101,7 +101,16 @@ class _Windows:
         win.set_icon_name("nxs-horus")
         view = WebKit2.WebView()
         st = view.get_settings()
-        st.set_property("enable-developer-extras", True)
+        # Strumenti di sviluppo (voce "Ispeziona" del tasto destro) solo per il
+        # debug: per l'utente portavano a un inspector incomprensibile.
+        st.set_property("enable-developer-extras", os.environ.get("NXS_HORUS_DEBUG") == "1")
+        view.connect("context-menu", self._menu)
+        # La pagina chiede alla finestra nativa di chiudersi (pulsante ✕ della
+        # parete): window.close() su una finestra non aperta da script e'
+        # ignorato da WebKit, e la parete a tutto schermo non ha bordi.
+        ucm = view.get_user_content_manager()
+        if ucm.register_script_message_handler("horus"):
+            ucm.connect("script-message-received::horus", self._msg, win)
         # La pagina riconosce di girare nella finestra nativa (pulsante "nuova
         # finestra" -> /api/open-window invece di window.open).
         st.set_user_agent_with_application_details("NexusSecHORUS", "1")
@@ -125,6 +134,38 @@ class _Windows:
                 win.fullscreen()
         self.count += 1
         return False                       # per GLib.idle_add
+
+    def _menu(self, view, menu, event, hit):
+        """Tasto destro: solo le voci utili (copia/incolla/seleziona, copia
+        collegamento o immagine). Niente Indietro/Ricarica/Ispeziona."""
+        if os.environ.get("NXS_HORUS_DEBUG") == "1":
+            return False
+        A = self.WebKit2.ContextMenuAction
+        ok = set()
+        for nome in ("COPY", "CUT", "PASTE", "DELETE", "SELECT_ALL", "COPY_LINK_TO_CLIPBOARD",
+                     "COPY_IMAGE_TO_CLIPBOARD", "COPY_IMAGE_URL_TO_CLIPBOARD", "INPUT_METHODS", "UNICODE",
+                     "SPELLING_GUESS", "NO_GUESSES_FOUND", "IGNORE_SPELLING", "LEARN_SPELLING"):
+            if hasattr(A, nome):
+                ok.add(getattr(A, nome))
+        for it in list(menu.get_items()):
+            if it.get_stock_action() not in ok and not it.is_separator():
+                menu.remove(it)
+        # separatori rimasti in testa/coda o doppi
+        its = list(menu.get_items())
+        prec = True
+        for i, it in enumerate(its):
+            if it.is_separator() and (prec or i == len(its) - 1):
+                menu.remove(it)
+            prec = it.is_separator()
+        return menu.get_n_items() == 0       # True = nessun menu
+
+    def _msg(self, ucm, res, win):
+        try:
+            v = res.get_js_value().to_string()
+        except Exception:                    # noqa: BLE001
+            return
+        if v == "chiudi":
+            win.destroy()
 
     # ---- schermi (sala operativa) ----
     def _monitors(self):

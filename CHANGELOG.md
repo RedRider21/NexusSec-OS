@@ -20,6 +20,12 @@ HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT
 - HORUS, **Assistente**: il riquadro del contesto, la domanda e la scelta del dossier hanno ora lo stesso aspetto degli altri campi (prima comparivano come campi bianchi di sistema).
 - Il suono di prova del lettore musicale è ora in Ogg Vorbis (23 KB invece di 600 KB); immagini PNG ricompresse senza perdita.
 
+#### HORUS: lingue, parete, mappa delle minacce
+- **Cambio di lingua completo**: prima, dopo il primo cambio, molti testi (per esempio i pulsanti *Una persona* / *Un gruppo* nel tab Social) restavano nella lingua precedente. Ora tutto si ritraduce, anche passando più volte da una lingua all'altra; aggiunte ~190 frasi che mancavano (risultati della scheda persona/gruppo, nomi dei Paesi, livelli, sala).
+- **Parete**: pulsante **✕ Esci** sempre visibile nella modalità parete (prima solo Esc/F) e **✕ Chiudi** che chiude davvero la finestra della parete della sala operativa (a tutto schermo non c'erano bordi per chiuderla).
+- **Mappa delle minacce**: un clic su un cerchio apre un fumetto con i gruppi di quel Paese (un tocco apre la scheda) o, nella scheda di un gruppo, *Altri gruppi che colpiscono questo Paese* / *da questo Paese*. Prima il clic non mostrava nulla.
+- **Tasto destro**: solo Copia/Incolla/Seleziona tutto; niente più *Ispeziona elemento* (strumenti di sviluppo solo con `NXS_HORUS_DEBUG=1`).
+
 #### HORUS: prove difendibili (A1)
 - Ogni risposta delle fonti è salvata così com'è, con **impronta SHA-256**, ora UTC e uscita (Tor o diretta), in una **catena di custodia** concatenata.
 - *Verifica tutto*, **pacchetto prove** ZIP verificabile anche senza HORUS, **cattura pagina** (HTML, WARC, intestazioni, testo, risorse, schermata), marca temporale esterna RFC 3161 facoltativa (invia solo l'impronta).
