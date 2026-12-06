@@ -1244,7 +1244,7 @@ dentro HORUS** (CVSS, debolezza CWE, riferimenti da NVD, traducibile).
 
 HORUS può specializzare ogni finestra su un tema, da mettere su monitor diversi:
 **Completa**, **Cyber**, **Disastri e clima**, **Spazio e trasporti**,
-**Geopolitica**. Ogni vista mostra solo i suoi layer (accesi alla prima apertura)
+**Geopolitica**, **Minacce**. Ogni vista mostra solo i suoi layer (accesi alla prima apertura)
 e ricorda le scelte separatamente.
 
 - Selettore **Vista** in cima alla barra; **⧉ nuova finestra** apre la vista
@@ -1284,6 +1284,76 @@ I fumetti dei punti intel mostrano **subito il nome della singola entità**
 **finestra integrata ridimensionabile** dentro HORUS — con mappe e immagini
 visibili in-linea (proxy lato server che aggira `X-Frame-Options`) e la
 possibilità di aprire comunque il link **in un tab esterno**.
+
+### Attori delle minacce (scheda «Minacce»)
+
+Chi sono i gruppi che attaccano, da dove vengono, chi colpiscono e come:
+**1650 gruppi** (APT, criminalità, ransomware, hacktivisti) in una scheda con
+ricerca per nome, alias, malware o Paese e quattro **domande pronte** (*Chi
+colpisce l'Italia?*, *Gruppi ransomware attivi*, *Chi colpisce la sanità?*,
+*Novità recenti*). Toccando un gruppo la mappa mostra **origine e Paesi colpiti**
+con gli archi, e si apre la scheda: in breve, settori colpiti, tecniche
+**MITRE ATT&CK** divise per tattica (con la descrizione ufficiale), malware,
+fonti. La scheda è **collegata a quello che HORUS vede in quel momento**: vittime
+ransomware rivendicate di recente, server di comando attivi che usano i suoi
+malware. Pulsanti: *Aggiungi al fascicolo*, *Mostra nel grafo*, *Notizie su
+questo gruppo*, *Avvisami se torna nelle notizie*, *➜ Passa all'analista*. Dai
+fumetti della mappa (ransomware, server C2) un clic porta alla scheda del gruppo.
+
+- **Dati**: [MISP Galaxy](https://github.com/MISP/misp-galaxy) (CC0) e
+  [MITRE ATT&CK®](https://attack.mitre.org/) (© The MITRE Corporation, riprodotto
+  con la loro licenza), Paesi da Wikidata (CC0). Viaggiano **dentro la distro**
+  (421 KB compressi): la scheda **funziona offline**. *⟳ Aggiorna i dati* scarica
+  le versioni nuove (circa 59 MB, chiede conferma) in `~/.config/nxs/`.
+- Le attribuzioni sono **quelle dichiarate dalle fonti**, non di HORUS.
+
+### Sala operativa: pareti, sorveglianze, più postazioni
+
+Pulsante **🖥 Sala operativa** nella barra della vista (`nxs-horus --nosala` apre HORUS normale anche se è scelta la riapertura automatica). È pensata per
+chi lavora con più schermi, in un ufficio o in una sala di monitoraggio.
+
+- **Schermi e pareti**: HORUS trova da solo gli schermi collegati e propone
+  **una parete per schermo** (Minacce, GEOINT, Notizie e Social, Analisi):
+  basta *▶ Avvia la sala operativa*. Per cambiarla si trascina una parete su uno
+  schermo. Le disposizioni si salvano con un nome (es. «Turno di notte») e
+  possono **riaprirsi da sole all'avvio**. Schermi duplicati (stessa immagine)
+  vengono riconosciuti.
+- **Pareti a riquadri**: ogni parete è a tutto schermo, senza menu, con titolo,
+  INFOCON, orologio e una griglia di riquadri: mappa, allarmi, situazione cyber,
+  gruppo in primo piano, notizie, orologi del mondo, coda dell'analista,
+  fascicolo aperto, terremoti, vittime ransomware, sorveglianze. *＋ Aggiungi un
+  riquadro* e *✎ Sistema* (sposta, ingrandisci, togli) la adattano; si possono
+  creare pareti nuove.
+- **Pareti collegate**: toccando un gruppo, un punto o una notizia su una parete,
+  le altre seguono (la scheda si apre, la mappa si sposta, le notizie si
+  filtrano). Ogni parete si può scollegare con un tocco (🔗).
+- **Coda dell'analista**: chi guarda le pareti segnala con **➜ Passa
+  all'analista** (sugli allarmi, sulle schede dei gruppi, nei fumetti della
+  mappa); chi analizza la prende («Prendo io»), aggiunge una nota, la porta nel
+  fascicolo e la chiude.
+- **Sorveglianze con allarmi**: si compongono con una frase, *Avvisami se…* c'è
+  una nuova vittima ransomware (in Italia, in Europa, ovunque), una parola o un
+  gruppo compare nelle notizie, un terremoto forte colpisce una zona, un aereo
+  entra nell'area disegnata, un IP o un dominio compare nei feed delle minacce,
+  una porta entra tra le 10 più attaccate. HORUS controlla **ogni 5 minuti**; al
+  primo controllo memorizza quello che c'è già e poi avvisa solo dei casi nuovi:
+  **avviso sul desktop**, suono, la parete lampeggia, campanella con il numero
+  nella finestra normale.
+- **Più postazioni in rete locale** (spento di serie): sulla postazione
+  principale *Condividi la sala in rete locale* mostra un **codice di 6 cifre**
+  che cambia ogni 10 minuti; sulle altre *Cerca sale nella rete* → codice →
+  *Entra nella sala*. Connessione **cifrata (TLS)** con certificato creato sul
+  posto e impronta fissata alla prima connessione; le postazioni unite
+  **possono solo guardare** (selezioni, allarmi e coda della principale); la
+  principale le vede e può scollegarle. Porte 47231/tcp e 47232/udp aperte nel
+  firewall solo mentre la condivisione è accesa. Usarla solo su reti fidate.
+
+### Lingua
+
+HORUS è tradotto in **italiano, inglese, francese, spagnolo e tedesco** e segue
+la lingua di NexusSec (pannello / Centro di Controllo), anche al volo. Il
+pulsante 🌐 in alto la cambia solo per HORUS. Notizie, nomi propri e contenuti
+inseriti dall'utente restano come sono (le notizie hanno *Traduci*).
 
 ### Aggiornamento in tempo reale e persistenza
 

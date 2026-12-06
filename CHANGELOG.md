@@ -5,6 +5,29 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
+## Prossima versione (non ancora pubblicata)
+
+HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue.
+
+#### HORUS: attori delle minacce
+- Nuova scheda e vista **Minacce**: 1650 gruppi (APT, criminalità, ransomware, hacktivisti) con ricerca per nome, alias, malware o Paese, filtri e quattro domande pronte (*Chi colpisce l'Italia?*, *Gruppi ransomware attivi*, *Chi colpisce la sanità?*, *Novità recenti*).
+- Scheda del gruppo: origine e Paesi colpiti sulla mappa con gli archi, settori, tecniche **MITRE ATT&CK** per tattica con la descrizione ufficiale, malware e fonti; collegamenti a quello che HORUS vede ora (vittime ransomware recenti, server di comando attivi); *Aggiungi al fascicolo*, *Mostra nel grafo*, *Notizie*, *Avvisami se torna nelle notizie*.
+- Dai fumetti di ransomware e server C2 un clic apre la scheda del gruppo.
+- Dati MISP Galaxy (CC0) + MITRE ATT&CK® (© The MITRE Corporation) + Wikidata (CC0) dentro la distro (421 KB): **funziona offline**; *Aggiorna i dati* scarica le versioni nuove (~59 MB, con conferma).
+
+#### HORUS: sala operativa
+- **🖥 Sala operativa**: HORUS trova gli schermi e propone una **parete per schermo** (Minacce, GEOINT, Notizie e Social, Analisi); si avvia con un clic, si cambia trascinando, le disposizioni si salvano con un nome e possono riaprirsi all'avvio (`nxs-horus --nosala` per saltarla). Riconosce gli schermi duplicati.
+- **Pareti a riquadri** a tutto schermo: mappa, allarmi, situazione cyber, gruppo in primo piano, notizie, orologi del mondo, coda dell'analista, fascicolo aperto, terremoti, vittime ransomware, sorveglianze; riquadri da aggiungere, spostare, ingrandire, togliere; pareti nuove.
+- **Pareti collegate**: una selezione su una parete (gruppo, punto, notizia) fa reagire le altre; ogni parete si può scollegare.
+- **Coda dell'analista** con **➜ Passa all'analista** su allarmi, schede dei gruppi e fumetti della mappa: *Prendo io*, nota, *Al fascicolo*, *Fatto*.
+- **Sorveglianze con allarmi** composte con una frase (*Avvisami se…*): nuova vittima ransomware, parola nelle notizie, terremoto forte, aereo nell'area disegnata, IP o dominio nei feed delle minacce, porta tra le più attaccate. Controllo ogni 5 minuti, avvisa solo dei casi nuovi: notifica sul desktop, suono, parete che lampeggia, campanella con il numero.
+- **Più postazioni in rete locale** (spento di serie): codice di 6 cifre che cambia ogni 10 minuti, connessione cifrata TLS con impronta del certificato fissata, le postazioni unite possono **solo guardare**, porte del firewall aperte solo mentre la condivisione è accesa.
+
+#### HORUS: lingue
+- Tutta l'interfaccia in **italiano, inglese, francese, spagnolo e tedesco**; segue la lingua di NexusSec anche al volo, il pulsante 🌐 la cambia solo per HORUS.
+
+---
+
 ## v2026.12.05
 
 Nuovo Centro di Controllo più sobrio e ordinato, lockdown del kernel con Secure Boot, stato della catena di avvio nel pannello, rifiniture grafiche.

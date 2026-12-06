@@ -340,6 +340,31 @@ ricorrenti su **musl + gcc 15**:
   - *Menu Openbox*: si modifica SOLO `home/nexus/.config/openbox/menu.xml` +
     traduzioni in `build/make-openbox-menus.py`, poi si rigenera.
 
+- **HORUS minacce, sala operativa, lingue (2026-12-06, non re-derivare).**
+  - *Attori*: `nxs_horus/attori.py` + snapshot `data/attori.json.gz` generato da
+    `build/make-horus-actors.py DIR` (MISP Galaxy threat-actor+ransomware,
+    enterprise-attack.json, paesi Wikidata). Copia aggiornata dall'utente in
+    `~/.config/nxs/horus-attori.json.gz` (vince sulla distro). Avviso MITRE
+    obbligatorio nella scheda. API `/api/actors*`.
+  - *Sala*: `sala.py` (pareti/disposizioni in `~/.config/nxs/horus-sala.json`,
+    coda in `horus-sala-coda.json`, stato a long-poll con Condition, thread
+    sorveglianze ogni 300 s che interroga l'API LOCALE di HORUS; al primo giro una
+    sorveglianza memorizza i casi presenti e NON da' allarme). `?parete=<id>` =
+    modalita' parete (ricarica con `&vista=` della parete; #map spostata nel
+    riquadro). `app.py`: una finestra per monitor (Gdk + fullscreen_on_monitor);
+    MAI chiamare `sala.config()` dal main thread (screens() aspetta il main loop:
+    deadlock) -> usare `sala._load()`.
+  - *LAN*: `lan.py`, TLS 47231/tcp (cert EC openssl in `~/.config/nxs/horus-lan`),
+    scoperta UDP 47232, codice 6 cifre ogni 600 s (`compare_digest`), token
+    `X-Horus-Token`, impronta fissata in `sale-note.json`; l'impronta va letta
+    PRIMA di `getresponse()` (dopo il socket e' chiuso). Postazioni unite =
+    sola lettura (`_SALA_RW` -> {"error":"readonly"}). Collaudo su una sola
+    macchina: `NXS_HORUS_LAN_BIND=127.0.0.1` (niente firewall, niente rete).
+  - *i18n*: `web/i18n.js` stile gettext (chiave = testo italiano, spazi
+    normalizzati), dizionari `web/i18n/{en,fr,es,de}.json`, modelli con {0}.
+    Testi composti da icona+nome vanno in DUE span (se no la chiave non combacia).
+    `HorusLang.missing()` in console elenca le frasi senza traduzione: usarla
+    dopo ogni modifica dell'interfaccia. `class="notr"` = non tradurre.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO

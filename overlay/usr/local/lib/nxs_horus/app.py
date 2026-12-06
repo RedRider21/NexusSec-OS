@@ -9,7 +9,9 @@ gia' preinstallato nella base: nessuna dipendenza nuova.
 MULTI-SCHERMO (2026-11): un SOLO processo/server per sessione, tante finestre.
     nxs-horus                    finestra con la vista completa
     nxs-horus --vista cyber      finestra con la vista Cyber (o disastri,
-                                 trasporti, geopolitica)
+                                 trasporti, geopolitica, minacce)
+    nxs-horus --nosala           finestra normale anche se e' scelta la
+                                 riapertura automatica della sala operativa
 Se HORUS e' gia' aperto, la seconda invocazione NON avvia un altro server:
 chiede a quello attivo (POST /api/open-window) di aprire un'altra finestra,
 cosi' i dati si scaricano una volta sola anche con 4 monitor. Il pulsante
