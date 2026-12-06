@@ -157,7 +157,57 @@ def _riga(c, fonti):
         card.pack_start(_lab(passi, "nxs-dim"), False, False, 0)
 
     esito = _lab("", "nxs-dim")
-    if c["gruppo"] in ("chiave", "pagamento"):
+    if c.get("accesso"):
+        # ACLED: email + password usate UNA volta per avere il permesso (OAuth);
+        # la password non si salva mai.
+        grid = Gtk.Grid(column_spacing=8, row_spacing=4)
+        e_mail, e_pw = Gtk.Entry(), Gtk.Entry()
+        e_mail.set_hexpand(True)
+        e_mail.set_placeholder_text("nome@esempio.it")
+        e_pw.set_visibility(False)
+        grid.attach(_lab(_t("v.hc.f.email"), "nxs-dim", wrap=False), 0, 0, 1, 1)
+        grid.attach(e_mail, 1, 0, 1, 1)
+        grid.attach(_lab(_t("v.hc.f.password"), "nxs-dim", wrap=False), 0, 1, 1, 1)
+        grid.attach(e_pw, 1, 1, 1, 1)
+        card.pack_start(grid, False, False, 0)
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        b_acc, b_ver, b_esci = (Gtk.Button(label=_t("v.hc.accedi")), Gtk.Button(label=_t("v.hc.verifica")),
+                                Gtk.Button(label=_t("v.hc.esci")))
+        for b in (b_acc, b_ver, b_esci):
+            row.pack_start(b, False, False, 0)
+        card.pack_start(row, False, False, 0)
+
+        def accedi(_b):
+            em, pw = e_mail.get_text(), e_pw.get_text()
+            e_pw.set_text("")
+            esito.set_text(_t("v.hc.verifico"))
+
+            def job():
+                r = fonti.acled_accedi(em, pw)
+                GLib.idle_add(lambda: (esito.set_text(("✔ " if r["ok"] else "✖ ") + r["msg"]), aggiorna_stato(), False)[2])
+            threading.Thread(target=job, daemon=True).start()
+
+        def ver(_b):
+            esito.set_text(_t("v.hc.verifico"))
+
+            def job():
+                try:
+                    from nxs_horus import server as srv
+                    r = fonti.verifica(c["id"], srv._fetch)
+                except Exception as e:     # noqa: BLE001
+                    r = {"ok": False, "msg": str(e)}
+                GLib.idle_add(lambda: (esito.set_text(("✔ " if r.get("ok") else "✖ ") + r.get("msg", "")), False)[1])
+            threading.Thread(target=job, daemon=True).start()
+
+        def esci(_b):
+            fonti.salva_chiave(c["id"], "")
+            esito.set_text(_t("v.hc.tolta"))
+            aggiorna_stato()
+        b_acc.connect("clicked", accedi)
+        e_pw.connect("activate", accedi)
+        b_ver.connect("clicked", ver)
+        b_esci.connect("clicked", esci)
+    elif c["gruppo"] in ("chiave", "pagamento"):
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         ent = Gtk.Entry()
         ent.set_visibility(False)

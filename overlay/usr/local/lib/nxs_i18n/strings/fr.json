@@ -1677,5 +1677,8 @@
   "v.hc.f.user": "Utilisateur",
   "v.hc.f.password": "Mot de passe",
   "v.hc.tls": "Vérifier le certificat HTTPS (à décocher seulement pour des serveurs internes)",
-  "v.hc.url.ko": "L'adresse doit commencer par http:// ou https://"
+  "v.hc.url.ko": "L'adresse doit commencer par http:// ou https://",
+  "v.hc.f.email": "E-mail",
+  "v.hc.accedi": "Se connecter",
+  "v.hc.esci": "Se déconnecter"
 }

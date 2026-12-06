@@ -509,6 +509,19 @@ const FEEDS = [
     },
   },
   {
+    id: "ports", nome: "Porti", color: "#5bc0eb",
+    desc: "Porti del mondo (Wikidata), caricati una volta",
+    render(data, layer) {
+      let n = 0;
+      (data.features || []).forEach(f => {
+        const c = f.geometry && f.geometry.coordinates; if (!c) return;
+        intelMarker(c, f.properties, "#5bc0eb", "Porto", "Tipo", layer);
+        n++;
+      });
+      return n;
+    },
+  },
+  {
     id: "hospitals", nome: "Ospedali", color: "#2ec4b6",
     desc: "Ospedali nel mondo (Wikidata), caricati una volta",
     render(data, layer) {
@@ -588,6 +601,16 @@ const FEEDS = [
       });
       return n;
     } },
+  // Geopolitica e conflitti (A7, 2026-12)
+  { id: "conflitti", group: "Geopolitica e conflitti", nome: "Scontri e attacchi (notizie)", color: "#ff3b5c",
+    desc: "GDELT - scontri, attacchi e violenza riportati dalle notizie dell'ultima ora (non verificati)",
+    render: renderUniform("#ff3b5c") },
+  { id: "acled", group: "Geopolitica e conflitti", canale: "acled", nome: "Conflitti verificati (ACLED)", color: "#ff5ac8",
+    desc: "ACLED - battaglie, esplosioni, violenza su civili e proteste verificate (30 giorni). Accesso gratuito",
+    render: renderUniform("#ff5ac8") },
+  { id: "contese", group: "Geopolitica e conflitti", nome: "Zone contese", color: "#ffb000",
+    desc: "Natural Earth - territori contesi e separatisti (pubblico dominio)",
+    render: renderUniform("#ffb000") },
   { id: "outages", group: "Cyber e Internet", nome: "Blackout Internet", color: "#ffb000",
     desc: "IODA (Georgia Tech) - interruzioni e censure per Paese, ultime 24h",
     render: renderUniform("#ffb000") },
@@ -625,11 +648,11 @@ const VIEWS = {
     on: ["attackers", "c2", "ransomware", "outages"] },
   disastri: { nome: "Disastri e clima", layers: ["quakes", "volcano", "fires", "gdacs", "events",
     "nws", "aurora", "radiation", "meteo", "radar", "aria"], on: ["quakes", "volcano", "gdacs", "events", "nws"] },
-  trasporti: { nome: "Spazio e trasporti", layers: ["flights", "ships", "iss", "satellites",
+  trasporti: { nome: "Spazio e trasporti", layers: ["flights", "ships", "ports", "iss", "satellites",
     "starlink", "launches", "fireballs", "airports", "cameras", "cables"],
     on: ["flights", "ships", "iss", "satellites", "launches"] },
-  geopolitica: { nome: "Geopolitica", layers: ["military", "strategic", "hospitals", "cables",
-    "outages", "gdacs", "ships", "ransomware"], on: ["military", "strategic", "outages", "gdacs"] },
+  geopolitica: { nome: "Geopolitica", layers: ["conflitti", "acled", "contese", "military", "strategic", "ports",
+    "hospitals", "cables", "outages", "gdacs", "ships", "ransomware"], on: ["conflitti", "contese", "outages"] },
   // 2026-12: attori delle minacce (scheda Minacce aperta da sola, minacce.js)
   minacce: { nome: "Minacce", layers: ["attackers", "c2", "ransomware", "outages", "cables"],
     on: ["c2", "ransomware"] },
@@ -650,10 +673,14 @@ const layers = {};   // id -> L.layerGroup
 const active = {};    // id -> bool
 
 let _lastGroup = "";
-FEEDS.forEach(fd => {
+// Nelle viste specializzate i livelli seguono l'ordine della vista (i piu'
+// importanti in alto) e niente titoletti di gruppo: la vista e' gia' un gruppo.
+const _ordine = VIEW.layers ? FEEDS.slice().sort((a, b) =>
+  (VIEW.layers.indexOf(a.id) + 1 || 999) - (VIEW.layers.indexOf(b.id) + 1 || 999)) : FEEDS;
+_ordine.forEach(fd => {
   layers[fd.id] = L.layerGroup();
   if (!inView(fd.id)) return;            // non fa parte di questa vista
-  if (fd.group && fd.group !== _lastGroup) {
+  if (!VIEW.layers && fd.group && fd.group !== _lastGroup) {
     _lastGroup = fd.group;
     const gh = document.createElement("li");
     gh.className = "feed-group";
@@ -668,7 +695,7 @@ FEEDS.forEach(fd => {
     '<span class="swatch" style="background:' + fd.color + '"></span>' +
     '<span class="meta"><span class="nm">' + fd.nome + '</span>' +
     '<span class="ds">' + fd.desc + '</span></span>' +
-    (fd.chiave ? '<span class="key-need" title="serve una chiave gratuita: Impostazioni ⚙">🔑</span>' : "") +
+    (fd.chiave || fd.canale ? '<span class="key-need" title="' + (fd.canale ? "serve un accesso gratuito: Centro di Controllo → Canali dati di HORUS" : "serve una chiave gratuita: Impostazioni ⚙") + '">🔑</span>' : "") +
     '<span class="cnt"></span>';
   li.addEventListener("click", () => toggleFeed(fd.id));
   listEl.appendChild(li);
@@ -723,12 +750,13 @@ function feedEl(id) { return listEl.querySelector('.feed[data-id="' + id + '"]')
 
 // Stato delle chiavi facoltative (solo SE ci sono, mai il valore).
 let KEYS = {};
+let CANALI = {};
 async function loadKeys() {
-  try { KEYS = (await (await fetch("api/settings")).json()).chiavi || {}; } catch (e) { /* offline */ }
+  try { const st = await (await fetch("api/settings")).json(); KEYS = st.chiavi || {}; CANALI = st.canali || {}; } catch (e) { /* offline */ }
   FEEDS.forEach(fd => {
-    const el = fd.chiave && feedEl(fd.id);
+    const el = (fd.chiave || fd.canale) && feedEl(fd.id);
     const k = el && el.querySelector(".key-need");
-    if (k) k.style.display = KEYS[fd.chiave] ? "none" : "";
+    if (k) k.style.display = (fd.chiave ? KEYS[fd.chiave] : CANALI[fd.canale]) ? "none" : "";
   });
 }
 loadKeys();
@@ -745,6 +773,11 @@ async function openKeyHelp(nome) {
 
 function toggleFeed(id) {
   const fdk = FEEDS.find(f => f.id === id);
+  if (fdk && fdk.canale && !active[id] && !CANALI[fdk.canale]) {
+    feedMsg("«" + fdk.nome + "» chiede un accesso gratuito: lo attivi nel Centro di Controllo → Canali dati di HORUS. Te lo apro.");
+    fetch("api/fonti/apri-cc", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+    return;
+  }
   if (fdk && fdk.chiave && !active[id] && !KEYS[fdk.chiave]) {
     feedMsg("«" + fdk.nome + "» chiede una chiave gratuita: ti mostro come averla.");
     openKeyHelp(fdk.chiave);
@@ -859,6 +892,10 @@ const STREAM = {
   fireballs:  { live: false, interval: 21600 },
   airports:   { live: false, interval: 604800 },
   military:  { live: false, interval: 43200 },
+  ports:     { live: false, interval: 43200 },
+  conflitti: { live: false, interval: 900 },
+  acled:     { live: false, interval: 21600 },
+  contese:   { live: false, interval: 604800 },
   hospitals: { live: false, interval: 43200 },
   strategic: { live: false, interval: 43200 },
 };
@@ -1074,6 +1111,11 @@ async function pollLayer(id) {
       const b = map.getBounds();
       url += "?lamin=" + b.getSouth().toFixed(4) + "&lomin=" + b.getWest().toFixed(4) +
              "&lamax=" + b.getNorth().toFixed(4) + "&lomax=" + b.getEast().toFixed(4);
+    } else if (id === "ships") {
+      // solo per l'AIS satellitare a pagamento (A7), se acceso: la parte
+      // gratuita resta mondiale
+      const b = map.getBounds();
+      url += "?sat=" + [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x => x.toFixed(3)).join(",");
     }
     const r = await fetch(url);
     const body = await r.json();

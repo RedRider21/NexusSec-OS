@@ -1677,5 +1677,8 @@
   "v.hc.f.user": "Benutzer",
   "v.hc.f.password": "Passwort",
   "v.hc.tls": "HTTPS-Zertifikat prüfen (nur für interne Server mit eigenem Zertifikat abwählen)",
-  "v.hc.url.ko": "Die Adresse muss mit http:// oder https:// beginnen"
+  "v.hc.url.ko": "Die Adresse muss mit http:// oder https:// beginnen",
+  "v.hc.f.email": "E-Mail",
+  "v.hc.accedi": "Anmelden",
+  "v.hc.esci": "Abmelden"
 }

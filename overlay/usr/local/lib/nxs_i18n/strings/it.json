@@ -1677,5 +1677,8 @@
   "v.hc.f.user": "Utente",
   "v.hc.f.password": "Password",
   "v.hc.tls": "Verifica il certificato HTTPS (togli solo per server interni con certificato proprio)",
-  "v.hc.url.ko": "L'indirizzo deve iniziare con http:// o https://"
+  "v.hc.url.ko": "L'indirizzo deve iniziare con http:// o https://",
+  "v.hc.f.email": "Email",
+  "v.hc.accedi": "Accedi",
+  "v.hc.esci": "Esci"
 }

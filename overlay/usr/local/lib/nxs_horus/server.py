@@ -47,6 +47,7 @@ from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, mo
 from nxs_horus import pivot      # pivot del grafo d'indagine (A2)
 from nxs_horus import fonti      # canali dati: gratuiti / chiave / a pagamento / organizzazione (A4)
 from nxs_horus import cti        # scambio CTI: STIX, TAXII, MISP, OpenCTI (A5)
+from nxs_horus import geo7       # nuovi livelli: conflitti GDELT, ACLED, zone contese (A7)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -109,6 +110,7 @@ FEEDS = {
     # visibile (bbox): basi militari, ospedali, punti strategici (infrastrutture
     # critiche). Vedi _overpass()/_overpass_to_geojson(). KEYLESS.
     "military": {"url": "", "kind": "wikidata"},
+    "ports": {"url": "", "kind": "wikidata"},       # A7: porti del mondo (il WPI della NGA blocca i programmi)
     "hospitals": {"url": "", "kind": "wikidata"},
     "strategic": {"url": "", "kind": "wikidata"},
     "ships": {
@@ -1905,6 +1907,9 @@ _WIKIDATA_Q = {
     "military": _WD_PREFIX +
         "SELECT ?item ?coord WHERE { ?item wdt:P31/wdt:P279* wd:Q245016 ; "
         "wdt:P625 ?coord . }",
+    "ports": _WD_PREFIX +
+        "SELECT ?item ?coord WHERE { ?item wdt:P31/wdt:P279* wd:Q44782 ; "
+        "wdt:P625 ?coord . }",
     "hospitals": _WD_PREFIX +
         "SELECT ?item ?coord WHERE { ?item wdt:P31/wdt:P279* wd:Q16917 ; "
         "wdt:P625 ?coord . }",
@@ -1952,7 +1957,7 @@ def _wikidata_to_geojson(fid, data):
     """Converte i binding SPARQL (coord = WKT 'Point(lon lat)') in GeoJSON."""
     feats = []
     default_kind = _WD_KIND.get(
-        {"military": "Q245016", "hospitals": "Q16917"}.get(fid, ""), "")
+        {"military": "Q245016", "hospitals": "Q16917", "ports": "Q44782"}.get(fid, ""), "")
     for b in data.get("results", {}).get("bindings", []):
         m = _WD_POINT.match((b.get("coord") or {}).get("value", ""))
         if not m:
@@ -2370,6 +2375,23 @@ def _cameras_official():
                 break
     except Exception:
         pass
+    # Quebec 511 - Ministere des Transports du Quebec (Canada), WFS pubblico
+    # senza chiave (A7). L'immagine non e' servibile direttamente (403): il
+    # fumetto apre la pagina ufficiale della telecamera.
+    try:
+        d = _fetch("https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.0"
+                   "&request=getfeature&typename=ms:infos_cameras&outputformat=geojson&srsName=EPSG:4326",
+                   timeout=40)
+        for f in (d.get("features") or [])[:800]:
+            co = (f.get("geometry") or {}).get("coordinates") or []
+            p = f.get("properties") or {}
+            if len(co) < 2:
+                continue
+            feats.append(_cam_feat(co[1], co[0], p.get("DescriptionLocalisationFr") or p.get("NumeroCamera") or "",
+                                   "Québec 511 · Canada", "", p.get("URL_FLUX_DONNEE") or "",
+                                   p.get("NomRegionDiffusion") or ""))
+    except Exception:
+        pass
     fc = {"type": "FeatureCollection", "features": feats}
     _CAMS["data"] = fc
     _CAMS["ts"] = now
@@ -2395,6 +2417,7 @@ def _settings_status():
         "news_feeds": _read_conf_text("news-feeds.txt"),
         "news_engine": _news_engine(),
         "chiavi": chiavi.stato(),
+        "canali": {c["id"]: c["attivo"] for c in fonti.elenco()},
     }
 
 
@@ -3593,6 +3616,25 @@ class Handler(BaseHTTPRequestHandler):
         # (WebSocket); senza (o se aisstream e' giu') -> Digitraffic keyless
         # (solo Baltico/Nord EU). Cosi' l'utente vede sempre qualcosa.
         if fd["kind"] == "ships":
+            out = self._navi(fd)
+            # AIS satellitare A PAGAMENTO (A7): solo se l'utente l'ha acceso
+            if isinstance(out, dict) and fonti.attivo("aisprem"):
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    bb = tuple(float(x) for x in q["sat"][0].split(","))[:4]
+                    sat = fonti.ais_satellite(_fetch, bb)
+                    noti = {(f.get("properties") or {}).get("mmsi") for f in out.get("features", [])}
+                    out.setdefault("features", []).extend(f for f in sat if f["properties"].get("mmsi") not in noti)
+                    out["satellite"] = len(sat)
+                except Exception as e:           # noqa: BLE001 - il gratuito resta comunque
+                    out["satellite_errore"] = str(e)[:160]
+            if isinstance(out, tuple):
+                return self._json(out[0], out[1])
+            return self._json(out)
+        return self._feed_resto(fid, fd)
+
+    def _navi(self, fd):
+        if True:
             key = _aisstream_key()
             if key:
                 # Flusso CONTINUO: il thread AIS resta connesso e accumula. Qui
@@ -3611,13 +3653,15 @@ class Handler(BaseHTTPRequestHandler):
                 # vista globale mostrerebbe solo una frazione; il mondo intero
                 # da' il massimo e lo store accumula nel tempo.
                 _AIS.set_bbox(bbox)
-                return self._json(_AIS.snapshot())
+                return _AIS.snapshot()
             # Senza chiave: AIS keyless Digitraffic (solo Nord Europa).
             try:
                 data = _fetch(fd["url"], headers=dict(fd.get("headers") or {}))
             except Exception as e:
-                return self._json({"error": "sorgente navi non raggiungibile: %s" % e}, 502)
-            return self._json(_ships_geojson(data))
+                return ({"error": "sorgente navi non raggiungibile: %s" % e}, 502)
+            return _ships_geojson(data)
+
+    def _feed_resto(self, fid, fd):
 
         # Incendi: con la chiave NASA FIRMS i punti caldi satellitari (24h),
         # altrimenti gli eventi EONET senza chiave (gestiti piu' sotto).
@@ -3648,6 +3692,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self._json(extra.get(fid, _fetch, _CONF_DIR))
             except Exception as e:
+                if str(e).startswith("serve "):      # manca un accesso: frase gia' chiara
+                    return self._json({"error": str(e), "canale": fid}, 400)
                 return self._json({"error": "sorgente non raggiungibile: %s" % e}, 502)
 
         # Telecamere: reti ufficiali del traffico (keyless), aggregate e cache.
@@ -4052,6 +4098,7 @@ PIVOT_EXTRA = None               # fonti.py (A4): pivot con chiave -> esegue
 PIVOT_MENU_EXTRA = None          # fonti.py (A4): voci di menu delle fonti attive
 prove.VIA = _via_prove
 fonti.aggancia(sys.modules[__name__])
+geo7.aggancia(sys.modules[__name__])
 prove.POST = _post_bytes
 
 

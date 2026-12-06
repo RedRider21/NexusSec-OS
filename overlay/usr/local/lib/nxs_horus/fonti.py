@@ -21,6 +21,10 @@ distro, nulla torna al browser (HORUS sa solo SE una chiave c'e').
 import json
 import os
 import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
@@ -94,17 +98,21 @@ CANALI = [
      "pivot": {"domain": [("securitytrails", "DNS storico (SecurityTrails)")]}},
     {"id": "acled", "gruppo": "chiave", "nome": "ACLED",
      "cosa": "Conflitti e proteste verificati da ricercatori, con attori e vittime (livello della mappa).",
-     "come": ["Registrati su ACLED con un account gratuito.", "Genera la chiave d'accesso.",
-              "Scrivi qui email e chiave nella forma  email:chiave"],
-     "link": "https://acleddata.com/register/",
-     "limite": "Gratuito per uso non commerciale (licenza ACLED).", "file": "acled"},
+     "come": ["Registrati su ACLED con un account gratuito (myACLED).",
+              "Scrivi qui email e password e premi «Accedi».",
+              "HORUS le usa una volta sola: salva solo il permesso di accesso, mai la password."],
+     "link": "https://acleddata.com/register/", "accesso": True,
+     "limite": "Gratuito per uso non commerciale (licenza ACLED). Il permesso dura 14 giorni dall'ultimo uso.",
+     "file": "acled"},
 
     # ---------------- a pagamento (facoltativi, spenti di serie)
-    {"id": "aisprem", "gruppo": "pagamento", "nome": "AIS satellitare",
-     "cosa": "Navi anche in mare aperto (dove non arrivano i ricevitori volontari).",
-     "come": ["Scegli un fornitore AIS satellitare e sottoscrivi un piano.", "Copia qui la chiave API."],
-     "link": "https://www.google.com/search?q=satellite+AIS+API",
-     "limite": "A pagamento: prezzi e condizioni sul sito del fornitore.", "file": "ais-premium"},
+    {"id": "aisprem", "gruppo": "pagamento", "nome": "AIS satellitare (Datalastic)",
+     "cosa": "Navi anche in mare aperto, dove non arrivano i ricevitori a terra: si aggiungono al livello Navi.",
+     "come": ["Crea un account Datalastic e scegli un piano.", "Copia qui la chiave API.",
+              "Accendi l'interruttore: il livello Navi userà anche il satellite attorno al centro della mappa."],
+     "link": "https://datalastic.com/pricing/",
+     "limite": "A pagamento, a crediti: ogni aggiornamento della zona ne consuma (HORUS lo ripete al massimo ogni 10 minuti).",
+     "file": "ais-premium"},
     {"id": "shodan", "gruppo": "pagamento", "nome": "Shodan (API completa)",
      "cosa": "Scheda completa di un IP: servizi, versioni, certificati, storico delle porte.",
      "come": ["Acquista un piano Shodan (anche la «membership» a vita).", "Account → API Key.", "Copia qui la chiave."],
@@ -149,6 +157,9 @@ def _scrivi600(p, testo):
 
 
 def chiave(cid):
+    if cid == "acled":
+        t = _acled_letto()
+        return "accesso" if t.get("refresh") and t.get("rexp", 0) > time.time() else ""
     c = PER_ID.get(cid) or {}
     nome = c.get("file") or cid
     env = os.environ.get("NXS_%s_KEY" % re.sub(r"\W", "_", nome).upper(), "").strip()
@@ -160,11 +171,81 @@ def chiave(cid):
         return ""
 
 
+# --------------------------------------------------------------------------
+# ACLED: accesso OAuth (dal 2025 niente piu' chiavi). Email e password si usano
+# UNA volta per avere il permesso; si salvano solo access/refresh token (600).
+# --------------------------------------------------------------------------
+_ACLED_FILE = CONF / "acled-token.json"
+_ACLED_URL = "https://acleddata.com/oauth/token"
+
+
+def _acled_letto():
+    try:
+        return json.loads(_ACLED_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _acled_post(campi):
+    req = urllib.request.Request(_ACLED_URL, data=urllib.parse.urlencode(campi).encode(),
+                                 headers={"Content-Type": "application/x-www-form-urlencoded",
+                                          "User-Agent": "NexusSec-HORUS/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 401, 403):
+            raise RuntimeError("ACLED ha rifiutato l'accesso: controlla email e password")
+        raise RuntimeError("ACLED non risponde (errore %d)" % e.code)
+    except urllib.error.URLError as e:
+        raise RuntimeError("ACLED non raggiungibile: %s" % e.reason)
+    if not d.get("access_token"):
+        raise RuntimeError("risposta inattesa da ACLED")
+    now = time.time()
+    t = {"access": d["access_token"], "refresh": d.get("refresh_token", ""),
+         "exp": now + int(d.get("expires_in") or 86400) - 120, "rexp": now + 14 * 86400 - 600}
+    _scrivi600(_ACLED_FILE, json.dumps(t))
+    return t
+
+
+def acled_accedi(email, password):
+    """Chiamata dal Centro di Controllo. La password NON viene salvata."""
+    email, password = (email or "").strip(), password or ""
+    if not email or not password:
+        return {"ok": False, "msg": "scrivi email e password del tuo account myACLED"}
+    try:
+        _acled_post({"username": email, "password": password, "grant_type": "password",
+                     "client_id": "acled", "scope": "authenticated"})
+    except RuntimeError as e:
+        return {"ok": False, "msg": str(e)}
+    return {"ok": True, "msg": "accesso riuscito: la password non è stata salvata"}
+
+
+def acled_token(_S=None):
+    """Permesso valido (rinnovato da solo); "" se serve accedere di nuovo."""
+    t = _acled_letto()
+    if not t.get("access"):
+        return ""
+    if t.get("exp", 0) > time.time():
+        return t["access"]
+    if t.get("refresh") and t.get("rexp", 0) > time.time():
+        try:
+            return _acled_post({"refresh_token": t["refresh"], "grant_type": "refresh_token",
+                                "client_id": "acled"})["access"]
+        except RuntimeError:
+            return ""
+    return ""
+
+
 def salva_chiave(cid, valore):
     c = PER_ID.get(cid)
     if not c or c["gruppo"] not in ("chiave", "pagamento"):
         return False
     p = CONF / ("%s.key" % c.get("file", cid))
+    if cid == "acled":
+        if (valore or "").strip():
+            return False              # ACLED: solo «Accedi» (acled_accedi), mai una chiave
+        p = _ACLED_FILE
     valore = (valore or "").strip()
     if not valore:
         try:
@@ -296,15 +377,17 @@ def verifica(cid, fetch):
             d = fetch("https://user.whoisxmlapi.com/user-service/account-balance?apiKey=" + quote(k))
             ok = "data" in d
         elif cid == "acled":
-            if ":" not in k:
-                return {"ok": False, "msg": "scrivi email e chiave nella forma email:chiave"}
-            em, kk = k.split(":", 1)
-            d = fetch("https://api.acleddata.com/acled/read?key=%s&email=%s&limit=1" % (quote(kk), quote(em)))
-            ok = d.get("success") is not False and d.get("status") in (200, None)
+            tok = acled_token()
+            if not tok:
+                return {"ok": False, "msg": "accesso scaduto o mancante: premi «Accedi»"}
+            d = fetch("https://acleddata.com/api/acled/read?limit=1&fields=event_id_cnty",
+                      headers={"Authorization": "Bearer " + tok})
+            ok = d.get("success") is not False
+        elif cid == "aisprem":
+            d = fetch("https://api.datalastic.com/api/v0/stat?api-key=" + quote(k))
+            ok = bool(d.get("data"))
         elif cid in ("firms", "youtube"):
             return {"ok": None, "msg": "verifica dalle Impostazioni di HORUS"}
-        elif cid == "aisprem":
-            return {"ok": None, "msg": "la verifica dipende dal fornitore scelto"}
         else:
             return {"ok": None, "msg": "niente da verificare"}
     except Exception as e:                   # noqa: BLE001
@@ -446,6 +529,41 @@ def pivot_extra(kind, value, piv, E, S):
     else:
         return {"error": "ricerca non disponibile"}
     return None
+
+
+_AIS_CACHE = {}
+
+
+def ais_satellite(fetch, bbox):
+    """Navi dal satellite (Datalastic, a pagamento) attorno al centro del
+    riquadro. Solo se l'utente l'ha ACCESO. Ritorna feature come il livello Navi."""
+    if not attivo("aisprem") or not bbox:
+        return []
+    import math
+    lamin, lomin, lamax, lomax = bbox
+    lat, lon = (lamin + lamax) / 2, (lomin + lomax) / 2
+    meta_diag_km = math.hypot((lamax - lamin) * 111, (lomax - lomin) * 111 * math.cos(math.radians(lat))) / 2
+    nm = int(max(5, min(50, meta_diag_km / 1.852)))       # Datalastic: raggio massimo 50 miglia
+    chiave_zona = (round(lat * 2) / 2, round(lon * 2) / 2, nm // 10)
+    hit = _AIS_CACHE.get(chiave_zona)
+    if hit and time.time() - hit[0] < 600:
+        return hit[1]
+    d = fetch("https://api.datalastic.com/api/v0/vessel_inradius?api-key=%s&lat=%.4f&lon=%.4f&radius=%d"
+              % (quote(chiave("aisprem")), lat, lon, nm), timeout=40)
+    feats = []
+    for v in ((d.get("data") or {}).get("vessels") or [])[:2000]:
+        try:
+            la, lo = float(v["lat"]), float(v["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [lo, la]},
+                      "properties": {"mmsi": v.get("mmsi"), "name": v.get("name") or "", "imo": v.get("imo"),
+                                     "sog": v.get("speed"), "cog": v.get("course"), "heading": v.get("heading"),
+                                     "destination": v.get("destination") or "", "fonte": "satellite (Datalastic)"}})
+    if len(_AIS_CACHE) > 200:
+        _AIS_CACHE.clear()
+    _AIS_CACHE[chiave_zona] = (time.time(), feats)
+    return feats
 
 
 def aggancia(S):
