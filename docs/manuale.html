@@ -606,6 +606,22 @@ apk add foremost medusa bulk-extractor</code></pre>
   echoes the Egyptian myth — Horus son of Osiris — and the <em>Wedjat</em>, the all-seeing
   eye: here, the eye that sees the globe.</p>
 
+  <h3><span data-lang="it">Per chi comincia</span><span data-lang="en">For beginners</span></h3>
+  <p data-lang="it">Alla prima apertura HORUS chiede <strong>«Da dove comincio?»</strong>: <em>un sito o un indirizzo IP</em>,
+  <em>una persona, un gruppo o un'azienda</em>, <em>un luogo o una zona</em>, <em>lavorare in squadra</em>. Ogni scelta apre la
+  scheda giusta. In cima a ogni scheda ci sono i <strong>passi numerati</strong>: quello acceso è il prossimo, quelli
+  verdi sono fatti, un clic porta al punto giusto; le opzioni per esperti stanno chiuse sotto <em>Opzioni avanzate</em>.
+  Il pulsante <strong>?</strong> in alto apre la <strong>guida</strong> (cinque lingue, nella lingua di HORUS): percorsi
+  passo passo, il modo di lavorare <em>Trova → Verifica → Fascicolo → Rapporto → Condividi</em>, il glossario delle sigle
+  con esempi, prove, rapporto, squadra, fonti e regole.</p>
+  <p data-lang="en">On first start HORUS asks <strong>«Where do I start?»</strong>: <em>a website or an IP address</em>,
+  <em>a person, a group or a company</em>, <em>a place or an area</em>, <em>working as a team</em>. Each choice opens the
+  right tab. At the top of every tab there are <strong>numbered steps</strong>: the highlighted one is next, green ones
+  are done, a click takes you to the right place; expert options are folded under <em>Advanced options</em>. The
+  <strong>?</strong> button at the top opens the <strong>guide</strong> (five languages, in HORUS's language): step-by-step
+  paths, the way of working <em>Find → Verify → Case file → Report → Share</em>, a glossary of acronyms with examples,
+  evidence, report, team, sources and rules.</p>
+
   <h3><span data-lang="it">Mappa e feed mondiali</span><span data-lang="en">Map and world feeds</span></h3>
   <p data-lang="it">Mappa nera di default (con viste satellite/strade/chiara). Layer attivabili,
   in aggiornamento continuo e memorizzati in <strong>IndexedDB</strong> (all'avvio
@@ -828,10 +844,77 @@ apk add foremost medusa bulk-extractor</code></pre>
   <strong>on-the-fly translation into your language</strong>) and you can save it to the
   dossier with one click.</p>
 
+
+  <h3><span data-lang="it">Prove, grafo e rapporto</span><span data-lang="en">Evidence, graph and report</span></h3>
+  <p data-lang="it"><strong>Prove difendibili.</strong> Ogni risposta delle fonti viene salvata da sola, così com'è, con impronta
+  <strong>SHA-256</strong>, ora UTC, fonte e uscita (Tor o diretta), in una <strong>catena di custodia</strong>. Nella scheda
+  Report: <em>Verifica tutto</em>, <em>Pacchetto prove</em> (ZIP verificabile anche senza HORUS), <em>Cattura pagina</em>
+  (HTML, WARC, intestazioni, testo, risorse, schermata). Marca temporale RFC 3161 facoltativa: esce solo l'impronta.</p>
+  <p data-lang="en"><strong>Defensible evidence.</strong> Every answer from the sources is saved automatically, as it is, with a
+  <strong>SHA-256</strong> fingerprint, UTC time, source and route (Tor or direct), in a <strong>chain of custody</strong>.
+  In the Report tab: <em>Verify all</em>, <em>Evidence package</em> (a ZIP verifiable even without HORUS), <em>Capture
+  page</em> (HTML, WARC, headers, text, resources, screenshot). Optional RFC 3161 timestamp: only the fingerprint leaves.</p>
+  <p data-lang="it"><strong>Pivot.</strong> Nel grafo ogni nodo apre nuove ricerche (DNS, certificati, RDAP, URLScan, GEOINT, PTR, RIPEstat,
+  email, social e le fonti con chiave attivate): i risultati diventano nodi collegati, con le prove e nel fascicolo.</p>
+  <p data-lang="en"><strong>Pivot.</strong> In the graph every node opens new searches (DNS, certificates, RDAP, URLScan, GEOINT, PTR,
+  RIPEstat, email, social networks and the key-based sources you enabled): the results become linked nodes, with
+  evidence and in the case file.</p>
+  <p data-lang="it"><strong>Rapporto professionale.</strong> Ogni voce riceve un voto col <strong>codice dell'Ammiragliato</strong>
+  (lettera A–F per la fonte, numero 1–6 per l'informazione; HORUS lo propone, l'analista lo conferma). Si scelgono
+  classificazione/TLP, modello (completo, nota breve, tecnico) e lingua; il PDF A4 contiene sommario, metodo,
+  risultati, limiti, conclusioni e prove.</p>
+  <p data-lang="en"><strong>Professional report.</strong> Every entry gets an <strong>Admiralty code</strong> grade (letter A–F for the
+  source, number 1–6 for the information; HORUS suggests it, the analyst confirms it). Choose classification/TLP,
+  template (full, short note, technical) and language; the A4 PDF contains summary, method, findings, limits,
+  conclusions and evidence.</p>
+
+  <h3><span data-lang="it">Canali dati e scambio CTI</span><span data-lang="en">Data channels and CTI exchange</span></h3>
+  <p data-lang="it">Tutte le chiavi si gestiscono in un solo posto: <strong>Centro di Controllo → Canali dati di HORUS</strong>
+  (da HORUS: Impostazioni → <em>Gestisci</em>). Quattro gruppi: <em>gratuite</em> (sempre attive), <em>gratuite con chiave
+  personale</em> (AbuseIPDB, OTX, VirusTotal, GreyNoise, SecurityTrails, OpenSanctions, OpenCorporates, aisstream, FIRMS,
+  YouTube, ACLED), <em>a pagamento</em> (Shodan, Censys, WhoisXML, AIS satellitare: <strong>spente di serie</strong>, in un
+  riquadro separato, attive solo con la chiave <strong>e</strong> l'interruttore) e <em>della tua organizzazione</em>
+  (MISP, OpenCTI, TAXII). Per ognuna: a cosa serve, i passi per avere la chiave, i limiti, <em>Verifica</em>. ACLED si
+  collega con email e password: HORUS salva solo il permesso, mai la password. La <strong>ricognizione profonda</strong>
+  (scheda Recon) interroga insieme tutte le fonti attive.</p>
+  <p data-lang="en">All keys are managed in one place: <strong>Control Center → HORUS data channels</strong> (from HORUS: Settings →
+  <em>Manage</em>). Four groups: <em>free</em> (always on), <em>free with a personal key</em> (AbuseIPDB, OTX, VirusTotal,
+  GreyNoise, SecurityTrails, OpenSanctions, OpenCorporates, aisstream, FIRMS, YouTube, ACLED), <em>paid</em> (Shodan,
+  Censys, WhoisXML, satellite AIS: <strong>off by default</strong>, in a separate box, active only with the key
+  <strong>and</strong> the switch) and <em>your organisation's</em> (MISP, OpenCTI, TAXII). For each: what it is for, the
+  steps to get the key, the limits, <em>Verify</em>. ACLED connects with email and password: HORUS stores only the access
+  permission, never the password. <strong>Deep reconnaissance</strong> (Recon tab) queries all active sources at once.</p>
+  <p data-lang="it"><strong>Scambio CTI</strong> (scheda Minacce): importa file STIX, eventi MISP o elenchi di indicatori (anche
+  trascinandoli), raccolte TAXII 2.1, MISP e OpenCTI, con avviso per TLP:AMBER/RED; porta gli indicatori su mappa,
+  grafo, sorveglianze o fascicolo. Esporta in STIX 2.1; l'invio a MISP crea un evento solo dopo una conferma.</p>
+  <p data-lang="en"><strong>CTI exchange</strong> (Threats tab): import STIX files, MISP events or indicator lists (also by dragging them),
+  TAXII 2.1 collections, MISP and OpenCTI, with a warning for TLP:AMBER/RED; send the indicators to the map, graph,
+  watches or case file. Export to STIX 2.1; sending to MISP creates an event only after confirmation.</p>
+
+  <h3><span data-lang="it">Squadra e scheda persona / gruppo</span><span data-lang="en">Team and person / group card</span></h3>
+  <p data-lang="it"><strong>Squadra.</strong> Nella sala condivisa in rete locale chi si unisce aspetta che la postazione principale
+  lo faccia entrare con un ruolo: <em>osservatore</em> (guarda), <em>analista</em> (aggiunge voci al <strong>fascicolo di
+  squadra</strong>), <em>responsabile</em> (aggiunge e toglie). Le voci tolte restano barrate, con chi e perché.</p>
+  <p data-lang="en"><strong>Team.</strong> In a room shared on the local network, whoever joins waits for the main station to let them in
+  with a role: <em>observer</em> (looks), <em>analyst</em> (adds entries to the <strong>team case file</strong>),
+  <em>lead</em> (adds and removes). Removed entries stay struck through, with who and why.</p>
+  <p data-lang="it"><strong>Scheda persona / gruppo</strong> (scheda Social). Si sceglie persona o gruppo/azienda, si scrive quello che si
+  sa (anche un solo dato: nome, nickname, email, telefono, sito, indirizzo web di una foto) e il <strong>motivo</strong>,
+  obbligatorio (GDPR: resta nel registro degli incarichi e nel fascicolo). HORUS cerca tutto insieme: Wikidata, notizie,
+  social, violazioni dell'email, Paese del prefisso, dominio; per i gruppi il registro <strong>GLEIF</strong> con la
+  capogruppo e i gruppi di minaccia; con chiave gratuita OpenSanctions e OpenCorporates. In più ricerche web pronte,
+  nickname possibili e ricerca inversa della foto. Stesso nome non vuol dire stessa persona.</p>
+  <p data-lang="en"><strong>Person / group card</strong> (Social tab). Choose person or group/company, type what you know (even a single
+  item: name, nickname, email, phone, website, web address of a photo) and the <strong>reason</strong>, which is required
+  (GDPR: it stays in the assignment log and in the case file). HORUS searches everything at once: Wikidata, news, social
+  networks, email breaches, the phone prefix's country, the domain; for groups the <strong>GLEIF</strong> register with
+  the parent company and threat groups; with a free key OpenSanctions and OpenCorporates. Plus ready-made web searches,
+  possible nicknames and reverse photo search. The same name does not mean the same person.</p>
+
   <p class="note"><span data-lang="it">Le finestre (lettore news, video, Centro Correlazioni, Grafo)
-  sono trascinabili. Le chiavi facoltative (AIS) restano solo in
+  sono trascinabili. Le chiavi facoltative restano solo in
   <code>~/.config/nxs</code>: non entrano nella distro e non si condividono.</span><span data-lang="en">The windows (news reader, video, Correlation Center, Graph)
-  are draggable. The optional keys (AIS) stay only in
+  are draggable. The optional keys stay only in
   <code>~/.config/nxs</code>: they don't enter the distro and aren't shared.</span></p>
 </section>
 
