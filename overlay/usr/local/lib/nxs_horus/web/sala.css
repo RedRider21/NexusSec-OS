@@ -154,6 +154,9 @@ body.parete #pw { display: flex; flex-direction: column; position: absolute; ins
 .pw-clocks span { font-size: 11px; color: var(--muted); }
 body.parete #actor-card { z-index: 700; }
 body.parete #reader { z-index: 700; }
+/* nella parete resta sotto la barra in alto (titolo, Chiudi, orologio) */
+body.parete #reader { max-height: calc(100% - 110px); }
+body.parete #reader.expanded { height: calc(100% - 110px); }
 #sala-modal .btn { width: auto; padding: 8px 14px; }
 #sala-modal .sm-go { padding: 10px 22px; }
 #sala-modal label.sm-chk { display: flex !important; width: auto; margin: 0; }

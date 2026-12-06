@@ -542,7 +542,15 @@ body {
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px; background: var(--panel);
   border-bottom: 1px solid var(--border);
+  /* due righe: sopra ingrandisci + titolo + chiudi (sempre visibili), sotto
+     le azioni. In una riga sola il ✕ usciva dal riquadro e il titolo finiva
+     schiacciato sotto i pulsanti. */
+  flex-wrap: wrap; row-gap: 6px;
 }
+#reader-head .reader-meta { order: 1; flex: 1 1 calc(100% - 96px); }
+#reader-expand { order: 0; }
+#reader-close { order: 2; }
+#reader-head .reader-tr, #reader-head .reader-tr-always, #reader-ext { order: 3; }
 #reader-expand {
   flex: 0 0 auto; width: 30px; height: 30px;
   background: var(--panel-2); color: var(--accent);
