@@ -8,6 +8,9 @@
    Tappa 2: pareti collegate (selezione condivisa), coda dell'analista,
             sorveglianze con allarmi.
    Tappa 3: rete locale (condividi / unisciti con un codice), solo guardare.
+   A6 (2026-12): chi entra aspetta l'approvazione con un RUOLO (osservatore,
+            analista, responsabile) e c'e' il FASCICOLO DI SQUADRA: ogni voce
+            col suo autore, le voci tolte restano barrate (chi, quando, perche').
    Server: /api/sala/* (sala.py, lan.py). */
 "use strict";
 (function () {
@@ -121,7 +124,7 @@
     m.innerHTML =
       '<div class="sm-card"><div class="sm-head"><h2>&#128421; Sala operativa</h2>' +
       '<nav class="sm-tabs"><button data-t="avvia">Schermi e pareti</button><button data-t="sorveglianze">Sorveglianze e allarmi</button>' +
-      '<button data-t="coda">Coda dell\'analista</button><button data-t="rete">Più postazioni</button></nav>' +
+      '<button data-t="coda">Coda dell\'analista</button><button data-t="rete">Più postazioni</button><button data-t="squadra">Fascicolo di squadra</button></nav>' +
       '<button class="ac-btn" id="sm-close" title="Chiudi">&#10005;</button></div><div class="sm-body" id="sm-body"></div></div>';
     document.body.appendChild(m);
     $("sm-close").onclick = () => { m.hidden = true; };
@@ -151,6 +154,7 @@
     if (modalTab === "sorveglianze") return renderWatches(body, true);
     if (modalTab === "coda") return renderQueue(body);
     if (modalTab === "rete") return renderLan(body);
+    if (modalTab === "squadra") return renderSquadra(body);
   }
 
   // ---- Schermi e pareti ----
@@ -421,11 +425,13 @@
   let rooms = null;
   function renderLan(body) {
     const L2 = STATE.lan || {};
-    let h = '<p class="hint">Spento di serie. Funziona solo nella rete locale, con connessione cifrata (TLS); si entra solo con il codice mostrato qui, che cambia ogni 10 minuti. Le altre postazioni possono solo guardare. Usala solo su reti di cui ti fidi.</p>';
+    let h = '<p class="hint">Spento di serie. Funziona solo nella rete locale, con connessione cifrata (TLS); si entra con il codice mostrato qui, che cambia ogni 10 minuti, e poi la postazione principale fa entrare e dà un ruolo (osservatore, analista o responsabile). Usala solo su reti di cui ti fidi.</p>';
     if (L2.joined) {
       h += '<div class="box2"><h3>' + esc(_t("Sei nella sala di «{0}»", L2.joined.host)) + "</h3>" +
         '<p class="small">' + esc(L2.joined.ok ? _t("Collegata: le tue pareti mostrano selezioni, allarmi e coda della postazione principale.")
-          : _t("Collegamento interrotto: riprovo da solo…")) + '</p><span class="badge ro">solo guardare</span> ' +
+          : _t("Collegamento interrotto: riprovo da solo…")) + "</p>" +
+        (L2.joined.attesa ? '<p class="sq-attesa-msg">' + esc(_t("In attesa: la postazione principale deve farti entrare e darti un ruolo.")) + "</p>"
+          : '<span class="badge ro">' + esc(_t("Il tuo ruolo")) + ": " + esc(_t(NOME_RUOLO[L2.joined.ruolo] || L2.joined.ruolo)) + "</span> ") +
         '<p class="small notr">TLS ' + esc(L2.joined.fp || "") + '</p><button class="btn btn-alt" id="ln-leave">Esci dalla sala</button></div>';
     } else {
       h += '<div class="cols2"><div class="box2"><h3>Su questa postazione (principale)</h3>' +
@@ -434,8 +440,14 @@
         (L2.error ? '<p class="msg">' + esc(L2.error === "firewall" ? _t("Non sono riuscito ad aprire le porte 47231/tcp e 47232/udp nel firewall: aprile con «nxs-firewall allow».") : L2.error) + "</p>" : "") +
         (L2.on ? '<div class="sm-sub">Postazioni collegate</div>' + ((L2.peers || []).length ? L2.peers.map(p =>
           '<div class="st"><div class="av">🖥</div><div><b class="notr">' + esc(p.name) + '</b><div class="small notr">' + esc(p.ip) + " · " +
-          esc(_t("collegata dalle {0}", hhmm(p.since))) + '</div></div><span class="badge ro">solo guardare</span>' +
-          '<button class="btn btn-alt" data-kick="' + esc(p.id) + '">Scollega</button></div>').join("") : '<p class="hint">Nessuna, per ora.</p>') : "") +
+          esc(_t("collegata dalle {0}", hhmm(p.since))) + "</div></div>" +
+          (p.attesa ? '<span class="badge sq-attesa">' + esc(_t("chiede di entrare")) + "</span>" : "") +
+          '<select class="sq-ruolo" data-ruolo="' + esc(p.id) + '">' + RUOLI.map(r => '<option value="' + r + '"' +
+            ((p.ruolo || "osservatore") === r ? " selected" : "") + ">" + esc(_t(NOME_RUOLO[r])) + "</option>").join("") + "</select>" +
+          (p.attesa ? '<button class="btn" data-entra="' + esc(p.id) + '">Fai entrare</button>' : "") +
+          '<button class="btn btn-alt" data-kick="' + esc(p.id) + '">' + esc(p.attesa ? _t("Rifiuta") : _t("Scollega")) + "</button></div>").join("") +
+          '<p class="hint">' + esc(_t("Osservatore: guarda. Analista: aggiunge voci al fascicolo di squadra. Responsabile: aggiunge e toglie voci.")) + "</p>"
+          : '<p class="hint">Nessuna, per ora.</p>') : "") +
         "</div>" +
         '<div class="box2"><h3>Unisciti a una sala</h3><button class="btn btn-alt" id="ln-find">&#128269; Cerca sale nella rete</button>' +
         '<div id="ln-rooms">' + (rooms === null ? "" : rooms.length ? '<select id="ln-room">' + rooms.map(r =>
@@ -448,6 +460,14 @@
     body.innerHTML = h;
     if ($("ln-on")) $("ln-on").onchange = async () => { $("ln-on").disabled = true; await post($("ln-on").checked ? "lan-on" : "lan-off"); };
     body.querySelectorAll("[data-kick]").forEach(b => b.onclick = () => post("lan-kick", { id: b.dataset.kick }));
+    body.querySelectorAll("[data-entra]").forEach(b => b.onclick = () => {
+      const sel = body.querySelector('[data-ruolo="' + b.dataset.entra + '"]');
+      post("lan-approva", { id: b.dataset.entra, ruolo: sel ? sel.value : "osservatore" });
+    });
+    body.querySelectorAll("[data-ruolo]").forEach(sel => sel.onchange = () => {
+      const p = ((STATE.lan || {}).peers || []).find(x => x.id === sel.dataset.ruolo);
+      if (p && !p.attesa) post("lan-approva", { id: sel.dataset.ruolo, ruolo: sel.value });
+    });
     if ($("ln-leave")) $("ln-leave").onclick = () => post("lan-leave");
     if ($("ln-find")) $("ln-find").onclick = async () => {
       $("ln-find").textContent = _t("Cerco…");
@@ -464,6 +484,105 @@
       const r = await post("lan-join", { ip: ip, port: +port, code: $("ln-code").value.replace(/\D/g, ""), name: name });
       $("ln-msg").textContent = r.error ? _t(r.error) : "";
     };
+  }
+
+  // ---- Fascicolo di squadra (A6) ----
+  const RUOLI = ["osservatore", "analista", "responsabile"];
+  const NOME_RUOLO = { osservatore: "Osservatore", analista: "Analista", responsabile: "Responsabile", principale: "Postazione principale" };
+  const chiaveVoce = e => (e.iso || "") + "|" + (e.title || "");
+  function mieVoci() { return typeof dossier !== "undefined" ? dossier : []; }
+  function giaInviate() { try { return new Set(JSON.parse(localStorage.getItem("horus-squadra-inviate") || "[]")); } catch (e) { return new Set(); } }
+  function segnaInviate(lista) {
+    const s = giaInviate(); lista.forEach(e => s.add(chiaveVoce(e)));
+    localStorage.setItem("horus-squadra-inviate", JSON.stringify([...s].slice(-3000)));
+  }
+  function perInvio(e) {
+    return { type: e.type, title: e.title, detail: e.detail, target: e.target, iso: e.iso, orig: chiaveVoce(e).slice(0, 120),
+      tags: e.tags, lat: e.lat, lon: e.lon, val: e.val, prove: (e.prove || []).map(p => ({ id: p.id, sha256: p.sha256, fonte: p.fonte })) };
+  }
+  function renderSquadra(body) {
+    const SQ = STATE.squadra || { on: false };
+    const ruolo = STATE.ruolo || "";
+    const L2 = STATE.lan || {};
+    const puoScrivere = ruolo === "principale" || ruolo === "analista" || ruolo === "responsabile";
+    const puoTogliere = ruolo === "principale" || ruolo === "responsabile";
+    let h = '<p class="hint">' + esc(_t("Un fascicolo unico per tutta la sala: ogni voce porta il nome di chi l'ha scritta. Le voci tolte restano visibili, barrate, con chi le ha tolte e perché.")) + "</p>";
+    if (L2.joined && L2.joined.attesa) {
+      body.innerHTML = h + '<p class="sq-attesa-msg">' + esc(_t("In attesa: la postazione principale deve farti entrare e darti un ruolo.")) + "</p>";
+      return;
+    }
+    if (!SQ.on) {
+      if (ruolo === "principale") {
+        h += '<div class="box2"><h3>' + esc(_t("Apri un fascicolo di squadra")) + "</h3>" +
+          '<label>' + esc(_t("Titolo")) + ' <input id="sq-titolo" value="' + esc(($("report-title") || {}).value || "") + '"></label>' +
+          '<label class="sm-chk"><input type="checkbox" id="sq-copia" checked> ' + esc(_t("Parti dalle voci del mio fascicolo ({0})", mieVoci().length)) + "</label>" +
+          '<button class="btn" id="sq-avvia">' + esc(_t("Apri il fascicolo di squadra")) + "</button>" +
+          '<p class="hint">' + esc(_t("Le postazioni lo vedono quando sono nella sala (scheda «Più postazioni»).")) + "</p></div>";
+      } else {
+        h += '<p class="hint">' + esc(_t("La postazione principale non ha ancora aperto un fascicolo di squadra.")) + "</p>";
+      }
+      body.innerHTML = h;
+      if ($("sq-avvia")) $("sq-avvia").onclick = async () => {
+        const voci = $("sq-copia").checked ? mieVoci().map(perInvio) : [];
+        const r = await post("squadra-avvia", { titolo: $("sq-titolo").value.trim(), voci: voci, autore: myName() });
+        if (r.error) toast(_t(r.error)); else if (voci.length) segnaInviate(mieVoci());
+      };
+      return;
+    }
+    const voci = (SQ.voci || []).slice().reverse();
+    const attive = voci.filter(v => !v.rimossa).length;
+    const nuove = mieVoci().filter(e => !giaInviate().has(chiaveVoce(e)));
+    h += '<div class="sq-testa"><b>' + esc(SQ.titolo) + "</b> <span class=\"small\">" + esc(_t("attive: {0} · tolte: {1}", attive, voci.length - attive)) +
+      "</span> <span class=\"badge ro\">" + esc(_t(NOME_RUOLO[ruolo] || ruolo || "Osservatore")) + "</span></div>";
+    if (puoScrivere) {
+      h += '<div class="sq-azioni"><button class="btn" id="sq-invia"' + (nuove.length ? "" : " disabled") + ">" +
+        esc(_t("Condividi le mie voci nuove ({0})", nuove.length)) + "</button>" +
+        '<input id="sq-nota" placeholder="' + esc(_t("Scrivi una nota per la squadra")) + '"><button class="btn btn-alt" id="sq-nota-ok">' + esc(_t("Aggiungi")) + "</button>" +
+        (ruolo === "principale" ? '<button class="btn btn-alt" id="sq-chiudi">' + esc(_t("Chiudi il fascicolo di squadra")) + "</button>" : "") + "</div>";
+    }
+    h += '<ul class="sq-voci">' + (voci.length ? voci.map(v =>
+      '<li class="' + (v.rimossa ? "sq-tolta" : "") + '"><div class="sq-v"><span class="sq-tipo">' + esc(_t(window.dossierLabel ? dossierLabel(v.type) : v.type)) + "</span> " +
+      "<b>" + esc(v.title) + "</b>" + ((v.prove || []).length ? ' <span class="pv-pill">&#128274; ' + v.prove.length + "</span>" : "") + "</div>" +
+      '<div class="small notr">' + esc(v.autore) + " · " + esc(hhmm(v.quando)) + (v.ruolo && v.ruolo !== "principale" ? " · " + esc(_t(NOME_RUOLO[v.ruolo] || v.ruolo)) : "") + "</div>" +
+      (v.rimossa ? '<div class="sq-motivo">' + esc(_t("Tolta da {0} alle {1}", v.rimossa.da, hhmm(v.rimossa.quando))) + (v.rimossa.motivo ? ": " + esc(v.rimossa.motivo) : "") + "</div>" : "") +
+      '<div class="sq-bott"><button class="mini-btn" data-copia="' + esc(v.id) + '">' + esc(_t("Copia nel mio fascicolo")) + "</button>" +
+      (puoTogliere && !v.rimossa ? '<button class="mini-btn" data-togli="' + esc(v.id) + '">' + esc(_t("Togli")) + "</button>" : "") + "</div></li>").join("")
+      : '<li class="hint">' + esc(_t("Ancora nessuna voce.")) + "</li>") + "</ul>";
+    body.innerHTML = h;
+    if ($("sq-invia")) $("sq-invia").onclick = async () => {
+      const lista = mieVoci().filter(e => !giaInviate().has(chiaveVoce(e)));
+      const r = await post("squadra-voce", { voci: lista.map(perInvio), autore: myName() });
+      if (r.error) { toast(_t(r.error)); return; }
+      segnaInviate(lista);
+      toast(_t("{0} voci condivise con la squadra", r.aggiunte || 0));
+    };
+    const nota = async () => {
+      const t = $("sq-nota").value.trim();
+      if (!t) return;
+      const r = await post("squadra-voce", { voci: [{ type: "nota", title: t.slice(0, 120), detail: t, iso: new Date().toISOString() }], autore: myName() });
+      if (r.error) toast(_t(r.error)); else $("sq-nota").value = "";
+    };
+    if ($("sq-nota-ok")) { $("sq-nota-ok").onclick = nota; $("sq-nota").onkeydown = ev => { if (ev.key === "Enter") nota(); }; }
+    if ($("sq-chiudi")) $("sq-chiudi").onclick = () => post("squadra-chiudi");
+    body.querySelectorAll("[data-copia]").forEach(b => b.onclick = () => {
+      const v = (SQ.voci || []).find(x => x.id === b.dataset.copia);
+      if (!v || typeof addDossier !== "function") return;
+      addDossier(v.type, v.title, v.detail, { target: v.target, tags: (v.tags || []).concat(["squadra", v.autore]), lat: v.lat, lon: v.lon });
+      toast(_t("Copiata nel tuo fascicolo"));
+    });
+    body.querySelectorAll("[data-togli]").forEach(b => b.onclick = () => {
+      const li = b.closest("li");
+      if (li.querySelector(".sq-perche")) return;
+      const d = document.createElement("div"); d.className = "sm-row sq-perche";
+      d.innerHTML = '<input placeholder="' + esc(_t("Perché la togli? (resta scritto)")) + '"><button class="btn btn-alt">' + esc(_t("Togli")) + "</button>";
+      li.appendChild(d);
+      const inp = d.querySelector("input"); inp.focus();
+      const ok = async () => {
+        const r = await post("squadra-togli", { id: b.dataset.togli, motivo: inp.value.trim(), autore: myName() });
+        if (r.error) toast(_t(r.error));
+      };
+      d.querySelector("button").onclick = ok; inp.onkeydown = ev => { if (ev.key === "Enter") ok(); };
+    });
   }
 
   // ===================================================================

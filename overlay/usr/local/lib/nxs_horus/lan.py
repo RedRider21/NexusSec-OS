@@ -11,8 +11,14 @@ SPENTO DI SERIE. Quando la postazione principale lo accende:
     prima accensione, in ~/.config/nxs/horus-lan/) sulla porta 47231;
   - fa entrare solo chi conosce il CODICE a 6 cifre mostrato sullo schermo,
     che cambia ogni 10 minuti (chi e' gia' dentro resta dentro);
-  - le altre postazioni possono SOLO GUARDARE: ricevono selezione, allarmi,
-    coda dell'analista e sorveglianze, non possono modificarli.
+  - chi ha il codice entra IN ATTESA: la principale lo fa entrare dandogli
+    un RUOLO (A6, 2026-12) oppure lo rifiuta:
+        osservatore   guarda selezione, allarmi, coda, sorveglianze e il
+                      fascicolo di squadra
+        analista      in piu' aggiunge voci al fascicolo di squadra
+        responsabile  in piu' toglie voci (restano barrate, con chi e quando)
+    Il ruolo lo decide e lo controlla SOLO la principale (squadra.py): una
+    postazione unita non puo' darsene uno da sola.
 Chi si unisce non apre nessuna porta: la sua HORUS si collega alla sala e
 rispecchia lo stato nelle sue pareti.
 
@@ -34,7 +40,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from nxs_horus import sala
+from nxs_horus import sala, squadra
 
 TCP_PORT = 47231
 UDP_PORT = 47232
@@ -108,7 +114,8 @@ def _code_tick():
 
 def _peers_public():
     sala.LAN["peers"] = [{"id": t[:8], "name": p["name"], "ip": p["ip"], "since": p["since"],
-                          "seen": p["seen"]} for t, p in _H["tokens"].items()]
+                          "seen": p["seen"], "ruolo": p.get("ruolo") or "", "attesa": not p.get("ruolo")}
+                         for t, p in _H["tokens"].items()]
 
 
 class _LanHandler(BaseHTTPRequestHandler):
@@ -136,8 +143,12 @@ class _LanHandler(BaseHTTPRequestHandler):
         path, _, qs = self.path.partition("?")
         if path != "/lan/state":
             return self._json({"error": "sconosciuto"}, 404)
-        if not self._peer():
+        peer = self._peer()
+        if not peer:
             return self._json({"error": "non autorizzato"}, 403)
+        if not peer.get("ruolo"):
+            # entrata col codice giusto ma non ancora approvata dalla principale
+            return self._json({"attesa": True, "host": _hostname()}, 202)
         q = dict(x.split("=", 1) for x in qs.split("&") if "=" in x)
         try:
             since = int(q.get("since", "0"))
@@ -146,11 +157,14 @@ class _LanHandler(BaseHTTPRequestHandler):
         st = sala.state(since, wait=20)
         st = {k: st[k] for k in ("seq", "last", "sel", "alarms", "queue", "watches")}
         st["host"] = _hostname()
+        st["ruolo"] = peer.get("ruolo")
+        st["squadra"] = squadra.pubblico()
         return self._json(st)
 
     def do_POST(self):
         try:
-            n = min(int(self.headers.get("Content-Length", 0)), 4096)
+            n = min(int(self.headers.get("Content-Length", 0)),
+                    2 * 1024 * 1024 if self.path == "/lan/voce" else 4096)
             body = json.loads(self.rfile.read(n).decode() or "{}")
         except (ValueError, json.JSONDecodeError):
             return self._json({"error": "richiesta non valida"}, 400)
@@ -160,12 +174,29 @@ class _LanHandler(BaseHTTPRequestHandler):
             if not sala.LAN["on"] or not secrets.compare_digest(code, sala.LAN["code"]):
                 return self._json({"error": "codice errato"}, 403)
             tok = secrets.token_hex(24)
-            _H["tokens"][tok] = {"name": str(body.get("name") or "postazione")[:40],
-                                 "ip": self.client_address[0], "since": time.time(),
-                                 "seen": time.time()}
+            nome = str(body.get("name") or "postazione")[:40]
+            # nomi distinti: l'autore delle voci deve essere riconoscibile
+            usati = {p["name"] for p in _H["tokens"].values()}
+            base, i = nome, 2
+            while nome in usati:
+                nome = "%s (%d)" % (base, i)
+                i += 1
+            _H["tokens"][tok] = {"name": nome, "ip": self.client_address[0], "since": time.time(),
+                                 "seen": time.time(), "ruolo": ""}
             _peers_public()
             sala._bump("lan")
-            return self._json({"token": tok, "host": _hostname()})
+            sala._notify("Una postazione chiede di entrare", "%s (%s): falla entrare dalla Sala operativa → Rete locale"
+                         % (nome, self.client_address[0]))
+            return self._json({"token": tok, "host": _hostname(), "attesa": True, "nome": nome})
+        if self.path in ("/lan/voce", "/lan/rimuovi"):
+            p = self._peer()
+            if not p or not p.get("ruolo"):
+                return self._json({"error": "non autorizzato"}, 403)
+            if self.path == "/lan/voce":
+                r = squadra.aggiungi(body.get("voci") or [], p["name"], p["ruolo"])
+            else:
+                r = squadra.rimuovi(str(body.get("id") or ""), p["name"], p["ruolo"], str(body.get("motivo") or ""))
+            return self._json(r, 200 if r.get("ok") else 403)
         if self.path == "/lan/leave":
             p = self._peer()
             if p:
@@ -241,6 +272,22 @@ def disable():
         _H["udp"] = None
     if BIND != "127.0.0.1":
         _firewall("deny")
+    sala._bump("lan")
+    return sala.lan_public()
+
+
+def approva(pid, ruolo):
+    """Fa entrare una postazione in attesa (o cambia il ruolo di una gia' dentro)."""
+    if ruolo not in squadra.RUOLI:
+        return {"error": "ruolo non valido"}
+    trovata = False
+    for t, p in _H["tokens"].items():
+        if t[:8] == pid:
+            p["ruolo"] = ruolo
+            trovata = True
+    if not trovata:
+        return {"error": "postazione non trovata"}
+    _peers_public()
     sala._bump("lan")
     return sala.lan_public()
 
@@ -355,6 +402,7 @@ def join(ip, port, code, name=""):
     info = {"ip": ip, "port": int(port or TCP_PORT), "token": d["token"], "host": d.get("host") or ip,
             "since": time.time(), "ok": True, "fp": fp[:16]}
     sala.LAN["joined"] = {k: info[k] for k in ("ip", "host", "since", "ok", "fp")}
+    sala.LAN["joined"].update(attesa=True, ruolo="", nome=d.get("nome") or name)
 
     def mirror():
         since = 0
@@ -364,8 +412,21 @@ def join(ip, port, code, name=""):
                                        "/lan/state?since=%d" % since, token=info["token"], timeout=30)
                 if code_ == 403:
                     sala.LAN["joined"] = None
+                    sala.REMOTE.clear()
                     sala._bump("lan")
                     return
+                if code_ == 202:                 # in attesa di approvazione
+                    if not sala.LAN["joined"].get("attesa"):
+                        sala.LAN["joined"]["attesa"] = True
+                        sala._bump("lan")
+                    sala.LAN["joined"]["ok"] = True
+                    stop.wait(2)
+                    continue
+                cambiato = sala.LAN["joined"].get("attesa") or sala.LAN["joined"].get("ruolo") != st_.get("ruolo")
+                sala.LAN["joined"]["attesa"] = False
+                sala.LAN["joined"]["ruolo"] = st_.get("ruolo") or ""
+                if cambiato:
+                    sala._bump("lan")
                 since = st_.get("seq", since)
                 sala.REMOTE.clear()
                 sala.REMOTE.update(st_)
@@ -382,6 +443,27 @@ def join(ip, port, code, name=""):
     _J["thread"].start()
     sala._bump("lan")
     return sala.lan_public()
+
+
+def _alla_principale(path, body):
+    info = _J.get("info")
+    if not info:
+        return {"error": "non sei in una sala"}
+    try:
+        _code, d, fp = _req(info["ip"], info["port"], "POST", path, body, token=info["token"], timeout=60)
+    except Exception as e:               # noqa: BLE001
+        return {"error": "sala non raggiungibile: %s" % e}
+    if fp and fp[:16] != (sala.LAN.get("joined") or {}).get("fp"):
+        return {"error": "il certificato della sala e' cambiato: per sicurezza non invio"}
+    return d
+
+
+def invia_voci(voci):
+    return _alla_principale("/lan/voce", {"voci": voci})
+
+
+def togli_voce(vid, motivo=""):
+    return _alla_principale("/lan/rimuovi", {"id": vid, "motivo": motivo})
 
 
 def leave():

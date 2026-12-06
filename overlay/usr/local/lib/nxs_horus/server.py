@@ -1819,6 +1819,29 @@ def _sala_post(action, body):
                         str(body.get("name") or ""))
     if action == "lan-leave":
         return lan.leave()
+    # ---- ruoli e fascicolo di squadra (A6)
+    from nxs_horus import squadra
+    if action == "lan-approva":
+        if sala.readonly():
+            return {"error": "readonly"}
+        return lan.approva(str(body.get("id") or ""), str(body.get("ruolo") or ""))
+    if action in ("squadra-avvia", "squadra-chiudi"):
+        if sala.readonly():
+            return {"error": "solo la postazione principale apre e chiude il fascicolo di squadra"}
+        if action == "squadra-chiudi":
+            return squadra.chiudi()
+        return squadra.avvia(str(body.get("titolo") or ""), body.get("voci") or [],
+                             str(body.get("autore") or "") or lan._hostname())
+    if action == "squadra-voce":
+        voci = [v for v in (body.get("voci") or []) if isinstance(v, dict)][:200]
+        if sala.LAN["joined"]:
+            return lan.invia_voci(voci)
+        return squadra.aggiungi(voci, str(body.get("autore") or "") or lan._hostname(), "principale")
+    if action == "squadra-togli":
+        if sala.LAN["joined"]:
+            return lan.togli_voce(str(body.get("id") or ""), str(body.get("motivo") or ""))
+        return squadra.rimuovi(str(body.get("id") or ""), str(body.get("autore") or "") or lan._hostname(),
+                               "principale", str(body.get("motivo") or ""))
     return {"error": "azione sconosciuta"}
 
 

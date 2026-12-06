@@ -177,10 +177,18 @@ def snapshot():
             # Postazione unita a una sala: si vede lo stato della principale (solo guardare)
             return {"seq": _STATE["seq"], "last": _STATE.get("last", ""), "sel": REMOTE.get("sel"),
                     "alarms": REMOTE.get("alarms") or [], "queue": REMOTE.get("queue") or [],
-                    "watches": REMOTE.get("watches") or [], "lan": lan_public(), "readonly": True}
+                    "watches": REMOTE.get("watches") or [], "lan": lan_public(), "readonly": True,
+                    "squadra": REMOTE.get("squadra") or {"on": False}, "ruolo": REMOTE.get("ruolo") or ""}
+        if LAN["joined"]:
+            # unita ma in attesa di approvazione: niente stato della principale
+            return {"seq": _STATE["seq"], "last": _STATE.get("last", ""), "sel": None, "alarms": [],
+                    "queue": [], "watches": [], "lan": lan_public(), "readonly": True,
+                    "squadra": {"on": False}, "ruolo": ""}
+        from nxs_horus import squadra
         return {"seq": _STATE["seq"], "last": _STATE.get("last", ""), "sel": _STATE["sel"],
                 "alarms": _STATE["alarms"][-60:], "queue": _QUEUE[-120:],
-                "watches": c["watches"], "lan": lan_public(), "readonly": False}
+                "watches": c["watches"], "lan": lan_public(), "readonly": False,
+                "squadra": squadra.pubblico(), "ruolo": "principale"}
 
 
 def readonly():
