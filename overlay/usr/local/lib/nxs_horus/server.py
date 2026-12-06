@@ -46,6 +46,7 @@ from nxs_horus import prove      # prove difendibili (A1): originali + SHA-256 +
 from nxs_horus import rapporto   # rapporto professionale (A3): Ammiragliato, modelli, PDF
 from nxs_horus import pivot      # pivot del grafo d'indagine (A2)
 from nxs_horus import fonti      # canali dati: gratuiti / chiave / a pagamento / organizzazione (A4)
+from nxs_horus import cti        # scambio CTI: STIX, TAXII, MISP, OpenCTI (A5)
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -2810,6 +2811,44 @@ def _via_prove():
     return "IP diretto"
 
 
+def _cti_post(azione, body):
+    """Scambio CTI (A5). Le importazioni sono prove (A1); l'invio a MISP parte
+    SOLO se la pagina manda conferma=true (pulsante esplicito + conferma)."""
+    try:
+        if azione == "stix":
+            return {"bundle": cti.esporta_stix(str(body.get("titolo") or ""), body.get("indicatori") or [],
+                                                str(body.get("tlp") or "TLP:AMBER"))}
+        if azione == "misp-invia":
+            if body.get("conferma") is not True:
+                return {"error": "invio non confermato"}
+            with prove.Raccolta("cti") as rac:
+                r = cti.misp_invia(str(body.get("titolo") or ""), body.get("indicatori") or [],
+                                   str(body.get("tlp") or "tlp:amber").lower(), int(body.get("distribuzione") or 0))
+            r["_prove"] = rac.ids
+            return r
+        with prove.Raccolta("cti") as rac:
+            if azione == "file":
+                r = cti.importa_file(str(body.get("nome") or ""), str(body.get("contenuto") or ""))
+                prove.registra("cti-file", "file:" + str(body.get("nome") or "")[:120],
+                               str(body.get("contenuto") or "").encode(), "application/octet-stream",
+                               nota="file importato dall'utente", rac=rac, forza=True)
+            elif azione == "taxii":
+                r = cti.taxii(str(body.get("collezione") or "") or None)
+            elif azione == "misp":
+                r = cti.misp_importa(int(body.get("giorni") or 7), str(body.get("tag") or ""),
+                                     body.get("solo_ids", True) is not False)
+            elif azione == "opencti":
+                r = cti.opencti(int(body.get("giorni") or 30))
+            else:
+                return {"error": "azione sconosciuta"}
+        r["_prove"] = rac.ids
+        return r
+    except (ValueError, RuntimeError) as e:
+        return {"error": str(e)[:300]}
+    except Exception as e:                       # noqa: BLE001
+        return {"error": "errore inatteso: %s" % str(e)[:200]}
+
+
 def _post_bytes(url, data, headers=None):
     h = {"User-Agent": UA}
     h.update(headers or {})
@@ -3313,6 +3352,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"online": _online(), "tor": _tor_up()})
         if path.startswith("/api/prove/"):
             return _prove_get(self, path, parse_qs(urlparse(self.path).query))
+        if path == "/api/cti/stato":
+            return self._json({p: bool(fonti.org(p).get("url")) for p in ("misp", "opencti", "taxii")})
         if path == "/api/fonti":
             return self._json({"canali": fonti.elenco()})
         if path == "/api/pivot/menu":
@@ -3663,6 +3704,17 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 return self._json({"error": "richiesta non valida"}, 400)
             return self._json(_sala_post(path[len("/api/sala/"):], body))
+        if path.startswith("/api/cti/"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if n > 60 * 1024 * 1024:
+                    return self._json({"error": "file troppo grande (massimo 60 MB)"}, 413)
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if not isinstance(body, dict):
+                return self._json({"error": "richiesta non valida"}, 400)
+            return self._json(_cti_post(path[len("/api/cti/"):], body))
         if path.startswith("/api/prove/"):
             try:
                 n = int(self.headers.get("Content-Length", 0))

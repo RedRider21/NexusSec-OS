@@ -205,6 +205,41 @@
           <button id="thr-update" class="btn btn-alt">&#10227; Aggiorna i dati</button>
           <span id="thr-date" class="hint"></span>
         </div>
+        <!-- Scambio CTI (A5) -->
+        <details id="cti-box" class="cti-box">
+          <summary>Scambio CTI <span class="hint">— STIX, TAXII, MISP, OpenCTI</span></summary>
+          <p class="hint">Porta in HORUS gli indicatori del tuo SOC o di un rapporto (IP, domini, URL, hash…)
+            e manda il fascicolo alla tua organizzazione. Puoi anche trascinare qui un file.</p>
+          <div class="cti-bott">
+            <button id="cti-file" class="btn btn-alt" title="Bundle STIX, evento MISP (.json) o elenco di indicatori (.txt/.csv)">Importa un file</button>
+            <button id="cti-taxii" class="btn btn-alt">TAXII</button>
+            <button id="cti-misp" class="btn btn-alt">MISP</button>
+            <button id="cti-opencti" class="btn btn-alt">OpenCTI</button>
+            <input id="cti-input" type="file" accept=".json,.stix,.txt,.csv" hidden>
+          </div>
+          <div class="cti-opz">
+            <label>Ultimi <select id="cti-giorni"><option value="1">1</option><option value="7" selected>7</option><option value="30">30</option><option value="90">90</option></select> giorni</label>
+            <label>Etichetta MISP <input id="cti-tag" type="text" placeholder="facoltativa, es. tlp:green"></label>
+          </div>
+          <p class="hint">Indirizzi e chiavi delle piattaforme: <button class="mini-btn" id="cti-cc">Centro di Controllo → Canali dati di HORUS</button></p>
+          <div id="cti-out" class="cti-out"></div>
+          <div id="cti-azioni" class="cti-bott" hidden>
+            <button id="cti-mappa" class="btn btn-alt">Sulla mappa</button>
+            <button id="cti-grafo" class="btn btn-alt">Nel grafo</button>
+            <button id="cti-sorveglia" class="btn btn-alt" title="Una sorveglianza per IP/dominio (massimo 20)">Sorveglia</button>
+            <button id="cti-fascicolo" class="btn btn-alt">Nel fascicolo</button>
+          </div>
+          <div class="cti-usc">
+            <b>Dal fascicolo verso fuori</b>
+            <label>Condivisione <select id="cti-tlp" class="notr"><option>TLP:CLEAR</option><option>TLP:GREEN</option><option selected>TLP:AMBER</option><option>TLP:RED</option></select></label>
+            <div class="cti-bott">
+              <button id="cti-stix" class="btn btn-alt">Esporta in STIX 2.1</button>
+              <button id="cti-invia" class="btn btn-alt">Invia a MISP…</button>
+            </div>
+            <div id="cti-conferma" class="cti-conferma" hidden></div>
+          </div>
+          <p id="cti-note" class="hint" aria-live="polite"></p>
+        </details>
         <p class="hint">Fonti: MISP Galaxy (CC0) e MITRE ATT&amp;CK&reg;. Le attribuzioni
           sono quelle dichiarate dalle fonti, non di HORUS. Funziona anche offline.</p>
       </section>
@@ -708,5 +743,6 @@
   <script src="prove.js"></script>
   <script src="rapporto.js"></script>
   <script src="ricognizione.js"></script>
+  <script src="cti.js"></script>
 </body>
 </html>

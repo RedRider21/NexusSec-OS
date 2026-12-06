@@ -96,3 +96,28 @@
 .rp-n { color: #7fd6ff; margin-top: 4px; word-break: break-word; }
 .rp-card .ko { color: #ff5a8a; }
 .rp-azioni { display: flex; gap: 8px; margin-top: 8px; }
+
+/* ---- Scambio CTI (A5) ---- */
+.cti-box { margin: 10px 0; border: 1px solid #1c2a3a; border-radius: 6px; padding: 6px 8px; background: #08111b; }
+.cti-box > summary { cursor: pointer; font-weight: bold; color: #9fe8ff; }
+.cti-box.cti-drop { border-color: #00e5ff; background: #0b1a28; }
+.cti-bott { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.cti-bott .cti-spento { opacity: .55; }
+.cti-opz { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #9fb0c0; }
+.cti-opz select, .cti-opz input, .cti-usc select { background: #050a14; color: #c8f5ff; border: 1px solid #1a3a52; border-radius: 4px; padding: 2px 4px; }
+.cti-out { margin-top: 6px; font-size: 12px; }
+.cti-sum { margin-bottom: 3px; }
+.cti-conta, .cti-x { color: #9fb0c0; font-size: 11px; margin-bottom: 3px; }
+.cti-list { list-style: none; margin: 4px 0; padding: 0; max-height: 220px; overflow: auto; border-top: 1px solid #1c2a3a; }
+.cti-list li { padding: 2px 0; border-bottom: 1px solid #0f1c29; word-break: break-all; }
+.cti-k { display: inline-block; min-width: 46px; color: #00e5ff; font-size: 10px; text-transform: uppercase; }
+.cti-tlp { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: bold; }
+.cti-clear { background: #e6edf3; color: #111; } .cti-green { background: #2ec27e; color: #04130b; }
+.cti-amber { background: #ffc000; color: #1a1200; } .cti-red { background: #ff2b2b; color: #fff; }
+.cti-avviso { color: #ffd27a; font-size: 11px; }
+.cti-usc { margin-top: 8px; border-top: 1px solid #1c2a3a; padding-top: 6px; font-size: 12px; }
+.cti-usc > b { display: block; font-size: 10px; text-transform: uppercase; color: #7d8b99; margin-bottom: 4px; }
+.cti-conferma { background: #1a1405; border: 1px solid #6b5212; border-radius: 6px; padding: 6px 8px; color: #ffd27a; margin-top: 6px; }
+#cti-note.ko { color: #ff5a8a; }
+.cti-bott .btn, .rp-azioni .btn { width: auto; flex: 1 1 auto; margin: 0; padding: 6px 10px; }
+.cti-out .cti-racc { width: 100%; margin: 4px 0; }
