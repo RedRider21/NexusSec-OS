@@ -1793,7 +1793,8 @@ def _sala_post(action, body):
     if action == "start":
         items = [it for it in (body.get("items") or []) if isinstance(it, dict)]
         walls = sala.config()["walls"]
-        items = [{"monitor": int(it.get("monitor", 0)), "wall": str(it.get("wall"))}
+        # monitor -1 = «Apri qui»: a tutto schermo dove si trova l'utente
+        items = [{"monitor": max(-1, int(it.get("monitor", 0))), "wall": str(it.get("wall"))}
                  for it in items if str(it.get("wall")) in walls][:8]
         if not items:
             return {"error": "nessuna parete scelta"}

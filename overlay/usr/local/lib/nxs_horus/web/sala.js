@@ -190,7 +190,7 @@
       return '<div class="sm-wc' + (used ? " used" : "") + '" draggable="true" data-w="' + esc(id) + '">' +
         '<div class="ic">' + esc(w.icon) + "</div><b class=\"notr\">" + esc(_t(w.name)) + "</b><span>" +
         esc((w.tiles || []).map(t => _t((TILE[t.t] || {}).name || t.t)).join(" · ")) + "</span>" +
-        '<div class="sm-wc-act"><button class="ac-link" data-open="' + esc(id) + '">Apri qui</button>' +
+        '<div class="sm-wc-act"><button class="ac-link" data-open="' + esc(id) + '">Apri in una finestra</button>' +
         (/^parete-/.test(id) ? ' <button class="ac-link" data-del="' + esc(id) + '">Elimina</button>' : "") + "</div></div>";
     }).join("");
     const lays = Object.keys(CFG.layouts || {});
@@ -256,7 +256,12 @@
     $("sala-modal").hidden = true;
     toast(_t("Sala operativa avviata"));
   }
-  function openWallHere(id) {
+  // «Apri in una finestra»: nella distro la parete si apre in una finestra SUA
+  // normale (ingrandita, con la X); prima sostituiva la finestra principale e
+  // «✕ Chiudi» spegneva HORUS.
+  async function openWallHere(id) {
+    const r = await post("start", { items: [{ monitor: -1, wall: id }] });
+    if (r && r.gtk) { $("sala-modal").hidden = true; return; }
     location.search = "?parete=" + encodeURIComponent(id);
   }
   async function newWall() {

@@ -418,7 +418,11 @@ ricorrenti su **musl + gcc 15**:
   - *Finestre native (app.py)*: strumenti di sviluppo e menu completo del
     tasto destro solo con `NXS_HORUS_DEBUG=1`; la pagina chiude la propria
     finestra con `window.webkit.messageHandlers.horus.postMessage("chiudi")`
-    (window.close() e' ignorato da WebKit). Mappa su canvas (`preferCanvas`):
+    (window.close() e' ignorato da WebKit); se e' l'ULTIMA finestra non la
+    chiude ma torna a `_horus_home` (chiuderla spegnerebbe HORUS). Pareti:
+    monitor -1 = «Apri in una finestra» (finestra normale ingrandita), >=0 =
+    tutto schermo su quel monitor (Avvia). Mai `location.search=?parete` nella
+    finestra principale della distro. Mappa su canvas (`preferCanvas`):
     i cerchi non sono nel DOM, per collaudarli si clicca alle coordinate.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte

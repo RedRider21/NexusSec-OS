@@ -1348,7 +1348,9 @@ chi lavora con più schermi, in un ufficio o in una sala di monitoraggio.
   gruppo in primo piano, notizie, orologi del mondo, coda dell'analista,
   fascicolo aperto, terremoti, vittime ransomware, sorveglianze. *+ Aggiungi un
   riquadro* e *✎ Sistema* (sposta, ingrandisci, togli) la adattano; si possono
-  creare pareti nuove. *✕ Chiudi* chiude la finestra della parete.
+  creare pareti nuove. *Apri in una finestra* apre una parete come finestra
+  normale (ingrandita, con la X); *▶ Avvia* le mette a tutto schermo, una per
+  monitor. *✕ Chiudi* chiude solo la finestra della parete: HORUS resta aperto.
 - **Pareti collegate**: toccando un gruppo, un punto o una notizia su una parete,
   le altre seguono (la scheda si apre, la mappa si sposta, le notizie si
   filtrano). Ogni parete si può scollegare con un tocco (🔗).

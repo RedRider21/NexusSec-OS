@@ -111,6 +111,9 @@ class _Windows:
         ucm = view.get_user_content_manager()
         if ucm.register_script_message_handler("horus"):
             ucm.connect("script-message-received::horus", self._msg, win)
+        win._horus_view = view
+        # dove torna questa finestra se e' l'ultima e chiede di chiudersi
+        win._horus_home = _url(self.port, "" if parete else vista)
         # La pagina riconosce di girare nella finestra nativa (pulsante "nuova
         # finestra" -> /api/open-window invece di window.open).
         st.set_user_agent_with_application_details("NexusSecHORUS", "1")
@@ -120,14 +123,19 @@ class _Windows:
             url = "http://127.0.0.1:%d/?parete=%s" % (self.port, parete)
         view.load_uri(url)
         win.connect("destroy", self._closed)
-        if monitor is not None:
+        if monitor is not None and int(monitor) >= 0:
             # Parete della sala operativa: a tutto schermo sul SUO monitor
             g = self._geom(monitor)
             if g:
                 win.move(g["x"] + 40, g["y"] + 40)
                 win.set_default_size(max(640, g["w"] - 80), max(480, g["h"] - 80))
         win.show_all()
-        if monitor is not None:
+        if monitor is not None and int(monitor) < 0:
+            # «Apri qui»: finestra NORMALE (barra del titolo, X, spostabile),
+            # solo ingrandita. Il tutto schermo resta per «Avvia» (un monitor
+            # per parete, come uno schermo da sala).
+            win.maximize()
+        elif monitor is not None:
             try:
                 win.fullscreen_on_monitor(win.get_screen(), int(monitor))
             except Exception:              # noqa: BLE001 - GTK vecchio: fullscreen semplice
@@ -165,7 +173,14 @@ class _Windows:
         except Exception:                    # noqa: BLE001
             return
         if v == "chiudi":
-            win.destroy()
+            if self.count > 1:
+                win.destroy()                  # solo questa finestra (parete)
+            else:
+                # ultima finestra: chiuderla spegnerebbe HORUS. Si torna invece
+                # a HORUS normale, nella vista da cui era partito.
+                win.unfullscreen()
+                win.set_title("HORUS - Occhio OSINT globale")
+                win._horus_view.load_uri(win._horus_home)
 
     # ---- schermi (sala operativa) ----
     def _monitors(self):
