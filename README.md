@@ -16,6 +16,13 @@ Dimensioni: **ISO ~0.7 GB** (kernel linux-lts + desktop GTK + Podman + browser
 webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 (contro i ~4 GB di Kali, ~2.2 GB di Parrot).
 
+## In arrivo (prossima versione)
+
+- **HORUS più affidabile**: dati condivisi fra tutte le finestre e le pareti
+  (niente più «troppe richieste» dalle fonti), coordinate dei Paesi incluse
+  nella distro, ISS calcolata dall'orbita quando il servizio non risponde,
+  mappa senza riquadri «not available» ai bordi.
+
 ## Novità — v2026.12.06
 
 - **HORUS diventa una sala operativa**: gruppi di attaccanti con le tecniche

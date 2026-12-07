@@ -125,21 +125,25 @@ async function primeWorld(layer, zMax, onProgress) {
 // Basemap TUTTE keyless: Esri (arcgisonline) e OSM. NIENTE CARTO: le sue tile
 // ora richiedono una API key e mostrano un watermark sulla mappa.
 const esriAttr = "Tiles &copy; Esri";
+// noWrap NON basta: Leaflet continua a chiedere i tasselli fuori dal mondo
+// (x=-1, x=2^z) quando la finestra e' piu' larga del planisfero, ed Esri
+// risponde con l'immagine "Map data not yet available". `bounds` li scarta.
+const WORLD_BOUNDS = [[-85.0511, -180], [85.0511, 180]];
 const bases = {
   // noWrap: mondo SINGOLO (le tile non si ripetono). Cosi' gli overlay (cavi,
   // navi, ecc.) non "appaiono e scompaiono" quando ci si sposta lateralmente.
   "Nera (default)": cachedTileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    { attribution: esriAttr + " - Dark Gray Canvas", maxZoom: 16, noWrap: true }),
+    { attribution: esriAttr + " - Dark Gray Canvas", maxZoom: 16, noWrap: true, bounds: WORLD_BOUNDS }),
   "Satellite": cachedTileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    { attribution: esriAttr + ", Maxar, Earthstar Geographics", maxZoom: 19, noWrap: true }),
+    { attribution: esriAttr + ", Maxar, Earthstar Geographics", maxZoom: 19, noWrap: true, bounds: WORLD_BOUNDS }),
   "Strade": cachedTileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    { attribution: "&copy; OpenStreetMap", maxZoom: 19, noWrap: true, subdomains: "abc" }),
+    { attribution: "&copy; OpenStreetMap", maxZoom: 19, noWrap: true, bounds: WORLD_BOUNDS, subdomains: "abc" }),
   "Chiara": cachedTileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    { attribution: esriAttr + " - Light Gray Canvas", maxZoom: 16, noWrap: true }),
+    { attribution: esriAttr + " - Light Gray Canvas", maxZoom: 16, noWrap: true, bounds: WORLD_BOUNDS }),
 };
 
 const map = L.map("map", {
@@ -157,6 +161,8 @@ const map = L.map("map", {
   zoomControl: false,   // lo rimettiamo (in alto a sx c'e' il toggle)
   attributionControl: true,
 });
+// attribuzioni (Leaflet, Esri, OSM): nomi propri e licenze, non si traducono
+map.attributionControl.getContainer().classList.add("notr");
 L.control.zoom({ position: "topright", zoomInTitle: "Ingrandisci", zoomOutTitle: "Riduci" }).addTo(map);
 // Leaflet scrive "Layers" in inglese: lo riportiamo all'italiano (poi lo traduce i18n)
 (function () {
@@ -581,6 +587,7 @@ const FEEDS = [
       if (!data || !data.tiles) return 0;
       // RainViewer serve i tasselli fino allo zoom 7: oltre si ingrandiscono
       L.tileLayer(data.tiles, { opacity: 0.65, maxNativeZoom: 7, maxZoom: 16,
+        noWrap: true, bounds: WORLD_BOUNDS,
         attribution: "Radar &copy; RainViewer" }).addTo(layer);
       return 1;
     } },
@@ -1124,6 +1131,30 @@ function renderFromData(id, data) {
   return n;
 }
 
+// ISS di riserva (2026-12-07): wheretheiss.at a volte non risponde o chiude
+// la connessione. Allora la posizione si CALCOLA dall'orbita (TLE CelesTrak,
+// gia' in cache per il layer satelliti) con satellite.js: stessi campi della
+// fonte, cosi' fumetto, scie e storico non cambiano.
+let issRec = null, issRecT = 0;
+async function issDaOrbita() {
+  if (!window.satellite) return null;
+  if (!issRec || Date.now() - issRecT > 6 * 3600 * 1000) {
+    const d = await (await fetch("api/tle")).json();
+    const s = (d.sats || []).find(x => String(x.l1 || "").startsWith("1 25544"));
+    if (!s) return null;
+    issRec = satellite.twoline2satrec(s.l1, s.l2); issRecT = Date.now();
+  }
+  const now = new Date();
+  const pv = satellite.propagate(issRec, now);
+  if (!pv || !pv.position) return null;
+  const g = satellite.eciToGeodetic(pv.position, satellite.gstime(now));
+  const v = pv.velocity ? Math.hypot(pv.velocity.x, pv.velocity.y, pv.velocity.z) * 3600 : null;
+  return { latitude: satellite.degreesLat(g.latitude), longitude: satellite.degreesLong(g.longitude),
+           altitude: g.height, velocity: v, timestamp: Math.floor(now.getTime() / 1000),
+           visibility: "calcolata dall'orbita (CelesTrak)" };
+}
+window.issDaOrbita = issDaOrbita;
+
 // Un giro di aggiornamento: scarica -> salva in IndexedDB -> disegna da lì.
 async function pollLayer(id) {
   if (polling[id]) return;
@@ -1142,8 +1173,12 @@ async function pollLayer(id) {
       url += "?sat=" + [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x => x.toFixed(3)).join(",");
     }
     const r = await fetch(url);
-    const body = await r.json();
-    if (!r.ok || body.error) throw new Error(body.error || ("HTTP " + r.status));
+    let body = await r.json();
+    if ((!r.ok || body.error) && id === "iss") {
+      try { body = (await issDaOrbita()) || body; } catch (e) { /* resta l'errore */ }
+      if (body.latitude != null) feedMsg("");
+    }
+    if (body.latitude == null && (!r.ok || body.error)) throw new Error(body.error || ("HTTP " + r.status));
     // Layer bbox (OSM): quando l'area e' troppo ampia il server risponde con un
     // "hint" e nessun elemento -> mostriamo l'invito a ingrandire, non "0".
     if (body.hint && !(body.features && body.features.length)) {

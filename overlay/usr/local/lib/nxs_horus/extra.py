@@ -49,6 +49,13 @@ import urllib.request
 
 _CACHE = {}               # fid -> (ts, dati)
 _LOCK = threading.Lock()
+_FAIL = {}                # fid -> (ts, attesa, errore): niente raffiche se la fonte e' giu'
+_FID_LOCKS = {}
+
+
+def _fid_lock(fid):
+    with _LOCK:
+        return _FID_LOCKS.setdefault(fid, threading.Lock())
 _BUSY = set()             # fid in download (Safecast impiega ~100s)
 
 # Durata della cache lato server (secondi), per non martellare le fonti.
@@ -114,6 +121,20 @@ _CENTR_Q = ('PREFIX wdt: <http://www.wikidata.org/prop/direct/> '
 def centroids(fetch, conf_dir):
     if _CENTROIDS:
         return _CENTROIDS
+    # 2026-12-07: PRIMA la copia offline dentro la distro (catalogo degli
+    # attori: 259 Paesi con coordinate e nomi in 5 lingue). Nella live senza
+    # persistenza il file in cache non c'e' mai e qlever.dev risponde spesso
+    # 429: ransomware, C2 e blackout restavano vuoti. Wikidata solo di riserva.
+    try:
+        from . import attori
+        paesi = (attori.load(conf_dir) or {}).get("countries") or {}
+        out = {iso.upper(): [v[0], v[1], (v[2] or {}).get("it") or iso]
+               for iso, v in paesi.items() if isinstance(v, list) and len(v) >= 2}
+        if len(out) > 100:
+            _CENTROIDS.update(out)
+            return _CENTROIDS
+    except Exception:                    # noqa: BLE001 - si ripiega su Wikidata
+        pass
     path = conf_dir / "horus-centroids.json"
     try:
         d = json.loads(path.read_text())
@@ -621,10 +642,16 @@ def _geolocate(ips, fetch, cd):
     _ipgeo_load(cd)
     nuovi = [ip for ip in dict.fromkeys(ips) if ip not in _IPGEO][:_IPGEO_NEW_MAX]
 
+    stop = []                  # al primo 429 si smette (il resto va al centro del Paese)
+
     def one(ip):
+        if stop:
+            return
         try:
             g = fetch("https://ipwho.is/" + ip, timeout=10)
-        except Exception:      # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            if "429" in str(e):
+                stop.append(1)
             return
         if g.get("success") and g.get("longitude") is not None:
             c = g.get("connection") or {}
@@ -891,11 +918,27 @@ def get(fid, fetch, conf_dir):
         if hit:
             return hit[1]                    # copia vecchia mentre si aggiorna
         return _fc([], pending=True)
-    with _LOCK:
-        _BUSY.add(fid)
-    try:
-        return _build(fid, fetch, conf_dir)
-    except Exception:
-        if hit:
-            return hit[1]                    # fonte giu': ultima copia buona
-        raise
+    # Una richiesta per volta per fonte: le finestre che arrivano insieme
+    # aspettano e riusano il risultato (prima partivano tutte -> 429).
+    with _fid_lock(fid):
+        now = time.time()
+        hit = _CACHE.get(fid) or hit
+        if hit and now - hit[0] < TTL.get(fid, 900):
+            return hit[1]
+        fail = _FAIL.get(fid)
+        if fail and now - fail[0] < fail[1]:
+            if hit:
+                return hit[1]
+            raise RuntimeError(fail[2])
+        with _LOCK:
+            _BUSY.add(fid)
+        try:
+            data = _build(fid, fetch, conf_dir)
+        except Exception as e:           # noqa: BLE001
+            if not str(e).startswith("serve "):   # chiave mancante: riprova appena c'e'
+                _FAIL[fid] = (now, 300 if "429" in str(e) else 60, str(e))
+            if hit:
+                return hit[1]                # fonte giu': ultima copia buona
+            raise
+        _FAIL.pop(fid, None)
+        return data

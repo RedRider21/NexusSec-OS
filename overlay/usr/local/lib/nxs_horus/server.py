@@ -128,6 +128,52 @@ FEEDS = {
     },
 }
 
+# Cache dei feed semplici (2026-12-07). Prima ogni finestra e ogni aggiornamento
+# riscaricava la fonte: con la sala operativa (piu' pareti aperte) le fonti
+# rispondevano 429 "troppe richieste". Ora: copia condivisa per `ttl` secondi,
+# UN solo download per volta per fonte (le altre richieste aspettano quello),
+# ultima copia buona se la fonte cade, e un fallimento recente si ricorda per
+# un po' (5 min se la fonte ha detto 429) invece di riprovare a raffica.
+_FEED_TTL = {"iss": 10, "flights": 20, "quakes": 120, "fires": 900,
+             "volcano": 3600, "cables": 86400}
+_FEED_TIMEOUT = {"iss": 40}           # wheretheiss.at risponde spesso in 10-20 s
+_FEED_CACHE = {}                      # fid -> (ts, dati)
+_FEED_FAIL = {}                       # fid -> (ts, attesa, errore)
+_FEED_LOCKS = {}
+_FEED_LOCKS_LOCK = threading.Lock()
+
+
+def _feed_lock(fid):
+    with _FEED_LOCKS_LOCK:
+        return _FEED_LOCKS.setdefault(fid, threading.Lock())
+
+
+def _feed_fetch(fid, url, headers):
+    """_fetch con cache condivisa fra tutte le finestre (vedi sopra)."""
+    ttl = _FEED_TTL.get(fid, 60)
+    with _feed_lock(fid):
+        now = time.time()
+        hit = _FEED_CACHE.get(fid)
+        if hit and now - hit[0] < ttl:
+            return hit[1]
+        fail = _FEED_FAIL.get(fid)
+        if fail and now - fail[0] < fail[1]:
+            if hit:
+                return hit[1]
+            raise RuntimeError(fail[2])
+        try:
+            data = _fetch(url, headers=headers, timeout=_FEED_TIMEOUT.get(fid))
+        except Exception as e:           # noqa: BLE001
+            attesa = 300 if "429" in str(e) else 60
+            _FEED_FAIL[fid] = (now, attesa, str(e))
+            if hit:
+                return hit[1]            # fonte giu': ultima copia buona
+            raise
+        _FEED_FAIL.pop(fid, None)
+        _FEED_CACHE[fid] = (time.time(), data)
+        return data
+
+
 # Layer aggiunti nel 2026-11 (tutti keyless e a uso libero): vedi extra.py.
 for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
              "fireballs", "launches", "airports", "events", "nws",
@@ -3729,7 +3775,7 @@ class Handler(BaseHTTPRequestHandler):
             # "attivi" = ultima eruzione negli ultimi ~3 anni (include gli attuali).
             url = url.format(year=time.gmtime().tm_year - 3)
         try:
-            data = _fetch(url, headers=headers)
+            data = _feed_fetch(fid, url, headers)
         except Exception as e:
             # Fallback vulcani: se il geoserver Smithsonian GVP e' giu' (capita),
             # ripiega su EONET volcanoes (NASA) invece di mostrare errore. Meno

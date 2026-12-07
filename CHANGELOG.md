@@ -5,7 +5,15 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
-## v2026.12.06
+## Prossima versione (non ancora pubblicata)
+
+#### HORUS: fonti più affidabili
+- **Mappa**: con la finestra più larga del planisfero ai bordi comparivano riquadri grigi con la scritta «Map data not yet available». Ora fuori dal mondo resta lo sfondo scuro.
+- **Una sola richiesta per fonte**: i dati dei layer sono condivisi fra tutte le finestre e le pareti della sala operativa. Prima ogni finestra riscaricava tutto, e alcune fonti rispondevano «troppe richieste» (429). Se una fonte non risponde, resta l'ultima copia buona e HORUS non la riprova a raffica.
+- **Ransomware, server C2 e blackout di Internet** non dipendono più da un servizio esterno per le coordinate dei Paesi (spesso bloccato): usano i dati già inclusi nella distro.
+- **ISS sempre sulla mappa**: se il servizio della posizione non risponde, HORUS la calcola dall'orbita (dati CelesTrak), come per gli altri satelliti.
+- Traduzioni completate (nomi delle origini nella lista dei gruppi, nomi propri); icona di HORUS nella scheda del browser.
+
 
 HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue. In più: prove difendibili, rapporto professionale, grafo d'indagine con pivot, canali dati (gratuiti, con chiave, a pagamento facoltativi), scambio CTI col SOC, lavoro di squadra con ruoli, nuovi livelli geopolitici, scheda persona/gruppo, e un'interfaccia molto più semplice con guida per principianti.
 

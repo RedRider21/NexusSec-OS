@@ -126,7 +126,7 @@
       const sect = (a.sectors || []).slice(0, 3).map(s => '<span class="pill">' + esc(SECTOR[s] || s) + "</span>").join("");
       const extra = a._recent ? '<span class="pill r">' + esc(_t("{0} vittime recenti", a._recent)) + "</span>" : "";
       return '<li class="thr-item' + (current && current.id === a.id ? " sel" : "") + '" data-id="' + esc(a.id) + '">' +
-        '<div class="n"><span class="notr">' + esc(a.name) + '</span> <span class="o">· ' + originTxt(a) + "</span></div>" +
+        '<div class="n"><span class="notr">' + esc(a.name) + '</span> <span class="o"><span class="notr">· </span><span>' + originTxt(a) + "</span></span></div>" +
         (a.aka && a.aka.length ? '<div class="a notr">' + esc(a.aka.slice(0, 4).join(", ")) + "</div>" : "") +
         '<div class="t"><span class="pill ' + (TYPE_CLS[a.type] || "") + '">' + esc(TYPE[a.type] || a.type) + "</span>" +
         sect + extra + "</div></li>";

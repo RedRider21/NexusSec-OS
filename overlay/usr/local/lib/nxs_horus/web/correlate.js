@@ -410,8 +410,8 @@
       if (typeof trackMode === "function" && trackMode() === "server") return;
       if (!hdb) { try { hdb = await openDB(); } catch (e) { return; } }
       const r = await fetch("api/feed/iss");
-      if (!r.ok) return;
-      const d = await r.json();
+      let d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) d = (window.issDaOrbita && await window.issDaOrbita()) || {};
       if (d.latitude == null) return;
       const t = d.timestamp ? d.timestamp * 1000 : Date.now();
       if (t <= issLastT) return;

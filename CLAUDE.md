@@ -424,6 +424,22 @@ ricorrenti su **musl + gcc 15**:
     tutto schermo su quel monitor (Avvia). Mai `location.search=?parete` nella
     finestra principale della distro. Mappa su canvas (`preferCanvas`):
     i cerchi non sono nel DOM, per collaudarli si clicca alle coordinate.
+- **HORUS fonti e mappa (2026-12-07, non re-derivare).**
+  - *Mappa*: `noWrap` NON basta, Leaflet chiede comunque i tasselli x=-1 e
+    x=2^z quando la finestra e' piu' larga del mondo (Esri risponde con
+    l'immagine "Map data not yet available"): serve `bounds: WORLD_BOUNDS`
+    su OGNI tileLayer.
+  - *Cache feed*: i feed semplici passano da `server._feed_fetch` (TTL per
+    fonte in `_FEED_TTL`, un download per volta per fonte, ultima copia buona,
+    fallimenti ricordati 60 s / 300 s se 429). `extra.get` fa lo stesso per i
+    layer extra; gli errori "serve ..." (chiave mancante) NON si ricordano.
+  - *Coordinate Paesi*: `extra.centroids` usa PRIMA i 259 Paesi del catalogo
+    attori (`attori.load(conf_dir)["countries"]`); qlever.dev solo riserva
+    (dava 429 e svuotava ransomware/C2/blackout nella live senza cache).
+  - *ISS*: se wheretheiss.at non risponde la pagina calcola la posizione dal
+    TLE 25544 (`issDaOrbita()` in app.js, satellite.js) con gli stessi campi.
+  - Collaudo: giro Chrome headless di schede/viste/lingue; gli errori 4xx/5xx
+    delle API e `HorusLang.missing()` (esclusi i titoli delle notizie) a zero.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO
