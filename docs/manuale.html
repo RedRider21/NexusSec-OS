@@ -625,9 +625,10 @@ apk add foremost medusa bulk-extractor</code></pre>
   <h3><span data-lang="it">Mappa e feed mondiali</span><span data-lang="en">Map and world feeds</span></h3>
   <p data-lang="it">Mappa nera di default (con viste satellite/strade/chiara). Layer attivabili,
   in aggiornamento continuo e memorizzati in <strong>IndexedDB</strong> (all'avvio
-  rivedi subito l'ultimo stato, anche offline): terremoti (USGS), voli (OpenSky),
+  rivedi subito l'ultimo stato, anche offline; i dati sono condivisi da tutte le finestre e le pareti, quindi le fonti non vengono interrogate due volte): terremoti (USGS), voli (OpenSky),
   vulcani (Smithsonian GVP), incendi (NASA EONET), cavi sottomarini (TeleGeography),
-  ISS, <strong>satelliti</strong> (TLE CelesTrak, orbite calcolate live con
+  ISS (se il servizio della posizione non risponde, calcolata dall'orbita),
+  <strong>satelliti</strong> (TLE CelesTrak, orbite calcolate live con
   satellite.js), <strong>telecamere del traffico</strong> keyless (~10 000: TfL Londra,
   Caltrans, DGT Spagna, Open Data Hub Alto Adige/Alpi e A22 Autobrennero, Islanda,
   Digitraffic, Hong Kong, NZTA, Singapore) e <strong>navi AIS</strong> mondiali in
@@ -654,9 +655,10 @@ apk add foremost medusa bulk-extractor</code></pre>
   siti (protezione CSRF e DNS rebinding).</p>
   <p data-lang="en">Black map by default (with satellite/streets/light views). Toggleable layers,
   continuously updated and stored in <strong>IndexedDB</strong> (at startup
-  you immediately see the last state, even offline): earthquakes (USGS), flights (OpenSky),
+  you immediately see the last state, even offline; the data are shared by all windows and walls, so the sources are not asked twice): earthquakes (USGS), flights (OpenSky),
   volcanoes (Smithsonian GVP), wildfires (NASA EONET), submarine cables (TeleGeography),
-  ISS, <strong>satellites</strong> (CelesTrak TLE, orbits computed live with
+  ISS (computed from its orbit when the position service does not answer),
+  <strong>satellites</strong> (CelesTrak TLE, orbits computed live with
   satellite.js), keyless <strong>traffic cameras</strong> (~10,000: TfL London,
   Caltrans, DGT Spain, Open Data Hub South Tyrol/Alps and A22 Brenner motorway, Iceland,
   Digitraffic, Hong Kong, NZTA, Singapore) and worldwide <strong>AIS ships</strong> in
