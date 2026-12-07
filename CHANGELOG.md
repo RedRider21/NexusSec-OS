@@ -12,6 +12,11 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - **Una sola richiesta per fonte**: i dati dei layer sono condivisi fra tutte le finestre e le pareti della sala operativa. Prima ogni finestra riscaricava tutto, e alcune fonti rispondevano «troppe richieste» (429). Se una fonte non risponde, resta l'ultima copia buona e HORUS non la riprova a raffica.
 - **Ransomware, server C2 e blackout di Internet** non dipendono più da un servizio esterno per le coordinate dei Paesi (spesso bloccato): usano i dati già inclusi nella distro.
 - **ISS sempre sulla mappa**: se il servizio della posizione non risponde, HORUS la calcola dall'orbita (dati CelesTrak), come per gli altri satelliti.
+#### Assistente IA: modelli locali aggiornati
+- Nuova famiglia **Qwen3.5** nella lista del Centro di Controllo: 0.8B e 2B (PC da 4 GB), 4B (8 GB), 9B (12 GB, legge anche le immagini). Restano i MoE gpt-oss 20B e Qwen3 30B-A3B per i PC da 16-32 GB.
+- Gemma 4 e Qwen4 non sono in lista: richiedono un ollama più recente di quello disponibile in Alpine (0.17.7).
+
+#### HORUS
 - Traduzioni completate (nomi delle origini nella lista dei gruppi, nomi propri); icona di HORUS nella scheda del browser.
 
 

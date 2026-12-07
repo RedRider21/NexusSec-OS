@@ -24,14 +24,22 @@ AUDIT = CONF_DIR / "ai-audit.log"
 # miliardi di parametri per parola: qualita' da modello grande ma velocita'
 # usabile anche SOLO col processore. Valutato e scartato AirLLM (rilegge
 # l'intero modello dal disco per ogni parola: minuti per risposta).
+# 2026-12-07: aggiunta la famiglia Qwen3.5 (supportata da ollama >= 0.17.5;
+# Alpine edge ha 0.17.7). NON aggiunti Gemma 4 (serve ollama >= 0.20) ne'
+# Qwen4 35B-A3B (>= 0.40.21): col runtime di Alpine non partirebbero. Per i
+# piccoli si usa il tag q4_K_M (il predefinito pesa di piu').
 LOCAL_MODELS = [
     ("llama3.2:1b", "Llama 3.2 1B - minimo, molto leggero (~0.8 GB)", 4),
+    ("qwen3.5:0.8b", "Qwen3.5 0.8B - nuovissimo e minimo (~1.0-1.3 GB)", 4),
     ("qwen2.5:1.5b", "Qwen2.5 1.5B - leggero, ok con 4GB (~1.0 GB)", 4),
+    ("qwen3.5:2b-q4_K_M", "Qwen3.5 2B - recente, ragiona meglio dei 3B vecchi (~1.9 GB)", 4),
     ("qwen2.5:3b", "Qwen2.5 3B - consigliato, buon equilibrio (~2.0 GB)", 4),
     ("llama3.2:3b", "Llama 3.2 3B - alternativa 3B (~2.0 GB)", 4),
     ("gemma2:2b", "Gemma 2 2B - compatto e capace (~1.6 GB)", 4),
+    ("qwen3.5:4b-q4_K_M", "Qwen3.5 4B - recente, molto capace per la taglia (~3.3 GB, PC da 8 GB)", 8),
     ("qwen2.5:7b", "Qwen2.5 7B - qualita' alta (~4.7 GB, PC da 8 GB)", 8),
     ("qwen3:8b", "Qwen3 8B - recente, ragiona meglio (~5.2 GB, PC da 8-12 GB)", 12),
+    ("qwen3.5:9b-q4_K_M", "Qwen3.5 9B - il migliore fino a 12 GB, legge anche immagini (~6.6 GB)", 12),
     ("qwen3:14b", "Qwen3 14B - molto capace (~9.3 GB, PC da 16 GB)", 16),
     ("gpt-oss:20b", "gpt-oss 20B MoE - veloce anche su CPU (~14 GB, PC da 16-24 GB)", 20),
     ("qwen3:30b", "Qwen3 30B-A3B MoE - qualita' da modello grande, veloce (~19 GB, PC da 32 GB)", 32),

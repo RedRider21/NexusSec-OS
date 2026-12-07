@@ -22,6 +22,8 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   (niente più «troppe richieste» dalle fonti), coordinate dei Paesi incluse
   nella distro, ISS calcolata dall'orbita quando il servizio non risponde,
   mappa senza riquadri «not available» ai bordi.
+- **Assistente IA**: nuovi modelli locali Qwen3.5 (da 0.8B a 9B), accanto
+  ai MoE gpt-oss 20B e Qwen3 30B-A3B.
 
 ## Novità — v2026.12.06
 

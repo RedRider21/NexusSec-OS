@@ -440,6 +440,10 @@ ricorrenti su **musl + gcc 15**:
     TLE 25544 (`issDaOrbita()` in app.js, satellite.js) con gli stessi campi.
   - Collaudo: giro Chrome headless di schede/viste/lingue; gli errori 4xx/5xx
     delle API e `HorusLang.missing()` (esclusi i titoli delle notizie) a zero.
+- **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
+  ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
+  quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=
+  0.40.21 NO finche' Alpine non aggiorna). Verificare sulle release di ollama.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO
