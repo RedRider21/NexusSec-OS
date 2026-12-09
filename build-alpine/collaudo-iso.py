@@ -604,7 +604,7 @@ def prova_arm(iso, cartella):
     # si perdevano ("xs-findlabel"). Invio di riscaldamento, poi il comando.
     vm.scrivi("\n", pausa=0.2)
     time.sleep(15)
-    vm.esito("echo DESKTOP-OK; uname -m", ris, 90, pausa=0.25)
+    vm.esito("echo DESKTOP-OK; uname -m; echo KERNEL $(uname -r)", ris, 90, pausa=0.25)
     vm.schermata("esito")
     vm.chiudi()
     out = _leggi_risultati(ris)
