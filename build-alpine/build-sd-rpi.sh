@@ -127,6 +127,17 @@ REPOS
   tar -xzf "$TGZ" -C /tmp/sdroot
   # abilito SSH-less? no. Aggiungo usercfg.txt utile se assente (UART on).
   [ -f /tmp/sdroot/usercfg.txt ] || printf "enable_uart=1\n" > /tmp/sdroot/usercfg.txt
+  # File di avvio del Raspberry (firmware + config.txt + cmdline.txt): fino
+  # alla v2026.12.06 mancavano e la microSD non partiva (2026-12-09).
+  if [ ! -f /tmp/sdroot/config.txt ] || [ ! -f /tmp/sdroot/start4.elf ]; then
+    echo "[ctr] aggiungo i file di avvio del Raspberry..."
+    rm -rf /tmp/rpifw; mkdir -p /tmp/rpifw
+    apk fetch --arch "$NXS_ARCH" -o /tmp/rpifw \
+      raspberrypi-bootloader raspberrypi-bootloader-common
+    sh /work/build-alpine/rpi-avvio.sh /tmp/sdroot \
+      /tmp/rpifw/raspberrypi-bootloader-[0-9]*.apk \
+      /tmp/rpifw/raspberrypi-bootloader-common-*.apk
+  fi
 
   USED_KB=$(du -sk /tmp/sdroot | cut -f1)
   PART_KB=$(( USED_KB + USED_KB * PART_SLACK_PCT / 100 ))

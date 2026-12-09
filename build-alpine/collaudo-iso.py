@@ -260,7 +260,10 @@ def _cmd_esito(righe_shell):
 # Misure (2026-11-22, confronto fast-boot): secondi dall'accensione all'avvio
 # del pannello (= desktop pronto; campo 22 di /proc/PID/stat, in centesimi di
 # secondo) e memoria (free -m) a desktop pronto.
-_CONTROLLI_BASE = ("echo DESKTOP-OK; doas true && echo DOAS-OK || echo DOAS-KO; "
+# KERNEL (2026-12-09): versione che ha girato davvero (niente ^ [ ] { }: la
+# tastiera virtuale e' italiana).
+_CONTROLLI_BASE = ("echo DESKTOP-OK; echo KERNEL $(uname -r); "
+                   "doas true && echo DOAS-OK || echo DOAS-KO; "
                    "nxs-persist status; P=$(pgrep -f nxs_cc.panel | head -1); "
                    "echo PANNELLO-CS $(cut -d' ' -f22 /proc/$P/stat); free -m; "
                    "grep -c nxs-ram /proc/mounts | sed 's/^/RAMCOPY /'")
@@ -304,6 +307,8 @@ def prova_avvio(iso, uefi, cartella):
                       % (nome, int(riga.split()[1]) / 100.0))
             except (IndexError, ValueError):
                 pass
+        if riga.startswith("KERNEL "):
+            print("  [%s] kernel %s" % (nome, riga.split(None, 1)[1].strip()))
         if riga.startswith("Mem:"):
             c = riga.split()
             print("  [%s] RAM: totale %s MB, usata %s MB, disponibile %s MB"

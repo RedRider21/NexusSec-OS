@@ -18,6 +18,10 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 
 ## In arrivo (prossima versione)
 
+- **Kernel Linux 7.3.8** (ultimo LTS di Alpine) su x86_64 e aarch64.
+- **Raspberry Pi**: l'immagine microSD ora contiene i file di avvio del
+  Raspberry (firmware, `config.txt`, `cmdline.txt`) che fino alla v2026.12.06
+  mancavano; kernel Raspberry 6.18.66.
 - **HORUS più affidabile**: dati condivisi fra tutte le finestre e le pareti
   (niente più «troppe richieste» dalle fonti), coordinate dei Paesi incluse
   nella distro, ISS calcolata dall'orbita quando il servizio non risponde,
@@ -1640,6 +1644,25 @@ Il nuovo apkovl deve stare nello spazio del vecchio (lo script lo controlla).
 Per l'immagine Raspberry l'apkovl si sostituisce nella partizione FAT con
 `mcopy -o -i immagine.img@@1M nexussec.apkovl.tar.gz ::/` (mtools, senza root),
 usando il repository dei pacchetti dell'immagine Raspberry stessa.
+
+### Cambiare solo il kernel
+
+```sh
+# pacchetto linux-lts (o linux-rpi) di Alpine, scaricato e verificato con apk verify
+build-alpine/kernel-swap.sh out/base/VECCHIA-base.iso linux-lts-X.apk out/base/alpine-nexussec-AAMMGG-x86_64-base.iso
+build-alpine/kernel-swap.sh out/alpine-nexussec-AAMMGG-aarch64.iso linux-lts-X-aarch64.apk out/alpine-nexussec-AAMMGG-k-aarch64.iso
+build-alpine/kernel-swap.sh nexussec-rpi.img linux-rpi-X.apk nexussec-rpi-k.img   # .img NON compressa
+```
+
+Sostituisce kernel, moduli (decompressi, con il firmware di prima) e i moduli
+dell'initramfs (stessi di prima, dal kernel nuovo, con le dipendenze), senza
+toccare il resto: avvio ibrido identico. Per x86_64 la ISO di base nuova va in
+`out/base/` e la release locale ricostruisce fast-boot e firme. Il suffisso
+`-k` tiene la data dell'etichetta interna (la usa il GRUB di aarch64): la
+release successiva si fa con `release-locale.sh AAMMGG-k NUOVA vVERSIONE`.
+`build-alpine/rpi-avvio.sh` mette nella FAT del Raspberry firmware,
+`config.txt` e `cmdline.txt` (pacchetti `raspberrypi-bootloader` e
+`-common`).
 
 ### ISO «fast-boot» (sistema pre-installato) senza scaricare nulla
 

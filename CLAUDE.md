@@ -444,6 +444,23 @@ ricorrenti su **musl + gcc 15**:
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=
   0.40.21 NO finche' Alpine non aggiorna). Verificare sulle release di ollama.
+- **Kernel e Raspberry (2026-12-09, non re-derivare).**
+  - *Cambio kernel*: `build-alpine/kernel-swap.sh` (ISO o .img del RPi);
+    l'initramfs NON si scompatta (`initramfs-moduli.py` riscrive il cpio voce
+    per voce); i moduli stanno in `usr/lib/modules` (usr unificato). I pacchetti
+    del kernel di edge hanno moduli `.ko.gz`: si decomprimono (il modloop di
+    mkimage li ha `.ko`). `depmod: ERROR: fstatat(3, vmlinuz)` e' innocuo
+    (modules.dep viene rigenerato). Moduli spariti nel 7.3: sata_inic162x,
+    mmc_test, hkdf/xor-neon (integrati).
+  - *Firme apk aarch64* dal container x86_64: `apk verify --keys-dir
+    /usr/share/apk/keys/aarch64` (senza: "UNTRUSTED" anche se valide).
+  - *Etichetta*: la ISO aarch64 col kernel nuovo si chiama `-261206-k-` per
+    tenere la data interna 261206 (remaster-apkovl.py la cerca nel GRUB).
+  - *Raspberry*: fino alla v2026.12.06 la FAT NON aveva firmware/config.txt/
+    cmdline.txt e overlays/ era vuota (non partiva). `rpi-avvio.sh` li mette;
+    build-sd-rpi.sh lo chiama se mancano. Dopo mdel/mcopy lo spazio libero
+    della FAT tiene i dati vecchi: per l'img.gz ricreare la FAT pulita
+    (mkfs.vfat + mcopy), altrimenti +90 MB compressi.
 - **ISO in LOCALE senza scaricare nulla = REMASTER (2026-11-21, regola utente).**
   NON rifare la build in container (riscarica ~1,5 GB per arch). Si parte
   dall'ultima ISO in `out/` e `build-alpine/remaster-apkovl.py` sostituisce SOLO

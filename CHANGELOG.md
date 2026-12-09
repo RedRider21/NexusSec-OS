@@ -7,18 +7,26 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (non ancora pubblicata)
 
+#### Kernel 7.3 e Raspberry Pi
+- **Kernel Linux 7.3.8** (l'ultimo LTS di Alpine) sulle immagini x86_64 e aarch64, al posto del 6.18.55. Firmato per il Secure Boot come prima; collaudati avvio BIOS/UEFI, persistenza e installazione su disco.
+- **Raspberry Pi: l'immagine ora si avvia.** Fino alla v2026.12.06 mancavano i file con cui il Raspberry parte (firmware `start*.elf`/`bootcode.bin`, `config.txt`, `cmdline.txt`) e gli overlay: la microSD non poteva avviarsi. Kernel Raspberry aggiornato al 6.18.66. Immagine compressa più piccola (470 MB invece di 541).
+- Nuovo `build-alpine/kernel-swap.sh`: cambia solo il kernel di un'immagine, in un minuto, senza rifare la build da zero; `build-alpine/rpi-avvio.sh` aggiunge i file di avvio del Raspberry (anche nella build completa, se mancano).
+- Il collaudo automatico registra la versione del kernel che ha girato.
+
 #### HORUS: fonti più affidabili
 - **Mappa**: con la finestra più larga del planisfero ai bordi comparivano riquadri grigi con la scritta «Map data not yet available». Ora fuori dal mondo resta lo sfondo scuro.
 - **Una sola richiesta per fonte**: i dati dei layer sono condivisi fra tutte le finestre e le pareti della sala operativa. Prima ogni finestra riscaricava tutto, e alcune fonti rispondevano «troppe richieste» (429). Se una fonte non risponde, resta l'ultima copia buona e HORUS non la riprova a raffica.
 - **Ransomware, server C2 e blackout di Internet** non dipendono più da un servizio esterno per le coordinate dei Paesi (spesso bloccato): usano i dati già inclusi nella distro.
 - **ISS sempre sulla mappa**: se il servizio della posizione non risponde, HORUS la calcola dall'orbita (dati CelesTrak), come per gli altri satelliti.
+- Traduzioni completate (nomi delle origini nella lista dei gruppi, nomi propri); icona di HORUS nella scheda del browser.
+
 #### Assistente IA: modelli locali aggiornati
 - Nuova famiglia **Qwen3.5** nella lista del Centro di Controllo: 0.8B e 2B (PC da 4 GB), 4B (8 GB), 9B (12 GB, legge anche le immagini). Restano i MoE gpt-oss 20B e Qwen3 30B-A3B per i PC da 16-32 GB.
 - Gemma 4 e Qwen4 non sono in lista: richiedono un ollama più recente di quello disponibile in Alpine (0.17.7).
 
-#### HORUS
-- Traduzioni completate (nomi delle origini nella lista dei gruppi, nomi propri); icona di HORUS nella scheda del browser.
+---
 
+## v2026.12.06
 
 HORUS diventa una sala operativa: gruppi di attaccanti con le tecniche MITRE ATT&CK, una parete per ogni schermo, sorveglianze con allarmi, più postazioni in rete locale, interfaccia in cinque lingue. In più: prove difendibili, rapporto professionale, grafo d'indagine con pivot, canali dati (gratuiti, con chiave, a pagamento facoltativi), scambio CTI col SOC, lavoro di squadra con ruoli, nuovi livelli geopolitici, scheda persona/gruppo, e un'interfaccia molto più semplice con guida per principianti.
 
