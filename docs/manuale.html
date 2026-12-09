@@ -229,7 +229,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   o balenaEtcher. Costruzione: <code>build-alpine/build-sd-rpi.sh</code>.
   <strong>Ora scaricabile</strong> tra gli asset dell'ultima release, accanto alle
   due ISO. È una <em>beta</em>: costruita col metodo diskless ufficiale Alpine ma
-  ancora <strong>da validare su hardware reale</strong>.</span><span data-lang="en">SBCs
+  ancora <strong>da validare su hardware reale</strong>.
+  <strong>Attenzione:</strong> le immagini fino alla v2026.12.06 non contengono i file
+  di avvio del Raspberry (firmware, <code>config.txt</code>, <code>cmdline.txt</code>)
+  e quindi non si avviano: la correzione arriva con la prossima versione.</span><span data-lang="en">SBCs
   do <em>not</em> boot from a UEFI ISO: they have a proprietary boot that reads a
   FAT32. For them there is a dedicated format, the <strong>microSD image</strong>
   <code>nexussec-rpi-*.img.gz</code> (boot <code>linux-rpi</code> + GPU firmware +
@@ -237,7 +240,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   or balenaEtcher. Build: <code>build-alpine/build-sd-rpi.sh</code>.
   <strong>Now downloadable</strong> among the assets of the latest release, alongside the
   two ISOs. It is a <em>beta</em>: built with Alpine's official diskless method but
-  still <strong>to be validated on real hardware</strong>.</span></div>
+  still <strong>to be validated on real hardware</strong>.
+  <strong>Warning:</strong> images up to v2026.12.06 lack the Raspberry boot files
+  (firmware, <code>config.txt</code>, <code>cmdline.txt</code>) and therefore do not
+  boot: the fix comes with the next version.</span></div>
   <p data-lang="it">All'accensione una <strong>splashscreen flat con barra di caricamento</strong>
   accompagna la preparazione del desktop; al termine compare il
   <strong>selettore di profilo</strong>, dove scegli la modalità di lavoro. Da lì
