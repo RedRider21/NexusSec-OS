@@ -5,7 +5,7 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
-## Prossima versione (non ancora pubblicata)
+## v2026.12.11
 
 #### Kernel 7.3 e Raspberry Pi
 - **Kernel Linux 7.3.8** (l'ultimo LTS di Alpine) sulle immagini x86_64 e aarch64, al posto del 6.18.55. Firmato per il Secure Boot come prima; collaudati avvio BIOS/UEFI, persistenza e installazione su disco.
@@ -23,6 +23,9 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 #### Assistente IA: modelli locali aggiornati
 - Nuova famiglia **Qwen3.5** nella lista del Centro di Controllo: 0.8B e 2B (PC da 4 GB), 4B (8 GB), 9B (12 GB, legge anche le immagini). Restano i MoE gpt-oss 20B e Qwen3 30B-A3B per i PC da 16-32 GB.
 - Gemma 4 e Qwen4 non sono in lista: richiedono un ollama più recente di quello disponibile in Alpine (0.17.7).
+
+#### Tor
+- Bridge integrati (obfs4, snowflake, meek) aggiornati all'elenco ufficiale di Tor.
 
 ---
 

@@ -16,7 +16,7 @@ Dimensioni: **ISO ~0.7 GB** (kernel linux-lts + desktop GTK + Podman + browser
 webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
 (contro i ~4 GB di Kali, ~2.2 GB di Parrot).
 
-## In arrivo (prossima versione)
+## Novità — v2026.12.11
 
 - **Kernel Linux 7.3.8** (ultimo LTS di Alpine) su x86_64 e aarch64.
 - **Raspberry Pi**: l'immagine microSD ora contiene i file di avvio del
@@ -28,6 +28,7 @@ webkit2gtk preinstallato); a regime con un profilo attivo ~400-600 MB in RAM
   mappa senza riquadri «not available» ai bordi.
 - **Assistente IA**: nuovi modelli locali Qwen3.5 (da 0.8B a 9B), accanto
   ai MoE gpt-oss 20B e Qwen3 30B-A3B.
+- **Bridge Tor integrati** aggiornati all'elenco ufficiale.
 
 ## Novità — v2026.12.06
 
