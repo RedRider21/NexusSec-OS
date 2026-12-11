@@ -81,9 +81,24 @@ fi
 echo "[release] 2/4 aarch64 (remaster)"
 "$X" -osirrox on -indev "$O/alpine-nexussec-$VEC-aarch64.iso" -extract /nexussec.apkovl.tar.gz "$W/old-arm.tgz" >/dev/null 2>&1
 apkovl aarch64 "$W/old-arm.tgz" "$W/apkovl-aarch64.tgz"
-python3 "$R/build-alpine/remaster-apkovl.py" "$O/alpine-nexussec-$VEC-aarch64.iso" \
-	"$O/alpine-nexussec-$NUO-aarch64.iso" "$W/apkovl-aarch64.tgz" "$VD" "$ND" \
-	|| { rm -f "$O/alpine-nexussec-$NUO-aarch64.iso"; echo "remaster aarch64 fallito" >&2; exit 1; }
+if ! python3 "$R/build-alpine/remaster-apkovl.py" "$O/alpine-nexussec-$VEC-aarch64.iso" \
+	"$O/alpine-nexussec-$NUO-aarch64.iso" "$W/apkovl-aarch64.tgz" "$VD" "$ND"; then
+	# apkovl troppo grande per lo spazio della vecchia ISO (2026-12-11, +851
+	# byte): xorriso replay (come kernel-swap.sh, avvio ibrido identico) rifa'
+	# la ISO con l'apkovl nuovo gia' dentro, poi il remaster cambia solo la data
+	# dell'etichetta (stesso apkovl: lo spazio ora basta). Niente funzioni tolte.
+	echo "  spazio insufficiente: ISO aarch64 rifatta con xorriso replay"
+	rm -f "$O/alpine-nexussec-$NUO-aarch64.iso" "$W/arm-largo.iso"
+	"$X" -indev "$O/alpine-nexussec-$VEC-aarch64.iso" -outdev "$W/arm-largo.iso" \
+		-boot_image any replay \
+		-map "$W/apkovl-aarch64.tgz" /nexussec.apkovl.tar.gz 2>&1 \
+		| grep -E "completed|FAILURE|SORRY" || true
+	[ -s "$W/arm-largo.iso" ] || { echo "xorriso replay aarch64 fallito" >&2; exit 1; }
+	python3 "$R/build-alpine/remaster-apkovl.py" "$W/arm-largo.iso" \
+		"$O/alpine-nexussec-$NUO-aarch64.iso" "$W/apkovl-aarch64.tgz" "$VD" "$ND" \
+		|| { rm -f "$O/alpine-nexussec-$NUO-aarch64.iso"; echo "remaster aarch64 fallito" >&2; exit 1; }
+	rm -f "$W/arm-largo.iso"
+fi
 
 echo "[release] 3/4 Raspberry Pi"
 gzip -dc "$O/nexussec-rpi-$VEC-aarch64.img.gz" > "$W/rpi.img"
