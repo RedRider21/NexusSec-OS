@@ -108,11 +108,15 @@ def costruisci(v: dict, arch: str, quando: int) -> tuple[str, bytes]:
 def reindicizza(repo: Path, arch: str, quando: int):
     """APKINDEX con apk index (container offline) + firma davanti."""
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run(
+        p = subprocess.run(
             ["podman", "run", "--rm", "--pull=never", "--network", "none",
              "-v", "%s:/r:Z" % repo, "-v", "%s:/o:Z" % t, IMG, "sh", "-c",
              "cd /r && apk index --allow-untrusted --rewrite-arch %s -d nexussec "
-             "-o /o/idx.tar.gz *.apk" % arch], check=True)
+             "-o /o/idx.tar.gz *.apk" % arch], capture_output=True, text=True)
+        # gli avvisi "No provider" sono normali: le dipendenze stanno nei
+        # repository Alpine, non in questo. Si mostrano solo se fallisce.
+        if p.returncode != 0:
+            sys.exit("apk index fallito:\n" + p.stdout + p.stderr)
         idx = Path(t, "idx.tar.gz").read_bytes()
     sig = _gz(_tar([(".SIGN.RSA." + KEYNAME, _firma(idx), quando)], cut=True))
     (repo / "APKINDEX.tar.gz").write_bytes(sig + idx)

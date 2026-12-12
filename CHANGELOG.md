@@ -5,6 +5,26 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
+## v2026.12.12
+
+#### Avvio da chiavetta sui portatili
+- **Corretto il blocco a «Mounting boot media»** su alcuni portatili (visto su un HP 15s con processore Intel di 12ª generazione): la batteria mandava al sistema un flusso continuo di segnalazioni e la fase di avvio che aspetta la chiavetta non finiva mai. Il driver della batteria ora si carica solo dopo l'avvio; livello e avvisi di batteria scarica funzionano come prima.
+
+#### Portatile con monitor esterno
+- **Coperchio chiuso con un monitor collegato**: il desktop passa tutto sul monitor esterno e il salvaschermo non parte più. Senza monitor esterno, chiudere il coperchio blocca lo schermo come prima.
+- **La barra in basso non sparisce più**: se si chiude per un errore, riparte da sola entro un secondo (prima bisognava cambiare profilo e tornare indietro). Gli errori finiscono in `~/.cache/nxs/panel.log`.
+
+#### Desktop e file manager nuovi
+- **File manager e desktop nostri** (`nxs-files`, scritti in Python come il resto della distro) al posto di PCManFM, che è stato tolto dalla ISO x86_64 insieme alle sue librerie.
+- **Icone del desktop dove le metti**: trascinandone una, le altre non si riordinano più da sole e l'icona compare subito nella nuova posizione, senza dover cliccare altrove.
+- **Allineamento automatico a scelta**: tasto destro sul desktop → *Icone del desktop* → *Allinea automaticamente*.
+- **Aggiungi al desktop**: nel menu della barra, tasto destro su un'applicazione, una voce o uno strumento del catalogo → *Aggiungi al desktop*. Se l'icona c'è già non viene duplicata.
+- Sfondo e icone cambiano subito al cambio di profilo o di aspetto, senza riavviare il desktop.
+- Nel file manager, tasto destro su un file → *Pulisci metadati (MAT2)*, come prima.
+- Super+E e le cartelle aperte dagli altri programmi usano il nuovo file manager; tutto in cinque lingue.
+
+---
+
 ## v2026.12.11
 
 #### Kernel 7.3 e Raspberry Pi

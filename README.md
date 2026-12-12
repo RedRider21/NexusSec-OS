@@ -1074,12 +1074,24 @@ Con RAM abbondante resta quasi inattivo. Configurato in `/etc/local.d/zram.start
 - **Prova senza ISO**: `build/prova-xephyr.sh` apre il desktop NexusSec in una
   finestra Xephyr da un container che legge `overlay/usr/local` dal progetto:
   si modifica, si riapre l'app, si vede subito (`--stop` per chiudere).
-- Lanciatori sul desktop (pcmanfm) + menu tasto destro Openbox.
+- **Desktop e file manager nostri** (`nxs-files`, Python/GTK3, portato da
+  Vesper; dal 2026-12-12 al posto di PCManFM): icone in **posizione libera**
+  (trascinandone una le altre non si spostano, ridisegno immediato) oppure
+  **allineate** a scelta (tasto destro sul desktop → *Icone del desktop* →
+  *Allinea automaticamente*, o `nxs-files --arrange on|off|toggle`); tasto
+  destro sul vuoto = menu di Openbox; sfondo e icone seguono profilo e aspetto
+  senza riavvii; multi-monitor. File manager con schede, elenco/icone,
+  cestino, *Pulisci metadati (MAT2)* sul tasto destro dei file; apre le
+  cartelle di tutti i programmi (`inode/directory`).
+- **Aggiungi al desktop**: tasto destro su una voce del menu della barra
+  (applicazioni, comandi NexusSec, strumenti del catalogo) → lanciatore sul
+  desktop, senza doppioni.
 - **Notifiche desktop** (`dunst`, a tema): feedback delle **installazioni
   on-demand** ("Installo *tool*… / pronto / fallita", anche durante i wizard) e
   avviso di **batteria scarica**.
 - **Gestione energetica** (portatili, via `acpid`): chiusura coperchio → **blocca
-  schermo**; tasto accensione → **spegnimento pulito**; avviso di **batteria
+  schermo** (con un **monitor esterno collegato** invece il desktop passa solo
+  sul monitor esterno, senza blocco); tasto accensione → **spegnimento pulito**; avviso di **batteria
   scarica** (≤10% in scarica).
 - **Filtro luce blu** (`nxs-nightlight`, tasto **Super+N** o menu): gamma calda via
   `xrandr`, stato persistente e riapplicato all'avvio. Su **hardware reale** attenua
