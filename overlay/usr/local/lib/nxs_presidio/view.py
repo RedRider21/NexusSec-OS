@@ -363,6 +363,10 @@ def open_presidio(_btn=None):
 
     nb = Gtk.Notebook()
     body.pack_start(nb, True, True, 0)
+    # «?»: guida offline alla sezione della scheda in uso
+    from nxs_cc import guida
+    guida.pulsante(win, "presidio", lambda: ("controlli", "perimetro", "notifiche",
+                                             "rapporto")[max(0, min(3, nb.get_current_page()))])
     prog = Gtk.ProgressBar(); prog.set_show_text(True); prog.set_text("")
     body.pack_start(prog, False, False, 0)
     stato = _lab("")

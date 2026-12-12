@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del Presidio NIS2</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PRESIDIO</b>
+  <a href="#inizio">Por dónde empiezo</a>
+  <a href="#controlli">Controles básicos</a>
+  <a href="#perimetro">Perímetro</a>
+  <a href="#notifiche">Notificaciones de incidentes</a>
+  <a href="#rapporto">El informe</a>
+  <a href="#glossario">Glosario (siglas)</a>
+  <a href="#regole">Reglas</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guía del Presidio NIS2</h1>
+<p class="sub">El Presidio ayuda a una organización con la directiva NIS2 (Decreto Legislativo italiano 138/2024): controles básicos, vigilancia del perímetro, notificaciones de incidentes, informe. Solo realiza lecturas y no sustituye a un consultor ni las obligaciones ante la ACN.</p>
+<h2 id="inizio">Por dónde empiezo</h2>
+<ol class="passi">
+  <li>Pulsa <b>«Datos de la entidad»</b>: nombre, categoría (importante o esencial), sector, punto de contacto, delegado de protección de datos.</li>
+  <li>Indica las <b>redes locales</b> que controlar (se proponen solas) y los <b>dominios</b> en Internet (p. ej. <code>ayuntamiento.ejemplo.it</code>).</li>
+  <li>Marca <b>«Estoy autorizado por la entidad…»</b>: sin esta confirmación los controles no empiezan.</li>
+  <li>Pestaña <b>Controles básicos</b> → <b>«Controlar la red»</b>, luego <b>«Autoevaluación»</b>.</li>
+  <li>Pestaña <b>Perímetro</b> → <b>«Controlar ahora»</b>.</li>
+  <li>Pestaña <b>Informe</b> → <b>«Generar el informe»</b> para la dirección.</li>
+</ol>
+<p>¿Varias entidades? <b>«Cambiar de entidad»</b>: cada una tiene su carpeta en <code>~/NexusSec-loot/presidio/</code>.</p>
+<h2 id="controlli">Controles básicos</h2>
+<p>El control de la red hace un <b>inventario</b> de los dispositivos y busca los problemas más comunes. No prueba contraseñas ni cambia nada: se conecta a los puertos, lee el mensaje de bienvenida de los servicios y la caducidad de los certificados.</p>
+<table><tr><th>Resultado</th><th>Qué significa</th></tr>
+<tr><td><b>urgente</b></td><td>Corregir ya (en el informe: en 7 días). P. ej. escritorio remoto abierto, equipo con vulnerabilidades explotadas, ninguna copia de seguridad probada.</td></tr>
+<tr><td><b>a mejorar</b></td><td>Planificarlo (en el informe: en 90 días). P. ej. versiones antiguas, paneles sin cifrado.</td></tr>
+<tr><td><b>superado</b></td><td>El control no encontró problemas.</td></tr></table>
+<p>La <b>autoevaluación</b> son 17 preguntas sobre lo que un análisis no ve (copias de seguridad, autenticación multifactor, actualizaciones, plan de respuesta…). «No sé» cuenta como pendiente de verificar. El código junto a cada punto (p. ej. <code>PR.DS-11</code>) es la subcategoría del Marco nacional italiano citada por las especificaciones básicas de la ACN (determinación n.º 379907/2025): sirve para encontrar el requisito en el texto oficial.</p>
+<p>Al seleccionar una fila aparece debajo <b>cómo corregirlo</b>. El inventario se exporta a CSV.</p>
+<h2 id="perimetro">Perímetro</h2>
+<p>Controla lo que la organización expone en Internet, solo desde fuentes públicas: correo (<b>SPF</b>, <b>DMARC</b>), certificados, subdominios aparecidos en certificados públicos, puertos y vulnerabilidades de las direcciones públicas, <b>dominios parecidos</b> registrados por otros (posible phishing).</p>
+<p>El primer control guarda la situación; desde el segundo cada cambio se marca como <b>nuevo</b>. Con el <b>«Control automático»</b> el Presidio repite el control una vez al día al arrancar y avisa en el escritorio si hay novedades.</p>
+<p class="nota"><b>Nota:</b> un dominio parecido no es necesariamente un ataque: comprueba quién lo registró antes de denunciarlo.</p>
+<h2 id="notifiche">Notificaciones de incidentes</h2>
+<p>Para cada incidente el Presidio calcula los plazos desde que la organización <b>tuvo conocimiento</b> de él:</p>
+<table><tr><th>Qué</th><th>A quién</th><th>Plazo</th></tr>
+<tr><td>Alerta temprana</td><td>CSIRT Italia</td><td>en 24 horas</td></tr>
+<tr><td>Notificación del incidente</td><td>CSIRT Italia</td><td>en 72 horas</td></tr>
+<tr><td>Informe final</td><td>CSIRT Italia</td><td>en un mes desde la notificación</td></tr>
+<tr><td>Violación de datos personales</td><td>Autoridad de protección de datos (Garante)</td><td>en 72 horas, si hay riesgo para las personas</td></tr></table>
+<ol class="passi">
+  <li><b>«Nuevo incidente»</b>: qué pasó y cuándo os enterasteis (dd/mm/aaaa hh:mm).</li>
+  <li>Marca los criterios <b>IS-1…IS-4</b>: indican si el incidente es <b>significativo</b> (IS-4 solo vale para las entidades esenciales).</li>
+  <li>Responde a las preguntas sobre <b>datos personales</b>: el Presidio dice si hay que notificar a la autoridad y avisar a las personas.</li>
+  <li><b>«Borrador»</b> prepara el documento, en italiano, con los datos ya introducidos; los campos que faltan quedan «[da compilare]».</li>
+  <li>Lo envías tú por los canales oficiales y luego <b>«Marcar como enviado»</b>: los plazos siguientes se actualizan.</li>
+</ol>
+<p>El <b>registro de violaciones</b> (RGPD art. 33.5) guarda cada violación, también las no notificadas; las líneas están encadenadas, así que un cambio se nota.</p>
+<p class="nota"><b>El Presidio no envía nada por sí solo.</b> Las valoraciones son orientativas: decide el responsable del tratamiento con el delegado de protección de datos.</p>
+<h2 id="rapporto">El informe</h2>
+<p>Un archivo HTML autónomo para la dirección y la auditoría: resumen, <b>plan de corrección</b> con plazos propuestos, autoevaluación, controles de la red, inventario, perímetro, historial de controles, incidentes y estado del registro de violaciones. Se abre en el navegador y se imprime en PDF. Desde la terminal: <code>nxs-presidio --rapporto</code>.</p>
+<h2 id="glossario">Glosario (siglas)</h2>
+<div class="sigla" id="nis2"><b>NIS2</b>: directiva europea sobre la seguridad de las redes y sistemas de información; en Italia, Decreto Legislativo 138/2024.</div>
+<div class="sigla" id="acn"><b>ACN</b>: la Agencia italiana de Ciberseguridad Nacional. <b>CSIRT Italia</b> es su equipo que recibe las notificaciones.</div>
+<div class="sigla" id="soggetti"><b>Entidad esencial / importante</b>: las dos categorías NIS2; cambian las obligaciones y los criterios de incidente significativo.</div>
+<div class="sigla" id="is"><b>IS-1…IS-4</b>: los criterios de la ACN que hacen «significativo» un incidente y, por tanto, notificable.</div>
+<div class="sigla" id="spf"><b>SPF / DMARC</b>: reglas publicadas en el DNS que dicen quién puede enviar correo en nombre del dominio y qué hacer con el correo falso.<span class="es">Ejemplo: DMARC «p=reject» hace descartar los correos falsos.</span></div>
+<div class="sigla" id="kev"><b>KEV</b>: lista de la CISA de las vulnerabilidades que los atacantes explotan de verdad.</div>
+<div class="sigla" id="gdpr"><b>RGPD art. 33 / 34</b>: notificación a la autoridad en 72 horas y comunicación a las personas afectadas cuando el riesgo es alto.</div>
+<h2 id="regole">Reglas</h2>
+<ul>
+  <li>Controla solo las redes y dominios para los que la organización te ha <b>autorizado</b>. Nunca la red de otros.</li>
+  <li>Solo lectura: ninguna contraseña probada, ningún cambio en los dispositivos.</li>
+  <li>Los datos se quedan en este ordenador (<code>~/NexusSec-loot/presidio/</code>); cada control queda en el registro de encargos.</li>
+  <li>El Presidio es una ayuda: no sustituye la valoración de un consultor ni las obligaciones ante la ACN.</li>
+</ul>
+</main></body></html>

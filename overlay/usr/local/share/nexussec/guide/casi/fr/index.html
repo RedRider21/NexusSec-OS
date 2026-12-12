@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide des affaires forensiques</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>CASI</b>
+  <a href="#inizio">Par où commencer</a>
+  <a href="#primo">Première intervention (ordinateur allumé)</a>
+  <a href="#acquisizione">Acquisition du disque</a>
+  <a href="#tempo">Chronologie</a>
+  <a href="#verbale">Procès-verbal</a>
+  <a href="#relazione">Rapport</a>
+  <a href="#glossario">Glossaire (sigles)</a>
+  <a href="#regole">Règles</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guide des affaires forensiques</h1>
+<p class="sub">Affaires forensiques réunit toute une expertise : collecte sur l&#x27;ordinateur allumé, acquisition du disque, chronologie, procès-verbal et rapport. Chaque opération s&#x27;inscrit d&#x27;elle-même dans la chaîne de traçabilité avec l&#x27;heure UTC, l&#x27;outil et l&#x27;empreinte.</p>
+<h2 id="inizio">Par où commencer</h2>
+<p>Appuyez sur <b>« Nouvelle affaire »</b> : nom, opérateur, référence (ex. numéro du procès-verbal). L'affaire est un dossier dans <code>~/NexusSec-loot/casi/</code> ; <b>« Ouvrir »</b> reprend une affaire existante (aussi depuis le terminal : <code>nxs-case DOSSIER</code>). Les onglets suivent l'ordre du travail :</p>
+<div class="flow"><span>Première intervention</span><i>→</i><span>Acquisition</span><i>→</i><span>Chronologie</span><i>→</i><span>Procès-verbal</span><i>→</i><span>Rapport</span></div>
+<p>L'ordinateur est <b>allumé</b> ? Commencez par la Première intervention, avant de l'éteindre. Il est <b>éteint</b> ou vous n'avez que le disque ? Allez à l'Acquisition.</p>
+<h2 id="primo">Première intervention (ordinateur allumé)</h2>
+<p>À l'arrêt, les processus, les connexions et les utilisateurs connectés disparaissent. Les scripts de collecte les sauvegardent avant, en <b>lecture seule</b>.</p>
+<ol class="passi">
+  <li>Dans NexusSec, montez une clé <b>en écriture</b> (Gestion des disques : par défaut les disques sont montés en lecture seule) et appuyez sur <b>« Préparer la clé »</b>.</li>
+  <li>Sur l'ordinateur suspect : Windows, clic droit sur <code>raccogli.cmd</code> → <b>Exécuter en tant qu'administrateur</b> ; Linux, <code>sudo sh raccogli.sh</code>. Cela prend quelques minutes.</li>
+  <li>Notez à part l'heure, le lieu et qui a exécuté le script.</li>
+  <li>De retour dans NexusSec : montez la clé, <b>« Rechercher »</b>, choisissez la collecte et appuyez sur <b>« Importer la collecte »</b>.</li>
+</ol>
+<p>À l'importation, chaque fichier est de nouveau comparé au <b>manifeste des empreintes</b> écrit sur place : si quelque chose a changé, vous le voyez tout de suite. Ensuite les règles signalent les <b>éléments à examiner</b>, chacun avec sa raison : programmes lancés depuis des dossiers temporaires, faux processus système, PowerShell encodé, connexions sur des ports de prise de contrôle à distance, utilisateurs créés ou ajoutés aux administrateurs, journaux effacés, téléchargements d'exécutables. Cliquez une ligne en haut pour ne voir que cette catégorie.</p>
+<p><b>« Indicateurs »</b> : collez des adresses IP, domaines, URL et empreintes, ou chargez un fichier STIX, MISP ou une liste (y compris exportés de HORUS ou reçus du CERT) ; les collectes sont réexaminées. <b>« Exporter pour HORUS (STIX) »</b> fait l'inverse : adresses publiques, domaines et empreintes des exécutables suspects pour HORUS ou le SOC. <b>« Ouvrir un incident dans Presidio »</b> crée l'incident NIS2 avec les délais de notification.</p>
+<p class="nota"><b>Attention :</b> les règles indiquent où regarder d'abord ; ce n'est ni un antivirus ni une conclusion. « Aucun élément » ne veut pas dire que l'ordinateur est sain.</p>
+<h2 id="acquisizione">Acquisition du disque</h2>
+<p>Choisissez le disque : il est <b>protégé en écriture</b> pendant toute l'opération. <b>« Tout exécuter »</b> fait la séquence complète ; les boutons numérotés refont une étape à la fois.</p>
+<ol class="passi">
+  <li><b>Acquérir</b> : image E01 (format Expert Witness) avec les empreintes MD5 et SHA-256 calculées pendant la copie.</li>
+  <li><b>Vérifier</b> : relit l'image et recalcule les empreintes.</li>
+  <li><b>Analyser</b> : table des partitions et liste des fichiers, supprimés compris, partition par partition. L'image E01 est ouverte en lecture seule (ewfmount) et refermée à la fin.</li>
+  <li><b>Rapport</b> : le procès-verbal en HTML.</li>
+</ol>
+<h2 id="tempo">Chronologie</h2>
+<p>Place sur <b>une seule chronologie, en heure UTC</b>, tout ce que contient l'affaire : fichiers des images (créés, modifiés, lus), historiques des navigateurs trouvés dans les images et, depuis la première intervention, processus, connexions, utilisateurs créés, services, tâches planifiées, connexions réseau et navigation.</p>
+<ol class="passi">
+  <li><b>« Construire la chronologie »</b> (à refaire quand de nouvelles données arrivent : les marques restent).</li>
+  <li>Filtrez par période (ex. <code>11/12/2026 22:00 → 12/12/2026 02:00</code>, en UTC), par type ou par mot.</li>
+  <li>Marquez les événements importants avec l'<b>étoile</b> (clic sur l'étoile ou double clic) : ils figurent dans le rapport, et chaque marque reste dans la chaîne de traçabilité.</li>
+  <li><b>« Exporter en CSV »</b> enregistre ce que vous voyez, avec son empreinte.</li>
+</ol>
+<p class="nota"><b>Heure UTC :</b> l'ordinateur examiné pouvait avoir un autre fuseau ou l'heure d'été ; en UTC tous les événements sont comparables.</p>
+<h2 id="verbale">Procès-verbal</h2>
+<p>La <b>chaîne de traçabilité</b> liste chaque opération avec l'heure UTC, les détails, la version de l'outil et les empreintes. Elle s'écrit seule et ne fait que <b>s'allonger</b> : aucune ligne ne peut être effacée ou modifiée. Ici vous pouvez ajouter vos <b>notes</b> (ce que vous avez vu, qui était présent, où se trouvait la pièce) : elles entrent aussi dans le registre avec l'heure.</p>
+<h2 id="relazione">Rapport</h2>
+<p><b>« Générer le rapport »</b> écrit un fichier HTML autonome dans le dossier de l'affaire : données de l'affaire, pièces avec leurs empreintes, chaîne de traçabilité complète, première intervention (éléments à examiner et vérification des empreintes), événements marqués de la chronologie, analyse et outils avec leurs versions. Il s'ouvre dans le navigateur et s'imprime en PDF.</p>
+<p>Les textes des pièces (chaîne de traçabilité, éléments à examiner, événements) sont en <b>italien</b> dans toutes les langues : ce sont des actes de l'affaire.</p>
+<h2 id="glossario">Glossaire (sigles)</h2>
+<div class="sigla" id="e01"><b>E01</b> : format d'image forensique (Expert Witness) : copie exacte du disque contenant les empreintes et les données de l'affaire.</div>
+<div class="sigla" id="impronta"><b>Empreinte (SHA-256)</b> : un code calculé à partir du contenu d'un fichier ; si un seul octet change, tout le code change.<span class="es">Exemple : 9f2c…41ab</span></div>
+<div class="sigla" id="custodia"><b>Chaîne de traçabilité</b> : qui a fait quoi, quand et avec quel outil sur chaque pièce, de la découverte au rapport.</div>
+<div class="sigla" id="volatile"><b>Données volatiles</b> : ce qui n'existe que dans la mémoire de l'ordinateur allumé (processus, connexions) et disparaît à l'arrêt.</div>
+<div class="sigla" id="macb"><b>MACB</b> : les quatre horodatages d'un fichier : modifié, lu (accès), métadonnées modifiées, créé.</div>
+<div class="sigla" id="ioc"><b>Indicateur (IOC)</b> : un signe connu d'attaque : adresse, domaine, empreinte d'un fichier malveillant.</div>
+<div class="sigla" id="stix"><b>STIX / MISP</b> : formats pour échanger des indicateurs entre outils et organisations.</div>
+<h2 id="regole">Règles</h2>
+<ul>
+  <li>Ordre de volatilité : d'abord ce qui disparaît (première intervention), ensuite le disque.</li>
+  <li>Ne jamais travailler sur l'original : on acquiert avec protection en écriture et on analyse la copie.</li>
+  <li>Le script de collecte modifie quand même un peu l'ordinateur (un processus de plus, des fichiers sur la clé) : notez-le au procès-verbal.</li>
+  <li>N'intervenez qu'avec une mission ou une autorisation : l'affaire garde la trace de tout.</li>
+</ul>
+</main></body></html>

@@ -88,6 +88,8 @@ TR = {
     "Spazio e trasporti": ("Space and transport", "Espace et transports",
                            "Espacio y transporte", "Raumfahrt und Verkehr"),
     "Geopolitica": ("Geopolitics", "Géopolitique", "Geopolítica", "Geopolitik"),
+    "Manuale di NexusSec": ("NexusSec manual", "Manuel de NexusSec",
+                            "Manual de NexusSec", "NexusSec-Handbuch"),
     "Benvenuto e licenze": ("Welcome and licenses", "Bienvenue et licences",
                             "Bienvenida y licencias", "Willkommen und Lizenzen"),
     "Riavvia Openbox": ("Restart Openbox", "Redémarrer Openbox", "Reiniciar Openbox",

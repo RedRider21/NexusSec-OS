@@ -1727,6 +1727,7 @@
   "v.look.hud": "NexusSec HUD",
   "cc.t.horuscanali": "HORUS-Datenkanäle",
   "cc.d.horuscanali": "Kostenlose Quellen, persönliche Schlüssel, optionale kostenpflichtige Quellen",
+  "cc.guide_tip": "Leitfaden (öffnet sich beim Abschnitt des aktuellen Reiters)",
   "v.hc.title": "HORUS-Datenkanäle",
   "v.hc.intro": "Die Quellen, die HORUS für Aufklärung, Graph und Karte nutzt. HORUS funktioniert vollständig mit den kostenlosen Quellen: die anderen sind optional und werden einzeln aktiviert. Schlüssel bleiben nur auf diesem Computer (~/.config/nxs, nur für dich lesbar).",
   "v.hc.g.libero": "Kostenlos, ohne Schlüssel",

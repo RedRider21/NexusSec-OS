@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forensic cases guide</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>CASI</b>
+  <a href="#inizio">Where to start</a>
+  <a href="#primo">First response (computer on)</a>
+  <a href="#acquisizione">Disk acquisition</a>
+  <a href="#tempo">Timeline</a>
+  <a href="#verbale">Record</a>
+  <a href="#relazione">Report</a>
+  <a href="#glossario">Glossary (acronyms)</a>
+  <a href="#regole">Rules</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Forensic cases guide</h1>
+<p class="sub">Forensic cases keeps a whole examination together: collection from the running computer, disk acquisition, timeline, record and report. Every operation writes itself into the chain of custody with UTC time, tool and fingerprint.</p>
+<h2 id="inizio">Where to start</h2>
+<p>Press <b>“New case”</b>: name, operator, reference (e.g. record number). The case is a folder in <code>~/NexusSec-loot/casi/</code>; <b>“Open”</b> resumes an existing case (also from the terminal: <code>nxs-case FOLDER</code>). The tabs follow the order of the work:</p>
+<div class="flow"><span>First response</span><i>→</i><span>Acquisition</span><i>→</i><span>Timeline</span><i>→</i><span>Record</span><i>→</i><span>Report</span></div>
+<p>Is the computer <b>on</b>? Start with First response, before shutting it down. Is it <b>off</b>, or do you only have the disk? Go to Acquisition.</p>
+<h2 id="primo">First response (computer on)</h2>
+<p>At shutdown processes, connections and logged-in users disappear. The collection scripts save them first, with <b>read-only</b> operations.</p>
+<ol class="passi">
+  <li>In NexusSec mount a USB stick <b>read-write</b> (Disk management: by default disks are mounted read-only) and press <b>“Prepare the USB stick”</b>.</li>
+  <li>On the suspicious computer: Windows, right-click <code>raccogli.cmd</code> → <b>Run as administrator</b>; Linux, <code>sudo sh raccogli.sh</code>. It takes a few minutes.</li>
+  <li>Write down separately time, place and who ran the script.</li>
+  <li>Back in NexusSec: mount the stick, <b>“Search”</b>, choose the collection and press <b>“Import the collection”</b>.</li>
+</ol>
+<p>On import every file is checked again against the <b>fingerprint manifest</b> written on site: if something changed you see it at once. Then the rules flag the <b>items to look at</b>, each with its reason: programs started from temporary folders, fake system processes, encoded PowerShell, connections on remote-control ports, users created or added to administrators, cleared logs, downloads of executables. Click a row at the top to see only that category.</p>
+<p><b>“Indicators”</b>: paste IP addresses, domains, URLs and hashes, or load a STIX, MISP or plain list file (also exported from HORUS or received from the CERT); the collections are re-examined. <b>“Export for HORUS (STIX)”</b> does the opposite: public addresses, domains and hashes of suspicious executables for HORUS or the SOC. <b>“Open incident in Presidio”</b> creates the NIS2 incident with the notification deadlines.</p>
+<p class="nota"><b>Warning:</b> the rules show where to look first; they are not an antivirus and not a conclusion. “No items” does not mean the computer is clean.</p>
+<h2 id="acquisizione">Disk acquisition</h2>
+<p>Choose the disk: it is <b>write-protected</b> for the whole operation. <b>“Run all”</b> does the complete sequence; the numbered buttons redo one step at a time.</p>
+<ol class="passi">
+  <li><b>Acquire</b>: E01 image (Expert Witness format) with MD5 and SHA-256 fingerprints computed during the copy.</li>
+  <li><b>Verify</b>: reads the image again and recomputes the fingerprints.</li>
+  <li><b>Analyze</b>: partition table and list of files, deleted ones included, partition by partition. The E01 image is opened read-only (ewfmount) and closed at the end.</li>
+  <li><b>Report</b>: the record in HTML.</li>
+</ol>
+<h2 id="tempo">Timeline</h2>
+<p>Puts on <b>a single timeline, in UTC</b>, everything the case contains: files of the images (created, modified, read), browser histories found in the images, and from first response processes, logons, created users, services, scheduled tasks, connections and browsing.</p>
+<ol class="passi">
+  <li><b>“Build the timeline”</b> (again when new data arrives: marks are kept).</li>
+  <li>Filter by period (e.g. <code>11/12/2026 22:00 → 12/12/2026 02:00</code>, dd/mm/yyyy in UTC), by type or by word.</li>
+  <li>Mark the important events with the <b>star</b> (click the star or double-click): they go into the report, and every mark stays in the chain of custody.</li>
+  <li><b>“Export CSV”</b> saves what you are viewing, with its fingerprint.</li>
+</ol>
+<p class="nota"><b>UTC time:</b> the examined computer may have had another time zone or daylight saving time; in UTC all events are comparable.</p>
+<h2 id="verbale">Record</h2>
+<p>The <b>chain of custody</b> lists every operation with UTC time, details, tool version and fingerprints. It writes itself and is <b>append-only</b>: no line can be deleted or changed. Here you can add your <b>notes</b> (what you saw, who was present, where the evidence was): they also go into the log with the time.</p>
+<h2 id="relazione">Report</h2>
+<p><b>“Generate report”</b> writes a self-contained HTML file in the case folder: case data, evidence with fingerprints, full chain of custody, first response (items to look at and fingerprint check), marked timeline events, analysis and tools with their versions. It opens in the browser and prints to PDF.</p>
+<p>The evidence texts (chain of custody, items to look at, events) are in <b>Italian</b> in every language: they are records of the case.</p>
+<h2 id="glossario">Glossary (acronyms)</h2>
+<div class="sigla" id="e01"><b>E01</b>: forensic image format (Expert Witness): an exact copy of the disk with fingerprints and case data inside.</div>
+<div class="sigla" id="impronta"><b>Fingerprint (SHA-256)</b>: a code computed from a file's content; if even one byte changes, the whole code changes.<span class="es">Example: 9f2c…41ab</span></div>
+<div class="sigla" id="custodia"><b>Chain of custody</b>: who did what, when and with which tool on each piece of evidence, from discovery to report.</div>
+<div class="sigla" id="volatile"><b>Volatile data</b>: what lives only in the memory of the running computer (processes, connections) and disappears at shutdown.</div>
+<div class="sigla" id="macb"><b>MACB</b>: the four times of a file: modified, accessed, metadata changed, born (created).</div>
+<div class="sigla" id="ioc"><b>Indicator (IOC)</b>: a known sign of attack: address, domain, fingerprint of a malicious file.</div>
+<div class="sigla" id="stix"><b>STIX / MISP</b>: formats for exchanging indicators between tools and organisations.</div>
+<h2 id="regole">Rules</h2>
+<ul>
+  <li>Order of volatility: first what disappears (first response), then the disk.</li>
+  <li>Never work on the original: acquire with write protection and analyse the copy.</li>
+  <li>The collection script still changes the computer a little (one more process, files on the stick): note it in the record.</li>
+  <li>Work only with an assignment or authorisation: the case keeps track of everything.</li>
+</ul>
+</main></body></html>

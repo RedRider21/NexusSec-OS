@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de los casos forenses</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>CASI</b>
+  <a href="#inizio">Por dónde empiezo</a>
+  <a href="#primo">Primera intervención (ordenador encendido)</a>
+  <a href="#acquisizione">Adquisición del disco</a>
+  <a href="#tempo">Línea temporal</a>
+  <a href="#verbale">Acta</a>
+  <a href="#relazione">Informe</a>
+  <a href="#glossario">Glosario (siglas)</a>
+  <a href="#regole">Reglas</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guía de los casos forenses</h1>
+<p class="sub">Casos forenses reúne toda una pericia: recogida en el ordenador encendido, adquisición del disco, cronología, acta e informe. Cada operación se anota sola en la cadena de custodia con hora UTC, herramienta y huella.</p>
+<h2 id="inizio">Por dónde empiezo</h2>
+<p>Pulsa <b>«Nuevo caso»</b>: nombre, operador, referencia (p. ej. número de acta). El caso es una carpeta en <code>~/NexusSec-loot/casi/</code>; <b>«Abrir»</b> retoma un caso existente (también desde la terminal: <code>nxs-case CARPETA</code>). Las pestañas siguen el orden del trabajo:</p>
+<div class="flow"><span>Primera intervención</span><i>→</i><span>Adquisición</span><i>→</i><span>Línea temporal</span><i>→</i><span>Acta</span><i>→</i><span>Informe</span></div>
+<p>¿El ordenador está <b>encendido</b>? Empieza por la Primera intervención, antes de apagarlo. ¿Está <b>apagado</b> o solo tienes el disco? Ve a la Adquisición.</p>
+<h2 id="primo">Primera intervención (ordenador encendido)</h2>
+<p>Al apagar desaparecen procesos, conexiones y usuarios conectados. Los scripts de recogida los guardan antes, con <b>solo lecturas</b>.</p>
+<ol class="passi">
+  <li>En NexusSec monta una memoria USB <b>en escritura</b> (Gestión de discos: por defecto los discos se montan en solo lectura) y pulsa <b>«Preparar la memoria USB»</b>.</li>
+  <li>En el ordenador sospechoso: Windows, clic derecho en <code>raccogli.cmd</code> → <b>Ejecutar como administrador</b>; Linux, <code>sudo sh raccogli.sh</code>. Tarda unos minutos.</li>
+  <li>Anota aparte hora, lugar y quién ejecutó el script.</li>
+  <li>De vuelta en NexusSec: monta la memoria, <b>«Buscar»</b>, elige la recogida y pulsa <b>«Importar la recogida»</b>.</li>
+</ol>
+<p>Al importar, cada archivo se compara de nuevo con el <b>manifiesto de huellas</b> escrito en el lugar: si algo cambió lo ves enseguida. Luego las reglas señalan los <b>elementos para revisar</b>, cada uno con su motivo: programas que arrancan desde carpetas temporales, falsos procesos del sistema, PowerShell codificado, conexiones en puertos de control remoto, usuarios creados o añadidos a los administradores, registros borrados, descargas de ejecutables. Haz clic en una fila de arriba para ver solo esa categoría.</p>
+<p><b>«Indicadores»</b>: pega direcciones IP, dominios, URL y huellas, o carga un archivo STIX, MISP o una lista (también exportados desde HORUS o recibidos del CERT); las recogidas se reexaminan. <b>«Exportar para HORUS (STIX)»</b> hace lo contrario: direcciones públicas, dominios y huellas de los ejecutables sospechosos para HORUS o el SOC. <b>«Abrir incidente en Presidio»</b> crea el incidente NIS2 con los plazos de las notificaciones.</p>
+<p class="nota"><b>Atención:</b> las reglas indican dónde mirar primero; no son un antivirus ni una conclusión. «Ningún elemento» no significa que el ordenador esté limpio.</p>
+<h2 id="acquisizione">Adquisición del disco</h2>
+<p>Elige el disco: queda <b>protegido contra escritura</b> durante toda la operación. <b>«Ejecutar todo»</b> hace la secuencia completa; los botones numerados repiten un paso cada vez.</p>
+<ol class="passi">
+  <li><b>Adquirir</b>: imagen E01 (formato Expert Witness) con las huellas MD5 y SHA-256 calculadas durante la copia.</li>
+  <li><b>Verificar</b>: vuelve a leer la imagen y recalcula las huellas.</li>
+  <li><b>Analizar</b>: tabla de particiones y lista de archivos, borrados incluidos, partición por partición. La imagen E01 se abre en solo lectura (ewfmount) y se cierra al final.</li>
+  <li><b>Informe</b>: el acta en HTML.</li>
+</ol>
+<h2 id="tempo">Línea temporal</h2>
+<p>Pone en <b>una sola cronología, en hora UTC</b>, todo lo que contiene el caso: archivos de las imágenes (creados, modificados, leídos), historiales de navegadores encontrados en las imágenes y, de la primera intervención, procesos, accesos, usuarios creados, servicios, tareas programadas, conexiones y navegación.</p>
+<ol class="passi">
+  <li><b>«Construir la línea temporal»</b> (otra vez cuando llegan datos nuevos: las marcas se conservan).</li>
+  <li>Filtra por periodo (p. ej. <code>11/12/2026 22:00 → 12/12/2026 02:00</code>, en UTC), por tipo o por palabra.</li>
+  <li>Marca los eventos importantes con la <b>estrella</b> (clic en la estrella o doble clic): pasan al informe, y cada marca queda en la cadena de custodia.</li>
+  <li><b>«Exportar CSV»</b> guarda lo que estás viendo, con su huella.</li>
+</ol>
+<p class="nota"><b>Hora UTC:</b> el ordenador examinado podía tener otra zona horaria o el horario de verano; en UTC todos los eventos son comparables.</p>
+<h2 id="verbale">Acta</h2>
+<p>La <b>cadena de custodia</b> enumera cada operación con hora UTC, detalles, versión de la herramienta y huellas. Se escribe sola y <b>solo se amplía</b>: ninguna línea se borra ni se modifica. Aquí puedes añadir tus <b>notas</b> (qué viste, quién estaba presente, dónde estaba la evidencia): también entran en el registro con la hora.</p>
+<h2 id="relazione">Informe</h2>
+<p><b>«Generar informe»</b> escribe un archivo HTML autónomo en la carpeta del caso: datos del caso, evidencias con sus huellas, cadena de custodia completa, primera intervención (elementos para revisar y verificación de huellas), eventos marcados de la línea temporal, análisis y herramientas con sus versiones. Se abre en el navegador y se imprime en PDF.</p>
+<p>Los textos de las evidencias (cadena de custodia, elementos para revisar, eventos) están en <b>italiano</b> en todos los idiomas: son actas del caso.</p>
+<h2 id="glossario">Glosario (siglas)</h2>
+<div class="sigla" id="e01"><b>E01</b>: formato de imagen forense (Expert Witness): copia exacta del disco con huellas y datos del caso dentro.</div>
+<div class="sigla" id="impronta"><b>Huella (SHA-256)</b>: un código calculado a partir del contenido de un archivo; si cambia un solo byte, cambia todo el código.<span class="es">Ejemplo: 9f2c…41ab</span></div>
+<div class="sigla" id="custodia"><b>Cadena de custodia</b>: quién hizo qué, cuándo y con qué herramienta sobre cada evidencia, desde el hallazgo hasta el informe.</div>
+<div class="sigla" id="volatile"><b>Datos volátiles</b>: lo que solo existe en la memoria del ordenador encendido (procesos, conexiones) y desaparece al apagarlo.</div>
+<div class="sigla" id="macb"><b>MACB</b>: las cuatro horas de un archivo: modificado, leído (acceso), metadatos cambiados, creado.</div>
+<div class="sigla" id="ioc"><b>Indicador (IOC)</b>: una señal conocida de ataque: dirección, dominio, huella de un archivo malicioso.</div>
+<div class="sigla" id="stix"><b>STIX / MISP</b>: formatos para intercambiar indicadores entre herramientas y organizaciones.</div>
+<h2 id="regole">Reglas</h2>
+<ul>
+  <li>Orden de volatilidad: primero lo que desaparece (primera intervención), luego el disco.</li>
+  <li>Nunca trabajar sobre el original: se adquiere con protección contra escritura y se analiza la copia.</li>
+  <li>El script de recogida cambia igualmente un poco el ordenador (un proceso más, archivos en la memoria USB): anótalo en el acta.</li>
+  <li>Actúa solo con un encargo o una autorización: el caso deja constancia de todo.</li>
+</ul>
+</main></body></html>

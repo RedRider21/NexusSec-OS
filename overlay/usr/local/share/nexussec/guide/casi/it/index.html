@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida dei Casi forensi</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>CASI</b>
+  <a href="#inizio">Da dove comincio</a>
+  <a href="#primo">Primo intervento (computer acceso)</a>
+  <a href="#acquisizione">Acquisizione del disco</a>
+  <a href="#tempo">Linea temporale</a>
+  <a href="#verbale">Verbale</a>
+  <a href="#relazione">Relazione</a>
+  <a href="#glossario">Glossario (sigle)</a>
+  <a href="#regole">Regole</a>
+  <p class="lingue"><span>IT</span> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guida dei Casi forensi</h1>
+<p class="sub">Casi forensi tiene insieme tutto un accertamento: raccolta dal computer acceso, acquisizione del disco, cronologia, verbale e relazione. Ogni operazione si scrive da sola nella catena di custodia con orario UTC, strumento e impronta.</p>
+<h2 id="inizio">Da dove comincio</h2>
+<p>Premi <b>«Nuovo caso»</b>: nome, operatore, riferimento (es. numero del verbale). Il caso è una cartella in <code>~/NexusSec-loot/casi/</code>; <b>«Apri»</b> riprende un caso esistente (anche da terminale: <code>nxs-case CARTELLA</code>). Le schede seguono l'ordine del lavoro:</p>
+<div class="flow"><span>Primo intervento</span><i>→</i><span>Acquisizione</span><i>→</i><span>Linea temporale</span><i>→</i><span>Verbale</span><i>→</i><span>Relazione</span></div>
+<p>Il computer è <b>acceso</b>? Comincia dal Primo intervento, prima di spegnerlo. È <b>spento</b> o hai solo il disco? Vai all'Acquisizione.</p>
+<h2 id="primo">Primo intervento (computer acceso)</h2>
+<p>Allo spegnimento spariscono processi, connessioni e utenti collegati. Gli script di raccolta li salvano prima, con <b>sole letture</b>.</p>
+<ol class="passi">
+  <li>In NexusSec monta una chiavetta <b>in scrittura</b> (Gestione dischi: di serie i dischi si montano in sola lettura) e premi <b>«Prepara la chiavetta»</b>.</li>
+  <li>Sul computer sospetto: Windows, tasto destro su <code>raccogli.cmd</code> → <b>Esegui come amministratore</b>; Linux, <code>sudo sh raccogli.sh</code>. Ci vogliono pochi minuti.</li>
+  <li>Annota a parte ora, luogo e chi ha eseguito lo script.</li>
+  <li>Di nuovo in NexusSec: monta la chiavetta, <b>«Cerca»</b>, scegli la raccolta e premi <b>«Importa la raccolta»</b>.</li>
+</ol>
+<p>All'importazione ogni file viene riconfrontato con il <b>manifesto delle impronte</b> scritto sul posto: se qualcosa è cambiato lo vedi subito. Poi le regole segnalano gli <b>elementi da guardare</b>, ciascuno col suo motivo: programmi che partono da cartelle temporanee, falsi processi di sistema, PowerShell codificato, connessioni su porte da controllo remoto, utenti creati o aggiunti agli amministratori, registri cancellati, download di eseguibili. Clicca una riga in alto per vedere solo quella categoria.</p>
+<p><b>«Indicatori»</b>: incolla indirizzi IP, domini, URL e impronte, o carica un file STIX, MISP o un elenco (anche esportato da HORUS o ricevuto dal CERT); le raccolte vengono riesaminate. <b>«Esporta per HORUS (STIX)»</b> fa il contrario: indirizzi pubblici, domini e impronte degli eseguibili sospetti per HORUS o il SOC. <b>«Apri incidente nel Presidio»</b> crea l'incidente NIS2 con i termini delle notifiche.</p>
+<p class="nota"><b>Attenzione:</b> le regole indicano dove guardare per primo, non sono un antivirus e non sono una conclusione. «Nessun elemento» non vuol dire computer pulito.</p>
+<h2 id="acquisizione">Acquisizione del disco</h2>
+<p>Scegli il disco: viene <b>protetto in scrittura</b> per tutta l'operazione. <b>«Esegui tutto»</b> fa la sequenza completa; i pulsanti numerati rifanno un passo alla volta.</p>
+<ol class="passi">
+  <li><b>Acquisisci</b>: immagine E01 (formato Expert Witness) con le impronte MD5 e SHA-256 calcolate durante la copia.</li>
+  <li><b>Verifica</b>: rilegge l'immagine e ricalcola le impronte.</li>
+  <li><b>Analizza</b>: tabella delle partizioni e elenco dei file, cancellati compresi, partizione per partizione. L'immagine E01 viene aperta in sola lettura (ewfmount) e richiusa alla fine.</li>
+  <li><b>Relazione</b>: il verbale in HTML.</li>
+</ol>
+<h2 id="tempo">Linea temporale</h2>
+<p>Mette su <b>una sola cronologia, in orario UTC</b>, tutto quello che il caso contiene: file delle immagini (creati, modificati, letti), storici dei browser trovati nelle immagini, e dal primo intervento processi, accessi, utenti creati, servizi, attività pianificate, connessioni e navigazione.</p>
+<ol class="passi">
+  <li><b>«Costruisci la linea temporale»</b> (di nuovo quando arrivano dati nuovi: i segni restano).</li>
+  <li>Filtra per periodo (es. <code>11/12/2026 22:00 → 12/12/2026 02:00</code>, in UTC), per tipo o per parola.</li>
+  <li>Segna gli eventi importanti con la <b>stella</b> (clic sulla stella o doppio clic): finiscono nella relazione, e ogni segno resta nella catena di custodia.</li>
+  <li><b>«Esporta CSV»</b> salva quello che stai vedendo, con la sua impronta.</li>
+</ol>
+<p class="nota"><b>Ora UTC:</b> il computer esaminato poteva avere un altro fuso o l'ora legale; in UTC tutti gli eventi sono confrontabili.</p>
+<h2 id="verbale">Verbale</h2>
+<p>La <b>catena di custodia</b> elenca ogni operazione con orario UTC, dettagli, versione dello strumento e impronte. Si scrive da sola ed è <b>solo in aggiunta</b>: nessuna riga si cancella o si modifica. Qui puoi aggiungere le tue <b>note</b> (cosa hai visto, chi era presente, dove era il reperto): anche loro entrano nel registro con l'orario.</p>
+<h2 id="relazione">Relazione</h2>
+<p><b>«Genera relazione»</b> scrive un file HTML autonomo nella cartella del caso: dati del caso, reperti con le impronte, catena di custodia completa, primo intervento (elementi da guardare e verifica delle impronte), eventi segnati della linea temporale, analisi e strumenti con le versioni. Si apre nel browser e si stampa in PDF.</p>
+<p>I testi dei reperti (catena di custodia, elementi da guardare, eventi) sono in <b>italiano</b> in tutte le lingue: sono atti del caso.</p>
+<h2 id="glossario">Glossario (sigle)</h2>
+<div class="sigla" id="e01"><b>E01</b>: formato d'immagine forense (Expert Witness): copia esatta del disco con impronte e dati del caso dentro.</div>
+<div class="sigla" id="impronta"><b>Impronta (SHA-256)</b>: un codice calcolato dal contenuto di un file; se cambia anche un solo byte, cambia tutta.<span class="es">Esempio: 9f2c…41ab</span></div>
+<div class="sigla" id="custodia"><b>Catena di custodia</b>: chi ha fatto cosa, quando e con quale strumento su ogni reperto, dal ritrovamento alla relazione.</div>
+<div class="sigla" id="volatile"><b>Dati volatili</b>: ciò che vive solo nella memoria del computer acceso (processi, connessioni) e sparisce allo spegnimento.</div>
+<div class="sigla" id="macb"><b>MACB</b>: i quattro orari di un file: modificato, letto (accesso), metadati cambiati, creato.</div>
+<div class="sigla" id="ioc"><b>Indicatore (IOC)</b>: un segno noto di attacco: indirizzo, dominio, impronta di un file malevolo.</div>
+<div class="sigla" id="stix"><b>STIX / MISP</b>: formati per scambiare indicatori fra strumenti e organizzazioni.</div>
+<h2 id="regole">Regole</h2>
+<ul>
+  <li>Ordine di volatilità: prima ciò che sparisce (primo intervento), poi il disco.</li>
+  <li>Mai lavorare sull'originale: si acquisisce con protezione in scrittura e si analizza la copia.</li>
+  <li>Lo script di raccolta cambia comunque un poco il computer (un processo in più, file sulla chiavetta): annotalo nel verbale.</li>
+  <li>Opera solo con un incarico o un'autorizzazione: il caso tiene traccia di tutto.</li>
+</ul>
+</main></body></html>

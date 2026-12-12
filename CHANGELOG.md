@@ -34,6 +34,10 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - `nxs-case <cartella>` apre direttamente un caso.
 - Colori degli esiti (Presidio, Casi forensi) a toni medi, leggibili anche con le skin chiare.
 
+#### Guide offline e manuale senza rete
+- Pulsante **«?»** nelle finestre di Presidio NIS2 e Casi forensi: apre la guida offline, nella lingua attiva (5 lingue), alla sezione della scheda in uso.
+- Il **manuale completo** si legge anche senza rete: menu → «Manuale di NexusSec».
+
 ---
 
 ## v2026.12.12

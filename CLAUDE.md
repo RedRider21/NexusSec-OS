@@ -533,6 +533,16 @@ ricorrenti su **musl + gcc 15**:
   `analisi/<base>.raw` solo se c'e' spazio. Usato da analizza ed estrai_browser.
   Collaudo: container alpine con sleuthkit+libewf+python3
   (`--device /dev/fuse --cap-add SYS_ADMIN`; senza = ripiego).
+- **Guide offline e manuale (2026-12-12)**: testi in `build/guide/<app>.py`
+  (TITOLO/SUB/SEZIONI per lingua, ancore UGUALI nelle 5 lingue, il generatore
+  lo controlla) -> `python3 build/make-guide-strumenti.py` scrive
+  `share/nexussec/guide/<app>/<lingua>/index.html` + `guida.css` (copia dello
+  stile della guida HORUS). Non modificare gli html a mano. Pulsante «?»:
+  `nxs_cc.guida.pulsante(win, app, ancora_fn)` (ancora dalla scheda in uso;
+  apre nxs-browser con file://...#ancora). Pulsanti citati con le etichette
+  VERE di nxs_i18n. Manuale offline = copia di main:docs/manuale.html (+
+  copertura-arsenale.html) via `build/copia-manuale-offline.sh`: RILANCIARLO
+  prima di ogni release se il manuale e' cambiato. Comando `nxs-manuale`.
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

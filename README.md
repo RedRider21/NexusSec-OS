@@ -1160,7 +1160,9 @@ lavoro:
   con tutto; esportazione STIX per HORUS o il SOC; «Apri incidente nel
   Presidio» crea l'incidente NIS2 con i termini delle notifiche.
 - **Acquisizione**: immagine E01 del disco protetto in scrittura, verifica,
-  analisi (mmls, fls **partizione per partizione**, mactime).
+  analisi (mmls, fls **partizione per partizione**, mactime). Lo sleuthkit di
+  Alpine non legge le E01: per l'analisi l'immagine viene aperta in sola
+  lettura con `ewfmount` (o, se non si può, copiata in raw quando c'è spazio).
 - **Linea temporale**: una sola cronologia UTC con i file delle immagini, gli
   storici dei browser estratti dalle immagini (icat) e tutto il primo
   intervento. Filtri per periodo, tipo e parola; gli eventi **segnati** (stella)
@@ -1169,6 +1171,18 @@ lavoro:
 
 I testi dei reperti (catena di custodia, elementi da guardare, eventi)
 restano in italiano di proposito: sono atti del caso.
+
+## Guide offline degli strumenti e manuale
+
+Il pulsante **«?»** in alto a destra nelle finestre di **Presidio NIS2** e
+**Casi forensi** apre la guida offline (5 lingue, quella attiva) alla sezione
+della scheda in uso: passi numerati, cosa significano gli esiti, glossario
+delle sigle e regole. Sono pagine statiche in
+`/usr/local/share/nexussec/guide/<strumento>/<lingua>/`, generate da
+`build/make-guide-strumenti.py` (testi in `build/guide/*.py`); HORUS ha la sua
+guida da sempre. Il **manuale completo** del sito si legge anche senza rete:
+menu → «Manuale di NexusSec» (`nxs-manuale`); la copia si aggiorna con
+`build/copia-manuale-offline.sh` dopo ogni modifica del manuale.
 
 ## Presidio NIS2 (conformità)
 

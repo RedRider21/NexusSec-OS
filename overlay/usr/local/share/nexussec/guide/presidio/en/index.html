@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIS2 Presidio guide</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PRESIDIO</b>
+  <a href="#inizio">Where to start</a>
+  <a href="#controlli">Baseline checks</a>
+  <a href="#perimetro">Perimeter</a>
+  <a href="#notifiche">Incident notifications</a>
+  <a href="#rapporto">The report</a>
+  <a href="#glossario">Glossary (acronyms)</a>
+  <a href="#regole">Rules</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>NIS2 Presidio guide</h1>
+<p class="sub">The Presidio helps an organisation with the NIS2 directive (Italian Legislative Decree 138/2024): baseline checks, perimeter watch, incident notifications, report. It only reads and does not replace a consultant or the obligations towards ACN.</p>
+<h2 id="inizio">Where to start</h2>
+<ol class="passi">
+  <li>Press <b>“Organisation details”</b>: name, category (important or essential), sector, point of contact, data protection officer.</li>
+  <li>Enter the <b>local networks</b> to check (suggested automatically) and the Internet <b>domains</b> (e.g. <code>town.example.it</code>).</li>
+  <li>Tick <b>“I am authorised by the organisation…”</b>: without this confirmation the checks do not start.</li>
+  <li><b>Baseline checks</b> tab → <b>“Check the network”</b>, then <b>“Self-assessment”</b>.</li>
+  <li><b>Perimeter</b> tab → <b>“Check now”</b>.</li>
+  <li><b>Report</b> tab → <b>“Generate the report”</b> for management.</li>
+</ol>
+<p>Several organisations? <b>“Switch organisation”</b>: each has its own folder in <code>~/NexusSec-loot/presidio/</code>.</p>
+<h2 id="controlli">Baseline checks</h2>
+<p>The network check makes an <b>inventory</b> of the devices and looks for the most common problems. It tries no passwords and changes nothing: it connects to ports, reads the services' greeting and the certificates' expiry.</p>
+<table><tr><th>Result</th><th>Meaning</th></tr>
+<tr><td><b>urgent</b></td><td>Fix now (in the report: within 7 days). E.g. open remote desktop, device with exploited vulnerabilities, no tested backup.</td></tr>
+<tr><td><b>to improve</b></td><td>Plan it (in the report: within 90 days). E.g. old versions, panels without encryption.</td></tr>
+<tr><td><b>passed</b></td><td>The check found no problems.</td></tr></table>
+<p>The <b>self-assessment</b> is 17 questions about what a scan cannot see (backups, multi-factor authentication, updates, response plan…). “Don't know” counts as to be checked. The code next to each item (e.g. <code>PR.DS-11</code>) is the Italian national Framework subcategory referenced by the ACN baseline specifications (determination no. 379907/2025): use it to find the requirement in the official text.</p>
+<p>Selecting a row shows <b>how to fix it</b> below. The inventory can be exported to CSV.</p>
+<h2 id="perimetro">Perimeter</h2>
+<p>Checks what the organisation exposes on the Internet, from public sources only: mail (<b>SPF</b>, <b>DMARC</b>), certificates, subdomains seen in public certificates, ports and vulnerabilities of the public addresses, <b>lookalike domains</b> registered by others (possible phishing).</p>
+<p>The first check stores the situation; from the second one every change is marked <b>new</b>. With <b>“Automatic check”</b> the Presidio repeats the check once a day at startup and shows a desktop notice when something changes.</p>
+<p class="nota"><b>Note:</b> a lookalike domain is not necessarily an attack: check who registered it before reporting it.</p>
+<h2 id="notifiche">Incident notifications</h2>
+<p>For each incident the Presidio computes the deadlines from when the organisation <b>became aware</b> of it:</p>
+<table><tr><th>What</th><th>To whom</th><th>Deadline</th></tr>
+<tr><td>Early warning</td><td>CSIRT Italia</td><td>within 24 hours</td></tr>
+<tr><td>Incident notification</td><td>CSIRT Italia</td><td>within 72 hours</td></tr>
+<tr><td>Final report</td><td>CSIRT Italia</td><td>within one month of the notification</td></tr>
+<tr><td>Personal data breach</td><td>Data protection authority (Garante)</td><td>within 72 hours, if there is a risk to people</td></tr></table>
+<ol class="passi">
+  <li><b>“New incident”</b>: what happened and when you learnt about it (dd/mm/yyyy hh:mm).</li>
+  <li>Tick the <b>IS-1…IS-4</b> criteria: they tell whether the incident is <b>significant</b> (IS-4 applies only to essential entities).</li>
+  <li>Answer the <b>personal data</b> questions: the Presidio tells whether the authority must be notified and people informed.</li>
+  <li><b>“Draft”</b> prepares the document, in Italian, with the data already filled in; missing fields stay “[da compilare]”.</li>
+  <li>You send it through the official channels, then <b>“Mark as sent”</b>: the following deadlines update.</li>
+</ol>
+<p>The <b>breach register</b> (GDPR art. 33.5) keeps every breach, including those not notified; its lines are chained, so a change shows up.</p>
+<p class="nota"><b>The Presidio never sends anything by itself.</b> The assessments are indicative: the controller decides with the data protection officer.</p>
+<h2 id="rapporto">The report</h2>
+<p>A self-contained HTML file for management and audit: summary, <b>remediation plan</b> with proposed deadlines, self-assessment, network checks, inventory, perimeter, history of checks, incidents and state of the breach register. It opens in the browser and prints to PDF. From the terminal: <code>nxs-presidio --rapporto</code>.</p>
+<h2 id="glossario">Glossary (acronyms)</h2>
+<div class="sigla" id="nis2"><b>NIS2</b>: European directive on the security of network and information systems; in Italy Legislative Decree 138/2024.</div>
+<div class="sigla" id="acn"><b>ACN</b>: the Italian National Cybersecurity Agency. <b>CSIRT Italia</b> is its team that receives notifications.</div>
+<div class="sigla" id="soggetti"><b>Essential / important entity</b>: the two NIS2 categories; obligations and significant-incident criteria differ.</div>
+<div class="sigla" id="is"><b>IS-1…IS-4</b>: the ACN criteria that make an incident “significant”, and therefore to be notified.</div>
+<div class="sigla" id="spf"><b>SPF / DMARC</b>: rules published in DNS saying who may send mail on behalf of the domain and what to do with fake mail.<span class="es">Example: DMARC “p=reject” makes fake emails be discarded.</span></div>
+<div class="sigla" id="kev"><b>KEV</b>: CISA's list of vulnerabilities that attackers actually exploit.</div>
+<div class="sigla" id="gdpr"><b>GDPR art. 33 / 34</b>: notification to the authority within 72 hours and communication to the people involved when the risk is high.</div>
+<h2 id="regole">Rules</h2>
+<ul>
+  <li>Only check networks and domains you are <b>authorised</b> to check by the organisation. Never other people's networks.</li>
+  <li>Read-only: no passwords tried, no changes to devices.</li>
+  <li>Data stays on this computer (<code>~/NexusSec-loot/presidio/</code>); every check goes into the engagement journal.</li>
+  <li>The Presidio is an aid: it does not replace a consultant's assessment or the obligations towards ACN.</li>
+</ul>
+</main></body></html>

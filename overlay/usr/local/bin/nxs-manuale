@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# NexusSec OS - manuale completo OFFLINE (copia di quello del sito) nel browser.
+M=/usr/local/share/nexussec/manuale/manuale.html
+[ -f "$M" ] || { echo "nxs-manuale: manuale non presente ($M)" >&2; exit 1; }
+exec nxs-browser "$M"

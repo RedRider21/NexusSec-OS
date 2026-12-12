@@ -443,6 +443,11 @@ def open_case(_btn=None, cartella=None):
     pg_tempo, agg_tempo = schede.pagina_tempo(ctx, win, lavora, stato, serve_caso)
     nb.insert_page(pg_primo, Gtk.Label(label=_t("cs.tab_first")), 0)
     nb.insert_page(pg_tempo, Gtk.Label(label=_t("cs.tab_timeline")), 2)
+    # «?»: guida offline alla sezione della scheda in uso (ordine delle schede)
+    from nxs_cc import guida
+    _ancore = ("primo", "acquisizione", "tempo", "verbale", "relazione")
+    guida.pulsante(win, "casi", lambda: _ancore[nb.get_current_page()]
+                   if 0 <= nb.get_current_page() < len(_ancore) else "inizio")
     ctx["aggiorna"] = [agg_primo, agg_tempo]
 
     b_nuovo.connect("clicked", on_nuovo)

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide du Presidio NIS2</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PRESIDIO</b>
+  <a href="#inizio">Par où commencer</a>
+  <a href="#controlli">Contrôles de base</a>
+  <a href="#perimetro">Périmètre</a>
+  <a href="#notifiche">Notifications d&#x27;incidents</a>
+  <a href="#rapporto">Le rapport</a>
+  <a href="#glossario">Glossaire (sigles)</a>
+  <a href="#regole">Règles</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guide du Presidio NIS2</h1>
+<p class="sub">Le Presidio aide une organisation avec la directive NIS2 (décret législatif italien 138/2024) : contrôles de base, surveillance du périmètre, notifications d&#x27;incidents, rapport. Il ne fait que des lectures et ne remplace ni un consultant ni les obligations envers l&#x27;ACN.</p>
+<h2 id="inizio">Par où commencer</h2>
+<ol class="passi">
+  <li>Appuyez sur <b>« Données de l'organisation »</b> : nom, catégorie (importante ou essentielle), secteur, point de contact, délégué à la protection des données.</li>
+  <li>Indiquez les <b>réseaux locaux</b> à contrôler (proposés automatiquement) et les <b>domaines</b> Internet (ex. <code>mairie.exemple.it</code>).</li>
+  <li>Cochez <b>« Je suis autorisé par l'organisation… »</b> : sans cette confirmation, les contrôles ne démarrent pas.</li>
+  <li>Onglet <b>Contrôles de base</b> → <b>« Contrôler le réseau »</b>, puis <b>« Auto-évaluation »</b>.</li>
+  <li>Onglet <b>Périmètre</b> → <b>« Contrôler maintenant »</b>.</li>
+  <li>Onglet <b>Rapport</b> → <b>« Générer le rapport »</b> pour la direction.</li>
+</ol>
+<p>Plusieurs organisations ? <b>« Changer d'organisation »</b> : chacune a son dossier dans <code>~/NexusSec-loot/presidio/</code>.</p>
+<h2 id="controlli">Contrôles de base</h2>
+<p>Le contrôle du réseau dresse un <b>inventaire</b> des appareils et cherche les problèmes les plus courants. Il n'essaie aucun mot de passe et ne modifie rien : il se connecte aux ports, lit le message d'accueil des services et l'échéance des certificats.</p>
+<table><tr><th>Résultat</th><th>Signification</th></tr>
+<tr><td><b>urgent</b></td><td>À corriger tout de suite (dans le rapport : sous 7 jours). Ex. bureau à distance ouvert, appareil avec des vulnérabilités exploitées, aucune sauvegarde testée.</td></tr>
+<tr><td><b>à améliorer</b></td><td>À planifier (dans le rapport : sous 90 jours). Ex. anciennes versions, panneaux sans chiffrement.</td></tr>
+<tr><td><b>réussi</b></td><td>Le contrôle n'a trouvé aucun problème.</td></tr></table>
+<p>L'<b>autoévaluation</b> comprend 17 questions sur ce qu'une analyse ne voit pas (sauvegardes, authentification multifacteur, mises à jour, plan de réponse…). « Je ne sais pas » compte comme à vérifier. Le code à côté de chaque élément (ex. <code>PR.DS-11</code>) est la sous-catégorie du Cadre national italien citée par les spécifications de base de l'ACN (détermination n° 379907/2025) : il sert à retrouver l'exigence dans le texte officiel.</p>
+<p>En sélectionnant une ligne, <b>comment y remédier</b> s'affiche en dessous. L'inventaire s'exporte en CSV.</p>
+<h2 id="perimetro">Périmètre</h2>
+<p>Contrôle ce que l'organisation expose sur Internet, uniquement à partir de sources publiques : messagerie (<b>SPF</b>, <b>DMARC</b>), certificats, sous-domaines apparus dans les certificats publics, ports et vulnérabilités des adresses publiques, <b>domaines similaires</b> enregistrés par d'autres (hameçonnage possible).</p>
+<p>Le premier contrôle mémorise la situation ; à partir du deuxième, chaque changement est marqué <b>nouveau</b>. Avec le <b>« Contrôle automatique »</b>, le Presidio répète le contrôle une fois par jour au démarrage et prévient sur le bureau en cas de nouveauté.</p>
+<p class="nota"><b>Note :</b> un domaine similaire n'est pas forcément une attaque : vérifiez qui l'a enregistré avant de le signaler.</p>
+<h2 id="notifiche">Notifications d&#x27;incidents</h2>
+<p>Pour chaque incident, le Presidio calcule les délais à partir du moment où l'organisation <b>en a eu connaissance</b> :</p>
+<table><tr><th>Quoi</th><th>À qui</th><th>Délai</th></tr>
+<tr><td>Alerte précoce</td><td>CSIRT Italia</td><td>sous 24 heures</td></tr>
+<tr><td>Notification de l'incident</td><td>CSIRT Italia</td><td>sous 72 heures</td></tr>
+<tr><td>Rapport final</td><td>CSIRT Italia</td><td>sous un mois après la notification</td></tr>
+<tr><td>Violation de données personnelles</td><td>Autorité de protection des données (Garante)</td><td>sous 72 heures, s'il y a un risque pour les personnes</td></tr></table>
+<ol class="passi">
+  <li><b>« Nouvel incident »</b> : ce qui s'est passé et quand vous l'avez appris (jj/mm/aaaa hh:mm).</li>
+  <li>Cochez les critères <b>IS-1…IS-4</b> : ils indiquent si l'incident est <b>significatif</b> (IS-4 ne concerne que les entités essentielles).</li>
+  <li>Répondez aux questions sur les <b>données personnelles</b> : le Presidio indique s'il faut notifier l'autorité et informer les personnes.</li>
+  <li><b>« Brouillon »</b> prépare le document, en italien, avec les données déjà saisies ; les champs manquants restent « [da compilare] ».</li>
+  <li>Vous l'envoyez par les canaux officiels, puis <b>« Marquer comme envoyé »</b> : les délais suivants se mettent à jour.</li>
+</ol>
+<p>Le <b>registre des violations</b> (RGPD art. 33.5) conserve chaque violation, même non notifiée ; les lignes sont chaînées, donc une modification se voit.</p>
+<p class="nota"><b>Le Presidio n'envoie rien tout seul.</b> Les évaluations sont indicatives : le responsable du traitement décide avec le délégué à la protection des données.</p>
+<h2 id="rapporto">Le rapport</h2>
+<p>Un fichier HTML autonome pour la direction et l'audit : synthèse, <b>plan de remédiation</b> avec les échéances proposées, autoévaluation, contrôles du réseau, inventaire, périmètre, historique des contrôles, incidents et état du registre des violations. Il s'ouvre dans le navigateur et s'imprime en PDF. Depuis le terminal : <code>nxs-presidio --rapporto</code>.</p>
+<h2 id="glossario">Glossaire (sigles)</h2>
+<div class="sigla" id="nis2"><b>NIS2</b> : directive européenne sur la sécurité des réseaux et des systèmes d'information ; en Italie, décret législatif 138/2024.</div>
+<div class="sigla" id="acn"><b>ACN</b> : l'Agence italienne pour la cybersécurité nationale. <b>CSIRT Italia</b> est son équipe qui reçoit les notifications.</div>
+<div class="sigla" id="soggetti"><b>Entité essentielle / importante</b> : les deux catégories NIS2 ; les obligations et les critères d'incident significatif changent.</div>
+<div class="sigla" id="is"><b>IS-1…IS-4</b> : les critères de l'ACN qui rendent un incident « significatif », donc à notifier.</div>
+<div class="sigla" id="spf"><b>SPF / DMARC</b> : règles publiées dans le DNS qui disent qui peut envoyer du courrier au nom du domaine et que faire du faux courrier.<span class="es">Exemple : DMARC « p=reject » fait rejeter les faux e-mails.</span></div>
+<div class="sigla" id="kev"><b>KEV</b> : liste de la CISA des vulnérabilités réellement exploitées par les attaquants.</div>
+<div class="sigla" id="gdpr"><b>RGPD art. 33 / 34</b> : notification à l'autorité sous 72 heures et communication aux personnes concernées quand le risque est élevé.</div>
+<h2 id="regole">Règles</h2>
+<ul>
+  <li>Ne contrôlez que les réseaux et domaines pour lesquels l'organisation vous a <b>autorisé</b>. Jamais le réseau d'autrui.</li>
+  <li>Lecture seule : aucun mot de passe essayé, aucune modification des appareils.</li>
+  <li>Les données restent sur cet ordinateur (<code>~/NexusSec-loot/presidio/</code>) ; chaque contrôle figure dans le registre des missions.</li>
+  <li>Le Presidio est une aide : il ne remplace ni l'évaluation d'un consultant ni les obligations envers l'ACN.</li>
+</ul>
+</main></body></html>

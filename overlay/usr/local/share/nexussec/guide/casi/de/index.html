@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitfaden zu den forensischen Fällen</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>CASI</b>
+  <a href="#inizio">Wo fange ich an</a>
+  <a href="#primo">Erstmaßnahmen (Computer eingeschaltet)</a>
+  <a href="#acquisizione">Erfassung der Festplatte</a>
+  <a href="#tempo">Zeitleiste</a>
+  <a href="#verbale">Protokoll</a>
+  <a href="#relazione">Bericht</a>
+  <a href="#glossario">Glossar (Abkürzungen)</a>
+  <a href="#regole">Regeln</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
+</nav>
+<main>
+<h1>Leitfaden zu den forensischen Fällen</h1>
+<p class="sub">Forensische Fälle hält eine ganze Untersuchung zusammen: Sicherung vom laufenden Computer, Erfassung der Festplatte, Zeitleiste, Protokoll und Bericht. Jeder Vorgang trägt sich selbst mit UTC-Zeit, Werkzeug und Fingerabdruck in die Beweismittelkette ein.</p>
+<h2 id="inizio">Wo fange ich an</h2>
+<p><b>„Neuer Fall“</b> drücken: Name, Bearbeiter, Bezug (z. B. Protokollnummer). Der Fall ist ein Ordner in <code>~/NexusSec-loot/casi/</code>; <b>„Öffnen“</b> nimmt einen bestehenden Fall wieder auf (auch im Terminal: <code>nxs-case ORDNER</code>). Die Reiter folgen der Reihenfolge der Arbeit:</p>
+<div class="flow"><span>Erstmaßnahmen</span><i>→</i><span>Erfassung</span><i>→</i><span>Zeitleiste</span><i>→</i><span>Protokoll</span><i>→</i><span>Bericht</span></div>
+<p>Ist der Computer <b>eingeschaltet</b>? Mit den Erstmaßnahmen beginnen, bevor er ausgeschaltet wird. Ist er <b>aus</b> oder gibt es nur die Festplatte? Zur Erfassung.</p>
+<h2 id="primo">Erstmaßnahmen (Computer eingeschaltet)</h2>
+<p>Beim Ausschalten verschwinden Prozesse, Verbindungen und angemeldete Benutzer. Die Sicherungsskripte speichern sie vorher, <b>nur mit Lesezugriffen</b>.</p>
+<ol class="passi">
+  <li>In NexusSec einen USB-Stick <b>beschreibbar</b> einhängen (Datenträgerverwaltung: standardmäßig werden Datenträger schreibgeschützt eingehängt) und <b>„USB-Stick vorbereiten“</b> drücken.</li>
+  <li>Auf dem verdächtigen Computer: Windows, Rechtsklick auf <code>raccogli.cmd</code> → <b>Als Administrator ausführen</b>; Linux, <code>sudo sh raccogli.sh</code>. Das dauert wenige Minuten.</li>
+  <li>Uhrzeit, Ort und ausführende Person getrennt notieren.</li>
+  <li>Zurück in NexusSec: den Stick einhängen, <b>„Suchen“</b>, die Sicherung wählen und <b>„Sicherung importieren“</b> drücken.</li>
+</ol>
+<p>Beim Import wird jede Datei erneut mit dem vor Ort geschriebenen <b>Manifest der Fingerabdrücke</b> verglichen: hat sich etwas geändert, sieht man es sofort. Dann melden die Regeln die <b>zu prüfenden Einträge</b>, jeweils mit Begründung: Programme aus temporären Ordnern, falsche Systemprozesse, kodiertes PowerShell, Verbindungen auf Fernsteuerungs-Ports, angelegte oder zu Administratoren hinzugefügte Benutzer, gelöschte Protokolle, heruntergeladene Programme. Eine Zeile oben anklicken, um nur diese Kategorie zu sehen.</p>
+<p><b>„Indikatoren“</b>: IP-Adressen, Domains, URLs und Hashes einfügen oder eine STIX-, MISP- oder Listendatei laden (auch aus HORUS exportiert oder vom CERT erhalten); die Sicherungen werden erneut geprüft. <b>„Für HORUS exportieren (STIX)“</b> macht das Umgekehrte: öffentliche Adressen, Domains und Hashes verdächtiger Programme für HORUS oder das SOC. <b>„Vorfall im Presidio öffnen“</b> legt den NIS2-Vorfall mit den Meldefristen an.</p>
+<p class="nota"><b>Achtung:</b> die Regeln zeigen, wo man zuerst hinschauen sollte; sie sind kein Virenscanner und kein Ergebnis. „Keine Einträge“ heißt nicht, dass der Computer sauber ist.</p>
+<h2 id="acquisizione">Erfassung der Festplatte</h2>
+<p>Den Datenträger wählen: er bleibt während des ganzen Vorgangs <b>schreibgeschützt</b>. <b>„Alles ausführen“</b> erledigt die ganze Abfolge; die nummerierten Knöpfe wiederholen jeweils einen Schritt.</p>
+<ol class="passi">
+  <li><b>Erfassen</b>: E01-Abbild (Expert-Witness-Format) mit MD5- und SHA-256-Fingerabdrücken, die beim Kopieren berechnet werden.</li>
+  <li><b>Verifizieren</b>: liest das Abbild erneut und berechnet die Fingerabdrücke neu.</li>
+  <li><b>Analysieren</b>: Partitionstabelle und Dateiliste, gelöschte Dateien eingeschlossen, Partition für Partition. Das E01-Abbild wird schreibgeschützt geöffnet (ewfmount) und am Ende wieder geschlossen.</li>
+  <li><b>Bericht</b>: das Protokoll als HTML.</li>
+</ol>
+<h2 id="tempo">Zeitleiste</h2>
+<p>Bringt alles, was der Fall enthält, auf <b>eine einzige Zeitleiste in UTC</b>: Dateien der Abbilder (angelegt, geändert, gelesen), in den Abbildern gefundene Browserverläufe und aus den Erstmaßnahmen Prozesse, Anmeldungen, angelegte Benutzer, Dienste, geplante Aufgaben, Verbindungen und Surfverlauf.</p>
+<ol class="passi">
+  <li><b>„Zeitleiste erstellen“</b> (erneut, wenn neue Daten kommen: die Markierungen bleiben).</li>
+  <li>Nach Zeitraum (z. B. <code>11/12/2026 22:00 → 12/12/2026 02:00</code>, TT/MM/JJJJ in UTC), Typ oder Wort filtern.</li>
+  <li>Wichtige Ereignisse mit dem <b>Stern</b> markieren (Klick auf den Stern oder Doppelklick): sie kommen in den Bericht, und jede Markierung bleibt in der Beweismittelkette.</li>
+  <li><b>„CSV exportieren“</b> speichert die aktuelle Ansicht mit ihrem Fingerabdruck.</li>
+</ol>
+<p class="nota"><b>UTC-Zeit:</b> der untersuchte Computer konnte eine andere Zeitzone oder Sommerzeit haben; in UTC sind alle Ereignisse vergleichbar.</p>
+<h2 id="verbale">Protokoll</h2>
+<p>Die <b>Beweismittelkette</b> listet jeden Vorgang mit UTC-Zeit, Details, Werkzeugversion und Fingerabdrücken. Sie schreibt sich selbst und wird <b>nur ergänzt</b>: keine Zeile lässt sich löschen oder ändern. Hier können eigene <b>Notizen</b> ergänzt werden (was man gesehen hat, wer anwesend war, wo das Beweisstück lag): auch sie kommen mit Uhrzeit ins Register.</p>
+<h2 id="relazione">Bericht</h2>
+<p><b>„Bericht erstellen“</b> schreibt eine eigenständige HTML-Datei in den Fallordner: Falldaten, Beweisstücke mit Fingerabdrücken, vollständige Beweismittelkette, Erstmaßnahmen (zu prüfende Einträge und Prüfung der Fingerabdrücke), markierte Ereignisse der Zeitleiste, Analyse und Werkzeuge mit Versionen. Sie öffnet sich im Browser und lässt sich als PDF drucken.</p>
+<p>Die Texte der Beweisstücke (Beweismittelkette, zu prüfende Einträge, Ereignisse) sind in allen Sprachen <b>italienisch</b>: sie sind Akten des Falls.</p>
+<h2 id="glossario">Glossar (Abkürzungen)</h2>
+<div class="sigla" id="e01"><b>E01</b>: forensisches Abbildformat (Expert Witness): exakte Kopie der Festplatte mit Fingerabdrücken und Falldaten darin.</div>
+<div class="sigla" id="impronta"><b>Fingerabdruck (SHA-256)</b>: ein aus dem Inhalt einer Datei berechneter Code; ändert sich ein einziges Byte, ändert sich der ganze Code.<span class="es">Beispiel: 9f2c…41ab</span></div>
+<div class="sigla" id="custodia"><b>Beweismittelkette</b>: wer was wann mit welchem Werkzeug an jedem Beweisstück getan hat, vom Fund bis zum Bericht.</div>
+<div class="sigla" id="volatile"><b>Flüchtige Daten</b>: was nur im Speicher des laufenden Computers existiert (Prozesse, Verbindungen) und beim Ausschalten verschwindet.</div>
+<div class="sigla" id="macb"><b>MACB</b>: die vier Zeitstempel einer Datei: geändert, gelesen (Zugriff), Metadaten geändert, angelegt.</div>
+<div class="sigla" id="ioc"><b>Indikator (IOC)</b>: ein bekanntes Angriffszeichen: Adresse, Domain, Fingerabdruck einer Schaddatei.</div>
+<div class="sigla" id="stix"><b>STIX / MISP</b>: Formate zum Austausch von Indikatoren zwischen Werkzeugen und Organisationen.</div>
+<h2 id="regole">Regeln</h2>
+<ul>
+  <li>Reihenfolge der Flüchtigkeit: zuerst, was verschwindet (Erstmaßnahmen), dann die Festplatte.</li>
+  <li>Nie am Original arbeiten: mit Schreibschutz erfassen und die Kopie analysieren.</li>
+  <li>Das Sicherungsskript verändert den Computer trotzdem ein wenig (ein Prozess mehr, Dateien auf dem Stick): im Protokoll vermerken.</li>
+  <li>Nur mit Auftrag oder Autorisierung arbeiten: der Fall hält alles fest.</li>
+</ul>
+</main></body></html>
