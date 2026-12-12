@@ -498,7 +498,7 @@ _APP = [("centro-controllo", "nxs-control-center", 12), ("horus", "nxs-horus", 3
         ("browser", "nxs-browser", 25), ("dischi", "nxs-disks", 12),
         ("installatore", "nxs-installer", 12), ("profili", "nxs-profile", 12),
         ("sistema", "nxs-sysinfo", 10), ("monitor", "nxs-monitor", 10),
-        ("editor", "nxs-editor", 10), ("file", "pcmanfm", 8)]
+        ("editor", "nxs-editor", 10), ("file", "nxs-files", 8)]
 
 
 def prova_usabilita(iso, cartella):

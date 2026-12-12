@@ -565,7 +565,7 @@ class Visualizzatore(Gtk.Window):
         p = self.percorso()
         if p:
             try:
-                subprocess.Popen(["pcmanfm", os.path.dirname(p)],
+                subprocess.Popen(["nxs-files", os.path.dirname(p)],
                                  stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL)
             except OSError:

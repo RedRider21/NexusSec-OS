@@ -398,7 +398,7 @@ case "${1:-}" in
     # All'avvio applica la disposizione secondo la policy (default: duplica).
     # CRUCIALE: un output connesso ma senza CRTC non viene MAI disegnato da X e
     # sul monitor esterno resta visibile la splash del kernel. Qui lo attiviamo.
-    # Nessun refresh: pcmanfm/pannello/apply partono dopo e si posizionano gia'
+    # Nessun refresh: desktop/pannello/apply partono dopo e si posizionano gia'
     # sulla configurazione finale.
     apply_policy
     rimappa_input "$(cur_rot "$(primary_out)")"

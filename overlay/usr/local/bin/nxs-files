@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# nxs-files - file manager di NexusSec (portato da Vesper, al posto di pcmanfm).
+#   nxs-files [CARTELLA]              finestra di gestione file
+#   nxs-files --desktop               sfondo e icone del desktop
+#   nxs-files --arrange on|off|toggle allineamento automatico delle icone
+#   nxs-files --desktop-menu          sottomenu "Icone del desktop" (Openbox)
+for c in python3 python3.12 python3.11; do
+  command -v "$c" >/dev/null 2>&1 && exec env PYTHONPATH=/usr/local/lib "$c" -m nxs_files "$@"
+done
+echo "nxs-files: python3 non disponibile" >&2
+exit 1

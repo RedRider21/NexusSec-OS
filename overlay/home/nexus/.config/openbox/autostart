@@ -8,7 +8,7 @@ echo "=== autostart $(date) ==="
 #    policy (default: DUPLICA; si cambia con "nxs-screens set-policy extend" o
 #    dal Centro di Controllo), cosi' l'output esterno viene preso in carico da X
 #    e la splash di boot NON resta appiccicata li'. Va fatto PRIMA di
-#    splash/pcmanfm/pannello.
+#    splash/desktop/pannello.
 #    NB: un output "connected" ma senza CRTC non viene MAI disegnato da X.
 command -v nxs-screens >/dev/null 2>&1 && nxs-screens autostart
 
@@ -38,7 +38,7 @@ if [ -z "$RELOGIN" ] && command -v nxs-boot-splash >/dev/null 2>&1; then
   nxs-boot-splash &
   SPLASH_PID=$!
   # Vantaggio: lascia mappare e dipingere la splash su schermo nero PRIMA che
-  # partano pcmanfm/pannello (che comparirebbero altrimenti per un istante).
+  # partano desktop/pannello (che comparirebbero altrimenti per un istante).
   sleep 0.8
 fi
 
@@ -79,9 +79,11 @@ command -v nxs-clipboard >/dev/null 2>&1 && (sleep 1; nxs-clipboard daemon) &
 #     che gli schermi sono stati normalizzati. Best-effort.
 command -v nxs-nightlight >/dev/null 2>&1 && (sleep 2; nxs-nightlight restore) &
 
-# 3) Desktop manager pcmanfm (icone + SFONDO), DIETRO la splash. Lo sfondo del
-#    profilo va impostato via "pcmanfm --set-wallpaper", quindi deve gia' esserci.
-command -v pcmanfm >/dev/null 2>&1 && pcmanfm --desktop --profile=NexusSec &
+# 3) Desktop (icone + SFONDO) DIETRO la splash: nxs-files --desktop, nostro in
+#    Python (dal 2026-12-12, portato da Vesper; prima pcmanfm). Lo sfondo lo
+#    legge da ~/.config/nxs/desktop-wallpaper (scritto da nxs-tool apply) e lo
+#    ridisegna da solo quando cambia: l'ordine con "nxs-tool apply" non conta.
+command -v nxs-files >/dev/null 2>&1 && nxs-files --desktop &
 
 # 3b) Demone "launcher caldo": precarica gi/GTK + i moduli del desktop una volta
 #     e apre le app (Centro di Controllo, selettore profili) via fork, saltando

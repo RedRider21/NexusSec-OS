@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=File manager
+Name[en]=File manager
+Name[fr]=Gestionnaire de fichiers
+Name[es]=Gestor de archivos
+Name[de]=Dateimanager
+Comment=Sfoglia e gestisci file e cartelle
+Comment[en]=Browse and manage files and folders
+Comment[fr]=Parcourir et gérer les fichiers et les dossiers
+Comment[es]=Explorar y gestionar archivos y carpetas
+Comment[de]=Dateien und Ordner durchsuchen und verwalten
+Icon=system-file-manager
+Exec=nxs-files %U
+Terminal=false
+MimeType=inode/directory;
+Categories=System;FileManager;Utility;

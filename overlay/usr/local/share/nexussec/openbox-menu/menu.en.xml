@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Menu root di Openbox: compare col TASTO DESTRO sul DESKTOP (pcmanfm ha
-     show_wm_menu=1, quindi inoltra il clic al window manager). Raccoglie le
+<!-- Menu root di Openbox: compare col TASTO DESTRO sul DESKTOP (il desktop
+     nxs-files lo apre con la scorciatoia riservata C-A-S-F12 di rc.xml). Raccoglie le
      azioni piu' frequenti cosi' non serve aprire il menu dal pannello.
      Icone: SVG gia' tinti in /usr/local/share/nexussec/menu-icons (Openbox non
      ricolora le simboliche; vedi build/make-menu-icons.py). Lingue: questo e'
@@ -43,10 +43,12 @@
     <separator label="NexusSec"/>
     <item label="Operational profile" icon="/usr/local/share/nexussec/menu-icons/profile.svg"><action name="Execute"><command>nxs-profile</command></action></item>
     <item label="Change wallpaper" icon="/usr/local/share/nexussec/menu-icons/wallpaper.svg"><action name="Execute"><command>nxs-control-center sfondo</command></action></item>
+    <!-- pipe menu: nxs-files genera le voci con lo stato attuale (spunta) -->
+    <menu id="nxs-desk-icons" label="Desktop icons" icon="/usr/local/share/nexussec/menu-icons/wallpaper.svg" execute="nxs-files --desktop-menu"/>
     <separator/>
     <item label="Terminal" icon="/usr/local/share/nexussec/menu-icons/terminal.svg"><action name="Execute"><command>nxs-terminal</command></action></item>
     <item label="NexusSec Browser" icon="/usr/local/share/nexussec/menu-icons/browser.svg"><action name="Execute"><command>nxs-browser</command></action></item>
-    <item label="File manager" icon="/usr/local/share/nexussec/menu-icons/files.svg"><action name="Execute"><command>pcmanfm</command></action></item>
+    <item label="File manager" icon="/usr/local/share/nexussec/menu-icons/files.svg"><action name="Execute"><command>nxs-files</command></action></item>
     <menu id="nxs-horus-views" label="HORUS (global OSINT)" icon="/usr/local/share/nexussec/menu-icons/horus.svg">
       <item label="Complete"><action name="Execute"><command>nxs-horus</command></action></item>
       <item label="Cyber"><action name="Execute"><command>nxs-horus --vista cyber</command></action></item>

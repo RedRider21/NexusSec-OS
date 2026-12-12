@@ -244,22 +244,32 @@ def wallpaper_path(key: str | None = None) -> Path:
     return BG_DIR / profile_data(key).get("wallpaper", "nebula.png")
 
 
+# Sfondo DAVVERO mostrato dal desktop (nxs-files --desktop lo sorveglia e si
+# ridisegna da solo): profilo, skin dell'Aspetto coordinato o scelta manuale.
+DESKTOP_WALLPAPER = CONF_DIR / "desktop-wallpaper"
+
+
+def _desktop_attivo() -> bool:
+    """Gira il desktop nxs-files? (pattern con [-]: non trova se stesso)"""
+    return subprocess.run(["pgrep", "-f", "nxs_files [-]-desktop"],
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
 def set_wallpaper(path: Path) -> bool:
     if not path.exists():
         return False
-    # Preferisci pcmanfm: gestisce desktop (icone) E sfondo insieme, cosi' lo
-    # sfondo NON viene coperto dal desktop di pcmanfm (con feh succedeva).
-    # Richiede 'pcmanfm --desktop' gia' in esecuzione (vedi autostart).
-    if shutil.which("pcmanfm"):
-        try:
-            subprocess.run(
-                ["pcmanfm", "--set-wallpaper", str(path),
-                 "--wallpaper-mode=stretch"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return True
-        except Exception:                 # noqa: BLE001
-            pass
-    # Fallback: feh (se pcmanfm assente, es. in dev/host).
+    # Dal 2026-12-12 il desktop e' nxs-files (prima pcmanfm --set-wallpaper):
+    # basta scrivere il file, il desktop lo vede e ridisegna. Funziona anche
+    # se il desktop parte DOPO (lo legge all'avvio): niente attese.
+    try:
+        DESKTOP_WALLPAPER.parent.mkdir(parents=True, exist_ok=True)
+        DESKTOP_WALLPAPER.write_text(str(path) + "\n")
+    except OSError:
+        pass
+    if _desktop_attivo():
+        return True
+    # Ripiego: feh sulla finestra radice (desktop non avviato, es. greeter).
     try:
         subprocess.Popen(["feh", "--bg-scale", str(path)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -939,31 +949,26 @@ def icon_theme_for_color(hexcol: str) -> str:
     return best
 
 
-ICONE_RIAVVIATE = False      # True se l'ultima set_icon_theme ha riavviato pcmanfm
+ICONE_RIAVVIATE = False      # compatibilita': il desktop nxs-files non si riavvia piu' per le icone
 _ICONE_CARICATE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / \
     ("nxs-desktop-icone-%d" % os.getuid())
 
 
 def _riavvia_desktop() -> None:
-    """Riavvia pcmanfm --desktop (rilegge il tema icone). Si ASPETTA che il
-    vecchio sia uscito (max 3 s, poi KILL): prima il nuovo partiva mentre il
-    vecchio era ancora vivo, si agganciava a lui (istanza unica) e le icone
-    restavano del colore precedente fino al cambio successivo."""
-    def vivo():
-        return subprocess.run(["pgrep", "-f", "pcmanfm --desktop"],
-                              stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL).returncode == 0
-    subprocess.run(["pkill", "-f", "pcmanfm --desktop"],
+    """Riavvia il desktop nxs-files (serve solo al cambio di LINGUA: i nomi
+    delle icone si leggono all'avvio). Si aspetta l'uscita del vecchio (max
+    3 s, poi KILL) prima di avviare il nuovo."""
+    subprocess.run(["pkill", "-f", "nxs_files [-]-desktop"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(30):
-        if not vivo():
+        if not _desktop_attivo():
             break
         time.sleep(0.1)
     else:
-        subprocess.run(["pkill", "-KILL", "-f", "pcmanfm --desktop"],
+        subprocess.run(["pkill", "-KILL", "-f", "nxs_files [-]-desktop"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(0.2)
-    subprocess.Popen(["pcmanfm", "--desktop", "--profile=NexusSec"],
+    subprocess.Popen(["nxs-files", "--desktop"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)
 
@@ -972,7 +977,8 @@ def set_icon_theme(key: str | None = None, refresh: bool = False,
                    name: str | None = None) -> str:
     """Imposta il tema icone GTK2/GTK3 sul profilo (icone tinte con l'accent),
     o il tema 'name' se dato (skin dell'Aspetto coordinato).
-    Con refresh=True riavvia il desktop pcmanfm per ricaricarle a caldo."""
+    Il desktop nxs-files sorveglia settings.ini e ricarica le icone da solo
+    (refresh resta per compatibilita': non riavvia piu' nulla)."""
     global ICONE_RIAVVIATE
     theme = name or icon_theme_name(key)
     ICONE_RIAVVIATE = False
@@ -980,21 +986,8 @@ def set_icon_theme(key: str | None = None, refresh: bool = False,
                   "gtk-icon-theme-name", f"gtk-icon-theme-name={theme}")
     _replace_line(HOME / ".gtkrc-2.0",
                   "gtk-icon-theme-name", f'gtk-icon-theme-name="{theme}"')
-    # 2026-12-05: si riavvia il desktop solo se il tema che pcmanfm ha DAVVERO
-    # caricato (annotato in _ICONE_CARICATE a ogni riavvio) e' diverso; se non
-    # si sa (es. pcmanfm partito dall'autostart) si riavvia sempre.
-    if refresh and shutil.which("pcmanfm"):
-        try:
-            caricato = _ICONE_CARICATE.read_text().strip()
-        except OSError:
-            caricato = None
-        if caricato != theme:
-            _riavvia_desktop()
-            ICONE_RIAVVIATE = True
-            try:
-                _ICONE_CARICATE.write_text(theme + "\n")
-            except OSError:
-                pass
+    # Dal 2026-12-12 niente riavvio: nxs-files --desktop vede settings.ini
+    # cambiare e ricarica le icone a caldo (con pcmanfm serviva riavviarlo).
     return theme
 
 
@@ -1118,11 +1111,8 @@ def activate_profile(key: str, clean_previous: bool = False, log=print) -> bool:
         return True
     _aspetto_segue_profilo()
     set_current(key)
-    # Tema icone PRIMA dello sfondo: set_icon_theme(refresh) riavvia pcmanfm
-    # --desktop, e set_wallpaper ne ha bisogno attivo per disegnare lo sfondo.
-    # Breve attesa per dare tempo al daemon pcmanfm di ripartire.
+    # Tema icone e sfondo: il desktop nxs-files li ricarica a caldo da solo.
     set_icon_theme(key, refresh=True)
-    time.sleep(0.8)
     set_wallpaper(wallpaper_path(key))
     write_accent_css(key)
     set_window_theme(key)          # bordi/decorazioni finestra col profilo
@@ -1134,9 +1124,7 @@ def apply_current() -> dict:
     """Riapplica sfondo + accent del profilo gia' corrente (uso all'avvio,
     senza reinstallare nulla)."""
     key = look_profile()
-    # Sincronizza il tema icone col profilo (senza refresh: a boot pcmanfm
-    # parte gia' col tema scritto qui/nel default; lo switch a caldo avviene
-    # quando l'utente cambia profilo via activate_profile).
+    # Sincronizza il tema icone col profilo (il desktop lo segue da solo).
     set_icon_theme(key)
     set_wallpaper(wallpaper_path(key))
     write_accent_css(key)

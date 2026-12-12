@@ -197,7 +197,11 @@
   <!-- NexusSec: scorciatoie applicazioni (Super = tasto Windows) -->
   <keybind key="W-c"><action name="Execute"><command>nxs-control-center</command></action></keybind>
   <keybind key="W-t"><action name="Execute"><command>nxs-terminal</command></action></keybind>
-  <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
+  <keybind key="W-e"><action name="Execute"><command>nxs-files</command></action></keybind>
+  <!-- Riservata (2026-12-12): la usa il desktop nxs-files per aprire il menu
+       di Openbox col tasto destro sul vuoto (Openbox non vede i clic sulla
+       finestra del desktop; con pcmanfm era show_wm_menu). Non cambiarla. -->
+  <keybind key="C-A-S-F12"><action name="ShowMenu"><menu>root-menu</menu></action></keybind>
   <keybind key="W-p"><action name="Execute"><command>nxs-profile</command></action></keybind>
   <keybind key="W-d"><action name="ToggleShowDesktop"/></keybind>
   <keybind key="W-v"><action name="Execute"><command>nxs-clipboard menu</command></action></keybind>

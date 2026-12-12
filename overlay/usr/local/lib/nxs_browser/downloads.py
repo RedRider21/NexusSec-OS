@@ -77,7 +77,7 @@ def _apri(percorso: str) -> None:
         return
     except Exception:            # noqa: BLE001
         pass
-    for cmd in ("xdg-open", "pcmanfm"):
+    for cmd in ("nxs-files", "xdg-open"):
         try:
             subprocess.Popen([cmd, percorso], stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, start_new_session=True)

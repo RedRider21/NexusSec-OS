@@ -4,7 +4,7 @@
 # nxs-prune-locales.sh [ROOT] - tiene solo le traduzioni delle 5 lingue di
 # NexusSec (it, en, fr, es, de) in ROOT/usr/share/locale.
 #
-# I pacchetti *-lang di Alpine (gtk, webkit, glib, pcmanfm, ...) contengono
+# I pacchetti *-lang di Alpine (gtk, webkit, glib, ...) contengono
 # TUTTE le lingue: ~55 MB, che sulla live finirebbero in RAM (i pacchetti si
 # installano in tmpfs a ogni avvio). Sfoltiti ne restano ~3 MB. Si usa sia
 # all'avvio (nexussec.start) sia a build-time (fastboot-rootfs.sh).

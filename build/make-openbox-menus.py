@@ -27,6 +27,8 @@ LANGS = ("en", "fr", "es", "de")
 # etichetta italiana -> (en, fr, es, de)
 TR = {
     "Strumenti": ("Tools", "Outils", "Herramientas", "Werkzeuge"),
+    "Icone del desktop": ("Desktop icons", "Icônes du bureau", "Iconos del escritorio",
+                          "Desktop-Symbole"),
     "Editor di testo": ("Text editor", "Éditeur de texte", "Editor de texto", "Texteditor"),
     "Registratore vocale": ("Voice recorder", "Enregistreur vocal", "Grabadora de voz", "Sprachaufnahme"),
     "Immagini": ("Images", "Images", "Imágenes", "Bilder"),

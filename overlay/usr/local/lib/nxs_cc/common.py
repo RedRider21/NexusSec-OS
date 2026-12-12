@@ -299,6 +299,21 @@ calendar.nxs-calendar:indeterminate { color: #5a8a9a; }
 
 /* Applet monitor risorse (mini-grafici CPU/RAM/Rete) */
 .nxs-loadmon { padding: 0 2px; margin: 2px 1px; }
+
+/* File manager nxs-files (dal 2026-12-12, portato da Vesper) */
+list.nxs-fm-places, list.nxs-fm-places row { background-color: #070f1a; }
+/* viste a icone/elenco: senza regole GTK usa il "base" BIANCO del tema */
+.nxs-fm scrolledwindow, .nxs-fm scrolledwindow > viewport { background-color: #050a14; }
+.nxs-fm iconview, .nxs-fm .view, .nxs-fm treeview.view, .nxs-fm list, .nxs-fm list row {
+  background-color: #050a14; color: #c8f5ff; }
+.nxs-fm iconview:selected, .nxs-fm iconview .cell:selected, .nxs-fm .view:selected,
+.nxs-fm treeview.view:selected, .nxs-fm list row:selected {
+  background-color: #00334a; color: #00e5ff; }
+.nxs-fm list.nxs-fm-places, .nxs-fm list.nxs-fm-places row { background-color: #070f1a; }
+menu label.nxs-fm-menu-head { color: #5a8a9a; font-size: 8pt; font-weight: bold;
+  padding: 2px 2px 4px 2px; }
+menu label.nxs-fm-menu-title { color: #00e5ff; font-weight: bold; padding: 5px 0 6px 0;
+  background-color: rgba(0,0,0,0.28); border-radius: 6px; }
 """
 
 # Stato DISATTIVATO dei pulsanti, sopra ogni skin (vedi apply_css). Solo

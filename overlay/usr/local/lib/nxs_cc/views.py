@@ -1785,7 +1785,7 @@ def open_logs(_btn=None):
 
     def cartella(_b):
         R.DIR.mkdir(parents=True, exist_ok=True)
-        run_bg(["pcmanfm", str(R.DIR)] if have("pcmanfm") else ["xdg-open", str(R.DIR)])
+        run_bg(["nxs-files", str(R.DIR)])
 
     bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
     for etich, icona, fn in ((_t("v.reg.refresh"), "view-refresh", carica),
@@ -2935,15 +2935,9 @@ def _coordina_con_skin(tid):
         pass
     sf = "/usr/local/share/nexussec/wallpapers/skin-%s.png" % tid
     try:
-        # dopo il riavvio di pcmanfm (icone): lo sfondo si imposta solo con
-        # pcmanfm --desktop gia' attivo, altrimenti al primo colpo non cambiava
-        # pcmanfm riavviato (icone cambiate): si aspetta che il nuovo sia su
-        # (al massimo 3 s) + un attimo per la finestra del desktop; altrimenti
-        # lo sfondo si applica SUBITO (prima: sempre 2 s fissi).
+        # Il desktop nxs-files ricarica icone e sfondo a caldo: niente attese
+        # (con pcmanfm bisognava aspettare il suo riavvio).
         attesa = ""
-        if getattr(m, "ICONE_RIAVVIATE", True):
-            attesa = ("i=0; while [ $i -lt 30 ] && ! pgrep -f 'pcmanfm [-]-desktop' "
-                      ">/dev/null; do sleep 0.1; i=$((i+1)); done; sleep 0.6; ")
         if os.path.isfile(sf):
             subprocess.Popen(["sh", "-c", attesa + 'nxs-wallpaper set "$0"', sf])
         elif tid == "profile":

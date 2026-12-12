@@ -108,7 +108,7 @@ _DISK_RE = re.compile(r'^(sd[a-z]+|vd[a-z]+|hd[a-z]+|xvd[a-z]+|'
 
 
 # Finestre da NON mostrare nella tasklist: la finestra "desktop" di
-# pcmanfm (--desktop) e simili. Il file manager vero ha come titolo il
+# il desktop (nxs-files --desktop, titolo "desktop"; prima pcmanfm) e simili. Il file manager vero ha come titolo il
 # nome della cartella, quindi non viene filtrato.
 _SKIP_TITLES = {"pcmanfm", "desktop", "pcmanfm-desktop", "", "nxs-popup"}
 
@@ -136,7 +136,7 @@ def _wmctrl_list():
         wid, desk, _host, title = parts
         if desk == "-1":          # finestre sticky/desktop escluse
             continue
-        if title.strip().lower() in _SKIP_TITLES:   # desktop di pcmanfm
+        if title.strip().lower() in _SKIP_TITLES:   # finestra del desktop
             continue
         wins.append((wid, desk, title))
     return wins
@@ -564,7 +564,7 @@ class Panel(Gtk.Window):
 
         for icon, tip, cmd in (
             ("utilities-terminal-symbolic", _t("app.terminal"), ["nxs-terminal"]),
-            ("system-file-manager-symbolic", _t("app.files_short"), ["pcmanfm"]),
+            ("system-file-manager-symbolic", _t("app.files_short"), ["nxs-files"]),
             ("accessories-text-editor-symbolic", _t("app.editor"), ["nxs-editor"]),
             ("nxs-browser-symbolic", _t("app.browser"), ["nxs-browser"]),
             ("preferences-system-symbolic", _t("app.control_center"),
@@ -1205,7 +1205,7 @@ class Panel(Gtk.Window):
             ("preferences-system-symbolic", _t("app.control_center"),
              ["nxs-control-center"], None, None),
             ("utilities-terminal-symbolic", _t("app.terminal"), ["nxs-terminal"], None, None),
-            ("system-file-manager-symbolic", _t("app.files"), ["pcmanfm"], None, None),
+            ("system-file-manager-symbolic", _t("app.files"), ["nxs-files"], None, None),
             ("accessories-text-editor-symbolic", _t("app.editor"), ["nxs-editor"], None, None),
             ("nxs-browser-symbolic", _t("app.browser"), ["nxs-browser"], None, None),
             ("system-run-symbolic", _t("app.wizard"), ["nxs-wizard"], None, None),

@@ -29,7 +29,7 @@ export ENV="$HOME/.config/nxs/shrc"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 
 # Lingua interfaccia (scelta con nxs-lang, salvata in ~/.config/nxs/lang):
-# esportata QUI prima di startx cosi' pcmanfm/desktop e le app che leggono i
+# esportata QUI prima di startx cosi' il desktop (nxs-files) e le app che leggono i
 # file .desktop scelgono i Name[xx]/Comment[xx] della lingua giusta. I messaggi
 # propri di NexusSec passano da nxs_i18n (indipendente); LANGUAGE/LANG servono
 # ai .desktop e alle app di terze parti. Cambiando lingua a runtime il pannello

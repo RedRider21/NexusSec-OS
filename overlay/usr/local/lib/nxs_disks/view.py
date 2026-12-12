@@ -253,7 +253,7 @@ def open_disks(_btn=None):
     def on_apri(_w):
         n = ctx["sel"]
         if n and n.mounted:
-            run_bg(["pcmanfm", n.mountpoint] if have("pcmanfm") else ["xdg-open", n.mountpoint])
+            run_bg(["nxs-files", n.mountpoint])
 
     def on_img(_w):
         """Immagine grezza del dispositivo. Gira in un TERMINALE, non qui:

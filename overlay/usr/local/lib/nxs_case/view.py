@@ -429,8 +429,7 @@ def open_case(_btn=None):
 
     def on_cart(_w):
         if serve_caso():
-            run_bg(["pcmanfm", ctx["caso"].dir] if have("pcmanfm")
-                   else ["xdg-open", ctx["caso"].dir])
+            run_bg(["nxs-files", ctx["caso"].dir])
 
     b_nuovo.connect("clicked", on_nuovo)
     b_apri.connect("clicked", on_apri)

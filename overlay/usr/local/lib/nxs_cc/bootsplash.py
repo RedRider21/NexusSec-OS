@@ -240,7 +240,7 @@ class BootSplash(Gtk.Window):
         return False
 
     def _stay_on_top(self):
-        # Il desktop (pcmanfm/pannello/selettore) si costruisce DIETRO: ci
+        # Il desktop (nxs-files/pannello/selettore) si costruisce DIETRO: ci
         # rialziamo periodicamente sopra tutto, cosi' la splash non viene
         # "bucata" e allo sfumare rivela un desktop gia' pronto.
         if self._done:
@@ -256,7 +256,7 @@ class BootSplash(Gtk.Window):
         self.show_all()
         self.fullscreen()
         GLib.timeout_add(STEP_MS, self._tick)
-        # Re-raise frequente (150ms): il desktop di base (pcmanfm/pannello) si
+        # Re-raise frequente (150ms): il desktop di base (nxs-files/pannello) si
         # costruisce DIETRO durante la splash -> ci teniamo sopra a tutto cosi'
         # non lampeggia nulla prima che la splash sfumi. (Il selettore ora parte
         # solo DOPO la splash, vedi autostart: quello non serve piu' coprirlo.)

@@ -10,7 +10,7 @@ printf "  %-20s %s\n" "init" "$(command -v openrc-init >/dev/null 2>&1 && echo O
 
 echo
 echo "== BINARI =="
-for b in openbox pcmanfm nxs-control-center nxs-panel nxs-profile nxs-tool \
+for b in openbox nxs-files nxs-control-center nxs-panel nxs-profile nxs-tool \
          python3 lxterminal feh wmctrl xdotool bwrap apk; do
   printf "  %-20s %s\n" "$b" "$(command -v "$b" 2>/dev/null || echo MANCANTE)"
 done

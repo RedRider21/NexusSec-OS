@@ -1,0 +1,3 @@
+# NexusSec: le cartelle si aprono col file manager nostro (nxs-files)
+[Default Applications]
+inode/directory=nxs-files.desktop
