@@ -104,7 +104,7 @@ lo starfield usa `-threshold 99.75%` (solo lo 0.25% piu' luminoso = stella); con
   autologin tty1 (inittab `agetty --autologin`), servizi OpenRC, e inietta tutto
   `overlay/`.
 - `.profile` di nexus: su tty1 esegue `startx` -> `.xinitrc` -> `openbox-session`.
-- autostart Openbox: `nxs-tool apply` (sfondo+accent), `pcmanfm --desktop`,
+- autostart Openbox: `nxs-tool apply` (sfondo+accent), `nxs-files --desktop`,
   `nxs-panel`, poi `nxs-profile` (selettore).
 
 ## Build
@@ -222,12 +222,38 @@ ricorrenti su **musl + gcc 15**:
   default Openbox COMPLETO (sezione `<mouse>` con tutti i context Frame/
   Titlebar/Close/...). Personalizzati solo theme(NexusSec-Core)/margins(bottom
   34)/desktops/keybind. Un rc.xml ridotto rompe la gestione finestre.
-- **Icone desktop che chiedono "eseguire?"**: serve `~/.config/libfm/libfm.conf`
-  con `[config] quick_exec=1` -> pcmanfm lancia i `.desktop` senza dialogo.
-- **Sfondo non visibile**: `pcmanfm --desktop` disegna il suo sfondo SOPRA feh.
-  Lo sfondo va impostato CON pcmanfm: `model.set_wallpaper` usa
-  `pcmanfm --set-wallpaper ... --wallpaper-mode=stretch` (fallback feh) e in
-  autostart pcmanfm parte PRIMA di `nxs-tool apply`.
+- **Desktop = `nxs-files --desktop` (2026-12-12, PCManFM TOLTO).** Pacchetto
+  `nxs_files` portato da Vesper (desktop.py, window.py, launcher.py, paths.py).
+  Sfondo: `model.set_wallpaper` SCRIVE il percorso in
+  `~/.config/nxs/desktop-wallpaper` e il desktop lo sorveglia (feh solo se il
+  desktop non gira); tema icone: il desktop sorveglia gtk-3.0/settings.ini e
+  ricarica a caldo (niente piu' riavvio del desktop al cambio icone; solo
+  `nxs-lang` lo riavvia, pattern `nxs_files [-]-desktop`). Allineamento in
+  `~/.config/nxs/desktop-arrange` ("1"/"0"), posizioni in desktop-items.json.
+  Tasto destro sul vuoto: Openbox NON vede i clic sulla finestra DESKTOP ->
+  il desktop simula la scorciatoia RISERVATA `C-A-S-F12` (rc.xml, ShowMenu
+  root-menu) con xdotool: non cambiarla. Sottomenu "Icone del desktop" =
+  pipe menu `nxs-files --desktop-menu`. I `.desktop` sul desktop partono
+  senza conferma (niente libfm.conf). Prova sul PC: Xephyr + HOME e
+  NXS_CONF_DIR temporanei, DBUS_SESSION_BUS_ADDRESS finto (se no le notifiche
+  vanno sul desktop vero); senza Openbox il desktop copre la barra
+  (abbassarlo con Xlib). "Aggiungi al desktop" del menu della barra:
+  `nxs_files.launcher.add_to_desktop` (copia il .desktop delle app, crea
+  `nxs-menu-*.desktop` per comandi/tool, icona non -symbolic, niente doppioni).
+- **Meta-pacchetti nella release locale (2026-12-12)**: il repository NexusSec
+  nell'apkovl veniva COPIATO dalla ISO precedente -> le dipendenze cambiate
+  negli APKBUILD non arrivavano mai (c'era nexussec-base r13 con APKBUILD r15).
+  Ora `release-locale.sh` (solo x86_64) rifa' nexussec-base con
+  `build-alpine/rifai-meta-apk.py` (apk v2 firmato con la chiave arsenal,
+  APKINDEX con `apk index` in alpine:3.22 offline). Su aarch64/RPi il meta sta
+  nel repository DELLA ISO (il remaster non lo tocca): li' pcmanfm resta
+  installato (non avviato) finche' non si rifa' la build completa.
+- **Barra sotto supervisionata (2026-12-12)**: `nxs-panel` rilancia
+  `nxs_cc.panel` se esce per errore (max 5 volte in 60 s); 0/143/130 o X
+  morto = uscita voluta, niente rilancio. stderr in `~/.cache/nxs/panel.log`.
+- **Coperchio (2026-12-12)**: `etc/acpi/nxs-handler.sh` con monitor esterno
+  collegato (`/sys/class/drm/*/status`, esclusi eDP/LVDS/DSI) NON blocca: fa
+  `nxs-screens policy` (pannello interno spento). Senza esterno: blocca.
 - **Tool dal menu che chiudevano il terminale**: `nxs-run-tool` (wrapper) tiene
   aperto il terminale lasciando una shell dopo `nxs-tool launch`.
 - **Browser**: il pacchetto Alpine NON e' `webkit2gtk` (inesistente) ma
@@ -444,6 +470,15 @@ ricorrenti su **musl + gcc 15**:
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=
   0.40.21 NO finche' Alpine non aggiorna). Verificare sulle release di ollama.
+- **Avvio bloccato a "Mounting boot media" su portatili (2026-12-12).**
+  `nlplug-findfs` dell'initramfs aspetta un attimo di SILENZIO negli uevent,
+  senza limite di tempo: una sorgente continua (lettore SD, batteria BAT0 di
+  un HP 15s Alder Lake con "power_supply change" a raffica) lo blocca per
+  sempre. Diagnosi: `debug_init` sulla riga del kernel (mostra le righe
+  `nlplug-findfs: uevent ...`). Fix: `battery` in `blacklist=` (mkimg,
+  fastboot-locale.sh per le ISO gia' fatte, nxs-slot.sh per l'installato).
+  `blacklist=` scrive modprobe.d SOLO dentro l'initramfs: dopo switch_root il
+  modulo si carica normalmente (livello batteria ok). Non toglierlo.
 - **Kernel e Raspberry (2026-12-09, non re-derivare).**
   - *Cambio kernel*: `build-alpine/kernel-swap.sh` (ISO o .img del RPi);
     l'initramfs NON si scompatta (`initramfs-moduli.py` riscrive il cpio voce
@@ -684,9 +719,8 @@ ricorrenti su **musl + gcc 15**:
   `views._tema_icone_skin`). Menu tasto destro/Alt+Tab = tema Openbox
   `NexusSec-Skin-<id>` (make-skin-ob-themes.py, `make panel-themes`), scelto da
   `resolve_ob_theme` se panel-theme != profile e famiglia mac/mac-scuro.
-  pcmanfm: `model._riavvia_desktop` ASPETTA l'uscita del vecchio (istanza
-  unica: il nuovo si agganciava al morente) e riavvia solo se il tema icone
-  caricato (`$XDG_RUNTIME_DIR/nxs-desktop-icone-UID`) cambia. Iconette del menu:
+  Desktop: dal 2026-12-12 (nxs-files) le icone si ricaricano a caldo, niente
+  riavvio (prima pcmanfm andava riavviato aspettando l'uscita del vecchio). Iconette del menu:
   `menu-icons-skin-<id>` (stesso generatore) scelte da `tint_menu_icons` se
   c'e' una skin; regex dei percorsi `(-[a-z-]+)?` (anche in nxs-lang); ARM senza. Skin Chiaro:
   testi #0b3d91 e sfondo chiaro (make_light).
