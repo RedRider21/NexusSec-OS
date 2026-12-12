@@ -1,12 +1,53 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
-# NexusSec OS - avvia il pannello inferiore nativo (GTK3 + wmctrl).
+# NexusSec OS - avvia il pannello inferiore nativo (GTK3 + wmctrl) e lo
+# SORVEGLIA.
+#
+# Perche' il sorvegliante (2026-12-12): chiudendo il coperchio del portatile
+# con il monitor esterno collegato, xrandr cambia gli schermi mentre la barra
+# ricrea le sue finestre; un errore X in quel momento CHIUDE il processo
+# (comportamento predefinito di GDK) e nessuno lo rilanciava: la barra restava
+# sparita finche' non si cambiava profilo. Ora:
+#   - se la barra esce DA SOLA (crash, errore X, eccezione) e X e' ancora vivo,
+#     viene rilanciata dopo 1 s (al massimo 5 volte al minuto);
+#   - se viene chiusa APPOSTA (pkill = SIGTERM: riavvio dalle impostazioni,
+#     cambio profilo, lingua) o se X non c'e' piu' (uscita dalla sessione), il
+#     sorvegliante esce senza rilanciare;
+#   - gli errori finiscono in ~/.cache/nxs/panel.log (ultime ~200 righe).
+# NB: la cmdline di questo script NON contiene "nxs_cc.panel": i pkill -f
+# 'nxs_cc[.]panel' colpiscono solo il processo Python, non il sorvegliante.
+PY=""
 for c in python3 python3.9 python3.11 python3.7; do
-  if command -v "$c" >/dev/null 2>&1; then
-    exec env GTK_IM_MODULE=gtk-im-context-simple PYTHONPATH=/usr/local/lib \
-         "$c" -m nxs_cc.panel "$@"
-  fi
+  command -v "$c" >/dev/null 2>&1 && { PY="$c"; break; }
 done
-echo "nxs-panel: python3 non disponibile" >&2
-exit 1
+[ -n "$PY" ] || { echo "nxs-panel: python3 non disponibile" >&2; exit 1; }
+
+LOGD="${HOME:-/home/nexus}/.cache/nxs"
+LOG="$LOGD/panel.log"
+mkdir -p "$LOGD" 2>/dev/null || true
+
+x_vivo() { xdotool getdisplaygeometry >/dev/null 2>&1; }
+
+riavvii=""
+while :; do
+  env GTK_IM_MODULE=gtk-im-context-simple PYTHONPATH=/usr/local/lib \
+      "$PY" -m nxs_cc.panel "$@" 2>>"$LOG"
+  rc=$?
+  # tieni il log corto
+  if [ -f "$LOG" ] && [ "$(wc -l < "$LOG" 2>/dev/null || echo 0)" -gt 400 ]; then
+    tail -n 200 "$LOG" > "$LOG.tmp" 2>/dev/null && mv -f "$LOG.tmp" "$LOG"
+  fi
+  # 0 = uscita normale; 143 = SIGTERM (pkill dei riavvii voluti); 130 = Ctrl+C
+  case "$rc" in 0|143|130) exit "$rc" ;; esac
+  x_vivo || exit "$rc"
+  ora=$(date +%s)
+  # finestra di 60 s: conta solo i riavvii recenti
+  nuovi=""
+  for t in $riavvii; do [ $((ora - t)) -lt 60 ] && nuovi="$nuovi $t"; done
+  riavvii="$nuovi $ora"
+  n=0; for t in $riavvii; do n=$((n + 1)); done   # (niente set --: "$@" sono gli argomenti della barra)
+  echo "$(date '+%F %T') barra uscita da sola (codice $rc): la rilancio ($n/5 nell'ultimo minuto)" >> "$LOG"
+  [ "$n" -gt 5 ] && { echo "$(date '+%F %T') troppi riavvii, mi fermo" >> "$LOG"; exit "$rc"; }
+  sleep 1
+done
