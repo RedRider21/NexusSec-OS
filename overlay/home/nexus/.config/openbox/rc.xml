@@ -612,11 +612,10 @@
       <action name="Focus"/>
       <action name="Raise"/>
     </mousebind>
-    <mousebind button="Right" action="Press">
-      <action name="Focus"/>
-      <action name="Raise"/>
-      <action name="ShowMenu"><menu>root-menu</menu></action>
-    </mousebind>
+    <!-- 2026-12-12: NESSUN tasto destro qui. Con ShowMenu Openbox prendeva il
+         tasto destro su TUTTO il desktop, icone comprese (niente menu
+         dell'icona): ora il clic arriva a nxs-files, che sul vuoto apre il
+         menu di Openbox con la scorciatoia riservata C-A-S-F12. -->
   </context>
 
   <context name="Root">
