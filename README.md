@@ -1134,6 +1134,43 @@ Con RAM abbondante resta quasi inattivo. Configurato in `/etc/local.d/zram.start
 > Nota (live): le modifiche a scorciatoie/sfondo/impostazioni valgono per la
 > sessione; persistono al riavvio solo con la **persistenza dati** (NXSDATA).
 
+## Presidio NIS2 (conformità)
+
+**Presidio NIS2** (`nxs-presidio`, menu Strumenti, barra, Centro di Controllo →
+Strumenti) aiuta un ente pubblico o un'azienda a stare dentro la direttiva NIS2
+(D.Lgs. 138/2024). Non sostituisce un consulente né gli obblighi verso ACN, e
+**non modifica nulla** sui computer dell'ente: solo letture. Dati in
+`~/NexusSec-loot/presidio/<ente>/` (più enti, «Cambia ente»). I controlli
+partono solo dopo aver confermato, nei dati dell'ente, di essere **autorizzati**;
+ogni giro finisce nel registro degli incarichi.
+
+- **Controlli di base**: inventario della rete locale (Python puro, nessun
+  accesso tentato, nessuna password provata: connessioni alle porte, benvenuto
+  SSH, intestazioni e titolo delle pagine, scadenza dei certificati). Segnala
+  Telnet/FTP, desktop remoto e VNC, database aperti a tutta la rete, pannelli
+  di gestione solo HTTP, certificati scaduti o in scadenza, OpenSSH e server
+  web vecchi, apparati di famiglie con vulnerabilità sfruttate (CISA KEV).
+  Più un'**autovalutazione** di 17 domande (backup, MFA, aggiornamenti, piano
+  di risposta...). Ogni esito ha il codice della sottocategoria del Framework
+  nazionale richiamata dalle specifiche di base ACN (determinazione
+  n. 379907/2025) e «come rimediare». Inventario esportabile in CSV.
+- **Perimetro**: ciò che l'ente espone su Internet, da fonti pubbliche senza
+  chiave: SPF e DMARC, certificati, sottodomini dai certificati pubblici
+  (crt.sh), porte esposte e vulnerabilità degli indirizzi pubblici (Shodan
+  InternetDB + CISA KEV), domini simili registrati (possibile phishing). Dal
+  secondo giro le differenze sono segnate come **nuove**; con «Controllo
+  automatico» un giro al giorno all'avvio e un avviso sul desktop.
+- **Notifiche**: per ogni incidente i termini dell'art. 25 (preallarme a CSIRT
+  Italia entro 24 ore, notifica entro 72 ore, relazione finale entro un mese
+  dalla notifica) e del GDPR (Garante entro 72 ore), i criteri di incidente
+  significativo IS-1…IS-4, la valutazione GDPR e le **bozze** dei documenti
+  (in italiano, da controllare e inviare a mano: il Presidio non invia nulla).
+  **Registro delle violazioni** (GDPR art. 33.5) a righe concatenate.
+- **Rapporto**: HTML autonomo per la direzione e l'audit (sintesi, piano di
+  rimedio con scadenze proposte, autovalutazione, inventario, perimetro,
+  storico, incidenti, stato del registro).
+- Da terminale: `nxs-presidio --perimetro`, `nxs-presidio --rapporto`.
+
 ## Registro degli incarichi
 
 Ogni strumento lanciato da NexusSec (menu, terminale, ricognizioni di HORUS,

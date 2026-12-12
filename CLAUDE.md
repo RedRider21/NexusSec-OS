@@ -488,6 +488,25 @@ ricorrenti su **musl + gcc 15**:
   locale). Canali `wigle`/`opencellid` in `fonti.CANALI` (testi tradotti in
   `data/fonti-lingue.json`). Il grafo ignora i nomi di file come domini
   (`BAD_TLD` in graph.js). MAI servizio di localizzazione Apple ne' CellMapper.
+- **Presidio NIS2 (2026-12-12)**: pacchetto `nxs_presidio` (model, rete,
+  misure, perimetro, notifiche, rapporto, view, `__main__` con `--perimetro
+  [--se-serve]` e `--rapporto`), launcher `nxs-presidio`, tessera CC
+  `presidio` (vista `presidio`/`nis2`), voce barra e menu Openbox, autostart
+  giornaliero (`--se-serve`: solo con controllo automatico ACCESO +
+  autorizzazione + >20 h). Dati in `~/NexusSec-loot/presidio/<sigla>/`
+  (override `NXS_PRESIDIO_DIR`), ente in uso in `~/.config/nxs/presidio-ente`.
+  Rete: Python puro (nmap non e' nella live), SOLO letture, mai password
+  provate; reti pubbliche e oltre /22 rifiutate; VPN (tailscale/wg) escluse
+  dalle proposte. Il router si riconosce dal gateway predefinito. Perimetro:
+  DoH Cloudflare, crt.sh, InternetDB, KEV (cache 24 h in presidio/kev-ids.json);
+  primo giro = memorizza senza "nuovo" (come la sala). Testi: chiavi `pr.*` in
+  nxs_i18n (fonte in privato/presidio/tr_presidio.py); bozze e rapporto SEMPRE
+  in italiano (destinati ad ACN/Garante; il rapporto legge i testi da
+  `nxs_i18n._load("it")`). Riferimenti: determinazione ACN 379907/2025
+  (sostituisce la 164179/2025), art. 25 D.Lgs. 138/2024, GDPR art. 33/34/33.5.
+  Collaudo: servizi finti su 127.0.0.x + broadway (`GDK_BACKEND=broadway`)
+  per fotografare i dialoghi senza mostrarli. MAI scansionare la rete
+  dell'ufficio (SOC).
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

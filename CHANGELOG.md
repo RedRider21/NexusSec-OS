@@ -19,6 +19,13 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Motivo obbligatorio nel registro, prove con impronta, fascicolo, grafo e **sorveglianza** della rete nella sala operativa.
 - Livelli **«Reti Wi-Fi»** e **«Celle telefoniche»** sulla mappa, a scelta (spenti di serie). Chiavi WiGLE e OpenCelliD nel Centro di Controllo → Canali dati di HORUS.
 
+#### Presidio NIS2 (nuovo)
+- Nuovo strumento **Presidio NIS2** (menu Strumenti, barra, Centro di Controllo): aiuto per la conformità alla direttiva NIS2, solo letture, in 5 lingue.
+- **Controlli di base** sulla rete locale con inventario dei dispositivi e **autovalutazione** delle misure (codici delle specifiche di base ACN, determinazione n. 379907/2025), con «come rimediare» per ogni esito.
+- **Perimetro** su Internet: SPF/DMARC, certificati, sottodomini, porte e vulnerabilità esposte, domini simili; novità segnalate e controllo automatico giornaliero facoltativo.
+- **Notifiche**: termini NIS2 (24 ore, 72 ore, un mese) e GDPR, criteri di incidente significativo, valutazione GDPR, bozze in italiano da inviare a mano, registro delle violazioni a righe concatenate.
+- **Rapporto** HTML per direzione e audit.
+
 ---
 
 ## v2026.12.12
