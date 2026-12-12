@@ -381,6 +381,24 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
       file <code>.desktop</code>, senza alcuna configurazione.</span><span data-lang="en">The <strong>Applications</strong> section lists graphical apps installed via
       <code>apk</code> (LibreOffice, GIMP, VLC…): they appear on their own, detected from their
       <code>.desktop</code> files, with no configuration.</span></li>
+    <li><span data-lang="it"><strong>Aggiungi al desktop</strong> (v2026.12.12): tasto destro su una voce
+      del menu (un'applicazione, una voce di NexusSec o uno strumento del catalogo) →
+      <em>Aggiungi al desktop</em>. L'icona compare subito sul desktop; se c'è già non
+      viene duplicata.</span><span data-lang="en"><strong>Add to desktop</strong> (v2026.12.12): right-click an entry
+      of the menu (an application, a NexusSec entry or a catalogue tool) →
+      <em>Add to desktop</em>. The icon appears on the desktop right away; if it is
+      already there it is not duplicated.</span></li>
+    <li><span data-lang="it"><strong>Icone del desktop</strong> (v2026.12.12, desktop e file manager
+      <code>nxs-files</code> al posto di PCManFM): restano dove le trascini e si vedono
+      subito nella nuova posizione. Per averle sempre in colonna: tasto destro sul
+      desktop → <em>Icone del desktop</em> → <em>Allinea automaticamente</em> (o
+      <code>nxs-files --arrange on</code>). Nel file manager (Super+E) il tasto destro
+      su un file offre anche <em>Pulisci metadati (MAT2)</em>.</span><span data-lang="en"><strong>Desktop icons</strong> (v2026.12.12, desktop and file manager
+      <code>nxs-files</code> instead of PCManFM): they stay where you drag them and show up
+      at the new position right away. To keep them always in columns: right-click the
+      desktop → <em>Desktop icons</em> → <em>Arrange automatically</em> (or
+      <code>nxs-files --arrange on</code>). In the file manager (Super+E) right-clicking a
+      file also offers <em>Clean metadata (MAT2)</em>.</span></li>
     <li><span data-lang="it">Le voci di <strong>uscita/spegnimento</strong> (Esci, Riavvia, Spegni) sono
       ancorate in un footer fisso, sempre visibili.</span><span data-lang="en">The <strong>exit/shutdown</strong> entries (Log out, Reboot, Shut down) are
       anchored in a fixed footer, always visible.</span></li>
@@ -1008,10 +1026,14 @@ apk add foremost medusa bulk-extractor</code></pre>
       also shows at a glance when the global Anonymous mode is active.</li>
     <li data-lang="it"><strong>Notifiche desktop</strong> (dunst): avvisi per le installazioni on-demand
       (anche durante i wizard) e batteria scarica. <strong>Gestione energetica</strong> (acpid): coperchio → blocca
-      schermo, accensione → spegnimento pulito, avviso batteria scarica.</li>
+      schermo (con un monitor esterno collegato il desktop passa solo su quello, senza blocco),
+      accensione → spegnimento pulito, avviso batteria scarica. Se la barra in basso si chiude
+      per un errore riparte da sola.</li>
     <li data-lang="en"><strong>Desktop notifications</strong> (dunst): alerts for on-demand installs (also during
-      wizards) and low battery. <strong>Power management</strong> (acpid): lid → lock screen, power button →
-      clean shutdown, low-battery warning.</li>
+      wizards) and low battery. <strong>Power management</strong> (acpid): lid → lock screen (with an external
+      monitor connected the desktop moves to it alone, without locking), power button →
+      clean shutdown, low-battery warning. If the bottom bar closes because of an error it
+      restarts by itself.</li>
     <li data-lang="it"><strong>Login grafico (greeter)</strong> — <code>nxs-greeter</code>: opzionale per il
       sistema installato (<code>nxs-harden greeter on</code>), compare DOPO la splash; al logout si torna al greeter.
       La live resta con autologin (fallback tty2, nessun lockout). Autentica shadow via l'helper setuid
