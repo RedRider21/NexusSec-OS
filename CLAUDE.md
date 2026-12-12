@@ -232,7 +232,9 @@ ricorrenti su **musl + gcc 15**:
   `~/.config/nxs/desktop-arrange` ("1"/"0"), posizioni in desktop-items.json.
   Tasto destro sul vuoto: Openbox NON vede i clic sulla finestra DESKTOP ->
   il desktop simula la scorciatoia RISERVATA `C-A-S-F12` (rc.xml, ShowMenu
-  root-menu) con xdotool: non cambiarla. Sottomenu "Icone del desktop" =
+  root-menu) con xdotool: non cambiarla. Il contesto `Desktop` di rc.xml NON
+  deve avere mousebind sul tasto destro (con ShowMenu Openbox si prendeva il
+  clic anche sopra le icone: niente menu dell'icona, visto in VM). Sottomenu "Icone del desktop" =
   pipe menu `nxs-files --desktop-menu`. I `.desktop` sul desktop partono
   senza conferma (niente libfm.conf). Prova sul PC: Xephyr + HOME e
   NXS_CONF_DIR temporanei, DBUS_SESSION_BUS_ADDRESS finto (se no le notifiche
