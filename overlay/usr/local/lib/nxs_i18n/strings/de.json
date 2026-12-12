@@ -2031,5 +2031,6 @@
   "pr.rep.gen": "Bericht erstellen",
   "pr.rep.open": "Letzten Bericht öffnen",
   "pr.rep.none": "Kein Bericht",
-  "pr.rep.none_body": "Erstelle ihn zuerst."
+  "pr.rep.none_body": "Erstelle ihn zuerst.",
+  "pr.due_days": "fällig am {quando} (in {giorni} Tagen)"
 }

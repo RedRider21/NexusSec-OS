@@ -14,6 +14,7 @@ che si riempie durante la scansione: da li' arrivano i MAC.
 from __future__ import annotations
 
 import errno
+import html
 import ipaddress
 import os
 import re
@@ -66,11 +67,13 @@ def reti_locali():
         return out
     for riga in r.splitlines():
         p = riga.split()
-        if len(p) < 4 or p[1] == "lo" or p[1].startswith(("podman", "docker", "veth", "cni", "tun", "tor")):
+        if len(p) < 4 or p[1] == "lo" or p[1].startswith(("podman", "docker", "veth", "cni", "tun", "tor", "tailscale", "wg", "zt")):
             continue
         try:
             n = ipaddress.ip_interface(p[3]).network
         except ValueError:
+            continue
+        if n.prefixlen >= 31 or not n.is_private:      # VPN punto-punto, indirizzi pubblici
             continue
         if n.prefixlen < 22:                        # rete enorme: si propone la /24 dell'host
             n = ipaddress.ip_interface(p[3].split("/")[0] + "/24").network
@@ -143,7 +146,7 @@ def _http(ip, porta, tls=False):
     m = re.search(r"^server:\s*(.+)$", t, re.I | re.M)
     tt = re.search(r"<title[^>]*>(.*?)</title>", t, re.I | re.S)
     return ((m.group(1).strip()[:80] if m else ""),
-            (re.sub(r"\s+", " ", tt.group(1)).strip()[:80] if tt else ""))
+            (re.sub(r"\s+", " ", html.unescape(tt.group(1))).strip()[:80] if tt else ""))
 
 
 def scadenza_certificato(host, porta=443, nome=None):
@@ -184,6 +187,15 @@ def _arp():
     return out
 
 
+def _gateway():
+    try:
+        r = subprocess.run(["ip", "-4", "route", "show", "default"], capture_output=True,
+                           text=True, timeout=5).stdout
+        return set(re.findall(r"via (\d+\.\d+\.\d+\.\d+)", r))
+    except (OSError, subprocess.SubprocessError):
+        return set()
+
+
 def _nome(ip):
     try:
         return socket.gethostbyaddr(ip)[0]
@@ -193,8 +205,10 @@ def _nome(ip):
 
 def _tipo(d):
     p = set(d["porte"])
-    t = (d.get("titolo", "") + " " + d.get("server", "")).lower()
-    if p & {9100, 515, 631} or re.search(r"printer|stampant|laserjet|epson|brother|kyocera|ricoh|xerox", t):
+    if d.get("gateway"):
+        return "rete"
+    t = " ".join(w["titolo"] + " " + w["server"] for w in d.get("web", [])).lower()
+    if p & {9100, 515} or re.search(r"printer|stampant|laserjet|epson|brother|kyocera|ricoh|xerox", t):
         return "stampante"
     if re.search(r"router|gateway|firewall|fritz|mikrotik|ubiquiti|unifi|switch|access point", t) or \
             any(re.search(r, t) for r, _f in FAMIGLIE_KEV[:5]):
@@ -228,6 +242,7 @@ def scansiona(reti, avanza=None, ferma=None):
             if avanza and fatti % 400 == 0:
                 avanza(0.75 * fatti / len(lavori), "%d/%d" % (fatti, len(lavori)))
     arp = _arp()
+    gw = _gateway()
     for ip in arp:
         if ip in hosts:
             vivi.add(ip)
@@ -236,17 +251,18 @@ def scansiona(reti, avanza=None, ferma=None):
 
     def dettaglio(ip):
         d = {"ip": ip, "mac": arp.get(ip, ""), "nome": _nome(ip),
-             "porte": sorted(aperte.get(ip, []))}
+             "porte": sorted(aperte.get(ip, [])), "gateway": ip in gw}
         if 22 in d["porte"]:
             d["ssh"] = _ssh(ip)
+        # ogni servizio web per conto suo: su porte diverse girano spesso
+        # programmi diversi (pannello della stampante sull'8080, sito sull'80)
+        d["web"] = []
         for porta, tls in ((443, True), (8443, True), (80, False), (8080, False)):
             if porta in d["porte"]:
                 srv, tit = _http(ip, porta, tls)
-                d.setdefault("server", srv); d.setdefault("titolo", tit)
-                if not d.get("server"):
-                    d["server"] = srv
-                if not d.get("titolo"):
-                    d["titolo"] = tit
+                d["web"].append({"porta": porta, "server": srv, "titolo": tit})
+        d["server"] = next((w["server"] for w in d["web"] if w["server"]), "")
+        d["titolo"] = next((w["titolo"] for w in d["web"] if w["titolo"]), "")
         for porta in (443, 8443):
             if porta in d["porte"]:
                 sc = scadenza_certificato(ip, porta)
@@ -283,7 +299,7 @@ def valuta(disp):
 
     ora = datetime.now(timezone.utc)
     for d in disp:
-        chi = d.get("nome") or d["ip"]
+        chi = "%s (%s)" % (d["ip"], d["nome"]) if d.get("nome") else d["ip"]
         p = set(d["porte"])
         if 23 in p:
             add("telnet", "urgente", "PR.DS-02", chi)
@@ -306,10 +322,12 @@ def valuta(disp):
         v = _ver(d.get("ssh"), r"OpenSSH_(\d+)\.(\d+)")
         if v and v < (8, 0):
             add("ssh_vecchio", "migliorare", "PR.PS-02", chi)
-        srv = d.get("server", "")
-        if _ver(srv, r"Apache/2\.(2)\.(\d+)") or (_ver(srv, r"Microsoft-IIS/(\d+)\.(\d+)") or (99, 0)) < (8, 5):
-            add("web_vecchio", "migliorare", "PR.PS-02", chi)
-        testo = (srv + " " + d.get("titolo", "") + " " + d.get("ssh", "")).lower()
+        for w in d.get("web", []):
+            srv = w["server"]
+            if _ver(srv, r"Apache/2\.(2)\.(\d+)") or (_ver(srv, r"Microsoft-IIS/(\d+)\.(\d+)") or (99, 0)) < (8, 5):
+                add("web_vecchio", "migliorare", "PR.PS-02", "%s:%d" % (d["ip"], w["porta"]))
+        testo = (" ".join(w["server"] + " " + w["titolo"] for w in d.get("web", [])) + " " +
+                 d.get("ssh", "")).lower()
         for rx, fam in FAMIGLIE_KEV:
             if re.search(rx, testo):
                 add("kev", "urgente" if d["tipo"] == "rete" else "migliorare", "ID.RA-01",

@@ -186,7 +186,7 @@ def controlla(ente, avanza=None):
                     add("cert_scade", "migliorare", nome, model.locale(sc, False), "PR.DS-02")
         passo(dom)
         with ThreadPoolExecutor(max_workers=10) as ex:
-            cand = simili(dom)
+            cand = [c for c in simili(dom) if c not in domini]
             for nome, ok in zip(cand, ex.map(_esiste, cand)):
                 if ok:
                     add("simile", "migliorare", nome, dom, "DE.CM-01")

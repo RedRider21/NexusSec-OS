@@ -2031,5 +2031,6 @@
   "pr.rep.gen": "Generar el informe",
   "pr.rep.open": "Abrir el último informe",
   "pr.rep.none": "Ningún informe",
-  "pr.rep.none_body": "Genéralo primero."
+  "pr.rep.none_body": "Genéralo primero.",
+  "pr.due_days": "vence el {quando} (dentro de {giorni} días)"
 }

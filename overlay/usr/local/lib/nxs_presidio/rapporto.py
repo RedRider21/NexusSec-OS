@@ -66,7 +66,15 @@ def genera(ente):
     parti.append("<h2>Sintesi</h2>" + _tab(["Dispositivi in rete", "Superati", "Da migliorare", "Urgenti"],
                  [[e(c.get("dispositivi", "—")), e(cnt.get("ok", 0)), e(cnt.get("migliorare", 0)),
                    e(cnt.get("urgente", 0))]]))
-    piano = sorted([x for x in tutti if x["livello"] != "ok"], key=lambda x: x["livello"] != "urgente")
+    # stesso problema in piu' posti (es. 15 domini simili): una riga sola
+    gruppi = {}
+    for x in tutti:
+        if x["livello"] == "ok":
+            continue
+        g = gruppi.setdefault((x["k"], x["livello"]), dict(x, dove=[]))
+        d = x["dove"] if isinstance(x["dove"], list) else [x["dove"]]
+        g["dove"].extend(v for v in d if v and v not in g["dove"])
+    piano = sorted(gruppi.values(), key=lambda x: x["livello"] != "urgente")
     parti.append("<h2>Piano di rimedio (proposta)</h2>" + (_tab(
         ["Esito", "Cosa", "Dove", "Misura", "Entro", "Come rimediare"],
         [[_liv(x["livello"]), e(testo(x["k"])), e(", ".join(x["dove"]) if isinstance(x["dove"], list) else x["dove"]),

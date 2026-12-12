@@ -398,7 +398,7 @@ def open_presidio(_btn=None):
     b_dom = icon_button(_t("pr.per.domains"), "list-add-symbolic")
     p2.pack_start(_riga(lbl_dom, b_dom, exp=0), False, False, 0)
     sc2, tv2, st2 = _tabella([_t("pr.col.esito"), _t("pr.col.cosa"), _t("pr.col.dove"), _t("pr.col.dettaglio")],
-                             250, markup=(0,), exp=1, minw={2: 200})
+                             250, markup=(0,), exp=1, minw={0: 190, 2: 200})
     p2.pack_start(sc2, True, True, 0)
     det2 = _lab(_t("pr.click_hint"), "nxs-key", True, True)
     p2.pack_start(det2, False, False, 0)
@@ -569,7 +569,9 @@ def open_presidio(_btn=None):
                 riga = _colore(_t("pr.overdue", quando=model.locale(quando)), ROSSO)
             else:
                 ore = int((quando - ora).total_seconds() // 3600)
-                riga = _colore(_t("pr.due", quando=model.locale(quando), ore=ore), ROSSO if ore < 12 else ARANCIO)
+                testo = (_t("pr.due", quando=model.locale(quando), ore=ore) if ore < 48 else
+                         _t("pr.due_days", quando=model.locale(quando), giorni=ore // 24))
+                riga = _colore(testo, ROSSO if ore < 12 else ARANCIO if ore < 48 else GRIGIO)
             f, _t1, _l = _riquadro("<b>%s</b>" % _esc(_t("pr.dl." + tipo)), _esc(_t("pr.dl.%s.d" % tipo)), riga)
             v = f.get_child()
             bb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)

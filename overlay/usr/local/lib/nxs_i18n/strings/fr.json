@@ -2031,5 +2031,6 @@
   "pr.rep.gen": "Générer le rapport",
   "pr.rep.open": "Ouvrir le dernier rapport",
   "pr.rep.none": "Aucun rapport",
-  "pr.rep.none_body": "Générez-le d'abord."
+  "pr.rep.none_body": "Générez-le d'abord.",
+  "pr.due_days": "échéance le {quando} (dans {giorni} jours)"
 }

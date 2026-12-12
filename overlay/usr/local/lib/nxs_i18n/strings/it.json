@@ -2031,5 +2031,6 @@
   "pr.rep.gen": "Genera il rapporto",
   "pr.rep.open": "Apri l'ultimo rapporto",
   "pr.rep.none": "Nessun rapporto",
-  "pr.rep.none_body": "Generalo prima."
+  "pr.rep.none_body": "Generalo prima.",
+  "pr.due_days": "scade il {quando} (fra {giorni} giorni)"
 }

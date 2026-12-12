@@ -2031,5 +2031,6 @@
   "pr.rep.gen": "Generate the report",
   "pr.rep.open": "Open the latest report",
   "pr.rep.none": "No report",
-  "pr.rep.none_body": "Generate it first."
+  "pr.rep.none_body": "Generate it first.",
+  "pr.due_days": "due {quando} (in {giorni} days)"
 }
