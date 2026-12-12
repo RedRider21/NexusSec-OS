@@ -1305,6 +1305,25 @@ attacchi reali** (non «in uso in questo istante»), con la data di inserimento 
 il segno **RANSOMWARE** se usate in campagne note. Un clic apre la **scheda CVE
 dentro HORUS** (CVSS, debolezza CWE, riferimenti da NVD, traducibile).
 
+**Bollettini CERT** (dal 2026-12-12). Il pulsante **«Bollettini CERT»** (scheda
+Feed, e scheda Minacce) apre in una **finestra a parte** gli avvisi pubblicati
+dai CERT nazionali: **CERT-AgID** (Italia), **CERT-EU**, **CERT-FR**,
+**CERT-Bund**, **NCSC** (Regno Unito), **INCIBE-CERT** (Spagna), **CCCS**
+(Canada), **JPCERT/CC** (Giappone), dai loro feed ufficiali e senza chiave.
+Filtri per Paese, gravità (dichiarata dalla fonte o stimata dalle sue parole) e
+periodo, più ricerca per prodotto o CVE. Ogni bollettino si apre col testo
+traducibile, le CVE citate con il segno **«sfruttata in attacchi reali»** (CISA
+KEV) e la probabilità di sfruttamento **EPSS** (FIRST), e un pulsante che porta
+CVE, IP e domini citati nello **Scambio CTI** (mappa, grafo, sorveglianze,
+fascicolo, MISP). Sulla mappa la visualizzazione è **a scelta**: il livello
+**«Bollettini CERT»** (viste Cyber e Minacce, quindi anche sulle pareti della
+sala) è spento di serie e, se lo accendi, mostra **un anello per Paese** (colore
+= gravità più alta, grandezza = bollettini degli ultimi 7 giorni); dal fumetto si
+apre l'elenco già filtrato su quel Paese. CSIRT Italia (ACN), gli avvisi CISA,
+CCN-CERT e ACSC compaiono come **«da verificare»**: oggi rifiutano le richieste
+automatiche e HORUS non aggira le protezioni dei siti. Aggiornamento ogni 30
+minuti; se una fonte non risponde resta la sua ultima copia buona.
+
 ### Viste e multi-schermo (sala operativa)
 
 HORUS può specializzare ogni finestra su un tema, da mettere su monitor diversi:

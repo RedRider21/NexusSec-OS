@@ -468,6 +468,15 @@ ricorrenti su **musl + gcc 15**:
     TLE 25544 (`issDaOrbita()` in app.js, satellite.js) con gli stessi campi.
   - Collaudo: giro Chrome headless di schede/viste/lingue; gli errori 4xx/5xx
     delle API e `HorusLang.missing()` (esclusi i titoli delle notizie) a zero.
+- **HORUS Bollettini CERT (2026-12-12)**: `nxs_horus/bollettini.py` (FONTI con
+  `stato: "verifica"` = mai interrogate: 403/timeout al controllo, NON aggirare
+  con User-Agent da browser). `/api/bollettini` = elenco (finestra a parte,
+  `openBollettini` in app.js); il livello mappa `bollettini` passa da
+  `extra.BUILDERS` (anelli: proprieta' `ring` in renderUniform). `extra._kev`
+  espone anche `ids` (tutte le CVE KEV) per l'incrocio. Gravita' "critico" dalle
+  parole della fonte, ESCLUSO "critical infrastructure" & co. (`_INFRA`).
+  Scelta dell'utente: queste informazioni stanno in una finestra separata o in
+  un livello che si accende a scelta; MAI cambiare menu/schede di HORUS.
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

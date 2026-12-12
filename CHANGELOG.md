@@ -5,6 +5,16 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
+## Prossima versione (in preparazione)
+
+#### HORUS: Bollettini CERT
+- **Avvisi dei CERT nazionali** in una finestra a parte (scheda Feed e scheda Minacce): CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC, con filtri per Paese, gravità, periodo e ricerca.
+- Per ogni bollettino: testo traducibile, CVE citate con «sfruttata in attacchi reali» (CISA KEV) e probabilità EPSS, indicatori nello Scambio CTI.
+- **Livello «Bollettini CERT»** sulla mappa, a scelta (spento di serie): un anello per Paese, colore = gravità, grandezza = quanti bollettini in 7 giorni.
+- CSIRT Italia, avvisi CISA, CCN-CERT e ACSC «da verificare»: rifiutano le richieste automatiche e non vengono aggirati.
+
+---
+
 ## v2026.12.12
 
 #### Avvio da chiavetta sui portatili
