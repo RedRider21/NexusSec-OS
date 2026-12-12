@@ -37,7 +37,7 @@
 <p><b>« Indicateurs »</b> : collez des adresses IP, domaines, URL et empreintes, ou chargez un fichier STIX, MISP ou une liste (y compris exportés de HORUS ou reçus du CERT) ; les collectes sont réexaminées. <b>« Exporter pour HORUS (STIX) »</b> fait l'inverse : adresses publiques, domaines et empreintes des exécutables suspects pour HORUS ou le SOC. <b>« Ouvrir un incident dans Presidio »</b> crée l'incident NIS2 avec les délais de notification.</p>
 <p class="nota"><b>Attention :</b> les règles indiquent où regarder d'abord ; ce n'est ni un antivirus ni une conclusion. « Aucun élément » ne veut pas dire que l'ordinateur est sain.</p>
 <h2 id="acquisizione">Acquisition du disque</h2>
-<p>Choisissez le disque : il est <b>protégé en écriture</b> pendant toute l'opération. <b>« Tout exécuter »</b> fait la séquence complète ; les boutons numérotés refont une étape à la fois.</p>
+<p>Choisissez le disque : il est <b>protégé en écriture</b> pendant toute l'opération. <b>« Tout exécuter »</b> fait la séquence complète ; les boutons numérotés refont une étape à la fois. Si <b>« Installer les moteurs »</b> apparaît en haut, appuyez une fois : sleuthkit et libewf s'installent depuis le support de démarrage, même sans réseau.</p>
 <ol class="passi">
   <li><b>Acquérir</b> : image E01 (format Expert Witness) avec les empreintes MD5 et SHA-256 calculées pendant la copie.</li>
   <li><b>Vérifier</b> : relit l'image et recalcule les empreintes.</li>

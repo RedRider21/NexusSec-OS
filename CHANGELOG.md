@@ -32,6 +32,7 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - L'analisi legge ora **ogni partizione** dell'immagine (prima un disco intero con tabella delle partizioni non dava nessun file).
 - **Correzione importante**: lo sleuthkit di Alpine non legge le immagini E01, quindi l'analisi delle acquisizioni non trovava nulla. Ora la E01 viene aperta in sola lettura con ewfmount (o, se non si può, copiata in raw quando c'è spazio), e tutto resta nella catena di custodia.
 - `nxs-case <cartella>` apre direttamente un caso.
+- Se nella live mancano sleuthkit o libewf (non preinstallati; il profilo Forensics non portava libewf), Casi forensi lo dice e **«Installa i motori»** li prende dal supporto di avvio, anche senza rete.
 - Colori degli esiti (Presidio, Casi forensi) a toni medi, leggibili anche con le skin chiare.
 
 #### Guide offline e manuale senza rete

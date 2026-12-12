@@ -37,7 +37,7 @@
 <p><b>«Indicadores»</b>: pega direcciones IP, dominios, URL y huellas, o carga un archivo STIX, MISP o una lista (también exportados desde HORUS o recibidos del CERT); las recogidas se reexaminan. <b>«Exportar para HORUS (STIX)»</b> hace lo contrario: direcciones públicas, dominios y huellas de los ejecutables sospechosos para HORUS o el SOC. <b>«Abrir incidente en Presidio»</b> crea el incidente NIS2 con los plazos de las notificaciones.</p>
 <p class="nota"><b>Atención:</b> las reglas indican dónde mirar primero; no son un antivirus ni una conclusión. «Ningún elemento» no significa que el ordenador esté limpio.</p>
 <h2 id="acquisizione">Adquisición del disco</h2>
-<p>Elige el disco: queda <b>protegido contra escritura</b> durante toda la operación. <b>«Ejecutar todo»</b> hace la secuencia completa; los botones numerados repiten un paso cada vez.</p>
+<p>Elige el disco: queda <b>protegido contra escritura</b> durante toda la operación. <b>«Ejecutar todo»</b> hace la secuencia completa; los botones numerados repiten un paso cada vez. Si arriba aparece <b>«Instalar los motores»</b>, púlsalo una vez: sleuthkit y libewf se instalan desde el soporte de arranque, incluso sin red.</p>
 <ol class="passi">
   <li><b>Adquirir</b>: imagen E01 (formato Expert Witness) con las huellas MD5 y SHA-256 calculadas durante la copia.</li>
   <li><b>Verificar</b>: vuelve a leer la imagen y recalcula las huellas.</li>

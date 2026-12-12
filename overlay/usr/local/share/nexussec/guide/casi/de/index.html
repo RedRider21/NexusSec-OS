@@ -37,7 +37,7 @@
 <p><b>„Indikatoren“</b>: IP-Adressen, Domains, URLs und Hashes einfügen oder eine STIX-, MISP- oder Listendatei laden (auch aus HORUS exportiert oder vom CERT erhalten); die Sicherungen werden erneut geprüft. <b>„Für HORUS exportieren (STIX)“</b> macht das Umgekehrte: öffentliche Adressen, Domains und Hashes verdächtiger Programme für HORUS oder das SOC. <b>„Vorfall im Presidio öffnen“</b> legt den NIS2-Vorfall mit den Meldefristen an.</p>
 <p class="nota"><b>Achtung:</b> die Regeln zeigen, wo man zuerst hinschauen sollte; sie sind kein Virenscanner und kein Ergebnis. „Keine Einträge“ heißt nicht, dass der Computer sauber ist.</p>
 <h2 id="acquisizione">Erfassung der Festplatte</h2>
-<p>Den Datenträger wählen: er bleibt während des ganzen Vorgangs <b>schreibgeschützt</b>. <b>„Alles ausführen“</b> erledigt die ganze Abfolge; die nummerierten Knöpfe wiederholen jeweils einen Schritt.</p>
+<p>Den Datenträger wählen: er bleibt während des ganzen Vorgangs <b>schreibgeschützt</b>. <b>„Alles ausführen“</b> erledigt die ganze Abfolge; die nummerierten Knöpfe wiederholen jeweils einen Schritt. Erscheint oben <b>„Werkzeuge installieren“</b>, einmal drücken: sleuthkit und libewf werden vom Startmedium installiert, auch ohne Netz.</p>
 <ol class="passi">
   <li><b>Erfassen</b>: E01-Abbild (Expert-Witness-Format) mit MD5- und SHA-256-Fingerabdrücken, die beim Kopieren berechnet werden.</li>
   <li><b>Verifizieren</b>: liest das Abbild erneut und berechnet die Fingerabdrücke neu.</li>

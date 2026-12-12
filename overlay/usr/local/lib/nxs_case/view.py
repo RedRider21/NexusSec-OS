@@ -50,6 +50,35 @@ def open_case(_btn=None, cartella=None):
     intro = _lab(_t("cs.intro"))
     body.pack_start(intro, False, False, 0)
 
+    # ---- motori forensi mancanti: si installano dal supporto, senza rete ----
+    mancano = model.motori_mancanti()
+    if mancano:
+        riga_m = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        lbl_m = _lab(_t("cs.engines_missing", pkgs=", ".join(mancano)))
+        lbl_m.set_hexpand(True)
+        b_m = icon_button(_t("cs.engines_install"), "system-software-install-symbolic", primary=True)
+        riga_m.pack_start(lbl_m, True, True, 0)
+        riga_m.pack_start(b_m, False, False, 0)
+        body.pack_start(riga_m, False, False, 0)
+
+        def _installa(_b):
+            b_m.set_sensitive(False)
+            lbl_m.set_text(_t("cs.engines_working"))
+
+            def lavoro():
+                ok, msg = model.installa_motori()
+
+                def fine():
+                    if ok:
+                        riga_m.destroy()
+                    else:
+                        b_m.set_sensitive(True)
+                        lbl_m.set_text(_t("cs.engines_fail", msg=msg))
+                    return False
+                GLib.idle_add(fine)
+            threading.Thread(target=lavoro, daemon=True).start()
+        b_m.connect("clicked", _installa)
+
     # ---- barra del caso corrente ----------------------------------------
     barra = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     barra.set_margin_top(6)

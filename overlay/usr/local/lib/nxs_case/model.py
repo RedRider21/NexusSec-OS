@@ -341,6 +341,36 @@ def _tsk_legge_ewf():
         return False
 
 
+# Motori forensi: stanno nel repository del SUPPORTO di avvio (mkimg) ma non
+# sono preinstallati, e il profilo Forensics non porta libewf: senza questo
+# controllo nella live «Acquisisci» diceva solo "ewfacquire non disponibile".
+_MOTORI = (("ewfacquire", "libewf"), ("ewfverify", "libewf"), ("ewfmount", "libewf"),
+           ("mmls", "sleuthkit"), ("fls", "sleuthkit"), ("icat", "sleuthkit"),
+           ("mactime", "sleuthkit"), ("fusermount", "fuse"))
+
+
+def motori_mancanti():
+    """Pacchetti apk da installare perche' acquisizione e analisi funzionino."""
+    return sorted({pkg for prog, pkg in _MOTORI if not have(prog)})
+
+
+def installa_motori(pacchetti=None):
+    """apk add dei motori (dal supporto di avvio: funziona anche senza rete).
+    Ritorna (ok, messaggio)."""
+    pacchetti = list(pacchetti or motori_mancanti())
+    if not pacchetti:
+        return (True, "")
+    try:
+        r = subprocess.run(_da_root(["apk", "add"] + pacchetti),
+                           capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.SubprocessError) as e:
+        return (False, str(e))
+    restano = motori_mancanti()
+    if restano:
+        return (False, ((r.stderr or r.stdout or "").strip()[-400:]) or ", ".join(restano))
+    return (True, "")
+
+
 def _da_root(argv):
     return argv if os.geteuid() == 0 else ["doas"] + argv
 

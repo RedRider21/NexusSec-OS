@@ -37,7 +37,7 @@
 <p><b>“Indicators”</b>: paste IP addresses, domains, URLs and hashes, or load a STIX, MISP or plain list file (also exported from HORUS or received from the CERT); the collections are re-examined. <b>“Export for HORUS (STIX)”</b> does the opposite: public addresses, domains and hashes of suspicious executables for HORUS or the SOC. <b>“Open incident in Presidio”</b> creates the NIS2 incident with the notification deadlines.</p>
 <p class="nota"><b>Warning:</b> the rules show where to look first; they are not an antivirus and not a conclusion. “No items” does not mean the computer is clean.</p>
 <h2 id="acquisizione">Disk acquisition</h2>
-<p>Choose the disk: it is <b>write-protected</b> for the whole operation. <b>“Run all”</b> does the complete sequence; the numbered buttons redo one step at a time.</p>
+<p>Choose the disk: it is <b>write-protected</b> for the whole operation. <b>“Run all”</b> does the complete sequence; the numbered buttons redo one step at a time. If <b>“Install the engines”</b> appears at the top, press it once: sleuthkit and libewf install from the boot media, even offline.</p>
 <ol class="passi">
   <li><b>Acquire</b>: E01 image (Expert Witness format) with MD5 and SHA-256 fingerprints computed during the copy.</li>
   <li><b>Verify</b>: reads the image again and recomputes the fingerprints.</li>

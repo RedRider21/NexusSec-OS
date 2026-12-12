@@ -39,7 +39,7 @@ SEZIONI = {
 <p><b>«Indicatori»</b>: incolla indirizzi IP, domini, URL e impronte, o carica un file STIX, MISP o un elenco (anche esportato da HORUS o ricevuto dal CERT); le raccolte vengono riesaminate. <b>«Esporta per HORUS (STIX)»</b> fa il contrario: indirizzi pubblici, domini e impronte degli eseguibili sospetti per HORUS o il SOC. <b>«Apri incidente nel Presidio»</b> crea l'incidente NIS2 con i termini delle notifiche.</p>
 <p class="nota"><b>Attenzione:</b> le regole indicano dove guardare per primo, non sono un antivirus e non sono una conclusione. «Nessun elemento» non vuol dire computer pulito.</p>"""),
 ("acquisizione", "Acquisizione del disco", """
-<p>Scegli il disco: viene <b>protetto in scrittura</b> per tutta l'operazione. <b>«Esegui tutto»</b> fa la sequenza completa; i pulsanti numerati rifanno un passo alla volta.</p>
+<p>Scegli il disco: viene <b>protetto in scrittura</b> per tutta l'operazione. <b>«Esegui tutto»</b> fa la sequenza completa; i pulsanti numerati rifanno un passo alla volta. Se in alto compare <b>«Installa i motori»</b>, premilo una volta: sleuthkit e libewf si installano dal supporto di avvio, anche senza rete.</p>
 <ol class="passi">
   <li><b>Acquisisci</b>: immagine E01 (formato Expert Witness) con le impronte MD5 e SHA-256 calcolate durante la copia.</li>
   <li><b>Verifica</b>: rilegge l'immagine e ricalcola le impronte.</li>
@@ -93,7 +93,7 @@ SEZIONI = {
 <p><b>“Indicators”</b>: paste IP addresses, domains, URLs and hashes, or load a STIX, MISP or plain list file (also exported from HORUS or received from the CERT); the collections are re-examined. <b>“Export for HORUS (STIX)”</b> does the opposite: public addresses, domains and hashes of suspicious executables for HORUS or the SOC. <b>“Open incident in Presidio”</b> creates the NIS2 incident with the notification deadlines.</p>
 <p class="nota"><b>Warning:</b> the rules show where to look first; they are not an antivirus and not a conclusion. “No items” does not mean the computer is clean.</p>"""),
 ("acquisizione", "Disk acquisition", """
-<p>Choose the disk: it is <b>write-protected</b> for the whole operation. <b>“Run all”</b> does the complete sequence; the numbered buttons redo one step at a time.</p>
+<p>Choose the disk: it is <b>write-protected</b> for the whole operation. <b>“Run all”</b> does the complete sequence; the numbered buttons redo one step at a time. If <b>“Install the engines”</b> appears at the top, press it once: sleuthkit and libewf install from the boot media, even offline.</p>
 <ol class="passi">
   <li><b>Acquire</b>: E01 image (Expert Witness format) with MD5 and SHA-256 fingerprints computed during the copy.</li>
   <li><b>Verify</b>: reads the image again and recomputes the fingerprints.</li>
@@ -147,7 +147,7 @@ SEZIONI = {
 <p><b>« Indicateurs »</b> : collez des adresses IP, domaines, URL et empreintes, ou chargez un fichier STIX, MISP ou une liste (y compris exportés de HORUS ou reçus du CERT) ; les collectes sont réexaminées. <b>« Exporter pour HORUS (STIX) »</b> fait l'inverse : adresses publiques, domaines et empreintes des exécutables suspects pour HORUS ou le SOC. <b>« Ouvrir un incident dans Presidio »</b> crée l'incident NIS2 avec les délais de notification.</p>
 <p class="nota"><b>Attention :</b> les règles indiquent où regarder d'abord ; ce n'est ni un antivirus ni une conclusion. « Aucun élément » ne veut pas dire que l'ordinateur est sain.</p>"""),
 ("acquisizione", "Acquisition du disque", """
-<p>Choisissez le disque : il est <b>protégé en écriture</b> pendant toute l'opération. <b>« Tout exécuter »</b> fait la séquence complète ; les boutons numérotés refont une étape à la fois.</p>
+<p>Choisissez le disque : il est <b>protégé en écriture</b> pendant toute l'opération. <b>« Tout exécuter »</b> fait la séquence complète ; les boutons numérotés refont une étape à la fois. Si <b>« Installer les moteurs »</b> apparaît en haut, appuyez une fois : sleuthkit et libewf s'installent depuis le support de démarrage, même sans réseau.</p>
 <ol class="passi">
   <li><b>Acquérir</b> : image E01 (format Expert Witness) avec les empreintes MD5 et SHA-256 calculées pendant la copie.</li>
   <li><b>Vérifier</b> : relit l'image et recalcule les empreintes.</li>
@@ -201,7 +201,7 @@ SEZIONI = {
 <p><b>«Indicadores»</b>: pega direcciones IP, dominios, URL y huellas, o carga un archivo STIX, MISP o una lista (también exportados desde HORUS o recibidos del CERT); las recogidas se reexaminan. <b>«Exportar para HORUS (STIX)»</b> hace lo contrario: direcciones públicas, dominios y huellas de los ejecutables sospechosos para HORUS o el SOC. <b>«Abrir incidente en Presidio»</b> crea el incidente NIS2 con los plazos de las notificaciones.</p>
 <p class="nota"><b>Atención:</b> las reglas indican dónde mirar primero; no son un antivirus ni una conclusión. «Ningún elemento» no significa que el ordenador esté limpio.</p>"""),
 ("acquisizione", "Adquisición del disco", """
-<p>Elige el disco: queda <b>protegido contra escritura</b> durante toda la operación. <b>«Ejecutar todo»</b> hace la secuencia completa; los botones numerados repiten un paso cada vez.</p>
+<p>Elige el disco: queda <b>protegido contra escritura</b> durante toda la operación. <b>«Ejecutar todo»</b> hace la secuencia completa; los botones numerados repiten un paso cada vez. Si arriba aparece <b>«Instalar los motores»</b>, púlsalo una vez: sleuthkit y libewf se instalan desde el soporte de arranque, incluso sin red.</p>
 <ol class="passi">
   <li><b>Adquirir</b>: imagen E01 (formato Expert Witness) con las huellas MD5 y SHA-256 calculadas durante la copia.</li>
   <li><b>Verificar</b>: vuelve a leer la imagen y recalcula las huellas.</li>
@@ -255,7 +255,7 @@ SEZIONI = {
 <p><b>„Indikatoren“</b>: IP-Adressen, Domains, URLs und Hashes einfügen oder eine STIX-, MISP- oder Listendatei laden (auch aus HORUS exportiert oder vom CERT erhalten); die Sicherungen werden erneut geprüft. <b>„Für HORUS exportieren (STIX)“</b> macht das Umgekehrte: öffentliche Adressen, Domains und Hashes verdächtiger Programme für HORUS oder das SOC. <b>„Vorfall im Presidio öffnen“</b> legt den NIS2-Vorfall mit den Meldefristen an.</p>
 <p class="nota"><b>Achtung:</b> die Regeln zeigen, wo man zuerst hinschauen sollte; sie sind kein Virenscanner und kein Ergebnis. „Keine Einträge“ heißt nicht, dass der Computer sauber ist.</p>"""),
 ("acquisizione", "Erfassung der Festplatte", """
-<p>Den Datenträger wählen: er bleibt während des ganzen Vorgangs <b>schreibgeschützt</b>. <b>„Alles ausführen“</b> erledigt die ganze Abfolge; die nummerierten Knöpfe wiederholen jeweils einen Schritt.</p>
+<p>Den Datenträger wählen: er bleibt während des ganzen Vorgangs <b>schreibgeschützt</b>. <b>„Alles ausführen“</b> erledigt die ganze Abfolge; die nummerierten Knöpfe wiederholen jeweils einen Schritt. Erscheint oben <b>„Werkzeuge installieren“</b>, einmal drücken: sleuthkit und libewf werden vom Startmedium installiert, auch ohne Netz.</p>
 <ol class="passi">
   <li><b>Erfassen</b>: E01-Abbild (Expert-Witness-Format) mit MD5- und SHA-256-Fingerabdrücken, die beim Kopieren berechnet werden.</li>
   <li><b>Verifizieren</b>: liest das Abbild erneut und berechnet die Fingerabdrücke neu.</li>
