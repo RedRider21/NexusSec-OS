@@ -18,6 +18,7 @@
 #
 # es.: build-alpine/release-locale.sh 261128-2 261129 v2026.11.29
 # SOLO_X86=1 davanti: rifa' solo la ISO x86_64 (bastano la vecchia x86_64 e out/base)
+# NXS_BASE=out/base/....iso davanti: usa quella base x86_64 invece dell'ultima
 set -eu
 [ $# -eq 3 ] || { sed -n '4,18p' "$0"; exit 2; }
 VEC="$1"; NUO="$2"; VER="$3"
@@ -29,7 +30,9 @@ VD="${VEC%%-*}"; ND="${NUO%%-*}"          # date AAMMGG nell'etichetta
 mkdir -p "$W"
 echo "[release] lavoro in $W"
 
-BASE="$(ls "$O"/base/*-x86_64-base.iso | tail -1)"
+# NXS_BASE=ISO davanti: base x86_64 diversa dall'ultima (es. la riserva col
+# kernel precedente, per provare se un blocco su hardware dipende dal kernel)
+BASE="${NXS_BASE:-$(ls "$O"/base/*-x86_64-base.iso | tail -1)}"
 # SOLO_X86=1: solo la ISO x86_64 (es. per una prova in VM), niente ARM/RPi
 if [ -n "${SOLO_X86:-}" ]; then _serve="$O/alpine-nexussec-$VEC-x86_64.iso $BASE"
 else _serve="$O/alpine-nexussec-$VEC-x86_64.iso $O/alpine-nexussec-$VEC-aarch64.iso $O/nexussec-rpi-$VEC-aarch64.img.gz $O/nexussec-rpi-$VEC-aarch64.tar.gz $BASE"; fi
