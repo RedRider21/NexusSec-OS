@@ -507,6 +507,25 @@ ricorrenti su **musl + gcc 15**:
   Collaudo: servizi finti su 127.0.0.x + broadway (`GDK_BACKEND=broadway`)
   per fotografare i dialoghi senza mostrarli. MAI scansionare la rete
   dell'ufficio (SOC).
+- **Casi forensi: Primo intervento e Linea temporale (2026-12-12)**: logica in
+  `nxs_case/primo.py` e `tempo.py`, interfaccia in `schede.py` (pagine inserite
+  da view.open_case; `ctx["aggiorna"]` = funzioni richiamate da aggiorna_caso,
+  `ctx["sel_primo"]` = raccolta da selezionare dopo l'importazione). Script di
+  raccolta in `share/nexussec/raccolta/` (ps1 TUTTO ASCII: PowerShell 5.1 legge
+  senza BOM come ANSI; sh POSIX, collaudato con busybox sh -n). Formati: .csv
+  (Windows, utf-8-sig) o .tsv (Linux) con le STESSE colonne; manifesto +
+  raccolta.(csv|tsv) = segno di una raccolta. La copia importata in
+  `<caso>/primo-intervento/<nome>/` non si tocca mai; l'esame va in
+  `<nome>.esito.json` (rifatto quando si aggiungono indicatori). Regole:
+  la cartella sospetta si guarda SOLO sul programma lanciato (`programma()`),
+  non su tutta la riga di comando (bash con /tmp/ negli argomenti dava un
+  falso positivo). Storici browser: si apre una COPIA temporanea (SQLite
+  scrive anche solo per applicare il -wal). Linea temporale in
+  `analisi/linea-temporale.sqlite`, ricostruita conservando i segni.
+  `model.analizza`: fls per partizione (prefisso /pN, mappa in
+  `<base>-partizioni.json` per icat). Indicatori via `nxs_horus.cti`
+  (import morbido). Il Windows script NON e' collaudato su Windows vero (niente
+  PowerShell sul PC): collaudo con finta raccolta (stesse colonne).
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

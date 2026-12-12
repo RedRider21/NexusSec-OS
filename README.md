@@ -1134,6 +1134,42 @@ Con RAM abbondante resta quasi inattivo. Configurato in `/etc/local.d/zram.start
 > Nota (live): le modifiche a scorciatoie/sfondo/impostazioni valgono per la
 > sessione; persistono al riavvio solo con la **persistenza dati** (NXSDATA).
 
+## Casi forensi
+
+**Casi forensi** (`nxs-case [cartella del caso]`, menu Strumenti, Centro di
+Controllo) fa quello che Autopsy aggiunge sopra The Sleuth Kit (caso, catena
+di custodia, relazione) senza Java. Ogni operazione si scrive da sola nella
+catena di custodia con orario UTC, strumento e impronta. Le schede seguono il
+lavoro:
+
+- **Primo intervento**: per un computer **acceso** e sospetto, prima di
+  spegnerlo. «Prepara la chiavetta» copia gli script di raccolta (solo letture:
+  `raccogli.cmd`/`raccogli.ps1` per Windows con PowerShell di serie,
+  `raccogli.sh` per Linux) su una chiavetta montata in scrittura. Sul computer
+  raccolgono processi ed eseguibili (impronta e firma), servizi, connessioni,
+  cache DNS, utenti, attività pianificate e avvio automatico (anche WMI),
+  registri eventi degli ultimi 14 giorni (accessi, utenti creati, servizi
+  installati, registri cancellati, PowerShell, Defender, Sysmon se c'è) e
+  storici dei browser, con il manifesto delle impronte SHA-256. In NexusSec
+  «Importa la raccolta» la copia nel caso, riconfronta ogni file con il
+  manifesto e segnala gli **elementi da guardare** con regole spiegate
+  (programmi da cartelle temporanee, falsi processi di sistema, PowerShell
+  codificato, porte da controllo remoto, utenti creati, registri cancellati,
+  download di eseguibili...). **Indicatori** (IP, domini, URL, impronte;
+  incollati o da file STIX/MISP/elenco, anche esportati da HORUS) confrontati
+  con tutto; esportazione STIX per HORUS o il SOC; «Apri incidente nel
+  Presidio» crea l'incidente NIS2 con i termini delle notifiche.
+- **Acquisizione**: immagine E01 del disco protetto in scrittura, verifica,
+  analisi (mmls, fls **partizione per partizione**, mactime).
+- **Linea temporale**: una sola cronologia UTC con i file delle immagini, gli
+  storici dei browser estratti dalle immagini (icat) e tutto il primo
+  intervento. Filtri per periodo, tipo e parola; gli eventi **segnati** (stella)
+  vanno nella relazione, e segnare resta nella catena di custodia. Esporta CSV.
+- **Verbale** (note e catena di custodia) e **Relazione** HTML autonoma.
+
+I testi dei reperti (catena di custodia, elementi da guardare, eventi)
+restano in italiano di proposito: sono atti del caso.
+
 ## Presidio NIS2 (conformità)
 
 **Presidio NIS2** (`nxs-presidio`, menu Strumenti, barra, Centro di Controllo →
