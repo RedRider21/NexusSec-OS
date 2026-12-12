@@ -271,13 +271,30 @@ class Caso:
         if progresso:
             progresso("Elenco file, cancellati compresi (fls)...")
         corpo = os.path.join(ana, "%s-corpo.body" % base)
-        try:
-            r = subprocess.run(["fls", "-r", "-m", "/", immagine],
-                               capture_output=True, text=True, timeout=3600)
-            with open(corpo, "w", encoding="utf-8", errors="replace") as f:
-                f.write(r.stdout or "")
-        except (OSError, subprocess.SubprocessError):
-            pass
+        # Un disco intero ha una tabella delle partizioni: fls va lanciato su
+        # ogni partizione col suo inizio (-o), altrimenti non trova nessun file
+        # system. I nomi prendono il prefisso /pN; la mappa prefisso -> inizio
+        # serve poi per estrarre i file (icat) dalla partizione giusta.
+        parti = partizioni(immagine)
+        mappa, ok_fls = {}, 0
+        with open(corpo, "w", encoding="utf-8", errors="replace") as f:
+            for pref, inizio in (parti or [("", 0)]):
+                argv = ["fls", "-r", "-m", ("/" + pref) if pref else "/"]
+                if inizio:
+                    argv += ["-o", str(inizio)]
+                try:
+                    r = subprocess.run(argv + [immagine], capture_output=True, text=True, timeout=3600)
+                except (OSError, subprocess.SubprocessError):
+                    continue
+                if r.returncode == 0 and r.stdout:
+                    f.write(r.stdout)
+                    mappa[pref] = inizio
+                    ok_fls += 1
+        with open(os.path.join(ana, "%s-partizioni.json" % base), "w", encoding="utf-8") as f:
+            json.dump(mappa, f)
+        self.registra("ELENCO FILE", "immagine=%s file_system_letti=%d di %d partizioni=%s"
+                      % (os.path.basename(immagine), ok_fls, len(parti) or 1,
+                         ",".join("%s@%s" % kv for kv in mappa.items()) or "-"))
 
         tl = os.path.join(ana, "%s-timeline.txt" % base)
         if os.path.getsize(corpo) if os.path.exists(corpo) else 0:
@@ -304,6 +321,24 @@ class Caso:
         self.meta["chiuso"] = ora_utc()
         self._salva()
         self.registra("CHIUSURA CASO", "")
+
+
+_MMLS = re.compile(r"^\s*\d+:\s+(\d+:\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.*)$")
+
+
+def partizioni(immagine):
+    """[(prefisso, settore_iniziale)] dalle partizioni allocate (mmls).
+    Vuoto se l'immagine non ha tabella delle partizioni (file system nudo)."""
+    try:
+        r = subprocess.run(["mmls", immagine], capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out = []
+    for riga in (r.stdout or "").splitlines():
+        m = _MMLS.match(riga)
+        if m and int(m.group(4)) > 0:
+            out.append(("p%d" % (len(out) + 1), int(m.group(2))))
+    return out
 
 
 def _esegui(cmd, progresso=None):

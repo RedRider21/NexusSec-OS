@@ -21,7 +21,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Pango  # noqa: E402
 
 from nxs_cc.common import panel_window, icon_button, info_dialog, have, run_bg
-from nxs_case import model, report
+from nxs_case import model, report, schede
 
 try:
     from nxs_i18n import t as _t
@@ -43,7 +43,7 @@ def _lab(testo, classe="nxs-val", wrap=True):
     return l
 
 
-def open_case(_btn=None):
+def open_case(_btn=None, cartella=None):
     win, body = panel_window(_t("cs.title"), 860, 700)
     ctx = {"caso": None, "busy": False}
 
@@ -54,6 +54,8 @@ def open_case(_btn=None):
     barra = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     barra.set_margin_top(6)
     lbl_caso = _lab(_t("cs.no_case"), "nxs-key", wrap=False)
+    lbl_caso.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+    lbl_caso.set_hexpand(True)
     barra.pack_start(lbl_caso, True, True, 0)
     b_nuovo = icon_button(_t("cs.new_case"), "document-new-symbolic", primary=True)
     b_apri = icon_button(_t("cs.open"), "document-open-symbolic")
@@ -154,6 +156,7 @@ def open_case(_btn=None):
     pg3.pack_start(az3, False, False, 0)
     nb.append_page(pg3, Gtk.Label(label=_t("cs.tab_report")))
 
+
     # ---- avanzamento -----------------------------------------------------
     prog = Gtk.ProgressBar(); prog.set_show_text(True); prog.set_text("")
     body.pack_start(prog, False, False, 0)
@@ -201,6 +204,8 @@ def open_case(_btn=None):
     def aggiorna_caso():
         c = ctx["caso"]
         _riempi_immagini(c)
+        for f in ctx.get("aggiorna", ()):
+            f()
         if c is None:
             lbl_caso.set_text(_t("cs.no_case"))
             store_log.clear()
@@ -431,6 +436,15 @@ def open_case(_btn=None):
         if serve_caso():
             run_bg(["nxs-files", ctx["caso"].dir])
 
+    # ================= PRIMO INTERVENTO e LINEA TEMPORALE =================
+    # costruite in schede.py; l'ordine segue il lavoro: prima il computer
+    # acceso, poi l'acquisizione, poi la cronologia, il verbale, la relazione.
+    pg_primo, agg_primo = schede.pagina_primo(ctx, win, lavora, stato, serve_caso)
+    pg_tempo, agg_tempo = schede.pagina_tempo(ctx, win, lavora, stato, serve_caso)
+    nb.insert_page(pg_primo, Gtk.Label(label=_t("cs.tab_first")), 0)
+    nb.insert_page(pg_tempo, Gtk.Label(label=_t("cs.tab_timeline")), 2)
+    ctx["aggiorna"] = [agg_primo, agg_tempo]
+
     b_nuovo.connect("clicked", on_nuovo)
     b_apri.connect("clicked", on_apri)
     b_agg.connect("clicked", aggiorna_dispositivi)
@@ -444,6 +458,8 @@ def open_case(_btn=None):
     b_apri_rel.connect("clicked", on_apri_rel)
     b_cart.connect("clicked", on_cart)
 
+    if cartella and os.path.isfile(os.path.join(cartella, "caso.json")):
+        ctx["caso"] = model.Caso(cartella)
     aggiorna_dispositivi()
     aggiorna_caso()
     win.show_all()
@@ -451,7 +467,8 @@ def open_case(_btn=None):
 
 
 def main():
-    w = open_case()
+    import sys
+    w = open_case(cartella=next((a for a in sys.argv[1:] if not a.startswith("-")), None))
     w.connect("destroy", Gtk.main_quit)
     Gtk.main()
 

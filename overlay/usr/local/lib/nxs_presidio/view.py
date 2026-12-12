@@ -26,7 +26,8 @@ except Exception:                # noqa: BLE001
     def _t(key, **kw):
         return key
 
-ROSSO, ARANCIO, VERDE, GRIGIO, CIANO = "#ff5a8a", "#ffb000", "#23d18b", "#8aa0ad", "#00e5ff"
+# toni medi: si leggono sia sui temi scuri sia su quelli chiari (skin coordinate)
+ROSSO, ARANCIO, VERDE, GRIGIO, CIANO = "#e0245e", "#d98a00", "#22a06b", "#7f95a3", "#1497b8"
 COL = {"urgente": ROSSO, "migliorare": ARANCIO, "ok": VERDE}
 
 

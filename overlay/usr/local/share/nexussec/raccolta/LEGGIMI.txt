@@ -1,0 +1,20 @@
+NexusSec - raccolta di primo intervento
+=======================================
+
+A cosa serve: raccogliere da un computer ACCESO e sospetto quello che
+sparisce allo spegnimento (processi, connessioni, utenti collegati) e i
+registri principali, PRIMA di spegnerlo e acquisirne il disco.
+
+Gli script fanno SOLO LETTURE: non installano nulla e non cambiano nulla.
+Scrivono soltanto nella cartella "risultati" di questa chiavetta, con il
+manifesto delle impronte SHA-256 di ogni file.
+
+Windows: tasto destro su raccogli.cmd -> "Esegui come amministratore".
+Linux:   sudo sh raccogli.sh
+
+Poi: chiavetta in NexusSec, montala (Gestione dischi), e in Casi forensi
+-> Primo intervento scegli la raccolta e premi "Importa la raccolta".
+
+Annota a parte ora, luogo e persona che ha eseguito lo script: l'esecuzione
+cambia comunque un poco il computer (un processo in piu', file sulla
+chiavetta), ed e' giusto che resti scritto.

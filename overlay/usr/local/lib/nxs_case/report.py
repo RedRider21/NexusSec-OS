@@ -16,7 +16,7 @@ from __future__ import annotations
 import html
 import os
 
-from nxs_case import model
+from nxs_case import model, primo, tempo
 
 _CSS = """
 :root{--bg:#050a14;--pan:#0a1a26;--ink:#c8f5ff;--mut:#5a8a9a;--acc:#00e5ff;
@@ -140,6 +140,61 @@ def genera(caso):
     else:
         p.append("<p class='sub'>Registro vuoto.</p>")
 
+    # --- primo intervento ----------------------------------------------------
+    NOMI = {"processi": "Processi ed eseguibili", "connessioni": "Connessioni e nomi risolti",
+            "utenti": "Utenti e accessi", "avvio": "Attivita' pianificate, servizi, avvio automatico",
+            "eventi": "Registri eventi", "browser": "Cronologia dei browser",
+            "indicatori": "Indicatori noti caricati nel caso"}
+    raccolte = primo.importate(caso)
+    if raccolte:
+        p.append("<h2>Primo intervento</h2>")
+        p.append("<p class='sub'>Raccolte eseguite sul computer acceso con gli script di NexusSec "
+                 "(solo letture). Ogni file e' stato confrontato con il manifesto delle impronte "
+                 "scritto sul posto. Gli elementi da guardare sono segnalati da regole semplici: "
+                 "indicano dove guardare, non sono una conclusione.</p>")
+    for r in raccolte:
+        es = r.get("esito") or {}
+        ver = es.get("verifica", {})
+        p.append("<h3 class='mono'>%s</h3>" % _e(r["nome"]))
+        p.append(_tabella([
+            ("Computer", r["computer"]), ("Sistema", r["tipo"]),
+            ("Raccolta (UTC)", "%s - %s" % (r["inizio"], r["fine"])),
+            ("Impronte", "%d file corrispondono al manifesto, %d diversi, %d mancanti"
+             % (ver.get("ok", 0), len(ver.get("diversi", [])), len(ver.get("mancanti", [])))),
+        ]))
+        p.append("<table><thead><tr><th>Cosa</th><th>Elementi</th><th>Da guardare</th>"
+                 "<th>File</th><th>SHA-256</th></tr></thead><tbody>")
+        for v in es.get("voci", []):
+            p.append("<tr><td>%s</td><td>%s</td><td>%s</td><td class='mono'>%s</td><td class='mono'>%s</td></tr>"
+                     % (_e(NOMI.get(v["id"], v["id"])), _e(v["n"] if v["n"] is not None else "non raccolto"),
+                        _e(v.get("sospetti", 0)), _e(v.get("file") or "-"), _e(v.get("sha256") or "-")))
+        p.append("</tbody></table>")
+        if es.get("sospetti"):
+            p.append("<table><thead><tr><th>Quando (UTC)</th><th>Elemento da guardare</th><th>Dove</th>"
+                     "</tr></thead><tbody>")
+            for x in es["sospetti"]:
+                p.append("<tr><td class='k'>%s</td><td>%s</td><td class='mono'>%s</td></tr>"
+                         % (_e(x.get("quando") or "-"), _e(x["testo"]), _e(x.get("dove") or "")))
+            p.append("</tbody></table>")
+
+    # --- linea temporale: eventi segnati ---------------------------------------
+    st = tempo.stato(caso)
+    if st:
+        p.append("<h2>Linea temporale</h2>")
+        p.append("<p class='sub'>%d eventi su una sola cronologia (UTC), archivio "
+                 "analisi/linea-temporale.sqlite. Qui gli eventi segnati dall'operatore; "
+                 "segni e tolte di segno sono nella catena di custodia.</p>" % st["totale"])
+        seg = tempo.segnati(caso)
+        if seg:
+            p.append("<table><thead><tr><th>Quando (UTC)</th><th>Tipo</th><th>Evento</th><th>Fonte</th>"
+                     "</tr></thead><tbody>")
+            for r in seg:
+                p.append("<tr><td class='k'>%s</td><td>%s</td><td>%s<br><span class='mono'>%s</span></td>"
+                         "<td>%s</td></tr>" % (_e(r[1]), _e(r[2]), _e(r[3]), _e(r[5][:300]), _e(r[4])))
+            p.append("</tbody></table>")
+        else:
+            p.append("<p class='sub'>Nessun evento segnato.</p>")
+
     # --- analisi -----------------------------------------------------------
     anadir = os.path.join(caso.dir, "analisi")
     p.append("<h2>Analisi</h2>")
@@ -162,7 +217,7 @@ def genera(caso):
     p.append("<p class='sub'>Le versioni sono agli atti: risultati prodotti con "
              "versioni diverse non sono automaticamente confrontabili.</p>")
     p.append(_tabella([(t, model.versione(t)) for t in
-                       ("ewfacquire", "ewfverify", "mmls", "fls", "mactime")
+                       ("ewfacquire", "ewfverify", "mmls", "fls", "icat", "mactime")
                        if model.have(t)]))
 
     p.append("<footer>NexusSec OS — relazione generata automaticamente. "
