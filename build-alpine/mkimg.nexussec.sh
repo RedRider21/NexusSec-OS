@@ -48,6 +48,12 @@ profile_nexussec() {
 	#     la finestra di silenzio (i ~170s). KOPT_blacklist scrive modprobe.d
 	#     NELL'INITRAMFS, scartato allo switch_root -> la SD resta usabile a
 	#     sistema avviato (hwdrivers/udev). Su ARM NO: microSD = media di boot.
+	#   * blacklist battery (2026-12-12, HP 15s-fq5xxx): la batteria ACPI (BAT0)
+	#     manda uevent 'change' power_supply A RAFFICA (dipende dallo stato di
+	#     carica): nlplug non trova mai il silenzio = blocco infinito dopo
+	#     "sdX: Can't open blockdev". Stesso meccanismo della SD: battery.ko
+	#     escluso SOLO nell'initramfs, a sistema avviato si carica e l'indicatore
+	#     funziona. Diagnosi con debug_init: righe nlplug-findfs ... BAT0.
 	#   * boot CONFERMATO OK su HW reale (chiavetta dd). Avvio PULITO: 'quiet' +
 	#     'console=tty12' spostano TUTTO il testo di boot su una VT non visibile
 	#     (tty1 resta nero pulito: l'autologin/agetty di tty1 e' esplicito in
@@ -60,7 +66,7 @@ profile_nexussec() {
 	# e aggiungere 'debug_init' -> si rivedono i messaggi su tty1.
 	_nxs_black=
 	if [ "$arch" != "aarch64" ]; then
-		_nxs_black=" blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core"
+		_nxs_black=" blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core,battery"
 	fi
 	# Avvio VERBOSE (scelta esplicita): NIENTE 'quiet'/'console=tty12', cosi' su
 	# tty1 SCORRONO i messaggi del bootstrap (moduli, storage, servizi OpenRC)

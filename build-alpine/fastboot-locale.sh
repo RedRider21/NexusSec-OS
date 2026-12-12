@@ -183,6 +183,16 @@ fi
 chmod u+w "$W/syslinux.cfg" "$W/grub.cfg"
 grep -q "loglevel=" "$W/syslinux.cfg" || sed -i 's|^\(APPEND .*\)$|\1 loglevel=3|' "$W/syslinux.cfg"
 grep -q "loglevel=" "$W/grub.cfg" || sed -i 's|^\(linux[[:space:]].*\)$|\1 loglevel=3|' "$W/grub.cfg"
+# blacklist di battery nell'initramfs (2026-12-12): su alcuni portatili (HP
+# 15s-fq5xxx) la batteria manda uevent a raffica e nlplug-findfs aspetta per
+# sempre il silenzio ("Mounting boot media" bloccato). Le basi vecchie non ce
+# l'hanno: si accoda alla lista blacklist= esistente (solo x86_64).
+if [ "$ARCH" = x86_64 ]; then
+  for _c in "$W/syslinux.cfg" "$W/grub.cfg"; do
+    grep -q "blacklist=[^ ]*battery" "$_c" || sed -i -E 's/(blacklist=[^ ]+)/\1,battery/' "$_c"
+    grep -q "blacklist=[^ ]*battery" "$_c" || { echo "blacklist battery non applicata in $_c" >&2; exit 1; }
+  done
+fi
 SPLASH="$REPO/build-alpine/fbsplash.ppm"     # da build/make-plymouth-theme.py
 MAPSPLASH=""
 # splash sul framebuffer dall'avvio: SPENTA di default (2026-11-23: in

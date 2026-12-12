@@ -23,7 +23,7 @@ nxs-boot.cfg nxs-boot.cfg.sig boot/vmlinuz-lts.sig boot/initramfs-lts.sig"
 NXS_GRUBD=/usr/local/share/nexussec/grub-disco
 
 nxs_slot_cmdline() {
-	echo "modules=loop,squashfs,sd-mod,usb-storage,ext4,nvme,ahci blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core vt.global_cursor_default=0 cgroup_no_v1=all page_poison=1 loglevel=3 panic=10 nxs_installed=1"
+	echo "modules=loop,squashfs,sd-mod,usb-storage,ext4,nvme,ahci blacklist=sdhci,sdhci_pci,sdhci_acpi,mmc_block,mmc_core,battery vt.global_cursor_default=0 cgroup_no_v1=all page_poison=1 loglevel=3 panic=10 nxs_installed=1"
 }
 
 # slot avviato adesso (A/B), vuoto se non e' un sistema installato a slot
