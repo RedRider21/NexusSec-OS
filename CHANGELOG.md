@@ -30,6 +30,7 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Nuova scheda **Primo intervento**: chiavetta con gli script di raccolta (Windows e Linux, solo letture) per un computer acceso e sospetto; importazione nel caso con verifica delle impronte, **elementi da guardare** spiegati, indicatori (anche STIX/MISP da HORUS), esportazione STIX e incidente aperto nel Presidio NIS2.
 - Nuova scheda **Linea temporale**: un'unica cronologia UTC di file delle immagini, browser e primo intervento, con filtri ed eventi segnati che finiscono nella relazione.
 - L'analisi legge ora **ogni partizione** dell'immagine (prima un disco intero con tabella delle partizioni non dava nessun file).
+- **Correzione importante**: lo sleuthkit di Alpine non legge le immagini E01, quindi l'analisi delle acquisizioni non trovava nulla. Ora la E01 viene aperta in sola lettura con ewfmount (o, se non si può, copiata in raw quando c'è spazio), e tutto resta nella catena di custodia.
 - `nxs-case <cartella>` apre direttamente un caso.
 - Colori degli esiti (Presidio, Casi forensi) a toni medi, leggibili anche con le skin chiare.
 

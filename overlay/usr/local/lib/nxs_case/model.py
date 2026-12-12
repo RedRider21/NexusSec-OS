@@ -27,11 +27,13 @@ mactime (sleuthkit), sha256sum. Nessuna dipendenza Python esterna.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from datetime import datetime, timezone
 
@@ -249,7 +251,18 @@ class Caso:
         ana = os.path.join(self.dir, "analisi")
         os.makedirs(ana, exist_ok=True)
         base = os.path.basename(immagine).split(".")[0]
+        self.registra("ANALISI INIZIO",
+                      "immagine=%s strumento=%s" % (os.path.basename(immagine), versione("mmls")))
+        try:
+            with immagine_raw(self, immagine, progresso) as raw:
+                n = self._analizza_raw(raw, base, ana, os.path.basename(immagine), progresso)
+        except RuntimeError as e:
+            self.registra("ANALISI NON ESEGUITA", str(e))
+            return (False, str(e))
+        self.registra("ANALISI COMPLETATA", "timeline=%d righe" % n)
+        return (True, "timeline: %d righe" % n)
 
+    def _analizza_raw(self, immagine, base, ana, nome_img, progresso):
         def _scrivi(nome, argv):
             p = os.path.join(ana, nome)
             try:
@@ -259,11 +272,9 @@ class Caso:
                     if r.returncode != 0 and r.stderr:
                         f.write("\n--- stderr ---\n" + r.stderr)
                 return p, r.returncode == 0
-            except (OSError, subprocess.SubprocessError) as e:
+            except (OSError, subprocess.SubprocessError):
                 return p, False
 
-        self.registra("ANALISI INIZIO",
-                      "immagine=%s strumento=%s" % (os.path.basename(immagine), versione("mmls")))
         if progresso:
             progresso("Tabella delle partizioni (mmls)...")
         _scrivi("%s-partizioni.txt" % base, ["mmls", immagine])
@@ -293,11 +304,11 @@ class Caso:
         with open(os.path.join(ana, "%s-partizioni.json" % base), "w", encoding="utf-8") as f:
             json.dump(mappa, f)
         self.registra("ELENCO FILE", "immagine=%s file_system_letti=%d di %d partizioni=%s"
-                      % (os.path.basename(immagine), ok_fls, len(parti) or 1,
+                      % (nome_img, ok_fls, len(parti) or 1,
                          ",".join("%s@%s" % kv for kv in mappa.items()) or "-"))
 
         tl = os.path.join(ana, "%s-timeline.txt" % base)
-        if os.path.getsize(corpo) if os.path.exists(corpo) else 0:
+        if os.path.exists(corpo) and os.path.getsize(corpo):
             if progresso:
                 progresso("Costruzione della timeline (mactime)...")
             try:
@@ -307,20 +318,106 @@ class Caso:
                     f.write(r.stdout or "")
             except (OSError, subprocess.SubprocessError):
                 pass
-
         n = 0
         try:
             with open(tl, encoding="utf-8", errors="replace") as f:
                 n = sum(1 for _ in f)
         except OSError:
             pass
-        self.registra("ANALISI COMPLETATA", "timeline=%d righe" % n)
-        return (True, "timeline: %d righe" % n)
+        return n
 
     def chiudi(self):
         self.meta["chiuso"] = ora_utc()
         self._salva()
         self.registra("CHIUSURA CASO", "")
+
+
+def _tsk_legge_ewf():
+    """Lo sleuthkit di Alpine e' compilato SENZA libewf: legge solo raw."""
+    try:
+        r = subprocess.run(["mmls", "-i", "list"], capture_output=True, text=True, timeout=30)
+        return "ewf" in (r.stdout + r.stderr).lower()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _da_root(argv):
+    return argv if os.geteuid() == 0 else ["doas"] + argv
+
+
+def _byte_ewf(immagine):
+    try:
+        r = subprocess.run(["ewfinfo", immagine], capture_output=True, text=True, timeout=120)
+        m = re.search(r"Media size:.*?\((\d+) bytes\)", r.stdout or "")
+        return int(m.group(1)) if m else 0
+    except (OSError, subprocess.SubprocessError):
+        return 0
+
+
+@contextlib.contextmanager
+def immagine_raw(caso, immagine, progresso=None):
+    """Rende leggibile dallo sleuthkit un'immagine E01.
+
+    Lo sleuthkit di Alpine legge solo immagini raw. Si monta la E01 con
+    ewfmount (FUSE, per costruzione in SOLA LETTURA: la E01 non cambia) e si
+    lavora sul file raw virtuale `ewf1`; alla fine si smonta. Se il montaggio
+    non riesce si esporta una copia raw accanto all'analisi (ewfexport), solo
+    se c'e' spazio. Tutto resta nella catena di custodia."""
+    if not immagine.lower().endswith((".e01", ".ex01")) or _tsk_legge_ewf():
+        yield immagine
+        return
+    ana = os.path.join(caso.dir, "analisi")
+    copia = os.path.join(ana, os.path.basename(immagine).split(".")[0] + ".raw")
+    if os.path.isfile(copia):
+        yield copia
+        return
+    mp = None
+    if have("ewfmount"):
+        mp = tempfile.mkdtemp(prefix="nxs-ewf-", dir=os.environ.get("XDG_RUNTIME_DIR") or None)
+        if progresso:
+            progresso("Apertura dell'immagine in sola lettura (ewfmount)...")
+        try:
+            r = subprocess.run(_da_root(["ewfmount", "-X", "allow_other", immagine, mp]),
+                               capture_output=True, text=True, timeout=300)
+            ok = r.returncode == 0 and os.path.exists(os.path.join(mp, "ewf1"))
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        if not ok:
+            os.rmdir(mp) if not os.listdir(mp) else None
+            mp = None
+    if mp:
+        caso.registra("IMMAGINE APERTA IN SOLA LETTURA", "immagine=%s strumento=%s"
+                      % (os.path.basename(immagine), versione("ewfmount")))
+        try:
+            yield os.path.join(mp, "ewf1")
+        finally:
+            for argv in (["fusermount", "-u", mp], _da_root(["umount", mp])):
+                try:
+                    if subprocess.run(argv, capture_output=True, timeout=60).returncode == 0:
+                        break
+                except (OSError, subprocess.SubprocessError):
+                    pass
+            try:
+                os.rmdir(mp)
+            except OSError:
+                pass
+        return
+    if not have("ewfexport"):
+        raise RuntimeError("immagine E01 non leggibile: mancano ewfmount ed ewfexport")
+    serve = _byte_ewf(immagine)
+    libero = shutil.disk_usage(ana).free
+    if not serve or serve > libero * 0.9:
+        raise RuntimeError("immagine E01 non montabile (ewfmount) e spazio insufficiente per una "
+                           "copia raw (servono %d MiB, liberi %d MiB)" % (serve >> 20, libero >> 20))
+    if progresso:
+        progresso("Copia raw dell'immagine per l'analisi (ewfexport)...")
+    r = subprocess.run(["ewfexport", "-u", "-q", "-f", "raw", "-t", copia[:-4], immagine],
+                       capture_output=True, text=True, timeout=86400)
+    if r.returncode != 0 or not os.path.isfile(copia):
+        raise RuntimeError("copia raw non riuscita: %s" % (r.stderr or r.stdout or "")[-300:])
+    caso.registra("COPIA RAW PER L'ANALISI", "immagine=%s copia=%s strumento=%s sha256=%s"
+                  % (os.path.basename(immagine), os.path.basename(copia), versione("ewfexport"), sha256(copia)))
+    yield copia
 
 
 _MMLS = re.compile(r"^\s*\d+:\s+(\d+:\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.*)$")

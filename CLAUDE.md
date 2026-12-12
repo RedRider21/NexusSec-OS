@@ -526,6 +526,13 @@ ricorrenti su **musl + gcc 15**:
   `<base>-partizioni.json` per icat). Indicatori via `nxs_horus.cti`
   (import morbido). Il Windows script NON e' collaudato su Windows vero (niente
   PowerShell sul PC): collaudo con finta raccolta (stesse colonne).
+  **Lo sleuthkit di Alpine NON legge le E01** (`mmls -i list` = solo raw):
+  fino al 12/12 l'analisi delle E01 nella live non trovava nulla.
+  `model.immagine_raw()` monta la E01 con `ewfmount -X allow_other` (via doas,
+  FUSE, sola lettura) e lavora su `ewf1`, poi smonta; ripiego `ewfexport` in
+  `analisi/<base>.raw` solo se c'e' spazio. Usato da analizza ed estrai_browser.
+  Collaudo: container alpine con sleuthkit+libewf+python3
+  (`--device /dev/fuse --cap-add SYS_ADMIN`; senza = ripiego).
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

@@ -225,37 +225,51 @@ def estrai_browser(caso, avanza=None):
                 parti = json.load(fh)
         except (OSError, ValueError):
             parti = {"": 0}
+        candidati = []
         with open(os.path.join(ana, f), encoding="utf-8", errors="replace") as fh:
             for riga in fh:
-                if not BROWSER_IMG.search(riga.rstrip("\n").rsplit("|", 9)[0]) or "($FILE_NAME)" in riga:
-                    continue
-                try:
-                    _, resto = riga.split("|", 1)
-                    v = resto.rsplit("|", 9)
-                    nome, inode, dim = v[0], v[1], int(v[5] or 0)
-                except (ValueError, IndexError):
-                    continue
-                if dim <= 0 or len(fatti) >= 60:
-                    continue
-                m = re.match(r"^/(p\d+)/", nome)
-                pref = m.group(1) if m else ""
-                off = parti.get(pref, 0)
-                os.makedirs(out, exist_ok=True)
-                dest = os.path.join(out, "%s_%s" % (base, re.sub(r"[^A-Za-z0-9._-]+", "_", nome.strip("/"))[-150:]))
-                if avanza:
-                    avanza("Estrazione di %s..." % nome[-60:])
-                argv = ["icat"] + (["-o", str(off)] if off else []) + [img, inode]
-                try:
-                    with open(dest, "wb") as o:
-                        r = subprocess.run(argv, stdout=o, stderr=subprocess.PIPE, timeout=600)
-                except (OSError, subprocess.SubprocessError):
-                    continue
-                if r.returncode == 0 and os.path.getsize(dest) > 0:
-                    caso.registra("ESTRATTO DALL'IMMAGINE", "file=%s inode=%s immagine=%s strumento=%s sha256=%s"
-                                  % (nome, inode, os.path.basename(img), model.versione("icat"), model.sha256(dest)))
-                    fatti.append((dest, nome))
-                else:
-                    os.remove(dest)
+                if BROWSER_IMG.search(riga.rstrip("\n").rsplit("|", 9)[0]) and "($FILE_NAME)" not in riga:
+                    candidati.append(riga)
+        if not candidati:
+            continue
+        try:
+            with model.immagine_raw(caso, img, avanza) as raw:
+                fatti += _estrai(caso, candidati, raw, img, base, parti, out, avanza, len(fatti))
+        except RuntimeError as e:
+            caso.registra("ESTRAZIONE NON ESEGUITA", str(e))
+    return fatti
+
+
+def _estrai(caso, candidati, raw, img, base, parti, out, avanza, gia):
+    fatti = []
+    for riga in candidati:
+        try:
+            _, resto = riga.split("|", 1)
+            v = resto.rsplit("|", 9)
+            nome, inode, dim = v[0], v[1], int(v[5] or 0)
+        except (ValueError, IndexError):
+            continue
+        if dim <= 0 or gia + len(fatti) >= 60:
+            continue
+        m = re.match(r"^/(p\d+)/", nome)
+        pref = m.group(1) if m else ""
+        off = parti.get(pref, 0)
+        os.makedirs(out, exist_ok=True)
+        dest = os.path.join(out, "%s_%s" % (base, re.sub(r"[^A-Za-z0-9._-]+", "_", nome.strip("/"))[-150:]))
+        if avanza:
+            avanza("Estrazione di %s..." % nome[-60:])
+        argv = ["icat"] + (["-o", str(off)] if off else []) + [raw, inode]
+        try:
+            with open(dest, "wb") as o:
+                r = subprocess.run(argv, stdout=o, stderr=subprocess.PIPE, timeout=600)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.returncode == 0 and os.path.getsize(dest) > 0:
+            caso.registra("ESTRATTO DALL'IMMAGINE", "file=%s inode=%s immagine=%s strumento=%s sha256=%s"
+                          % (nome, inode, os.path.basename(img), model.versione("icat"), model.sha256(dest)))
+            fatti.append((dest, nome))
+        else:
+            os.remove(dest)
     return fatti
 
 
