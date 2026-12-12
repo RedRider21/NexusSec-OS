@@ -3,16 +3,18 @@
 # Sostituisce i pacchetti TinyCore (.tcz) con gli equivalenti Alpine.
 pkgname=nexussec-base
 pkgver=1.0.0
-pkgrel=14
+pkgrel=15
 pkgdesc="NexusSec OS - desktop base (Openbox + Python + isolamento tool)"
 url="https://github.com/thecloners21"
 arch="noarch"
 license="AGPL-3.0-or-later"
 # Stack desktop (equivalenti Alpine dei vecchi .tcz TinyCore):
-#   openbox, pcmanfm, lxterminal, lxappearance, gtksourceview4, feh, xdotool, wmctrl,
+#   openbox, lxterminal, lxappearance, gtksourceview4, feh, xdotool, wmctrl,
 #   font-dejavu, adwaita-icon-theme, gtk+3.0  (== gtk3 + gir via py3-gobject3)
 #   gtksourceview4 = motore dell'editor nativo nxs-editor (evidenziazione sintassi,
 #   schede, cerca/sostituisci, codifiche): equivalente gedit-class in stile Mint.
+# File manager e desktop (sfondo + icone): nxs-files, nostro in Python (dal
+# 2026-12-12, portato da Vesper) -> pcmanfm/libfm NON servono piu'.
 # Xorg: xorg-server + xinit. Driver: si preferisce 'modesetting' INTEGRATO
 #   (KMS/DRM) che copre VMSVGA/VMware (vmwgfx), QEMU (qxl/virtio/bochs) e HW
 #   reale (i915/amdgpu/nouveau). NB: xf86-video-vmware e' RIMOSSO apposta: su
@@ -68,7 +70,6 @@ depends="
 	xf86-video-fbdev
 	mesa-dri-gallium
 	xf86-input-libinput
-	pcmanfm
 	lxterminal
 	lxappearance
 	gtksourceview4
@@ -145,8 +146,6 @@ depends="
 	webkit2gtk-4.1-lang
 	gtk+3.0-lang
 	glib-lang
-	pcmanfm-lang
-	libfm-lang
 	gtksourceview4-lang
 	lxterminal-lang
 	tar
