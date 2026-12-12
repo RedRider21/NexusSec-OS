@@ -71,6 +71,15 @@
   <li>Guarda il riepilogo e scegli dove portarli: mappa, grafo, sorveglianze o fascicolo.</li>
 </ol>
 
+<h3 id="bollettini">Avvisi dei CERT nazionali</h3>
+<ol class="passi">
+  <li>Scheda <b>Feed</b> (vista Cyber) o scheda <b>Minacce</b> → pulsante <b>«Bollettini CERT»</b>: si apre una finestra a parte con l'elenco, senza toccare la mappa.</li>
+  <li>Scegli Paese, gravità e periodo, o cerca un prodotto o una CVE.</li>
+  <li>Clicca un bollettino: testo (traducibile), CVE citate con «sfruttata in attacchi reali» e probabilità EPSS, collegamento alla fonte.</li>
+  <li>Se vuoi vederli sulla mappa, accendi il livello <b>«Bollettini CERT»</b>: un anello per Paese, colore = gravità più alta, grandezza = quanti bollettini in 7 giorni.</li>
+  <li><b>«Indicatori nello Scambio CTI»</b> porta CVE, IP e domini citati nel grafo, nelle sorveglianze, nel fascicolo o a MISP.</li>
+</ol>
+<p class="nota">Fonti: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT e ACSC sono «da verificare»: oggi rifiutano le richieste automatiche e HORUS non aggira le protezioni dei siti.</p>
 <h2 id="glossario">Glossario (sigle)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): informazioni ricavate da fonti aperte, cioè pubbliche: siti, registri, social, notizie.<span class="es">Esempio: scoprire dal registro dei domini quando è stato creato un sito.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b>: informazioni legate a un luogo, cioè mappe, posizioni, immagini satellitari.<span class="es">Esempio: dove si trova il server di un sito.</span></div>
@@ -102,6 +111,8 @@
 <div class="sigla" id="misp"><b>MISP / OpenCTI</b>: piattaforme dove i SOC raccolgono e condividono indicatori.</div>
 <div class="sigla" id="apt"><b>APT</b>: gruppo di attacco organizzato e persistente, spesso legato a uno Stato.<span class="es">Esempio: APT28 (chiamato anche Fancy Bear).</span></div>
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: l'enciclopedia pubblica delle tecniche di attacco, ognuna con un codice.<span class="es">T1566 = phishing</span></div>
+<div class="sigla" id="cert"><b>CERT / CSIRT</b>: la squadra pubblica che risponde agli incidenti informatici di un Paese e pubblica avvisi.<span class="es">Esempio: CSIRT Italia (ACN), CERT-AgID, CERT-FR.</span></div>
+<div class="sigla" id="kev"><b>KEV / EPSS</b>: KEV è il catalogo CISA delle vulnerabilità sfruttate davvero negli attacchi; EPSS (FIRST) stima la probabilità che una vulnerabilità venga sfruttata nei prossimi 30 giorni.</div>
 <div class="sigla" id="ransomware"><b>Ransomware</b>: un programma che cifra i file e chiede un riscatto.</div>
 <div class="sigla" id="breach"><b>Violazione di dati (breach)</b>: dati rubati da un servizio e diffusi. Un'email «compare in una violazione» se era fra quei dati.</div>
 <div class="sigla" id="pep"><b>PEP</b> (Persona politicamente esposta): chi ha o ha avuto incarichi pubblici importanti. Banche e aziende devono controllarli.</div>

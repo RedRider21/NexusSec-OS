@@ -71,6 +71,15 @@
   <li>Die Zusammenfassung ansehen und wählen, wohin damit: Karte, Graph, Überwachungen oder Akte.</li>
 </ol>
 
+<h3 id="bollettini">Warnungen der nationalen CERTs</h3>
+<ol class="passi">
+  <li>Reiter <b>Feeds</b> (Ansicht Cyber) oder Reiter <b>Bedrohungen</b> → Schaltfläche <b>„CERT-Meldungen“</b>: Ein eigenes Fenster mit der Liste öffnet sich, die Karte bleibt unverändert.</li>
+  <li>Land, Schweregrad und Zeitraum wählen oder nach einem Produkt bzw. einer CVE suchen.</li>
+  <li>Eine Meldung anklicken: Text (übersetzbar), genannte CVEs mit „in echten Angriffen ausgenutzt“ und EPSS-Wahrscheinlichkeit, Link zur Quelle.</li>
+  <li>Für die Karte die Ebene <b>„CERT-Meldungen“</b> einschalten: ein Ring pro Land, Farbe = höchster Schweregrad, Größe = Anzahl der Meldungen in 7 Tagen.</li>
+  <li><b>„Indikatoren in den CTI-Austausch“</b> bringt die genannten CVEs, IPs und Domains in den Graphen, die Überwachungen, die Akte oder zu MISP.</li>
+</ol>
+<p class="nota">Quellen: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT und ACSC sind „zu prüfen“: Sie lehnen derzeit automatische Anfragen ab, und HORUS umgeht keine Schutzmaßnahmen von Websites.</p>
 <h2 id="glossario">Glossar (Abkürzungen)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): Informationen aus offenen, also öffentlichen Quellen: Websites, Register, soziale Netzwerke, Nachrichten.<span class="es">Beispiel: aus dem Domainregister erfahren, wann eine Website angelegt wurde.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b>: ortsbezogene Informationen: Karten, Positionen, Satellitenbilder.<span class="es">Beispiel: wo der Server einer Website steht.</span></div>
@@ -102,6 +111,8 @@
 <div class="sigla" id="misp"><b>MISP / OpenCTI</b>: Plattformen, auf denen SOCs Indikatoren sammeln und teilen.</div>
 <div class="sigla" id="apt"><b>APT</b>: organisierte, hartnäckige Angreifergruppe, oft mit staatlichem Hintergrund.<span class="es">Beispiel: APT28 (auch Fancy Bear genannt).</span></div>
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: die öffentliche Enzyklopädie der Angriffstechniken, jede mit einem Code.<span class="es">T1566 = Phishing</span></div>
+<div class="sigla" id="cert"><b>CERT / CSIRT</b>: das öffentliche Team eines Landes, das auf IT-Sicherheitsvorfälle reagiert und Warnungen veröffentlicht.<span class="es">Beispiel: CERT-Bund (BSI), CERT-EU, CSIRT Italia.</span></div>
+<div class="sigla" id="kev"><b>KEV / EPSS</b>: KEV ist der CISA-Katalog der tatsächlich in Angriffen ausgenutzten Schwachstellen; EPSS (FIRST) schätzt die Wahrscheinlichkeit, dass eine Schwachstelle in den nächsten 30 Tagen ausgenutzt wird.</div>
 <div class="sigla" id="ransomware"><b>Ransomware</b>: ein Programm, das Dateien verschlüsselt und Lösegeld fordert.</div>
 <div class="sigla" id="breach"><b>Datenleck</b>: einem Dienst gestohlene und veröffentlichte Daten. Eine E-Mail „taucht in einem Leck auf“, wenn sie zu diesen Daten gehörte.</div>
 <div class="sigla" id="pep"><b>PEP</b> (politisch exponierte Person): wer ein wichtiges öffentliches Amt innehat oder hatte. Banken und Unternehmen müssen sie prüfen.</div>

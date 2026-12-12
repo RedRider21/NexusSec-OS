@@ -247,6 +247,7 @@ function renderUniform(color) {
       // Collegamento alla vista Minacce (minacce.js): gruppo ransomware o malware dei C2
       if (p.actor) html += '<button class="actor-link" data-n="' + esc(p.actor) + '">&#128737; Scheda del gruppo</button>';
       else if (p.actor_q) html += '<button class="actor-link" data-q="' + esc(p.actor_q) + '">&#128737; Chi usa questo malware</button>';
+      if (p.bolp) html += '<button class="bol-link" data-p="' + esc(p.bolp) + '"><span class="notr">&#128227;</span> <span>Elenco dei bollettini</span></button>';
       // Sala operativa (sala.js): segnala questo punto a chi analizza
       if (g.type === "Point") html += '<button class="pass-analyst" data-t="' + esc(p.t || "") + '" data-d="' +
         esc((p.rows || []).slice(0, 3).map(r => r[0] + ": " + (r[1] == null ? "" : r[1])).join(" · ")) +
@@ -263,7 +264,10 @@ function renderUniform(color) {
       } else if (g.type === "Point") {
         const c = g.coordinates;
         // o = opacita' esplicita (alone senza bordo, es. aurora)
-        const st = p.o != null
+        // ring = anello (bollettini CERT): non si confonde coi pallini pieni
+        const st = p.ring
+          ? { radius: p.r || 8, color: col, weight: 3, opacity: 0.95, fillColor: col, fillOpacity: 0.12 }
+          : p.o != null
           ? { radius: p.r || 5, stroke: false, fillColor: col, fillOpacity: p.o }
           : dot(col, p.r || 5);
         L.circleMarker([c[1], c[0]], st)
@@ -631,6 +635,9 @@ const FEEDS = [
   { id: "ransomware", group: "Cyber e Internet", nome: "Attacchi ransomware", color: "#ff5ac8",
     desc: "ransomware.live - vittime rivendicate di recente (posizione = Paese)",
     render: renderUniform("#ff5ac8") },
+  { id: "bollettini", group: "Cyber e Internet", nome: "Bollettini CERT", color: "#ff9f1c",
+    desc: "CERT nazionali (Italia, UE, Francia, Germania, Regno Unito, Spagna, Canada, Giappone) - bollettini degli ultimi 7 giorni per Paese",
+    render: renderUniform("#ff9f1c") },
   { id: "attackers", group: "Cyber e Internet", nome: "Attaccanti (honeypot)", color: "#ff3b5c",
     desc: "SANS ISC DShield - i 100 IP che attaccano di più oggi, con impulso",
     render: renderUniform("#ff3b5c") },
@@ -658,7 +665,7 @@ const FEEDS = [
 // ---------------------------------------------------------------------------
 const VIEWS = {
   completa: { nome: "Completa", layers: null, on: [] },
-  cyber: { nome: "Cyber", layers: ["attackers", "c2", "ransomware", "outages", "tor", "cables"],
+  cyber: { nome: "Cyber", layers: ["attackers", "c2", "ransomware", "bollettini", "outages", "tor", "cables"],
     on: ["attackers", "c2", "ransomware", "outages"] },
   disastri: { nome: "Disastri e clima", layers: ["quakes", "volcano", "fires", "gdacs", "events",
     "nws", "aurora", "radiation", "meteo", "radar", "aria"], on: ["quakes", "volcano", "gdacs", "events", "nws"] },
@@ -668,7 +675,7 @@ const VIEWS = {
   geopolitica: { nome: "Geopolitica", layers: ["conflitti", "acled", "contese", "military", "strategic", "ports",
     "hospitals", "cables", "outages", "gdacs", "ships", "ransomware"], on: ["conflitti", "contese", "outages"] },
   // 2026-12: attori delle minacce (scheda Minacce aperta da sola, minacce.js)
-  minacce: { nome: "Minacce", layers: ["attackers", "c2", "ransomware", "outages", "cables"],
+  minacce: { nome: "Minacce", layers: ["attackers", "c2", "ransomware", "bollettini", "outages", "cables"],
     on: ["c2", "ransomware"] },
 };
 const VISTA = (() => {
@@ -758,6 +765,150 @@ async function openKevList() {
   readerContent.scrollTop = 0;
   readerContent.querySelectorAll("#kev-list li").forEach(li =>
     li.addEventListener("click", () => openCve(d.items[+li.dataset.k])));
+}
+
+// ---------------------------------------------------------------------------
+// BOLLETTINI CERT (2026-12-12): elenco completo in una finestra A PARTE (la
+// stessa finestra mobile di news e KEV), con filtri propri. Sulla mappa c'e'
+// solo il layer "Bollettini CERT", acceso se l'utente lo sceglie.
+// ---------------------------------------------------------------------------
+let bolCache = null;                          // { at, d }
+const bolFiltro = { paese: "", grav: "alto", giorni: "7", q: "" };
+const BOL_GRAV = { critico: 3, alto: 2, medio: 1, basso: 0 };
+const BOL_PAESI = { IT: "Italia", EU: "Unione europea", FR: "Francia", DE: "Germania",
+  GB: "Regno Unito", ES: "Spagna", CA: "Canada", JP: "Giappone", US: "Stati Uniti", AU: "Australia" };
+["bol-open", "bol-open2"].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("click", () => openBollettini());
+});
+
+async function bolDati(forza) {
+  if (!forza && bolCache && Date.now() - bolCache.at < 30 * 60 * 1000) return bolCache.d;
+  const d = await (await fetch("api/bollettini" + (forza ? "?forza=1" : ""))).json();
+  if (d.error) throw new Error(d.error);
+  bolCache = { at: Date.now(), d: d };
+  return d;
+}
+
+async function openBollettini(paese, forza) {
+  if (paese !== undefined) bolFiltro.paese = paese || "";
+  document.getElementById("reader-title").textContent = "Bollettini CERT";
+  document.getElementById("reader-src").textContent = "CERT nazionali";
+  document.getElementById("reader-ext").href = "https://www.csirt.gov.it/";
+  readerContent.hidden = false; readerBlock.hidden = true;
+  if (reader.hidden) reader.classList.remove("expanded");
+  reader.hidden = false;
+  readerState = null; updateTrButton();
+  if (forza || !bolCache) readerContent.innerHTML = '<p class="reader-loading">Raccolgo i bollettini dei CERT nazionali...</p>';
+  let d;
+  try { d = await bolDati(forza); } catch (e) {
+    readerContent.innerHTML = '<p class="reader-loading">Bollettini non disponibili: ' + esc(e.message || e) + "</p>";
+    return;
+  }
+  const f = bolFiltro;
+  const paesi = [...new Set(d.fonti.map(x => x.paese))];
+  const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(t) + "</option>";
+  let h = "<h1>Bollettini CERT</h1>" +
+    '<p class="hint">Cosa chiedono di fare le autorità di cybersicurezza: correzioni urgenti, campagne in corso, avvisi. ' +
+    "Ogni bollettino è nella lingua della sua fonte: aprilo e usa il pulsante Traduci.</p>" +
+    '<div class="bol-filtri">' +
+    '<select id="bol-paese">' + opt("", "Tutti i Paesi", !f.paese) +
+      paesi.map(p => opt(p, BOL_PAESI[p] || p, f.paese === p)).join("") + "</select>" +
+    '<select id="bol-grav">' + opt("critico", "Solo critici", f.grav === "critico") +
+      opt("alto", "Critici e alti", f.grav === "alto") + opt("medio", "Anche medi", f.grav === "medio") +
+      opt("basso", "Tutti", f.grav === "basso") + "</select>" +
+    '<select id="bol-giorni">' + opt("1", "Ultime 24 ore", f.giorni === "1") + opt("7", "Ultimi 7 giorni", f.giorni === "7") +
+      opt("30", "Ultimi 30 giorni", f.giorni === "30") + "</select>" +
+    '<input id="bol-q" type="search" placeholder="Cerca un prodotto o una CVE" value="' + esc(f.q) + '">' +
+    "</div>";
+  const limite = new Date(Date.now() - (+f.giorni) * 86400000).toISOString().slice(0, 16) + "Z";
+  const q = f.q.trim().toLowerCase();
+  const lst = d.items.filter(it => (!f.paese || it.paese === f.paese) &&
+    BOL_GRAV[it.gravita] >= BOL_GRAV[f.grav] && (!it.data || it.data >= limite) &&
+    (!q || (it.titolo + " " + it.sintesi + " " + it.cve.join(" ")).toLowerCase().includes(q)));
+  h += '<div class="bol-conta"><span class="notr">' + lst.length + "</span> <span>bollettini</span></div>";
+  h += '<ul id="bol-list">';
+  lst.slice(0, 200).forEach(it => {
+    h += '<li class="bol-' + esc(it.gravita) + '" data-id="' + esc(it.id) + '">' +
+      '<span class="bol-h"><span class="notr">' + esc(it.paese) + " · " + esc(it.fonte_nome) + " · " +
+      esc((it.data || "").replace("T", " ").replace("Z", "")) + "</span>" +
+      '<span class="bol-g">' + esc(it.gravita) + "</span></span>" +
+      '<span class="bol-t notr">' + esc(it.titolo) + "</span>" +
+      (it.kev.length ? '<span class="bol-b kev">Sfruttata in attacchi reali</span>' : "") +
+      (it.epss != null ? '<span class="bol-b epss notr">EPSS ' + Math.round(it.epss * 100) + "%</span>" : "") +
+      (it.cve.length ? '<span class="bol-b notr">' + esc(it.cve.length === 1 ? it.cve[0] : "CVE ×" + it.cve.length) + "</span>" : "") +
+      "</li>";
+  });
+  if (!lst.length) h += '<li class="hint">Nessun bollettino con questi filtri.</li>';
+  h += "</ul>";
+  h += '<details class="bol-fonti"><summary>Fonti e stato</summary><table>';
+  d.fonti.forEach(x => {
+    const st = { ok: "ok", vecchia: "ultima copia (non risponde)", errore: "non risponde", verifica: "da verificare" }[x.stato] || x.stato;
+    h += '<tr><td class="notr"><a href="' + esc(x.sito) + '" target="_blank" rel="noopener" class="linklike">' + esc(x.nome) + "</a></td>" +
+      '<td class="bol-st-' + esc(x.stato) + '">' + esc(st) + "</td><td>" + esc(x.n) + "</td></tr>";
+  });
+  h += '</table><p class="hint">«Da verificare»: la fonte non accetta richieste automatiche; ' +
+    "si attiverà quando avrà un canale ufficiale per i programmi. Aggiornati ogni 30 minuti.</p>" +
+    '<button id="bol-agg" class="btn btn-alt"><span class="notr">&#10227;</span> <span>Aggiorna ora</span></button></details>';
+  readerContent.innerHTML = h;
+  readerContent.scrollTop = 0;
+  const rifai = () => openBollettini();
+  readerContent.querySelector("#bol-paese").addEventListener("change", e => { f.paese = e.target.value; rifai(); });
+  readerContent.querySelector("#bol-grav").addEventListener("change", e => { f.grav = e.target.value; rifai(); });
+  readerContent.querySelector("#bol-giorni").addEventListener("change", e => { f.giorni = e.target.value; rifai(); });
+  readerContent.querySelector("#bol-q").addEventListener("change", e => { f.q = e.target.value; rifai(); });
+  readerContent.querySelector("#bol-agg").addEventListener("click", () => openBollettini(undefined, true));
+  readerContent.querySelectorAll("#bol-list li[data-id]").forEach(li =>
+    li.addEventListener("click", () => openBollettino(d.items.find(x => x.id === li.dataset.id), d)));
+}
+
+// Un bollettino nel lettore: testo traducibile + riquadro con CVE (KEV, EPSS),
+// indicatori da portare nello Scambio CTI (mappa, grafo, sorveglianze, MISP).
+function openBollettino(it, d) {
+  if (!it) return;
+  document.getElementById("reader-src").textContent = it.fonte_nome;
+  document.getElementById("reader-ext").href = it.link;
+  readerContent.hidden = false; readerBlock.hidden = true;
+  const kev = new Set(it.kev);
+  let x = '<table class="cve-tab">' +
+    '<tr><td>Fonte</td><td><span class="notr">' + esc(it.fonte_nome) + "</span> <span>" + esc(BOL_PAESI[it.paese] || it.paese) + "</span></td></tr>" +
+    '<tr><td>Gravità</td><td class="bol-' + esc(it.gravita) + '"><b>' + esc(it.gravita) + "</b> " +
+      '<span class="hint">(dichiarata dalla fonte o stimata dalle sue parole; «critico» anche se una CVE è nel KEV)</span></td></tr>';
+  if (it.epss != null) x += "<tr><td>Probabilità di sfruttamento (EPSS)</td><td>" + Math.round(it.epss * 100) + "% <span class=\"hint\">(la più alta fra le CVE citate)</span></td></tr>";
+  x += "</table>";
+  if (it.cve.length) {
+    x += '<div class="cve-refs"><b>CVE citate</b> <span class="hint">(clic = scheda)</span><div class="bol-cves">';
+    it.cve.forEach(c => { x += '<a href="#" class="bol-cve notr' + (kev.has(c) ? " kev" : "") + '" data-c="' + esc(c) + '">' + esc(c) + (kev.has(c) ? " · KEV" : "") + "</a> "; });
+    x += "</div></div>";
+  }
+  const ind = it.cve.map(c => ({ kind: "cve", value: c, label: c, contesto: it.titolo }))
+    .concat(it.ip.map(v => ({ kind: "ip", value: v, label: v, contesto: it.titolo })))
+    .concat(it.domini.map(v => ({ kind: "domain", value: v, label: v, contesto: it.titolo })));
+  x += '<div class="bol-az">' +
+    '<a class="news-item btn btn-alt" href="' + esc(it.link) + '" data-title="' + esc(it.titolo) + '" data-src="' + esc(it.fonte_nome) + '">Apri il bollettino completo</a>' +
+    (ind.length && window.HORUS_cti ? ' <button id="bol-cti" class="btn btn-alt">Indicatori nello Scambio CTI (' + ind.length + ")</button>" : "") +
+    "</div>";
+  readerState = { url: it.link, src: it.fonte_nome, date: (it.data || "").replace("T", " ").replace("Z", ""), image: "",
+    origTitle: it.titolo, origParas: [it.sintesi || ""], trTitle: null, trParas: null,
+    translated: false, extraHtml: x, noOrig: true,
+    backHtml: '<a href="#" class="bol-back">&larr; Elenco bollettini</a>' };
+  renderReader();
+  readerContent.querySelectorAll("a.bol-cve").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    openCve({ cve: a.dataset.c, name: it.titolo, kev: kev.has(a.dataset.c),
+      back: '<a href="#" class="bol-back">&larr; Elenco bollettini</a>' });
+  }));
+  const bc = readerContent.querySelector("#bol-cti");
+  if (bc) bc.addEventListener("click", () => {
+    const conta = {};
+    ind.forEach(i => { conta[i.kind] = (conta[i.kind] || 0) + 1; });
+    const tab = document.querySelector('.tab[data-panel="minacce"]');
+    if (tab) tab.click();
+    const box = document.getElementById("cti-box");
+    if (box) { box.open = true; box.scrollIntoView({ block: "start" }); }
+    window.HORUS_cti.importa({ fonte: it.fonte_nome + " · " + it.titolo.slice(0, 60), indicatori: ind, conta: conta });
+  });
+  if (newsAutoTr()) translateReader(true);
 }
 
 function feedEl(id) { return listEl.querySelector('.feed[data-id="' + id + '"]'); }
@@ -918,6 +1069,7 @@ const STREAM = {
   attackers:  { live: false, interval: 1800 },
   c2:         { live: false, interval: 1800 },
   ransomware: { live: false, interval: 1800 },
+  bollettini: { live: false, interval: 1800 },
   tor:        { live: false, interval: 3600 },
   launches:   { live: false, interval: 3600 },
   fireballs:  { live: false, interval: 21600 },
@@ -2802,7 +2954,7 @@ async function openReader(url, title, src) {
 // resta fisso. I riferimenti si aprono col visore/lettore interno di HORUS.
 async function openCve(v) {
   const url = "https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(v.cve);
-  document.getElementById("reader-src").textContent = "CISA KEV · NVD";
+  document.getElementById("reader-src").textContent = v.added ? "CISA KEV · NVD" : "NVD";
   document.getElementById("reader-ext").href = url;
   readerContent.hidden = false; readerBlock.hidden = true;
   readerContent.innerHTML = '<p class="reader-loading">Carico la scheda ' + esc(v.cve) + "...</p>";
@@ -2822,12 +2974,17 @@ async function openCve(v) {
   const col = !sev ? "var(--muted)" : sev.score >= 9 ? "var(--alarm)"
     : sev.score >= 7 ? "#ff9f1c" : sev.score >= 4 ? "#ffd166" : "#2ec27e";
   let x = '<table class="cve-tab">';
-  x += "<tr><td>Prodotto</td><td>" + esc(v.vendor) + " · " + esc(v.product) + "</td></tr>";
+  if (v.vendor || v.product) x += "<tr><td>Prodotto</td><td>" + esc(v.vendor) + " · " + esc(v.product) + "</td></tr>";
   if (sev) x += '<tr><td>CVSS ' + esc(sev.version) + '</td><td><b style="color:' + col + '">' +
     esc(sev.score) + " " + esc(sev.severity) + "</b><br><code>" + esc(sev.vector) + "</code></td></tr>";
-  x += "<tr><td>Nel catalogo KEV dal</td><td>" + esc(v.added) + "</td></tr>";
-  if (v.due) x += "<tr><td>Scadenza correzione (enti USA)</td><td>" + esc(v.due) + "</td></tr>";
-  x += "<tr><td>Usata da ransomware</td><td>" + (v.ransomware ? '<b style="color:var(--alarm)">sì, campagne note</b>' : "non nota") + "</td></tr>";
+  if (v.added) {
+    x += "<tr><td>Nel catalogo KEV dal</td><td>" + esc(v.added) + "</td></tr>";
+    if (v.due) x += "<tr><td>Scadenza correzione (enti USA)</td><td>" + esc(v.due) + "</td></tr>";
+    x += "<tr><td>Usata da ransomware</td><td>" + (v.ransomware ? '<b style="color:var(--alarm)">sì, campagne note</b>' : "non nota") + "</td></tr>";
+  } else if (v.kev !== undefined) {
+    x += "<tr><td>Sfruttata in attacchi reali (KEV)</td><td>" + (v.kev ? '<b style="color:var(--alarm)">sì</b>' : "non risulta") + "</td></tr>";
+  }
+  if (v.epss != null) x += "<tr><td>Probabilità di sfruttamento (EPSS, 30 giorni)</td><td>" + esc(Math.round(v.epss * 100)) + "%</td></tr>";
   const cw = (n && n.cwes && n.cwes.length ? n.cwes : v.cwes) || [];
   if (cw.length) x += "<tr><td>Debolezza</td><td>" + cw.map(esc).join(", ") + "</td></tr>";
   if (n) x += "<tr><td>Pubblicata / aggiornata</td><td>" + esc(n.published) + " / " + esc(n.modified) + "</td></tr>";
@@ -2843,10 +3000,10 @@ async function openCve(v) {
   } else if (!n) {
     x += '<p class="hint">Dettagli NVD non disponibili ora (servizio lento o limite di richieste): riprova tra poco.</p>';
   }
-  readerState = { url: url, src: "CISA KEV", date: v.added, image: "",
+  readerState = { url: url, src: v.added ? "CISA KEV" : "NVD", date: v.added || "", image: "",
     origTitle: v.cve, origParas: paras, trTitle: null, trParas: null,
     translated: false, extraHtml: x, noOrig: true,
-    backHtml: '<a href="#" class="kev-back">&larr; Elenco vulnerabilità</a>' };
+    backHtml: v.back || '<a href="#" class="kev-back">&larr; Elenco vulnerabilità</a>' };
   renderReader();
   if (newsAutoTr()) translateReader(true);
 }
@@ -3090,6 +3247,9 @@ document.addEventListener("error", e => {
 
 document.addEventListener("click", e => {
   if (e.target.closest("a.kev-back")) { e.preventDefault(); openKevList(); return; }
+  if (e.target.closest("a.bol-back")) { e.preventDefault(); openBollettini(); return; }
+  const bl = e.target.closest("button.bol-link");
+  if (bl) { e.preventDefault(); openBollettini(bl.dataset.p); return; }
   const lv = e.target.closest("a.live-open");
   if (lv) { e.preventDefault(); openLive(); return; }
   const a = e.target.closest("a.news-item");

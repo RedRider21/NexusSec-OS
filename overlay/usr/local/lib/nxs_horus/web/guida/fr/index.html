@@ -71,6 +71,15 @@
   <li>Regardez le résumé et choisissez où les envoyer : carte, graphe, surveillances ou dossier.</li>
 </ol>
 
+<h3 id="bollettini">Avis des CERT nationaux</h3>
+<ol class="passi">
+  <li>Onglet <b>Flux</b> (vue Cyber) ou onglet <b>Menaces</b> → bouton <b>« Bulletins des CERT »</b> : une fenêtre à part s'ouvre avec la liste, sans toucher à la carte.</li>
+  <li>Choisissez pays, gravité et période, ou cherchez un produit ou une CVE.</li>
+  <li>Cliquez un bulletin : texte (traduisible), CVE citées avec « exploitée dans des attaques réelles » et probabilité EPSS, lien vers la source.</li>
+  <li>Pour les voir sur la carte, activez la couche <b>« Bulletins des CERT »</b> : un anneau par pays, couleur = gravité la plus haute, taille = nombre de bulletins sur 7 jours.</li>
+  <li><b>« Indicateurs vers l'échange CTI »</b> envoie les CVE, IP et domaines cités vers le graphe, les surveillances, le dossier ou MISP.</li>
+</ol>
+<p class="nota">Sources : CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT et ACSC sont « à vérifier » : aujourd'hui ils refusent les requêtes automatiques et HORUS ne contourne pas les protections des sites.</p>
 <h2 id="glossario">Glossaire (sigles)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (renseignement d'origine sources ouvertes) : informations tirées de sources publiques : sites, registres, réseaux sociaux, actualités.<span class="es">Exemple : savoir par le registre des domaines quand un site a été créé.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b> : informations liées à un lieu : cartes, positions, images satellite.<span class="es">Exemple : où se trouve le serveur d'un site.</span></div>
@@ -102,6 +111,8 @@
 <div class="sigla" id="misp"><b>MISP / OpenCTI</b> : plateformes où les SOC rassemblent et partagent des indicateurs.</div>
 <div class="sigla" id="apt"><b>APT</b> : groupe d'attaque organisé et persistant, souvent lié à un État.<span class="es">Exemple : APT28 (aussi appelé Fancy Bear).</span></div>
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b> : l'encyclopédie publique des techniques d'attaque, chacune avec un code.<span class="es">T1566 = hameçonnage</span></div>
+<div class="sigla" id="cert"><b>CERT / CSIRT</b> : l'équipe publique d'un pays qui répond aux incidents informatiques et publie des avis.<span class="es">Exemple : CERT-FR (ANSSI), CSIRT Italia, CERT-EU.</span></div>
+<div class="sigla" id="kev"><b>KEV / EPSS</b> : KEV est le catalogue de la CISA des vulnérabilités réellement exploitées ; EPSS (FIRST) estime la probabilité qu'une vulnérabilité soit exploitée dans les 30 prochains jours.</div>
 <div class="sigla" id="ransomware"><b>Rançongiciel</b> : un programme qui chiffre les fichiers et réclame une rançon.</div>
 <div class="sigla" id="breach"><b>Fuite de données</b> : données volées à un service puis diffusées. Un e-mail « apparaît dans une fuite » s'il faisait partie de ces données.</div>
 <div class="sigla" id="pep"><b>PPE</b> (personne politiquement exposée) : qui exerce ou a exercé une fonction publique importante. Banques et entreprises doivent les contrôler.</div>

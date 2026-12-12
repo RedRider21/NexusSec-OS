@@ -1073,7 +1073,7 @@ select option, select optgroup {
 .cve-refs { margin-top: 8px; font-size: 11px; }
 .cve-refs a { display: block; margin-top: 5px; color: var(--accent); word-break: break-all; }
 .cve-refs .tg { color: var(--muted); font-size: 10px; }
-.kev-back { display: inline-block; margin-bottom: 8px; color: var(--accent); font-size: 12px; text-decoration: none; }
+.kev-back, .bol-back { display: inline-block; margin-bottom: 8px; color: var(--accent); font-size: 12px; text-decoration: none; }
 .kev-rw { color: var(--alarm); font-weight: 700; font-size: 11px; }
 
 /* ---- Viste (2026-11) ---- */
@@ -1205,3 +1205,37 @@ body.wall .leaflet-control-layers { display: none !important; }
 #graph-enrich .pv-form input, #graph-enrich .pv-form select { background-color: var(--panel-2); border: 1px solid var(--border);
   border-radius: 6px; color: var(--text); font-size: 12px; padding: 4px 7px; width: 100%; box-sizing: border-box; }
 #graph-enrich { max-height: calc(100% - 16px); overflow: auto; }
+
+/* Bollettini CERT (2026-12-12): finestra a parte, come l'elenco KEV */
+.bol-filtri { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.bol-filtri select, .bol-filtri input { background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+.bol-filtri input { flex: 1; min-width: 160px; }
+.bol-conta { color: var(--muted); font-size: 12px; margin: 4px 0; }
+#bol-list { list-style: none; padding: 0; margin: 0; }
+#bol-list li[data-id] { border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 7px; padding: 7px 9px; margin: 0 0 6px; cursor: pointer; background: var(--panel-2); }
+#bol-list li[data-id]:hover { border-color: var(--accent); }
+#bol-list li.bol-critico { border-left-color: var(--alarm); }
+#bol-list li.bol-alto { border-left-color: #ff9f1c; }
+#bol-list li.bol-basso { border-left-color: var(--muted); }
+.bol-h { display: flex; gap: 4px; font-size: 11px; color: var(--muted); }
+.bol-g { margin-left: auto; text-transform: uppercase; }
+li.bol-critico .bol-g, td.bol-critico { color: var(--alarm); }
+li.bol-alto .bol-g, td.bol-alto { color: #ff9f1c; }
+.bol-t { display: block; margin: 3px 0 4px; font-weight: bold; }
+.bol-b { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 5px;
+  padding: 0 6px; margin: 0 4px 2px 0; }
+.bol-b.kev, a.bol-cve.kev { background: #3a0f1e; border-color: var(--alarm); color: #ffb3c9; }
+.bol-b.epss { background: #2e2200; border-color: var(--warn); color: #ffd77a; }
+.bol-cves { margin-top: 4px; }
+a.bol-cve { display: inline-block; border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+  margin: 0 4px 4px 0; color: var(--accent); text-decoration: none; font-size: 12px; }
+.bol-az { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bol-fonti { margin-top: 10px; font-size: 12px; }
+.bol-fonti table { width: 100%; border-collapse: collapse; }
+.bol-fonti td { padding: 2px 4px; border-bottom: 1px solid var(--border); }
+.bol-st-ok { color: var(--ok); } .bol-st-vecchia, .bol-st-verifica { color: var(--warn); }
+.bol-st-errore { color: var(--alarm); }
+button.bol-link { margin-top: 6px; }
+.bol-open2 { width: 100%; margin: 6px 0; }

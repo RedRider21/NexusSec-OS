@@ -177,7 +177,7 @@ def _feed_fetch(fid, url, headers):
 # Layer aggiunti nel 2026-11 (tutti keyless e a uso libero): vedi extra.py.
 for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
              "fireballs", "launches", "airports", "events", "nws",
-             "attackers", "c2", "meteo", "aria", "radar"):
+             "attackers", "c2", "meteo", "aria", "radar", "bollettini"):
     FEEDS[_fid] = {"url": "", "kind": "extra"}
 
 # Layer con CHIAVE FACOLTATIVA dell'utente (chiavi.py, 2026-11-29).
@@ -1749,6 +1749,12 @@ def _fetch_text(url, headers=None, timeout=None):
         raw = r.read()
         prove.http(url, getattr(r, "status", 200), r.headers, raw)
         return raw.decode("utf-8", "replace")
+
+
+def bollettini_testo(url, timeout=30):
+    """Feed RSS/Atom dei CERT (bollettini.py): testo, via Tor se attivo."""
+    return _fetch_text(url, headers={"Accept": "application/rss+xml, application/atom+xml, "
+                                               "application/xml, text/xml, */*"}, timeout=timeout)
 
 
 def _fetch_bytes(url, headers=None, timeout=300):
@@ -3491,6 +3497,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(extra.get("kev", _fetch, _CONF_DIR))
             except Exception as e:
                 return self._json({"error": "CISA KEV non raggiungibile: %s" % e}, 502)
+        if path == "/api/bollettini":
+            # Bollettini dei CERT nazionali: elenco completo (finestra a parte)
+            from nxs_horus import extra, bollettini
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                return self._json(bollettini.raccogli(
+                    bollettini_testo, _fetch, extra.kev_ids(_fetch, _CONF_DIR),
+                    forza=(q.get("forza") or [""])[0] == "1"))
+            except Exception as e:                  # noqa: BLE001
+                return self._json({"error": "bollettini non disponibili: %s" % e}, 502)
         if path == "/api/cve":
             # Scheda CVE (NVD) mostrata DENTRO HORUS dal riquadro CISA KEV.
             from nxs_horus import extra

@@ -64,7 +64,7 @@ TTL = {
     "aurora": 1800, "radiation": 3600, "fireballs": 21600,
     "launches": 3600, "airports": 7 * 86400, "events": 1800, "nws": 600,
     "kev": 3 * 3600, "attackers": 1800, "c2": 1800, "cyber": 900,
-    "meteo": 3600, "aria": 3 * 3600, "radar": 600,
+    "meteo": 3600, "aria": 3 * 3600, "radar": 600, "bollettini": 1800,
 }
 
 # Colori di gravita' condivisi.
@@ -549,6 +549,8 @@ def _kev(fetch, _cd):
     vs = sorted(data.get("vulnerabilities", []), key=lambda v: v.get("dateAdded", ""),
                 reverse=True)[:40]
     return {"count": data.get("count"), "released": data.get("dateReleased", "")[:10],
+            # tutti gli identificativi: servono ai Bollettini CERT (CVE sfruttate)
+            "ids": sorted({v.get("cveID") for v in data.get("vulnerabilities", []) if v.get("cveID")}),
             "items": [{"cve": v.get("cveID"), "vendor": v.get("vendorProject"),
                        "product": v.get("product"), "name": v.get("vulnerabilityName"),
                        "added": v.get("dateAdded"), "due": v.get("dueDate"),
@@ -857,12 +859,30 @@ def _radar(fetch, _cd):
             "time": ultimo.get("time")}
 
 
+def kev_ids(fetch, cd):
+    """Identificativi CVE del catalogo KEV (vuoto se la CISA non risponde)."""
+    try:
+        return get("kev", fetch, cd).get("ids") or []
+    except Exception:                          # noqa: BLE001
+        return []
+
+
+def _bollettini(fetch, cd):
+    """Bollettini dei CERT nazionali sulla mappa: un punto per Paese
+    (bollettini.py; elenco completo in una finestra a parte, /api/bollettini)."""
+    from . import bollettini
+    from . import server
+    dati = bollettini.raccogli(server.bollettini_testo, fetch, kev_ids(fetch, cd))
+    return bollettini.mappa(dati, centroids(fetch, cd))
+
+
 BUILDERS = {"gdacs": _gdacs, "outages": _outages, "ransomware": _ransomware,
             "tor": _tor, "aurora": _aurora, "radiation": _radiation,
             "fireballs": _fireballs, "launches": _launches, "airports": _airports,
             "events": _events, "nws": _nws, "kev": _kev,
             "attackers": _attackers, "c2": _c2, "cyber": _cyber,
-            "meteo": _meteo, "aria": _aria, "radar": _radar}
+            "meteo": _meteo, "aria": _aria, "radar": _radar,
+            "bollettini": _bollettini}
 
 # Layer lenti: si scaricano in BACKGROUND; finche' non sono pronti si risponde
 # con l'ultima copia (o "in preparazione") invece di tenere appesa la pagina.
