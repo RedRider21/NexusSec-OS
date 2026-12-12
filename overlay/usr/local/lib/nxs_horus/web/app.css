@@ -1239,3 +1239,38 @@ a.bol-cve { display: inline-block; border: 1px solid var(--border); border-radiu
 .bol-st-errore { color: var(--alarm); }
 button.bol-link { margin-top: 6px; }
 .bol-open2 { width: 100%; margin: 6px 0; }
+
+/* Reti Wi-Fi e celle (2026-12-12): finestra a parte dalla scheda GEOINT */
+.wf-open { width: 100%; margin: 12px 0 4px; }
+.wf-steps { display: flex; gap: 6px; margin: 6px 0 10px; }
+.wf-st { flex: 1; text-align: left; border: 1px solid var(--border); border-radius: 8px; padding: 5px 7px;
+  font-size: 11px; color: var(--muted); background: transparent; cursor: pointer; }
+.wf-st b { display: block; color: var(--text); font-size: 12px; }
+.wf-st.do { border-color: var(--accent); background: rgba(0,229,255,.08); }
+.wf-st.ok { border-color: var(--ok); }
+details.wf-src { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin: 0 0 7px; background: var(--panel-2); }
+details.wf-src[open] { border-color: var(--accent); }
+details.wf-src summary { cursor: pointer; }
+.wf-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.wf-row input, .wf-row select { flex: 1; min-width: 120px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+.wf-cella input { min-width: 60px; }
+.wf-chip { border: 1px solid var(--border); border-radius: 14px; padding: 2px 10px; font-size: 12px;
+  color: var(--accent); background: transparent; margin: 0 4px 4px 0; cursor: pointer; }
+.wf-rw { color: var(--warn); }
+.wf-h3 { margin: 0 0 4px; color: var(--accent); font-size: 14px; }
+.wf-sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+.wf-card { border: 1px solid var(--border); border-left: 3px solid #ffd166; border-radius: 8px; padding: 8px 10px;
+  background: var(--panel-2); margin: 8px 0; }
+.wf-card.nopos { border-left-color: var(--muted); }
+.wf-card .h { font-size: 11px; color: var(--muted); }
+.wf-card .t { font-weight: bold; margin: 3px 0 5px; }
+.wf-az { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.wf-warn { border: 1px solid var(--warn); color: #ffd77a; border-radius: 8px; padding: 6px 9px; font-size: 12px; margin: 8px 0; }
+.wf-ok { color: var(--ok); } .wf-err { color: var(--alarm); }
+.wf-pw { font-size: 11px; color: var(--warn); border: 1px solid var(--warn); border-radius: 5px; padding: 0 5px; }
+.wf-lista { max-height: 220px; overflow: auto; padding-left: 16px; font-size: 12px; }
+.wf-chk { display: block; font-size: 12px; margin: 6px 0; }
+.wf-motivo input { width: 100%; }
+.wf-avanti { width: 100%; margin-top: 10px; }
+.wf-tri { color: #b77cff; font-size: 18px; line-height: 18px; }

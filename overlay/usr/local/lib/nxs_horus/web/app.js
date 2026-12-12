@@ -656,6 +656,13 @@ const FEEDS = [
   { id: "airports", group: "Spazio e trasporti", nome: "Aeroporti", color: "#9ad1ff",
     desc: "OurAirports - aeroporti grandi e medi del mondo (pubblico dominio)",
     render: renderUniform("#9ad1ff") },
+  // Reti radio (reti.py, 2026-12-12): archivio LOCALE, legati alla zona visibile
+  { id: "wifi", group: "Reti radio (GEOINT)", nome: "Reti Wi-Fi", color: "#00e5ff",
+    desc: "Le tue fonti: scansioni, dischi analizzati, ricerche WiGLE (GEOINT → Reti Wi-Fi e celle)",
+    render: renderUniform("#00e5ff") },
+  { id: "celle", group: "Reti radio (GEOINT)", nome: "Celle telefoniche", color: "#b77cff",
+    desc: "OpenCelliD (CC BY-SA 4.0): antenne 2G-5G dei Paesi scaricati",
+    render: renderUniform("#b77cff") },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1070,6 +1077,8 @@ const STREAM = {
   c2:         { live: false, interval: 1800 },
   ransomware: { live: false, interval: 1800 },
   bollettini: { live: false, interval: 1800 },
+  wifi:       { live: false, interval: 600, bbox: true },
+  celle:      { live: false, interval: 3600, bbox: true },
   tor:        { live: false, interval: 3600 },
   launches:   { live: false, interval: 3600 },
   fireballs:  { live: false, interval: 21600 },
@@ -2191,6 +2200,7 @@ const DOSSIER_LABEL = {
   email: "Email", correlazione: "Correlazione", area: "Area",
   exif: "Metadati foto", nota: "Nota", news: "Notizia", screenshot: "Schermata",
   attore: "Attore delle minacce", pagina: "Pagina catturata", pivot: "Pivot",
+  wifi: "Rete Wi-Fi",
 };
 function dossierLabel(t) { return DOSSIER_LABEL[t] || t; }
 function renderDossier() {
@@ -2270,7 +2280,7 @@ function inCaseWindow(e) {
 const TL_TYPE_COLOR = {
   geoint: "#00e5ff", recon: "#7dffa8", socmint: "#b78cff", email: "#ffd166",
   area: "#ff9a5a", correlazione: "#7ee0ff", exif: "#ff5a8a", news: "#c8f5ff", nota: "#5a8a9a",
-  screenshot: "#9aa7b0",
+  screenshot: "#9aa7b0", wifi: "#00e5ff",
 };
 function renderTimeline() {
   const box = document.getElementById("report-timeline");

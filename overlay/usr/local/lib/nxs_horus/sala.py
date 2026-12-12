@@ -355,7 +355,7 @@ def queue_set(body):
 #   flight   aereo entra nell'area          [area]
 #   ioc      IP/dominio nei feed minacce    [q]
 #   port     porta degli honeypot tra le 10 piu' attaccate [port]
-WATCH_TYPES = ("ransom", "news", "quake", "flight", "ioc", "port")
+WATCH_TYPES = ("ransom", "news", "quake", "flight", "ioc", "port", "wifi")
 EUROPE = (34.0, -25.0, 72.0, 45.0)
 ITALY = (35.4, 6.6, 47.1, 18.6)
 
@@ -578,6 +578,22 @@ def _check(w):
                             # un indicatore presente va segnalato subito, anche al primo giro
                             _alarm(w, "Indicatore nei feed delle minacce: %s" % w["q"],
                                    p.get("t") or fid, lat, lon)
+    elif t == "wifi":
+        # rete Wi-Fi (reti.py): nuova fonte o nuova posizione nell'archivio LOCALE
+        # (importazioni di scansioni/dischi, ricerche WiGLE fatte dall'utente)
+        q = (w.get("q") or "").strip()
+        if q:
+            for g in _local("api/reti/vista?q=" + _urlq(q)).get("reti", []):
+                for a in g.get("avvistamenti") or []:
+                    key = "%s|%s|%s|%s" % (a.get("fonte"), a.get("ultima"), a.get("lat"), a.get("lon"))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    new.append(key)
+                    if not first:
+                        _alarm(w, "Rete Wi-Fi vista di nuovo: %s" % (g.get("ssid") or g.get("bssid") or q),
+                               " · ".join(x for x in (a.get("fonte"), a.get("ultima")) if x),
+                               a.get("lat"), a.get("lon"))
     elif t == "port":
         port = str(w.get("q") or "").strip()
         d = _local("api/cyber")

@@ -80,6 +80,15 @@
   <li><b>“Indicators to CTI exchange”</b> sends the cited CVEs, IPs and domains to the graph, watches, case file or MISP.</li>
 </ol>
 <p class="nota">Sources: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT and ACSC are “to be verified”: today they refuse automated requests and HORUS does not bypass site protections.</p>
+<h3 id="reti">A Wi-Fi network or a mobile cell</h3>
+<ol class="passi">
+  <li><b>GEOINT</b> tab → <b>“Wi-Fi networks and mobile cells”</b> button: a separate window opens.</li>
+  <li><b>Source</b>: read the Wi-Fi profiles from a disk mounted read-only, import a scan (ESP32 gadget, WiGLE, Kismet) or use WiGLE with your key. For cells, download a country from OpenCelliD (you see the size first).</li>
+  <li><b>Search</b>: write the network name (SSID) or address (BSSID) and the <b>reason</b> (required, it goes into the log).</li>
+  <li>From the network card: <b>On the map</b>, <b>In the case file</b> (with evidence), <b>In the graph</b>, <b>Watch</b> (alert when it appears in a new source or location).</li>
+  <li>To see all the networks and cells of the area, turn on the <b>“Wi-Fi networks”</b> and <b>“Mobile cells”</b> layers (Feeds tab, Radio networks group).</li>
+</ol>
+<p class="nota"><b>Note:</b> a home network with its location is personal data. Passwords saved on disks are not read. Apple's location service (forbidden by its terms) and CellMapper data are not used.</p>
 <h2 id="glossario">Glossary (acronyms)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): information from open, i.e. public, sources: websites, registers, social networks, news.<span class="es">Example: finding out from the domain register when a website was created.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b>: information tied to a place: maps, positions, satellite images.<span class="es">Example: where a website's server is located.</span></div>
@@ -113,6 +122,8 @@
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: the public encyclopedia of attack techniques, each with a code.<span class="es">T1566 = phishing</span></div>
 <div class="sigla" id="cert"><b>CERT / CSIRT</b>: a country's public team that responds to cyber incidents and publishes advisories.<span class="es">Example: CSIRT Italia (ACN), CERT-AgID, CERT-FR.</span></div>
 <div class="sigla" id="kev"><b>KEV / EPSS</b>: KEV is CISA's catalogue of vulnerabilities actually exploited in attacks; EPSS (FIRST) estimates the probability that a vulnerability will be exploited in the next 30 days.</div>
+<div class="sigla" id="bssid"><b>SSID / BSSID</b>: the SSID is the name of a Wi-Fi network; the BSSID is the physical (MAC) address of the device broadcasting it, unique worldwide.<span class="es">Example: “Rete-Esempio” · 00:11:22:33:44:55</span></div>
+<div class="sigla" id="mcc"><b>MCC / MNC / LAC / CID</b>: the four numbers that identify a mobile cell: country, operator, area and cell.<span class="es">234 = United Kingdom</span></div>
 <div class="sigla" id="ransomware"><b>Ransomware</b>: a program that encrypts files and demands a ransom.</div>
 <div class="sigla" id="breach"><b>Data breach</b>: data stolen from a service and leaked. An email “appears in a breach” if it was part of that data.</div>
 <div class="sigla" id="pep"><b>PEP</b> (Politically exposed person): someone who holds or held important public office. Banks and companies must screen them.</div>

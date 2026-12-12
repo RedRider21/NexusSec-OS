@@ -29,6 +29,8 @@
     net:      { color: "#89ddff", label: "rete" },
     person:   { color: "#ff6fb0", label: "persona" },
     phone:    { color: "#a3f7bf", label: "telefono" },
+    wifi:     { color: "#00e5ff", label: "rete Wi-Fi" },
+    cella:    { color: "#b77cff", label: "cella" },
   };
   // Colori che l'analista puo' dare a un nodo (A2)
   const TINTE = { sospetto: "#ff3b5c", attenzione: "#ffb000", pulito: "#2ec27e", neutro: "#8796a3" };
@@ -59,7 +61,7 @@
   const RE_IP = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
   const RE_ASN = /\bAS[\s]?(\d{2,6})\b/gi;
   const RE_DOMAIN = /\b(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b/gi;
-  const BAD_TLD = /\.(html?|php|json|xml|css|js|png|jpe?g|gif|svg|txt|pdf|aspx?)$/i;
+  const BAD_TLD = /\.(html?|php|json|xml|css|js|png|jpe?g|gif|svg|txt|pdf|aspx?|csv|kismet|gz|plist|nmconnection|conf)$/i;
 
   function validIp(s) {
     return s.split(".").every(o => { const n = +o; return o.length && n >= 0 && n <= 255; });

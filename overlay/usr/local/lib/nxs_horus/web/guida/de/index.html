@@ -80,6 +80,15 @@
   <li><b>„Indikatoren in den CTI-Austausch“</b> bringt die genannten CVEs, IPs und Domains in den Graphen, die Überwachungen, die Akte oder zu MISP.</li>
 </ol>
 <p class="nota">Quellen: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT und ACSC sind „zu prüfen“: Sie lehnen derzeit automatische Anfragen ab, und HORUS umgeht keine Schutzmaßnahmen von Websites.</p>
+<h3 id="reti">Ein WLAN-Netz oder eine Mobilfunkzelle</h3>
+<ol class="passi">
+  <li>Reiter <b>GEOINT</b> → Schaltfläche <b>„WLAN-Netze und Mobilfunkzellen“</b>: Ein eigenes Fenster öffnet sich.</li>
+  <li><b>Quelle</b>: WLAN-Profile einer schreibgeschützt eingehängten Platte lesen, einen Scan importieren (ESP32-Gadget, WiGLE, Kismet) oder WiGLE mit deinem Schlüssel nutzen. Für Zellen ein Land von OpenCelliD laden (die Größe siehst du vorher).</li>
+  <li><b>Suchen</b>: Netzname (SSID) oder Adresse (BSSID) und den <b>Grund</b> eingeben (Pflicht, kommt ins Register).</li>
+  <li>Aus der Netzkarte: <b>Auf der Karte</b>, <b>In die Akte</b> (mit Beweisen), <b>In den Graphen</b>, <b>Überwachen</b> (Hinweis, wenn es in einer neuen Quelle oder Position auftaucht).</li>
+  <li>Um alle Netze und Zellen der Gegend zu sehen, die Ebenen <b>„WLAN-Netze“</b> und <b>„Mobilfunkzellen“</b> einschalten (Reiter Feeds, Gruppe Funknetze).</li>
+</ol>
+<p class="nota"><b>Achtung:</b> Ein Heimnetz mit seinem Standort ist ein personenbezogenes Datum. Auf Platten gespeicherte Passwörter werden nicht gelesen. Apples Ortungsdienst (laut Bedingungen verboten) und CellMapper-Daten werden nicht genutzt.</p>
 <h2 id="glossario">Glossar (Abkürzungen)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (Open Source Intelligence): Informationen aus offenen, also öffentlichen Quellen: Websites, Register, soziale Netzwerke, Nachrichten.<span class="es">Beispiel: aus dem Domainregister erfahren, wann eine Website angelegt wurde.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b>: ortsbezogene Informationen: Karten, Positionen, Satellitenbilder.<span class="es">Beispiel: wo der Server einer Website steht.</span></div>
@@ -113,6 +122,8 @@
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: die öffentliche Enzyklopädie der Angriffstechniken, jede mit einem Code.<span class="es">T1566 = Phishing</span></div>
 <div class="sigla" id="cert"><b>CERT / CSIRT</b>: das öffentliche Team eines Landes, das auf IT-Sicherheitsvorfälle reagiert und Warnungen veröffentlicht.<span class="es">Beispiel: CERT-Bund (BSI), CERT-EU, CSIRT Italia.</span></div>
 <div class="sigla" id="kev"><b>KEV / EPSS</b>: KEV ist der CISA-Katalog der tatsächlich in Angriffen ausgenutzten Schwachstellen; EPSS (FIRST) schätzt die Wahrscheinlichkeit, dass eine Schwachstelle in den nächsten 30 Tagen ausgenutzt wird.</div>
+<div class="sigla" id="bssid"><b>SSID / BSSID</b>: Die SSID ist der Name eines WLAN-Netzes; die BSSID ist die physische Adresse (MAC) des sendenden Geräts, weltweit eindeutig.<span class="es">Beispiel: „Rete-Esempio“ · 00:11:22:33:44:55</span></div>
+<div class="sigla" id="mcc"><b>MCC / MNC / LAC / CID</b>: die vier Zahlen, die eine Mobilfunkzelle bestimmen: Land, Betreiber, Gebiet und Zelle.<span class="es">262 = Deutschland</span></div>
 <div class="sigla" id="ransomware"><b>Ransomware</b>: ein Programm, das Dateien verschlüsselt und Lösegeld fordert.</div>
 <div class="sigla" id="breach"><b>Datenleck</b>: einem Dienst gestohlene und veröffentlichte Daten. Eine E-Mail „taucht in einem Leck auf“, wenn sie zu diesen Daten gehörte.</div>
 <div class="sigla" id="pep"><b>PEP</b> (politisch exponierte Person): wer ein wichtiges öffentliches Amt innehat oder hatte. Banken und Unternehmen müssen sie prüfen.</div>

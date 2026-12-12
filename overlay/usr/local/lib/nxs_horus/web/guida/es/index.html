@@ -80,6 +80,15 @@
   <li><b>«Indicadores al intercambio CTI»</b> lleva las CVE, IP y dominios citados al grafo, las vigilancias, el expediente o MISP.</li>
 </ol>
 <p class="nota">Fuentes: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT y ACSC están «por verificar»: hoy rechazan las peticiones automáticas y HORUS no elude las protecciones de los sitios.</p>
+<h3 id="reti">Una red Wi-Fi o una celda móvil</h3>
+<ol class="passi">
+  <li>Pestaña <b>GEOINT</b> → botón <b>«Redes Wi-Fi y celdas móviles»</b>: se abre una ventana aparte.</li>
+  <li><b>Fuente</b>: lee los perfiles Wi-Fi de un disco montado en solo lectura, importa un escaneo (gadget ESP32, WiGLE, Kismet) o usa WiGLE con tu clave. Para las celdas, descarga un país de OpenCelliD (antes ves el tamaño).</li>
+  <li><b>Buscar</b>: escribe el nombre (SSID) o la dirección (BSSID) de la red y el <b>motivo</b> (obligatorio, queda en el registro).</li>
+  <li>Desde la ficha de la red: <b>En el mapa</b>, <b>En el expediente</b> (con las pruebas), <b>En el grafo</b>, <b>Vigilar</b> (aviso cuando aparece en una nueva fuente o posición).</li>
+  <li>Para ver todas las redes y celdas de la zona, activa las capas <b>«Redes Wi-Fi»</b> y <b>«Celdas móviles»</b> (pestaña Feeds, grupo Redes de radio).</li>
+</ol>
+<p class="nota"><b>Atención:</b> una red doméstica con su posición es un dato personal. Las contraseñas guardadas en los discos no se leen. No se usan el servicio de localización de Apple (prohibido por sus condiciones) ni los datos de CellMapper.</p>
 <h2 id="glossario">Glosario (siglas)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (inteligencia de fuentes abiertas): información de fuentes públicas: sitios, registros, redes sociales, noticias.<span class="es">Ejemplo: saber por el registro de dominios cuándo se creó un sitio.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b>: información ligada a un lugar: mapas, posiciones, imágenes de satélite.<span class="es">Ejemplo: dónde está el servidor de un sitio.</span></div>
@@ -113,6 +122,8 @@
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b>: la enciclopedia pública de técnicas de ataque, cada una con un código.<span class="es">T1566 = phishing</span></div>
 <div class="sigla" id="cert"><b>CERT / CSIRT</b>: el equipo público de un país que responde a los incidentes informáticos y publica avisos.<span class="es">Ejemplo: INCIBE-CERT, CCN-CERT, CSIRT Italia.</span></div>
 <div class="sigla" id="kev"><b>KEV / EPSS</b>: KEV es el catálogo de CISA de vulnerabilidades realmente explotadas en ataques; EPSS (FIRST) estima la probabilidad de que una vulnerabilidad se explote en los próximos 30 días.</div>
+<div class="sigla" id="bssid"><b>SSID / BSSID</b>: el SSID es el nombre de una red Wi-Fi; el BSSID es la dirección física (MAC) del aparato que la emite, única en el mundo.<span class="es">Ejemplo: «Rete-Esempio» · 00:11:22:33:44:55</span></div>
+<div class="sigla" id="mcc"><b>MCC / MNC / LAC / CID</b>: los cuatro números que identifican una celda móvil: país, operador, área y celda.<span class="es">214 = España</span></div>
 <div class="sigla" id="ransomware"><b>Ransomware</b>: un programa que cifra los archivos y pide un rescate.</div>
 <div class="sigla" id="breach"><b>Filtración de datos</b>: datos robados a un servicio y difundidos. Un correo «aparece en una filtración» si estaba entre esos datos.</div>
 <div class="sigla" id="pep"><b>PEP</b> (persona expuesta políticamente): quien ocupa u ocupó un cargo público importante. Bancos y empresas deben controlarlas.</div>

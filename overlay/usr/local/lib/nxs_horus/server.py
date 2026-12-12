@@ -179,6 +179,9 @@ for _fid in ("gdacs", "outages", "ransomware", "tor", "aurora", "radiation",
              "fireballs", "launches", "airports", "events", "nws",
              "attackers", "c2", "meteo", "aria", "radar", "bollettini"):
     FEEDS[_fid] = {"url": "", "kind": "extra"}
+# Reti radio (reti.py, 2026-12-12): archivio locale, legati al riquadro visibile
+for _fid in ("wifi", "celle"):
+    FEEDS[_fid] = {"url": "", "kind": "reti"}
 
 # Layer con CHIAVE FACOLTATIVA dell'utente (chiavi.py, 2026-11-29).
 for _fid in ("ytgeo",):
@@ -1749,6 +1752,46 @@ def _fetch_text(url, headers=None, timeout=None):
         raw = r.read()
         prove.http(url, getattr(r, "status", 200), r.headers, raw)
         return raw.decode("utf-8", "replace")
+
+
+def _reti_post(azione, body):
+    """Reti Wi-Fi e celle (reti.py): importazioni, ricerca, celle."""
+    from nxs_horus import reti, fonti as _fo
+    if azione == "importa-disco":
+        with prove.Raccolta("reti Wi-Fi da disco") as rac:
+            out = reti.importa_disco(str(body.get("percorso") or ""), str(body.get("etichetta") or ""),
+                                     registra=prove.registra)
+        out["_prove"] = rac.ids
+        return out
+    if azione == "importa-file":
+        with prove.Raccolta("scansione Wi-Fi") as rac:
+            out = reti.importa_file(str(body.get("nome") or ""), str(body.get("dati") or ""))
+            if not out.get("error"):
+                try:
+                    import base64 as _b64
+                    prove.registra("file", "file://" + str(body.get("nome") or "scansione"),
+                                   _b64.b64decode(str(body.get("dati") or "")))
+                except Exception:                    # noqa: BLE001
+                    pass
+        out["_prove"] = rac.ids
+        return out
+    if azione == "cerca":
+        with prove.Raccolta("ricerca rete Wi-Fi") as rac:
+            out = reti.cerca(str(body.get("q") or ""), str(body.get("motivo") or ""), _fetch,
+                             _fo.chiave("wigle"), bool(body.get("wigle")))
+        for g in out.get("reti") or []:
+            g["celle"] = reti.celle_vicine(g.get("lat"), g.get("lon"))
+        out["_prove"] = rac.ids
+        return out
+    if azione == "celle-info":
+        return reti.celle_info(_opener, _fo.chiave("opencellid"), str(body.get("mcc") or ""))
+    if azione == "celle-scarica":
+        if body.get("conferma") is not True:
+            return {"error": "serve la conferma esplicita"}
+        return reti.celle_scarica(_opener, _fo.chiave("opencellid"), str(body.get("mcc") or ""))
+    if azione == "dimentica":
+        return reti.dimentica(str(body.get("fonte") or ""))
+    return {"error": "azione sconosciuta"}
 
 
 def bollettini_testo(url, timeout=30):
@@ -3497,6 +3540,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(extra.get("kev", _fetch, _CONF_DIR))
             except Exception as e:
                 return self._json({"error": "CISA KEV non raggiungibile: %s" % e}, 502)
+        if path == "/api/reti/stato":
+            from nxs_horus import reti, fonti as _fo
+            return self._json(reti.stato(_fo.chiave("wigle"), _fo.chiave("opencellid")))
+        if path == "/api/reti/vista":
+            # archivio LOCALE (usato dalle sorveglianze della sala): nessuna rete esterna
+            from nxs_horus import reti
+            q = parse_qs(urlparse(self.path).query)
+            return self._json({"reti": reti.vista((q.get("q") or [""])[0])})
+        if path == "/api/reti/cella":
+            from nxs_horus import reti, fonti as _fo
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            with prove.Raccolta("cella telefonica") as rac:
+                out = reti.cella(_fetch, _fo.chiave("opencellid"), q.get("mcc"), q.get("mnc"),
+                                 q.get("lac"), q.get("cid"))
+            out["_prove"] = rac.ids
+            return self._json(out)
         if path == "/api/bollettini":
             # Bollettini dei CERT nazionali: elenco completo (finestra a parte)
             from nxs_horus import extra, bollettini
@@ -3688,6 +3747,14 @@ class Handler(BaseHTTPRequestHandler):
         # Navi (AIS): UN solo layer. Con chiave aisstream -> AIS globale
         # (WebSocket); senza (o se aisstream e' giu') -> Digitraffic keyless
         # (solo Baltico/Nord EU). Cosi' l'utente vede sempre qualcosa.
+        if fd["kind"] == "reti":
+            from nxs_horus import reti
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                bb = tuple(float(q[k][0]) for k in ("lamin", "lomin", "lamax", "lomax"))
+            except (KeyError, ValueError, IndexError):
+                bb = None
+            return self._json(reti.livello_wifi(bb) if fid == "wifi" else reti.livello_celle(bb))
         if fd["kind"] == "ships":
             out = self._navi(fd)
             # AIS satellitare A PAGAMENTO (A7): solo se l'utente l'ha acceso
@@ -3857,6 +3924,17 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 return self._json({"error": "richiesta non valida"}, 400)
             return self._json(_cti_post(path[len("/api/cti/"):], body))
+        if path.startswith("/api/reti/"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if n > 80 * 1024 * 1024:
+                    return self._json({"error": "file troppo grande (massimo 60 MB)"}, 413)
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if not isinstance(body, dict):
+                return self._json({"error": "richiesta non valida"}, 400)
+            return self._json(_reti_post(path[len("/api/reti/"):], body))
         if path.startswith("/api/prove/"):
             try:
                 n = int(self.headers.get("Content-Length", 0))

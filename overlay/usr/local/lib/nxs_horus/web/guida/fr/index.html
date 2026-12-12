@@ -80,6 +80,15 @@
   <li><b>« Indicateurs vers l'échange CTI »</b> envoie les CVE, IP et domaines cités vers le graphe, les surveillances, le dossier ou MISP.</li>
 </ol>
 <p class="nota">Sources : CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT et ACSC sont « à vérifier » : aujourd'hui ils refusent les requêtes automatiques et HORUS ne contourne pas les protections des sites.</p>
+<h3 id="reti">Un réseau Wi-Fi ou une cellule mobile</h3>
+<ol class="passi">
+  <li>Onglet <b>GEOINT</b> → bouton <b>« Réseaux Wi-Fi et cellules mobiles »</b> : une fenêtre à part s'ouvre.</li>
+  <li><b>Source</b> : lisez les profils Wi-Fi d'un disque monté en lecture seule, importez un scan (gadget ESP32, WiGLE, Kismet) ou utilisez WiGLE avec votre clé. Pour les cellules, téléchargez un pays depuis OpenCelliD (vous voyez d'abord la taille).</li>
+  <li><b>Recherche</b> : écrivez le nom (SSID) ou l'adresse (BSSID) du réseau et le <b>motif</b> (obligatoire, inscrit au registre).</li>
+  <li>Depuis la fiche du réseau : <b>Sur la carte</b>, <b>Dans le dossier</b> (avec les preuves), <b>Dans le graphe</b>, <b>Surveiller</b> (alerte quand il apparaît dans une nouvelle source ou position).</li>
+  <li>Pour voir tous les réseaux et cellules de la zone, activez les couches <b>« Réseaux Wi-Fi »</b> et <b>« Cellules mobiles »</b> (onglet Flux, groupe Réseaux radio).</li>
+</ol>
+<p class="nota"><b>Attention :</b> un réseau domestique avec sa position est une donnée personnelle. Les mots de passe enregistrés sur les disques ne sont pas lus. Le service de localisation d'Apple (interdit par ses conditions) et les données de CellMapper ne sont pas utilisés.</p>
 <h2 id="glossario">Glossaire (sigles)</h2>
 <div class="sigla" id="osint"><b>OSINT</b> (renseignement d'origine sources ouvertes) : informations tirées de sources publiques : sites, registres, réseaux sociaux, actualités.<span class="es">Exemple : savoir par le registre des domaines quand un site a été créé.</span></div>
 <div class="sigla" id="geoint"><b>GEOINT</b> : informations liées à un lieu : cartes, positions, images satellite.<span class="es">Exemple : où se trouve le serveur d'un site.</span></div>
@@ -113,6 +122,8 @@
 <div class="sigla" id="attack"><b>MITRE ATT&amp;CK</b> : l'encyclopédie publique des techniques d'attaque, chacune avec un code.<span class="es">T1566 = hameçonnage</span></div>
 <div class="sigla" id="cert"><b>CERT / CSIRT</b> : l'équipe publique d'un pays qui répond aux incidents informatiques et publie des avis.<span class="es">Exemple : CERT-FR (ANSSI), CSIRT Italia, CERT-EU.</span></div>
 <div class="sigla" id="kev"><b>KEV / EPSS</b> : KEV est le catalogue de la CISA des vulnérabilités réellement exploitées ; EPSS (FIRST) estime la probabilité qu'une vulnérabilité soit exploitée dans les 30 prochains jours.</div>
+<div class="sigla" id="bssid"><b>SSID / BSSID</b> : le SSID est le nom d'un réseau Wi-Fi ; le BSSID est l'adresse physique (MAC) de l'appareil qui l'émet, unique au monde.<span class="es">Exemple : « Rete-Esempio » · 00:11:22:33:44:55</span></div>
+<div class="sigla" id="mcc"><b>MCC / MNC / LAC / CID</b> : les quatre nombres qui identifient une cellule mobile : pays, opérateur, zone et cellule.<span class="es">208 = France</span></div>
 <div class="sigla" id="ransomware"><b>Rançongiciel</b> : un programme qui chiffre les fichiers et réclame une rançon.</div>
 <div class="sigla" id="breach"><b>Fuite de données</b> : données volées à un service puis diffusées. Un e-mail « apparaît dans une fuite » s'il faisait partie de ces données.</div>
 <div class="sigla" id="pep"><b>PPE</b> (personne politiquement exposée) : qui exerce ou a exercé une fonction publique importante. Banques et entreprises doivent les contrôler.</div>

@@ -604,5 +604,71 @@
   "fr": "Flux standard de renseignement sur les menaces (STIX 2.1) : adresse de la collection et, si besoin, utilisateur.",
   "es": "Fuente estándar de inteligencia de amenazas (STIX 2.1): dirección de la colección y, si hace falta, usuario.",
   "de": "Standard-Feed für Bedrohungsinformationen (STIX 2.1): Adresse der Sammlung und bei Bedarf Benutzer."
+ },
+ "WiGLE (reti Wi-Fi nel mondo)": {
+  "en": "WiGLE (Wi-Fi networks worldwide)",
+  "fr": "WiGLE (réseaux Wi-Fi dans le monde)",
+  "es": "WiGLE (redes Wi-Fi en el mundo)",
+  "de": "WiGLE (WLAN-Netze weltweit)"
+ },
+ "GEOINT → Reti Wi-Fi e celle: dove è stata vista una rete Wi-Fi (nome o indirizzo), in tutto il mondo.": {
+  "en": "GEOINT → Wi-Fi networks and cells: where a Wi-Fi network (name or address) has been seen, worldwide.",
+  "fr": "GEOINT → Réseaux Wi-Fi et cellules : où un réseau Wi-Fi (nom ou adresse) a été vu, dans le monde entier.",
+  "es": "GEOINT → Redes Wi-Fi y celdas: dónde se ha visto una red Wi-Fi (nombre o dirección), en todo el mundo.",
+  "de": "GEOINT → WLAN-Netze und Funkzellen: wo ein WLAN-Netz (Name oder Adresse) gesehen wurde, weltweit."
+ },
+ "Registrati su wigle.net (gratis).": {
+  "en": "Sign up on wigle.net (free).",
+  "fr": "Inscrivez-vous sur wigle.net (gratuit).",
+  "es": "Regístrate en wigle.net (gratis).",
+  "de": "Registriere dich auf wigle.net (kostenlos)."
+ },
+ "Apri «Account» e premi «Show my token».": {
+  "en": "Open “Account” and press “Show my token”.",
+  "fr": "Ouvrez « Account » et appuyez sur « Show my token ».",
+  "es": "Abre «Account» y pulsa «Show my token».",
+  "de": "Öffne „Account“ und drücke „Show my token“."
+ },
+ "Copia qui il valore «Encoded for use» (oppure «nome API:token»).": {
+  "en": "Paste here the “Encoded for use” value (or “API name:token”).",
+  "fr": "Collez ici la valeur « Encoded for use » (ou « nom API:token »).",
+  "es": "Pega aquí el valor «Encoded for use» (o «nombre API:token»).",
+  "de": "Füge hier den Wert „Encoded for use“ ein (oder „API-Name:Token“)."
+ },
+ "Gratuita per uso non commerciale · poche ricerche al giorno.": {
+  "en": "Free for non-commercial use · a few searches per day.",
+  "fr": "Gratuit pour un usage non commercial · quelques recherches par jour.",
+  "es": "Gratis para uso no comercial · pocas búsquedas al día.",
+  "de": "Kostenlos für nicht kommerzielle Nutzung · wenige Suchen pro Tag."
+ },
+ "OpenCelliD (celle telefoniche)": {
+  "en": "OpenCelliD (mobile cells)",
+  "fr": "OpenCelliD (cellules mobiles)",
+  "es": "OpenCelliD (celdas móviles)",
+  "de": "OpenCelliD (Mobilfunkzellen)"
+ },
+ "GEOINT → Reti Wi-Fi e celle: posizione delle antenne 2G-5G; si scarica un Paese alla volta e poi funziona senza rete.": {
+  "en": "GEOINT → Wi-Fi networks and cells: location of 2G-5G antennas; one country is downloaded at a time and then works offline.",
+  "fr": "GEOINT → Réseaux Wi-Fi et cellules : position des antennes 2G-5G ; un pays à la fois est téléchargé, puis cela fonctionne hors ligne.",
+  "es": "GEOINT → Redes Wi-Fi y celdas: posición de las antenas 2G-5G; se descarga un país a la vez y luego funciona sin conexión.",
+  "de": "GEOINT → WLAN-Netze und Funkzellen: Standort der 2G-5G-Antennen; es wird jeweils ein Land geladen, danach funktioniert es offline."
+ },
+ "Registrati su opencellid.org (gratis).": {
+  "en": "Sign up on opencellid.org (free).",
+  "fr": "Inscrivez-vous sur opencellid.org (gratuit).",
+  "es": "Regístrate en opencellid.org (gratis).",
+  "de": "Registriere dich auf opencellid.org (kostenlos)."
+ },
+ "Apri «Tokens» nella tua pagina.": {
+  "en": "Open “Tokens” on your page.",
+  "fr": "Ouvrez « Tokens » sur votre page.",
+  "es": "Abre «Tokens» en tu página.",
+  "de": "Öffne „Tokens“ auf deiner Seite."
+ },
+ "Gratuita · dati CC BY-SA 4.0 · pochi download completi al giorno.": {
+  "en": "Free · data CC BY-SA 4.0 · a few full downloads per day.",
+  "fr": "Gratuit · données CC BY-SA 4.0 · quelques téléchargements complets par jour.",
+  "es": "Gratis · datos CC BY-SA 4.0 · pocas descargas completas al día.",
+  "de": "Kostenlos · Daten CC BY-SA 4.0 · wenige vollständige Downloads pro Tag."
  }
 }

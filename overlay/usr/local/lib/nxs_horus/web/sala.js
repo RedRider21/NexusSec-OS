@@ -293,6 +293,7 @@
     ransom: "c'è una nuova vittima ransomware", news: "una parola o un gruppo compare nelle notizie",
     quake: "un terremoto forte colpisce una zona", flight: "un aereo entra nell'area che ho disegnato",
     ioc: "un IP o un dominio compare nei feed delle minacce", port: "una porta entra tra le 10 più attaccate",
+    wifi: "una rete Wi-Fi compare in una nuova fonte o posizione",
   };
   const WHERE = { italy: "in Italia", europe: "in Europa", world: "ovunque", area: "nell'area disegnata" };
   function watchLabel(w) {
@@ -303,6 +304,7 @@
     if (w.type === "flight") return _t("Aerei nell'area sorvegliata");
     if (w.type === "ioc") return _t("{0} nei feed delle minacce", w.q);
     if (w.type === "port") return _t("Porta {0} tra le più attaccate", w.q);
+    if (w.type === "wifi") return _t("Rete Wi-Fi {0} vista di nuovo", w.q);
     return w.type;
   }
   function renderWatches(body, full) {
@@ -338,13 +340,14 @@
         _t("prima disegna un'area: scheda GEOINT → Area")) + "</span>";
       else if (t === "ioc") e.innerHTML = '<input id="wb-q" placeholder="' + esc(_t("IP o dominio")) + '">';
       else if (t === "port") e.innerHTML = '<input id="wb-q" type="number" min="1" max="65535" placeholder="3389">';
+      else if (t === "wifi") e.innerHTML = '<input id="wb-q" placeholder="' + esc(_t("nome della rete o BSSID")) + '">';
     };
     $("wb-type").onchange = ex; ex();
     $("wb-add").onclick = async () => {
       const t = $("wb-type").value;
       const b = { type: t, where: $("wb-where") ? $("wb-where").value : "world", q: $("wb-q") ? $("wb-q").value.trim() : "",
         mag: $("wb-mag") ? $("wb-mag").value : 5 };
-      if ((t === "news" || t === "ioc" || t === "port") && !b.q) { $("wb-q").focus(); return; }
+      if ((t === "news" || t === "ioc" || t === "port" || t === "wifi") && !b.q) { $("wb-q").focus(); return; }
       if (t === "flight" || b.where === "area") {
         if (typeof activeArea === "undefined" || !activeArea) { toast(_t("Prima disegna un'area: scheda GEOINT → Area")); return; }
         const bb = activeArea.getBounds ? activeArea.getBounds() : activeArea;

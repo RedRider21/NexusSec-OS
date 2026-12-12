@@ -114,6 +114,17 @@ CANALI = [
      "link": "https://securitytrails.com/app/account/credentials",
      "limite": "Piano gratuito: 50 richieste al mese.", "file": "securitytrails",
      "pivot": {"domain": [("securitytrails", "DNS storico (SecurityTrails)")]}},
+    {"id": "wigle", "gruppo": "chiave", "nome": "WiGLE (reti Wi-Fi nel mondo)",
+     "cosa": "GEOINT → Reti Wi-Fi e celle: dove è stata vista una rete Wi-Fi (nome o indirizzo), in tutto il mondo.",
+     "come": ["Registrati su wigle.net (gratis).", "Apri «Account» e premi «Show my token».",
+              "Copia qui il valore «Encoded for use» (oppure «nome API:token»)."],
+     "link": "https://wigle.net/account",
+     "limite": "Gratuita per uso non commerciale · poche ricerche al giorno.", "file": "wigle"},
+    {"id": "opencellid", "gruppo": "chiave", "nome": "OpenCelliD (celle telefoniche)",
+     "cosa": "GEOINT → Reti Wi-Fi e celle: posizione delle antenne 2G-5G; si scarica un Paese alla volta e poi funziona senza rete.",
+     "come": ["Registrati su opencellid.org (gratis).", "Apri «Tokens» nella tua pagina.", "Copia qui il token."],
+     "link": "https://opencellid.org/register.php",
+     "limite": "Gratuita · dati CC BY-SA 4.0 · pochi download completi al giorno.", "file": "opencellid"},
     {"id": "acled", "gruppo": "chiave", "nome": "ACLED",
      "cosa": "Conflitti e proteste verificati da ricercatori, con attori e vittime (livello della mappa).",
      "come": ["Registrati su ACLED con un account gratuito (myACLED).",
@@ -422,6 +433,14 @@ def verifica(cid, fetch):
             d = fetch("https://acleddata.com/api/acled/read?limit=1&fields=event_id_cnty",
                       headers={"Authorization": "Bearer " + tok})
             ok = d.get("success") is not False
+        elif cid == "wigle":
+            from nxs_horus import reti
+            d = fetch("https://api.wigle.net/api/v2/profile/user", headers=reti._wigle_auth(k))
+            ok = bool(d.get("success") or d.get("userid") or d.get("user"))
+        elif cid == "opencellid":
+            d = fetch("https://opencellid.org/cell/get?key=" + quote(k) +
+                      "&mcc=222&mnc=1&lac=1&cellid=1&format=json")
+            ok = "invalid" not in json.dumps(d).lower() and "token" not in json.dumps(d).lower()
         elif cid == "aisprem":
             d = fetch("https://api.datalastic.com/api/v0/stat?api-key=" + quote(k))
             ok = bool(d.get("data"))
