@@ -1263,6 +1263,7 @@ class Panel(Gtk.Window):
             # dalle icone del desktop (che si coprono con le finestre aperte).
             ("drive-harddisk-symbolic", _t("app.disks"), ["nxs-disks"], None, None),
             ("folder-documents-symbolic", _t("app.cases"), ["nxs-case"], None, None),
+            ("security-high-symbolic", _t("app.presidio"), ["nxs-presidio"], None, None),
             ("find-location-symbolic", _t("app.horus"), ["nxs-horus"], None, None),
             ("applications-science-symbolic", _t("pn.menu.ai"),
              ["nxs-ai-spotlight"], None, None),

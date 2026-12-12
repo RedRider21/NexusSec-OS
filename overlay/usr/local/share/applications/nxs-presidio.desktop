@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Presidio NIS2
+Name[en]=NIS2 Presidio
+Name[fr]=Presidio NIS2
+Name[es]=Presidio NIS2
+Name[de]=NIS2-Presidio
+Comment=Controlli di base, perimetro esposto, notifiche degli incidenti e rapporto NIS2
+Comment[en]=Baseline checks, exposed perimeter, incident notifications and NIS2 report
+Comment[fr]=Contrôles de base, périmètre exposé, notifications d'incidents et rapport NIS2
+Comment[es]=Controles básicos, perímetro expuesto, notificaciones de incidentes e informe NIS2
+Comment[de]=Basiskontrollen, exponierter Perimeter, Vorfallmeldungen und NIS2-Bericht
+Exec=nxs-presidio
+Icon=security-high
+Terminal=false
+Categories=System;Security;

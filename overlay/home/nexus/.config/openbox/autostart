@@ -159,3 +159,8 @@ rm -f "$RELOGIN_FLAG"
 if [ -z "$RELOGIN" ]; then
   ( command -v nxs-welcome >/dev/null 2>&1 && nxs-welcome --auto; nxs-profile ) &
 fi
+
+# Presidio NIS2: controllo del perimetro una volta al giorno, SOLO se per l'ente
+# in uso e' acceso "Controllo automatico" ed e' confermata l'autorizzazione
+# (altrimenti esce subito). Avviso sul desktop se ci sono novita'.
+command -v nxs-presidio >/dev/null 2>&1 && (sleep 90; nxs-presidio --perimetro --se-serve) &

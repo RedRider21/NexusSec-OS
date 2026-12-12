@@ -17,6 +17,7 @@
     <item label="Tastenkürzel" icon="/usr/local/share/nexussec/menu-icons/keyboard.svg"><action name="Execute"><command>nxs-control-center hotkey</command></action></item>
     <item label="Datenträger" icon="/usr/local/share/nexussec/menu-icons/disks.svg"><action name="Execute"><command>nxs-disks</command></action></item>
     <item label="Forensische Fälle" icon="/usr/local/share/nexussec/menu-icons/cases.svg"><action name="Execute"><command>nxs-case</command></action></item>
+    <item label="NIS2-Presidio" icon="/usr/local/share/nexussec/menu-icons/security.svg"><action name="Execute"><command>nxs-presidio</command></action></item>
     <item label="Geführte Abläufe (Wizard)" icon="/usr/local/share/nexussec/menu-icons/wizard.svg"><action name="Execute"><command>nxs-wizard</command></action></item>
     <item label="Kontrollzentrum" icon="/usr/local/share/nexussec/menu-icons/control-center.svg"><action name="Execute"><command>nxs-control-center</command></action></item>
   </menu>

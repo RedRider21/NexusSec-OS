@@ -92,6 +92,12 @@ def _apri_casi(_btn=None):
     return open_case()
 
 
+def _apri_presidio(_btn=None):
+    """Apre il Presidio NIS2 (import pigro come per casi e dischi)."""
+    from nxs_presidio.view import open_presidio
+    return open_presidio()
+
+
 def _apri_dischi(_btn=None):
     """Apre il gestore dischi. Import pigro: nxs_disks vive in un modulo suo
     (riusabile in Vesper) e il Centro di Controllo deve partire anche senza."""
@@ -140,6 +146,8 @@ VIEW_MAP = {
     "disks": _apri_dischi,
     "casi": _apri_casi,
     "case": _apri_casi,
+    "presidio": _apri_presidio,
+    "nis2": _apri_presidio,
     "mouse": views.open_mouse,
     "touchpad": views.open_mouse,
     "ia": views.open_ai,
@@ -268,6 +276,7 @@ def build_window() -> Gtk.Window:
             T("preferences-desktop-keyboard-shortcuts-symbolic", "hotkeys", "hotkey"),
             T("system-run-symbolic", "autostart", "autostart"),
             T("folder-documents-symbolic", "cases", "casi"),
+            T("security-high-symbolic", "presidio", "presidio", "nis2 acn csirt gdpr garante perimetro conformita incidente"),
         ]),
     ]
     blocchi = []
