@@ -22,6 +22,7 @@ modalità desktop (vedi `desktop.py`). Cosa c'è:
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -847,6 +848,13 @@ class FileWindow(Gtk.Window):
                 if sel[0].is_dir():
                     self._mi(m, label("fm.open_tab", "Apri in una nuova scheda"),
                              lambda: self.add_tab(sel[0]))
+            # NexusSec: pulizia dei metadati con MAT2 sui file scelti (prima
+            # era un'azione di pcmanfm in ~/.local/share/file-manager/actions)
+            files = [p for p in sel if p.is_file()]
+            if files and shutil.which("nxs-metadata"):
+                self._mi(m, label("menu.metadata", "Pulisci metadati (MAT2)"),
+                         lambda: self.spawn(["nxs-metadata", "gui"]
+                                            + [str(p) for p in files]))
             m.append(Gtk.SeparatorMenuItem())
             self._mi(m, label("fm.copy", "Copia") + "  (Ctrl+C)",
                      lambda: self.copy_selection(False))
