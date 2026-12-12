@@ -1744,5 +1744,9 @@
   "fm.new_folder_default": "Neuer Ordner",
   "fm.paste": "Einfügen",
   "fm.new_tab": "Neuer Reiter",
-  "fm.show_hidden": "Versteckte Dateien zeigen"
+  "fm.show_hidden": "Versteckte Dateien zeigen",
+  "pn.menu.add_desktop": "Zum Desktop hinzufügen",
+  "pn.menu.added_desktop": "Zum Desktop hinzugefügt",
+  "pn.menu.already_desktop": "Bereits auf dem Desktop",
+  "pn.menu.add_desktop_err": "Konnte nicht zum Desktop hinzugefügt werden"
 }

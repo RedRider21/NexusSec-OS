@@ -1744,5 +1744,9 @@
   "fm.new_folder_default": "Nuova cartella",
   "fm.paste": "Incolla",
   "fm.new_tab": "Nuova scheda",
-  "fm.show_hidden": "Mostra i file nascosti"
+  "fm.show_hidden": "Mostra i file nascosti",
+  "pn.menu.add_desktop": "Aggiungi al desktop",
+  "pn.menu.added_desktop": "Aggiunto al desktop",
+  "pn.menu.already_desktop": "È già sul desktop",
+  "pn.menu.add_desktop_err": "Impossibile aggiungerlo al desktop"
 }

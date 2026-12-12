@@ -1744,5 +1744,9 @@
   "fm.new_folder_default": "Nouveau dossier",
   "fm.paste": "Coller",
   "fm.new_tab": "Nouvel onglet",
-  "fm.show_hidden": "Afficher les fichiers cachés"
+  "fm.show_hidden": "Afficher les fichiers cachés",
+  "pn.menu.add_desktop": "Ajouter au bureau",
+  "pn.menu.added_desktop": "Ajouté au bureau",
+  "pn.menu.already_desktop": "Déjà sur le bureau",
+  "pn.menu.add_desktop_err": "Impossible de l'ajouter au bureau"
 }

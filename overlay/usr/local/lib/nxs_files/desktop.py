@@ -307,32 +307,8 @@ class Desktop(Gtk.Window):
         return False
 
     def _default_desktop_dir(self):
-        """Cartella del desktop. XDG la dichiara in ~/.config/user-dirs.dirs,
-        ma quel file può mancare (home nuova, o creata da un altro sistema): in
-        quel caso GLib risponde comunque "$HOME/Desktop", che potrebbe NON
-        esistere mentre esiste la cartella nella lingua dell'utente. Quindi:
-        prima la scelta XDG SE esiste davvero, poi i nomi tradotti più comuni,
-        infine si crea quella XDG (un desktop senza cartella non serve)."""
-        xdg = None
-        try:
-            p = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)
-            if p:
-                xdg = Path(p)
-                if xdg.is_dir():
-                    return xdg
-        except Exception:                  # noqa: BLE001
-            pass
-        for name in ("Scrivania", "Desktop", "Bureau", "Escritorio",
-                     "Schreibtisch", "Área de Trabalho"):
-            p = paths.HOME / name
-            if p.is_dir():
-                return p
-        target = xdg or (paths.HOME / "Desktop")
-        try:
-            target.mkdir(parents=True, exist_ok=True)
-        except OSError:
-            pass
-        return target
+        """Cartella del desktop (logica comune in paths.desktop_dir)."""
+        return paths.desktop_dir()
 
     # -- sfondo ------------------------------------------------------------
     def reload_wallpaper(self):

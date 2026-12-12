@@ -1744,5 +1744,9 @@
   "fm.new_folder_default": "Carpeta nueva",
   "fm.paste": "Pegar",
   "fm.new_tab": "Pestaña nueva",
-  "fm.show_hidden": "Mostrar archivos ocultos"
+  "fm.show_hidden": "Mostrar archivos ocultos",
+  "pn.menu.add_desktop": "Añadir al escritorio",
+  "pn.menu.added_desktop": "Añadido al escritorio",
+  "pn.menu.already_desktop": "Ya está en el escritorio",
+  "pn.menu.add_desktop_err": "No se pudo añadir al escritorio"
 }

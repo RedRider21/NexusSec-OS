@@ -1744,5 +1744,9 @@
   "fm.new_folder_default": "New folder",
   "fm.paste": "Paste",
   "fm.new_tab": "New tab",
-  "fm.show_hidden": "Show hidden files"
+  "fm.show_hidden": "Show hidden files",
+  "pn.menu.add_desktop": "Add to desktop",
+  "pn.menu.added_desktop": "Added to the desktop",
+  "pn.menu.already_desktop": "Already on the desktop",
+  "pn.menu.add_desktop_err": "Could not add it to the desktop"
 }

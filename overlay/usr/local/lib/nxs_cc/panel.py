@@ -263,6 +263,7 @@ def scan_desktop_apps():
                 "argv": argv,
                 "icon": e.get("Icon", "application-x-executable"),
                 "terminal": e.get("Terminal", "").lower() == "true",
+                "path": os.path.join(d, fn),      # per "Aggiungi al desktop"
             }
     return sorted(apps.values(), key=lambda a: a["name"].lower())
 
@@ -922,7 +923,39 @@ class Panel(Gtk.Window):
                     return
             run_bg(cmd)
         b.connect("clicked", on_click)
+        if cmd is not None and move_to is None and not confirm:
+            self._desk_menu_on(b, key, label, icon, argv=cmd)
         return b
+
+    # --- tasto destro su una voce del menu: "Aggiungi al desktop" ---
+    def _desk_menu_on(self, widget, key, name, icon, argv=None, src=None):
+        """Tasto destro su una voce -> menu con "Aggiungi al desktop". Il
+        popup resta aperto mentre il menu e' visibile (Gtk.Menu tiene un grab:
+        vedi _autoclose_check) e si chiude dopo la scelta."""
+        def on_press(_w, ev):
+            if ev.type != Gdk.EventType.BUTTON_PRESS or ev.button != 3:
+                return False
+            m = Gtk.Menu()
+            it = Gtk.MenuItem(label=_t("pn.menu.add_desktop"))
+            it.connect("activate",
+                       lambda _i: self._add_to_desktop(key, name, icon, argv, src))
+            m.append(it)
+            m.show_all()
+            m.attach_to_widget(widget, None)
+            m.popup_at_pointer(ev)
+            return True
+        widget.connect("button-press-event", on_press)
+
+    def _add_to_desktop(self, key, name, icon, argv, src):
+        self._close_popup(key)
+        try:
+            from nxs_files.launcher import add_to_desktop
+            _dest, nuovo = add_to_desktop(name, icon, argv=argv, src=src)
+            msg = _t("pn.menu.added_desktop" if nuovo else "pn.menu.already_desktop")
+        except Exception as e:           # noqa: BLE001
+            msg = "%s: %s" % (_t("pn.menu.add_desktop_err"), e)
+        run_bg(["notify-send", "-a", "NexusSec", "-i", icon or "user-desktop",
+                name, msg])
 
     # --- selettore lingua interfaccia (it/en/fr/es/de) ---
     def _choose_language(self):
@@ -1075,6 +1108,7 @@ class Panel(Gtk.Window):
             self._close_popup("menu")
             run_bg(cmd)
         b.connect("clicked", on_click)
+        self._desk_menu_on(b, "menu", tool, icon, argv=cmd)
         return b, ("%s %s %s" % (tool, cat, desc)).lower()
 
     def _on_menu(self, _btn):
@@ -1287,6 +1321,8 @@ class Panel(Gtk.Window):
                     self._close_popup("menu")
                     self._launch_desktop(a)
                 row.connect("clicked", _on_app)
+                self._desk_menu_on(row, "menu", app["name"], app["icon"],
+                                   argv=app["argv"], src=app.get("path"))
                 lst.pack_start(row, False, False, 0)
                 tool_rows.append((row, app["name"].lower()))
                 app_rows.append(row)
