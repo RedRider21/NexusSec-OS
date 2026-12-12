@@ -477,6 +477,17 @@ ricorrenti su **musl + gcc 15**:
   parole della fonte, ESCLUSO "critical infrastructure" & co. (`_INFRA`).
   Scelta dell'utente: queste informazioni stanno in una finestra separata o in
   un livello che si accende a scelta; MAI cambiare menu/schede di HORUS.
+- **HORUS Reti Wi-Fi e celle (2026-12-12)**: `nxs_horus/reti.py` + `web/reti.js`
+  (finestra a parte dal pulsante `#wf-open` in GEOINT, rotte `/api/reti/*`).
+  Archivio SQLite `horus-reti.sqlite` (una riga per rete+fonte, `_salva` unisce)
+  e `horus-celle.sqlite`. Disco: SOLO lettura, password MAI lette (solo
+  `password_salvata`). Livelli `wifi`/`celle` = kind "reti" in FEEDS del server
+  (bbox obbligatorio, `hint` se la zona e' troppo ampia). Download OpenCelliD:
+  `celle-info` (HEAD, dimensione) poi `celle-scarica` con `conferma:true`.
+  Sorveglianza sala tipo `wifi` (interroga `/api/reti/vista`, solo archivio
+  locale). Canali `wigle`/`opencellid` in `fonti.CANALI` (testi tradotti in
+  `data/fonti-lingue.json`). Il grafo ignora i nomi di file come domini
+  (`BAD_TLD` in graph.js). MAI servizio di localizzazione Apple ne' CellMapper.
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

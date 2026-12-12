@@ -1324,6 +1324,26 @@ CCN-CERT e ACSC compaiono come **«da verificare»**: oggi rifiutano le richiest
 automatiche e HORUS non aggira le protezioni dei siti. Aggiornamento ogni 30
 minuti; se una fonte non risponde resta la sua ultima copia buona.
 
+**Reti Wi-Fi e celle telefoniche** (dal 2026-12-12). Nella scheda **GEOINT** il
+pulsante **«Reti Wi-Fi e celle telefoniche»** apre una finestra a parte in
+quattro passi (Fonte, Cerca, Mappa, Fascicolo). Le reti arrivano da:
+**profili Wi-Fi salvati in un disco o un'immagine** montati in sola lettura
+(Windows, Linux NetworkManager e wpa_supplicant, Android, macOS; le password
+salvate non vengono mai lette, si dice solo se ci sono), dalle **tue scansioni**
+(`WARDRIVE.csv` del gadget NexusSec ESP32, CSV di WiGLE o Kismet, database
+`.kismet`) e, se lo scegli, da **WiGLE** con la tua chiave gratuita. Le **celle**
+vengono da **OpenCelliD** (CC BY-SA 4.0, chiave gratuita): si scarica un Paese
+alla volta dopo aver visto la dimensione, poi funziona senza rete; si può cercare
+una cella con MCC, MNC, LAC e ID. Ogni ricerca chiede un **motivo**, che finisce
+nel registro degli incarichi; i file letti diventano prove con impronta. Dalla
+scheda di una rete: sulla mappa (con le celle vicine), nel fascicolo, nel grafo,
+**sorveglianza** nella sala operativa (avviso quando la rete compare in una nuova
+fonte o posizione). I livelli **«Reti Wi-Fi»** e **«Celle telefoniche»** (gruppo
+Reti radio) mostrano la zona visibile e sono spenti di serie. Archivio in
+`~/.config/nxs/horus-reti.sqlite` e `horus-celle.sqlite`. Non si usano il
+servizio di localizzazione di Apple (vietato dai termini) né i dati di
+CellMapper.
+
 ### Viste e multi-schermo (sala operativa)
 
 HORUS può specializzare ogni finestra su un tema, da mettere su monitor diversi:

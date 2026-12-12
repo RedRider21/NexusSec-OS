@@ -13,6 +13,12 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - **Livello «Bollettini CERT»** sulla mappa, a scelta (spento di serie): un anello per Paese, colore = gravità, grandezza = quanti bollettini in 7 giorni.
 - CSIRT Italia, avvisi CISA, CCN-CERT e ACSC «da verificare»: rifiutano le richieste automatiche e non vengono aggirati.
 
+#### HORUS: reti Wi-Fi e celle telefoniche
+- Nella scheda GEOINT, **«Reti Wi-Fi e celle telefoniche»** apre una finestra a parte: profili Wi-Fi da un disco o un'immagine (Windows, Linux, Android, macOS, senza leggere le password), scansioni del gadget ESP32, di WiGLE o di Kismet, ricerca su WiGLE con la tua chiave.
+- **Celle telefoniche** da OpenCelliD: un Paese alla volta, con la dimensione mostrata prima di scaricare; poi tutto senza rete. Ricerca di una cella con MCC, MNC, LAC e ID.
+- Motivo obbligatorio nel registro, prove con impronta, fascicolo, grafo e **sorveglianza** della rete nella sala operativa.
+- Livelli **«Reti Wi-Fi»** e **«Celle telefoniche»** sulla mappa, a scelta (spenti di serie). Chiavi WiGLE e OpenCelliD nel Centro di Controllo → Canali dati di HORUS.
+
 ---
 
 ## v2026.12.12
