@@ -54,6 +54,13 @@ apkovl() {
 		       "$_d/usr/local/share/nexussec/splash/pulse.bin"
 	fi
 	find "$_d" -name __pycache__ -prune -exec rm -rf {} +
+	# x86_64: nexussec-base RIFATO dall'APKBUILD attuale (2026-12-12): prima
+	# il repository restava quello della ISO precedente (r13, con pcmanfm).
+	# ARM/RPi: il meta sta nel repository della ISO, che il remaster non tocca.
+	if [ "$_a" = x86_64 ]; then
+		python3 "$R/build-alpine/rifai-meta-apk.py" "$R/aports/nexussec-base" \
+			"$_d/var/lib/nexussec-repo/x86_64" x86_64
+	fi
 	mkdir -p "$W/g-$_a"
 	# pacchetti extra (lyrebird) SOLO su x86_64: sulla ISO aarch64 lo spazio
 	# dell'apkovl e' ~12,8 MB e lyrebird (6,3 MB) non ci sta (2026-11-29); su
