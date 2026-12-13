@@ -227,10 +227,20 @@ def _bin(tool: str) -> str:
 
 
 # ---------------------------------------------------------------- stato
-def _image_exists(img: str) -> bool:
+def _image_exists(img: str, root: bool = False) -> bool:
+    # root=True: immagine nello storage di root (tool `root` di repo.json).
+    # doas -n: mai chiedere la password solo per sapere se c'e'.
+    pre = (["doas", "-n"] if (root and os.geteuid() != 0 and have("doas")) else [])
     return bool(img) and have("podman") and subprocess.run(
-        ["podman", "image", "exists", img],
+        pre + ["podman", "image", "exists", img],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def _root_tool(tool: str) -> bool:
+    """Container che deve girare con podman di ROOT: catturare il traffico
+    dalle interfacce vere non e' possibile da podman senza privilegi (anche
+    con --privileged: "Operation not permitted"). Es. ntopng."""
+    return bool(model.tool_data(tool).get("root"))
 
 
 def _kali_pkg(tool: str) -> str:
@@ -259,7 +269,7 @@ def _kali_mark(pkg: str, present: bool) -> None:
 def is_installed(tool: str) -> bool:
     m = _method(tool)
     if m == "container":
-        return _image_exists(_image(tool))
+        return _image_exists(_image(tool), _root_tool(tool))
     if m == "kali":
         # installato = l'ambiente condiviso esiste E contiene gia il pacchetto.
         return _image_exists(KALI_ENV) and _kali_pkg(tool) in _kali_installed_pkgs()
@@ -960,8 +970,11 @@ def _install_impl(tool: str, log=print) -> bool:
         if not have("podman"):
             log("[!] podman non disponibile (apk add podman).")
             return False
-        log(f"[*] podman pull {img}")
-        ok = subprocess.run(["podman", "pull", img]).returncode == 0
+        pull = ["podman", "pull", img]
+        if _root_tool(tool):
+            pull = priv(pull)              # storage di root: serve a catturare
+        log(f"[*] {' '.join(pull)}")
+        ok = subprocess.run(pull).returncode == 0
         if ok:
             _make_cli_shim(tool, log)
         return ok
@@ -1064,8 +1077,11 @@ def uninstall(tool: str, log=print) -> bool:
     if m == "container":
         img = _image(tool)
         if img and have("podman"):
-            log(f"[*] podman rmi {img}")
-            return subprocess.run(["podman", "rmi", img]).returncode == 0
+            rmi = ["podman", "rmi", img]
+            if _root_tool(tool):
+                rmi = priv(rmi)
+            log(f"[*] {' '.join(rmi)}")
+            return subprocess.run(rmi).returncode == 0
         log(f"[!] {tool}: niente immagine da rimuovere.")
         return False
     if m == "pip":
@@ -1212,6 +1228,8 @@ def _podman_run(tool: str, args: list[str], interactive: bool = True) -> list[st
     run_in = data.get("run")
     if run_in:
         cmd += shlex.split(run_in)
+    if data.get("root"):
+        return priv(cmd + args)
     return cmd + args
 
 

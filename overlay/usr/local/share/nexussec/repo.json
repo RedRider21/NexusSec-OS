@@ -3440,7 +3440,7 @@
    "image": "docker.io/zeek/zeek:latest",
    "net": "host",
    "run": "zeek",
-   "description": "Analizzatore del traffico di rete: produce log ricchi (conn, dns, http, ssl) in ~/NexusSec-loot.",
+   "description": "Analizzatore del traffico di rete: legge una cattura (.pcap, es. da tcpdump o Wireshark) e produce log ricchi (conn, dns, http, ssl) in ~/NexusSec-loot.",
    "workdir": "/loot"
   },
   "ntopng": {
@@ -3448,7 +3448,9 @@
    "method": "container",
    "image": "docker.io/ntop/ntopng:latest",
    "net": "host",
-   "description": "Monitoraggio del traffico in tempo reale con interfaccia web."
+   "description": "Monitoraggio del traffico in tempo reale con interfaccia web (http://127.0.0.1:3000, utente admin/admin al primo accesso).",
+   "root": true,
+   "run": "-w 127.0.0.1:3000"
   },
   "chainsaw": {
    "category": "forensics",
