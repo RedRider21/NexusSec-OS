@@ -3462,7 +3462,8 @@
    "gh_repo": "Yamato-Security/hayabusa",
    "bin": "hayabusa",
    "asset": "musl",
-   "description": "Timeline e rilevamenti dagli Event Log di Windows (regole Sigma)."
+   "description": "Timeline e rilevamenti dagli Event Log di Windows (regole Sigma).",
+   "lanciatore": "hayabusa"
   },
   "sigma-cli": {
    "category": "forensics",

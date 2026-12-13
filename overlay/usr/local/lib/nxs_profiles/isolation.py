@@ -84,6 +84,10 @@ def _fonte(tool: str) -> str:
 LOOT = Path(os.path.expanduser("~")) / "NexusSec-loot"   # output condiviso coi container
 GIT_BASE = Path(os.path.expanduser("~")) / ".local" / "share" / "nexussec" / "git"
 LOCAL_BIN = Path(os.path.expanduser("~")) / ".local" / "bin"
+# Binari release che hanno bisogno di un LANCIATORE (campo `lanciatore` di
+# repo.json): il binario vero sta qui, in ~/.local/bin resta lo script di
+# /usr/local/share/nexussec/lanciatori/<nome>.sh (es. hayabusa: regole fisse).
+TOOLS_DATA = Path(os.path.expanduser("~")) / ".local" / "share" / "nexussec" / "tools"
 GO_BASE = Path(os.path.expanduser("~")) / ".local" / "share" / "nexussec" / "go"
 CARGO_ROOT = Path(os.path.expanduser("~")) / ".local"   # bin -> ~/.local/bin
 
@@ -551,7 +555,18 @@ def _install_gobin(tool: str, log=print) -> bool:
                     log(f"[*] {tool}: {name} non compatibile con musl, provo un altro asset.")
                     continue
                 dst = LOCAL_BIN / binname
-                shutil.copyfile(src, dst)
+                lanc = td.get("lanciatore")
+                if lanc:
+                    casa = TOOLS_DATA / tool
+                    casa.mkdir(parents=True, exist_ok=True)
+                    vero = casa / binname
+                    shutil.copyfile(src, vero)
+                    vero.chmod(0o755)
+                    modello = (model.PREFIX / "lanciatori" / f"{lanc}.sh").read_text()
+                    dst.write_text(modello.replace("@DIR@", str(casa))
+                                   .replace("@BIN@", binname))
+                else:
+                    shutil.copyfile(src, dst)
                 dst.chmod(0o755)
         except Exception as e:                 # noqa: BLE001
             log(f"[*] {tool}: {name} non utilizzabile ({e}).")
@@ -973,6 +988,7 @@ def uninstall(tool: str, log=print) -> bool:
         binp = LOCAL_BIN / _bin(tool)
         if binp.exists():
             binp.unlink()
+        shutil.rmtree(TOOLS_DATA / tool, ignore_errors=True)   # lanciatore
         log(f"[*] {tool}: binario rimosso da ~/.local/bin.")
         return True
     if m == "kali":
