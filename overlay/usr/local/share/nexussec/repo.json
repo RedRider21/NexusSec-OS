@@ -3517,7 +3517,16 @@
    "method": "container",
    "image": "docker.io/log2timeline/plaso:latest",
    "run": "log2timeline.py",
-   "description": "Super timeline forense da immagini e artefatti (log2timeline/psort)."
+   "description": "Super timeline forense da immagini e artefatti (log2timeline/psort).",
+   "user": "root"
+  },
+  "psort": {
+   "category": "forensics",
+   "method": "container",
+   "image": "docker.io/log2timeline/plaso:latest",
+   "run": "psort.py",
+   "user": "root",
+   "description": "Legge la timeline di plaso (.plaso) e la esporta (CSV, filtri per data). Stessa immagine di plaso."
   },
   "aide": {
    "category": "forensics",

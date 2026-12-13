@@ -1201,6 +1201,9 @@ def _podman_run(tool: str, args: list[str], interactive: bool = True) -> list[st
     # dalla LAN quando il firewall e' spento durante un pentest).
     for _p in (data.get("ports") or []):
         cmd += ["-p", _p]
+    if data.get("user"):                 # es. plaso: l'immagine gira come 'ubuntu' e con
+        cmd += ["--user", data["user"]]  # podman rootless non scrive in /loot; "root" del
+                                         # container = l'utente della live, niente privilegi in piu'
     if data.get("entrypoint"):           # override (es. theHarvester: l'EP e' il server REST)
         cmd += ["--entrypoint", data["entrypoint"]]
     cmd.append(img)
