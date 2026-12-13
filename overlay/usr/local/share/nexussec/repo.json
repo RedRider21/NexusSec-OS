@@ -3440,7 +3440,8 @@
    "image": "docker.io/zeek/zeek:latest",
    "net": "host",
    "run": "zeek",
-   "description": "Analizzatore del traffico di rete: produce log ricchi (conn, dns, http, ssl)."
+   "description": "Analizzatore del traffico di rete: produce log ricchi (conn, dns, http, ssl) in ~/NexusSec-loot.",
+   "workdir": "/loot"
   },
   "ntopng": {
    "category": "sniffing",
