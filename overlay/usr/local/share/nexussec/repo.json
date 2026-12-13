@@ -3559,7 +3559,7 @@
    "gh_repo": "BishopFox/sliver",
    "bin": "sliver-server",
    "asset": "server_linux",
-   "description": "Server di Sliver con la sua console: avvialo per primo, crea gli impianti e gli accessi per i client."
+   "description": "Server di Sliver con la sua console: avvialo per primo, crea gli impianti e gli accessi per i client. Download grande (~290 MB): senza persistenza occupa RAM."
   }
  }
 }

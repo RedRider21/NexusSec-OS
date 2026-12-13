@@ -9,6 +9,8 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 #### Strumenti nuovi collaudati davvero (uno per uno, installati e avviati)
 - Corretti dal collaudo: **ntopng** (immagine inesistente; ora cattura via `doas podman` e la pagina web risponde solo su 127.0.0.1:3000), **fail2ban** (comando `fail2ban-client`), **hayabusa** e **capa** (al primo uso scaricano da soli le regole in una cartella fissa: prima non analizzavano nulla), **sigma-cli** (non si installava: dipendenze di compilazione giuste), **cyberchef** (era esposto a tutta la rete locale: ora solo 127.0.0.1:8000), **plaso** (non scriveva in ~/NexusSec-loot), **zeek** (i log restavano nel container).
+- **loki** tolto (su Alpine non parte): al suo posto **yara** potenziato, `yara --firme CARTELLA` analizza con le regole pubbliche signature-base (scaricate al primo uso), come faceva loki. Nuova voce **sliver-server** accanto al client nella fase 4 del Red Team.
+- Le regole scaricate da hayabusa, capa e yara ora si salvano anche dentro la sandbox degli strumenti (prima la sandbox le avrebbe bloccate).
 - Nuova voce **psort** (legge ed esporta le timeline di plaso, stessa immagine) nella fase 4 del Blue Team.
 - Binari scaricati dalle release: ora la distro li **prova davvero** prima di dirli installati (gcompat non copre tutta la glibc). **loki** non parte su Alpine (solo glibc): ora lo dice chiaramente.
 - Funzionano senza modifiche: suricata, snort, aide, audit, chainsaw, velociraptor, sliver (client).

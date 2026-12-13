@@ -580,6 +580,11 @@ ricorrenti su **musl + gcc 15**:
   container alpine edge AMD64 (attenzione: `alpine:edge` locale era arm64!)
   con ramo testing come la live; container con podman sul PC e
   `_make_cli_shim` disattivato (scrive in ~/.local/bin vero).
+  Lanciatori anche per apk (yara: binario di sistema richiamato per percorso
+  assoluto, script in ~/.local/bin; `build_cmd` preferisce lo script se c'e').
+  La sandbox bwrap monta ~/.local in SOLA LETTURA: TOOLS_DATA e' l'unica parte
+  scrivibile (bind in `_bwrap_argv`), senza i lanciatori non salvano le regole.
+  Collaudo con bwrap: container `--user root --privileged` (bwrap_works True).
   DA VERIFICARE: i tool kali `privileged` di cattura (darkstat, netsniff-ng,
   dsniff...) girano in podman rootless: probabilmente non catturano.
 - **Procedure guidate modificabili (2026-12-14)**: nella scelta (`gui.show_chooser`)
