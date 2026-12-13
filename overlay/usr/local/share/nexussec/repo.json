@@ -3445,7 +3445,7 @@
   "ntopng": {
    "category": "sniffing",
    "method": "container",
-   "image": "docker.io/ntop/ntopng:stable",
+   "image": "docker.io/ntop/ntopng:latest",
    "net": "host",
    "description": "Monitoraggio del traffico in tempo reale con interfaccia web."
   },
@@ -3524,6 +3524,7 @@
    "category": "other",
    "method": "apk",
    "apk": "fail2ban",
+   "bin": "fail2ban-client",
    "description": "Blocca gli indirizzi che tentano troppi accessi falliti (dai log)."
   },
   "sliver": {
