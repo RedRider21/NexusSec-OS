@@ -3500,7 +3500,8 @@
    "method": "pip",
    "pip": "flare-capa",
    "bin": "capa",
-   "description": "Riconosce le capacita' di un file sospetto (cosa sa fare un malware)."
+   "description": "Riconosce le capacita' di un file sospetto (cosa sa fare un malware).",
+   "lanciatore": "capa"
   },
   "cyberchef": {
    "category": "crypto",

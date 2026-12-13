@@ -582,19 +582,9 @@ def _install_gobin(tool: str, log=print) -> bool:
                     log(f"[*] {tool}: {name} non compatibile con musl, provo un altro asset.")
                     continue
                 dst = LOCAL_BIN / binname
-                lanc = td.get("lanciatore")
-                if lanc:
-                    casa = TOOLS_DATA / tool
-                    casa.mkdir(parents=True, exist_ok=True)
-                    vero = casa / binname
-                    shutil.copyfile(src, vero)
-                    vero.chmod(0o755)
-                    modello = (model.PREFIX / "lanciatori" / f"{lanc}.sh").read_text()
-                    dst.write_text(modello.replace("@DIR@", str(casa))
-                                   .replace("@BIN@", binname))
-                else:
-                    shutil.copyfile(src, dst)
+                shutil.copyfile(src, dst)
                 dst.chmod(0o755)
+                _metti_lanciatore(tool)
         except Exception as e:                 # noqa: BLE001
             log(f"[*] {tool}: {name} non utilizzabile ({e}).")
             continue
@@ -603,6 +593,32 @@ def _install_gobin(tool: str, log=print) -> bool:
         return True
     log(f"[*] {tool}: nessun binario release utilizzabile.")
     return False
+
+
+def _metti_lanciatore(tool: str) -> None:
+    """Se repo.json da' un `lanciatore`, il comando vero (binario o link di
+    pipx) va in ~/.local/share/nexussec/tools/<tool>/ e in ~/.local/bin resta
+    lo script share/nexussec/lanciatori/<nome>.sh (@DIR@/@BIN@ sostituiti).
+    Serve ai tool che da soli non partono bene (regole da scaricare, ecc.)."""
+    lanc = model.tool_data(tool).get("lanciatore")
+    if not lanc:
+        return
+    binname = _bin(tool)
+    dst = LOCAL_BIN / binname
+    casa = TOOLS_DATA / tool
+    casa.mkdir(parents=True, exist_ok=True)
+    vero = casa / binname
+    if vero.exists() or vero.is_symlink():
+        vero.unlink()
+    if dst.is_symlink():                       # pipx: si tiene il link al venv
+        vero.symlink_to(os.path.realpath(dst))
+        dst.unlink()
+    else:
+        shutil.move(str(dst), str(vero))
+        vero.chmod(0o755)
+    modello = (model.PREFIX / "lanciatori" / f"{lanc}.sh").read_text()
+    dst.write_text(modello.replace("@DIR@", str(casa)).replace("@BIN@", binname))
+    dst.chmod(0o755)
 
 
 def _find_bin(root: Path, binname: str) -> Path | None:
@@ -969,6 +985,10 @@ def _install_impl(tool: str, log=print) -> bool:
             return False
         if ok:
             _ensure_apk_deps(tool, log)     # binari host runtime (es. samba-client)
+            try:
+                _metti_lanciatore(tool)
+            except Exception as e:             # noqa: BLE001
+                log(f"[*] {tool}: lanciatore non applicato ({e}).")
         return ok
 
     pkg = _apk_name(tool)
@@ -1052,7 +1072,11 @@ def uninstall(tool: str, log=print) -> bool:
         ref = model.tool_data(tool).get("pip", tool)
         if have("pipx"):
             log(f"[*] pipx uninstall {ref}")
-            return subprocess.run(["pipx", "uninstall", ref]).returncode == 0
+            ok = subprocess.run(["pipx", "uninstall", ref]).returncode == 0
+            if (TOOLS_DATA / tool).exists():       # lanciatore: script + dati
+                shutil.rmtree(TOOLS_DATA / tool, ignore_errors=True)
+                (LOCAL_BIN / _bin(tool)).unlink(missing_ok=True)
+            return ok
         log(f"[!] {tool}: rimozione pip manuale (pip uninstall {ref}).")
         return False
     pkg = _apk_name(tool)
