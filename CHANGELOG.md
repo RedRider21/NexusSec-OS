@@ -7,6 +7,12 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Profili Red Team e Blue Team
+- Due nuovi profili nel selettore: **Red Team** (attacco autorizzato) e **Blue Team** (difesa e risposta), con colore, sfondo, icone, temi e logo propri.
+- Il menu dei due profili è diviso in **fasi numerate** nell'ordine di lavoro (Red: perimetro, scopri, entra, Active Directory, controllo e movimento, password, relazione; Blue: guarda la rete, cerca negli eventi con Sigma, rispondi, analizza, verifica l'integrità, rapporto e avvisi), con Perimetro, Relazione, Casi forensi, Presidio NIS2 e HORUS dentro la fase giusta.
+- 16 strumenti nuovi nel catalogo: suricata, snort, zeek, ntopng, chainsaw, hayabusa, sigma-cli, loki, velociraptor, capa, cyberchef, plaso, aide, audit, fail2ban, sliver.
+- Attivare Red Team o Blue Team **non installa nulla**: ogni strumento si scarica solo quando lo apri (pacchetto Alpine, container o binario ufficiale).
+
 #### Perimetro autorizzato
 - Nuova impostazione nel Centro di Controllo (**Perimetro autorizzato**, anche dal menu Strumenti): incarico, committente, autorizzazione, periodo, orario, reti, domini ed esclusioni.
 - Due scelte indipendenti, per gli **strumenti** e per l'**assistente IA**: **nessun limite** (come prima) oppure **solo nel perimetro**. Con il limite acceso un comando verso un bersaglio fuori perimetro, escluso o fuori periodo/orario viene bloccato e il motivo finisce nel registro degli incarichi.

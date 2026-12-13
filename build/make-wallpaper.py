@@ -186,6 +186,29 @@ def emblem(profile, accent):
         d.text((cx + r + 30, cy - 95), ">", font=fb, fill=hard)
         d.text((cx - 28, cy - 95), "/", font=fb, fill=soft)
 
+    elif profile == "redteam":        # bersaglio + spade incrociate
+        for rr in (120, 210, 300):
+            _ring(d, cx, cy, rr, soft if rr != 210 else hard, 2 if rr != 210 else 3)
+        d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=hard)
+        for a in (math.radians(45), math.radians(135)):   # due lame incrociate
+            dx, dy = math.cos(a), math.sin(a)
+            d.line([cx - 360 * dx, cy - 360 * dy, cx + 360 * dx, cy + 360 * dy],
+                   fill=hard, width=12)
+            # elsa
+            d.line([cx - 300 * dx - 40 * dy, cy - 300 * dy + 40 * dx,
+                    cx - 300 * dx + 40 * dy, cy - 300 * dy - 40 * dx],
+                   fill=soft, width=10)
+
+    elif profile == "blueteam":       # scudo + spunta
+        top, bot, hw = cy - 300, cy + 320, 250
+        shield = [(cx, top), (cx + hw, top + 70), (cx + hw, cy + 20),
+                  (cx, bot), (cx - hw, cy + 20), (cx - hw, top + 70)]
+        d.line(shield + [shield[0]], fill=hard, width=6)
+        inner = [(cx + (p[0] - cx) * 0.78, cy + (p[1] - cy) * 0.78) for p in shield]
+        d.line(inner + [inner[0]], fill=faint, width=2)
+        d.line([cx - 110, cy, cx - 25, cy + 95], fill=hard, width=20)   # spunta
+        d.line([cx - 25, cy + 95, cx + 140, cy - 110], fill=hard, width=20)
+
     else:                             # base: core esagonale + orbite
         for r, col in ((170, hard), (120, soft), (70, soft)):
             pts = [(cx + r * math.cos(math.radians(a)),
@@ -310,4 +333,6 @@ if __name__ == "__main__":
     make("forensics", "#ffb000", "#05070f", "Forensics",   (W * 0.5, H * 0.44))
     make("osint",     "#23d18b", "#02100a", "OSINT",       (W * 0.5, H * 0.44))
     make("web",       "#a06bff", "#070310", "Web",         (W * 0.5, H * 0.44))
+    make("redteam",   "#e5213a", "#0c0203", "Red Team",    (W * 0.5, H * 0.44))
+    make("blueteam",  "#2f7cf6", "#02060f", "Blue Team",   (W * 0.5, H * 0.44))
     print("[wallpaper] fatto.")

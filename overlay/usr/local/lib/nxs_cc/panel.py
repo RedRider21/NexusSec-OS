@@ -1362,44 +1362,67 @@ class Panel(Gtk.Window):
             # Tool del profilo RAGGRUPPATI per categoria, in ordine fisso.
             # Ogni voce mostra icona di categoria + pallino di stato; le
             # intestazioni di sezione si nascondono quando il filtro le svuota.
-            by_cat = {}
-            for tool in self._profile_tools():
-                cat, _m, _d = self._tool_meta(tool)
-                by_cat.setdefault(cat, []).append(tool)
+            # Gruppi del menu: (titolo, [(tipo, voce)], chiuso_all_inizio).
+            # Profili con "fasi" (Red Team / Blue Team, 2026-12-13): fasi
+            # NUMERATE nell'ordine di lavoro, aperte, con le azioni della distro
+            # (perimetro, relazione, presidio...) dentro la fase giusta. Gli
+            # altri profili restano per categoria. Gli strumenti si installano
+            # comunque solo quando si aprono (nxs-tool launch), come sempre.
+            gruppi = []
+            fasi = prof.get("fasi") if isinstance(prof, dict) else None
+            if fasi:
+                for f in fasi:
+                    voci = [("az", a) for a in f.get("azioni", []) if len(a) >= 3]
+                    voci += [("tool", t) for t in f.get("tools", [])]
+                    if voci:
+                        titolo = "%s · %s" % (f.get("n", ""), _t("fase." + f.get("id", "")))
+                        gruppi.append((titolo, voci, False))
+            else:
+                by_cat = {}
+                for tool in self._profile_tools():
+                    cat, _m, _d = self._tool_meta(tool)
+                    by_cat.setdefault(cat, []).append(tool)
+                for cat in TOOL_CAT_ORDER:
+                    if by_cat.get(cat):
+                        gruppi.append((cat_label(cat),
+                                       [("tool", t) for t in sorted(by_cat[cat])], True))
 
-            # Sottomenu per categoria a FISARMONICA: con centinaia di tool
-            # (arsenale Kali completo) una lista piatta sarebbe ingestibile.
-            # Di default si vedono solo le intestazioni (collassate); un clic
-            # espande la categoria. Il filtro di ricerca espande al volo i
-            # risultati ignorando lo stato collassato.
-            for cat in TOOL_CAT_ORDER:
-                tools = by_cat.get(cat)
-                if not tools:
-                    continue
-                state = {"collapsed": True}
+            # Sottomenu a FISARMONICA: con centinaia di tool (arsenale Kali
+            # completo) una lista piatta sarebbe ingestibile. Le categorie
+            # partono chiuse; le fasi (poche voci) partono aperte. Il filtro di
+            # ricerca espande al volo i risultati ignorando lo stato.
+            for titolo, voci, chiuso in gruppi:
+                state = {"collapsed": chiuso}
                 section_rows = []
+                nome = GLib.markup_escape_text(titolo.upper())
                 # Uppercase in Python (text-transform e' GTK4-only).
                 header = Gtk.Button()
                 header.get_style_context().add_class("nxs-menu-cat")
                 hlbl = Gtk.Label()
                 hlbl.set_xalign(0)
-                hlbl.set_markup("▸  %s  <small>(%d)</small>"
-                                % (cat_label(cat).upper(), len(tools)))
+                hlbl.set_markup("%s  %s  <small>(%d)</small>"
+                                % ("▸" if chiuso else "▾", nome, len(voci)))
                 header.add(hlbl)
                 lst.pack_start(header, False, False, 0)
-                for tool in sorted(tools):
-                    row, haystack = self._tool_row(tool)
-                    row.set_no_show_all(True)     # parte collassato (no flash)
+                for tipo, voce in voci:
+                    if tipo == "tool":
+                        row, haystack = self._tool_row(voce)
+                    else:
+                        etichetta = _t(voce[0])
+                        row = self._menu_item("menu", voce[1], etichetta, list(voce[2]), None, None)
+                        haystack = etichetta.lower()
+                    if chiuso:
+                        row.set_no_show_all(True)     # parte collassato (no flash)
                     lst.pack_start(row, False, False, 0)
                     tool_rows.append((row, haystack))
                     section_rows.append(row)
 
-                def _toggle(_btn, lbl=hlbl, name=cat_label(cat),
+                def _toggle(_btn, lbl=hlbl, name=nome,
                             rows=section_rows, st=state, reveal=_reveal_row):
                     st["collapsed"] = not st["collapsed"]
                     arrow = "▸" if st["collapsed"] else "▾"
                     lbl.set_markup("%s  %s  <small>(%d)</small>"
-                                   % (arrow, name.upper(), len(rows)))
+                                   % (arrow, name, len(rows)))
                     for r in rows:
                         r.hide() if st["collapsed"] else reveal(r)
                 header.connect("clicked", _toggle)

@@ -80,7 +80,7 @@ CLI e pannello); solo `selector.py` usa GTK.
 - **cli.py** — backend di `nxs-tool` (`profile`/`apply`/`profiles`/`list`/
   `install`/`run`/`launch`/`uninstall`).
 
-Dati: `profiles.json` (4 profili + base: accent, wallpaper, icon, meta, tools)
+Dati: `profiles.json` (6 profili + base: accent, wallpaper, icon, meta, tools; Red/Blue Team anche `fasi`)
 e `repo.json` (catalogo: category, method, apk/image/pip, bin, description).
 Set di tool allineato per categoria a Kali/Parrot.
 
@@ -565,6 +565,19 @@ ricorrenti su **musl + gcc 15**:
   (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
   mappa dell'incarico (idea 3, non ancora fatta). Vista CC
   `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
+- **Profili Red Team / Blue Team (2026-12-13)**: in `profiles.json` con
+  `"meta": ""` (NESSUN meta-pacchetto: `activate_profile` salta `apk add`, cosi'
+  attivarli non installa nulla; richiesta esplicita dell'utente: tutto su
+  richiesta). Campo `fasi` = [{n, id, azioni:[[chiave_i18n, icona, cmd]],
+  tools:[...]}]: se presente, `panel._on_menu` mostra le fasi NUMERATE e aperte
+  (titoli `fase.<id>`, azioni `fa.*`; fonte privato/profili-team/tr_team.py)
+  al posto delle categorie. Ogni tool delle fasi deve stare anche in `tools`.
+  Asset generati: sfondi (make-wallpaper.py), icone NexusSec-Redteam/
+  -Blueteam (make-icons.py + `model.ICON_THEMES`), temi Openbox/mac e
+  menu-icons (leggono profiles.json), logo-*.ans (make-logo-truecolor.py).
+  Collaudo del menu fuori dalla barra: `Panel.__new__` + `_geo`/`position`
+  finti, `_spawn_popup` intercettato, OffscreenWindow in broadway,
+  `NXS_PREFIX` = share dell'overlay.
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

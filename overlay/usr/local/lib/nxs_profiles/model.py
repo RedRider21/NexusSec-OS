@@ -929,7 +929,8 @@ def _replace_line(path: Path, prefix: str, newline: str) -> None:
 # dell'Aspetto coordinato prende quello col colore piu' vicino al suo accento.
 ICON_THEMES = {"NexusSec-Base": "#00e5ff", "NexusSec-Pentest": "#ff3b5c",
                "NexusSec-Forensics": "#ffb000", "NexusSec-Osint": "#23d18b",
-               "NexusSec-Web": "#a06bff", "NexusSec-Blu": "#1a73e8"}
+               "NexusSec-Web": "#a06bff", "NexusSec-Blu": "#1a73e8",
+               "NexusSec-Redteam": "#e5213a", "NexusSec-Blueteam": "#2f7cf6"}
 
 
 def icon_theme_for_color(hexcol: str) -> str:

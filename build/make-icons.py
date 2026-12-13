@@ -31,6 +31,8 @@ PROFILES = {
     "forensics": ("NexusSec-Forensics", "#ffb000"),
     "osint":     ("NexusSec-Osint",     "#23d18b"),
     "web":       ("NexusSec-Web",       "#a06bff"),
+    "redteam":   ("NexusSec-Redteam",   "#e5213a"),
+    "blueteam":  ("NexusSec-Blueteam",  "#2f7cf6"),
     # non e' un profilo: per le SKIN a dominante blu (Chiaro, Grigio scuro,
     # Nord) dell'Aspetto coordinato (2026-11-23)
     "blu":       ("NexusSec-Blu",       "#1a73e8"),

@@ -312,9 +312,20 @@ Tutto ciò che offre NexusSec, a colpo d'occhio (dettagli nelle sezioni seguenti
 | **Digital Forensics** | ambra `forensics.png` | sleuthkit, autopsy, volatility3, binwalk, foremost, testdisk, yara, clamav, rkhunter, steghide... |
 | **OSINT** | verde `osint.png` | theharvester, recon-ng, spiderfoot, sherlock, amass, subfinder, dnsrecon, whois, holehe, shodan... |
 | **Web Pentest** | viola `web.png` | nikto, sqlmap, wpscan, zaproxy, burpsuite, gobuster, ffuf, feroxbuster, nuclei, dalfox... |
+| **Red Team** | rosso scuro `redteam.png` | fasi numerate: 0 perimetro · 1 scopri (nmap, masscan, amass) · 2 entra (metasploit, hydra, responder) · 3 Active Directory (netexec, impacket, bloodhound, certipy) · 4 controllo e movimento (sliver, empire, villain) · 5 password · 6 relazione |
+| **Blue Team** | blu `blueteam.png` | fasi numerate: 1 guarda la rete (suricata, snort, zeek, ntopng) · 2 cerca negli eventi con Sigma (chainsaw, hayabusa, sigma-cli, loki) · 3 rispondi (velociraptor, Casi forensi) · 4 analizza (capa, yara, plaso, volatility3, cyberchef) · 5 integrità (aide, rkhunter, lynis, audit, fail2ban) · 6 Presidio NIS2, HORUS |
 
 Il set di strumenti per categoria e' allineato a Kali/Parrot
 (`overlay/usr/local/share/nexussec/profiles.json` + `repo.json`).
+
+**Red Team e Blue Team: le due modalità di lavoro.** Il **Red Team** attacca
+(con autorizzazione) per trovare dove si entra; il **Blue Team** difende:
+sorveglia, rileva, risponde e verifica. Nei due profili il menu non è diviso
+per categorie ma in **fasi numerate**, nell'ordine in cui si lavora, con le
+funzioni della distro dentro la fase giusta (Perimetro autorizzato all'inizio
+del Red Team, Relazione di pentest alla fine; Casi forensi, Presidio NIS2 e
+HORUS nel Blue Team). Attivare uno dei due profili **non installa nulla**: ogni
+strumento si scarica solo quando lo apri, come tutti gli altri.
 
 ### Come funziona
 
@@ -1934,7 +1945,7 @@ NexusSec-OS/
 ## Stato
 
 - Base **Alpine** (musl/apk/OpenRC); barra/CC/selettore **Python GTK3**.
-- **4 profili** operativi con sfondo + accent + menu dinamici.
+- **6 profili** operativi (Pen Testing, Forensics, OSINT, Web, Red Team, Blue Team) con sfondo + accent + menu dinamici.
 - Tool **on-demand** con tre metodi: **apk**, **container Podman** (per
   Metasploit & co.), **pip/pipx**; **sandbox attiva di default** (bubblewrap per
   apk/pip, namespace Podman per i container; eccezione per i tool privilegiati).
