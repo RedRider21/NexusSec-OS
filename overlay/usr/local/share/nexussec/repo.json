@@ -3507,8 +3507,10 @@
    "category": "crypto",
    "method": "container",
    "image": "docker.io/mpepping/cyberchef:latest",
-   "net": "host",
-   "description": "Il coltellino svizzero dei dati: decodifica, cifratura, estrazione (via web)."
+   "description": "Il coltellino svizzero dei dati: decodifica, cifratura, estrazione (via web, http://127.0.0.1:8000).",
+   "ports": [
+    "127.0.0.1:8000:8000"
+   ]
   },
   "plaso": {
    "category": "forensics",
