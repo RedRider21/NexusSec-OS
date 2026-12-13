@@ -3470,7 +3470,15 @@
    "method": "pip",
    "pip": "sigma-cli",
    "bin": "sigma",
-   "description": "Converte le regole Sigma nel linguaggio del tuo SIEM."
+   "description": "Converte le regole Sigma nel linguaggio del tuo SIEM.",
+   "build_deps": [
+    "re2-dev",
+    "abseil-cpp-dev",
+    "py3-pybind11-dev"
+   ],
+   "apk_deps": [
+    "re2"
+   ]
   },
   "loki": {
    "category": "forensics",

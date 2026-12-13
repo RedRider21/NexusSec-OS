@@ -295,23 +295,26 @@ BUILD_DEPS = ["python3-dev", "gcc", "g++", "musl-dev", "libffi-dev",
               "libxml2-dev", "libxslt-dev"]
 
 
-def _retry_with_build_deps(attempt, log=print) -> bool:
+def _retry_with_build_deps(attempt, log=print, extra=()) -> bool:
     """Esegue attempt() (-> bool). Se fallisce, installa i compilatori temporanei
-    (.nxs-pipbuild), riprova e poi li rimuove (nessun bloat permanente)."""
+    (.nxs-pipbuild), riprova e poi li rimuove (nessun bloat permanente).
+    `extra` = header in piu' richiesti da UN tool (campo `build_deps` di
+    repo.json, es. sigma-cli -> google-re2 vuole re2-dev + abseil-cpp-dev);
+    le librerie che servono anche DOPO vanno in `apk_deps`."""
     if attempt():
         return True
     if not have("apk"):
         return False
     log("[*] riprovo con compilatori temporanei (.nxs-pipbuild)...")
     subprocess.run(priv(["apk", "add", "--no-cache", "--virtual",
-                         ".nxs-pipbuild"] + BUILD_DEPS))
+                         ".nxs-pipbuild"] + BUILD_DEPS + list(extra)))
     try:
         return attempt()
     finally:
         subprocess.run(priv(["apk", "del", ".nxs-pipbuild"]))
 
 
-def _pip_user(args: list[str], log=print) -> bool:
+def _pip_user(args: list[str], log=print, extra=()) -> bool:
     """pip --user robusto. Su Alpine (PEP 668) serve --break-system-packages;
     sui pip piu' vecchi quel flag non esiste -> riprova senza. Se la build di
     un'estensione C fallisce, riprova coi compilatori temporanei."""
@@ -327,7 +330,7 @@ def _pip_user(args: list[str], log=print) -> bool:
             rc = subprocess.run([pip, "install", "--user"] + args).returncode
         return rc == 0
 
-    return _retry_with_build_deps(_try, log)
+    return _retry_with_build_deps(_try, log, extra)
 
 
 def _install_git(tool: str, log=print) -> bool:
@@ -949,6 +952,7 @@ def _install_impl(tool: str, log=print) -> bool:
 
     if m == "pip":
         ref = model.tool_data(tool).get("pip", tool)
+        extra = model.tool_data(tool).get("build_deps", [])
         if have("pipx"):
             # Alcuni tool pip compilano estensioni C (musl, niente wheel): se la
             # prima pipx install fallisce, _retry_with_build_deps riprova coi
@@ -956,10 +960,10 @@ def _install_impl(tool: str, log=print) -> bool:
             log(f"[*] pipx install {ref}")
             ok = _retry_with_build_deps(
                 lambda: subprocess.run(["pipx", "install", ref]).returncode == 0,
-                log)
+                log, extra)
         elif have("pip3") or have("pip"):
             log(f"[*] pip install --user {ref}")
-            ok = _pip_user([ref], log)
+            ok = _pip_user([ref], log, extra)
         else:
             log("[!] ne' pipx ne' pip disponibili (apk add pipx).")
             return False
