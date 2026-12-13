@@ -130,14 +130,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   <h2><span class="n">01</span> <span data-lang="it">Cos'è NexusSec OS</span><span data-lang="en">What NexusSec OS is</span></h2>
   <p data-lang="it">NexusSec adotta la <strong>copertura di strumenti</strong> di Kali/Parrot ma
   con un modello opposto: <strong>niente preinstallato</strong>. Il catalogo conta
-  <strong>488 strumenti</strong> su 16 categorie; ognuno compare nel menu e viene
+  <strong>505 strumenti</strong> su 17 categorie; ognuno compare nel menu e viene
   scaricato ed eseguito <strong>al primo utilizzo</strong>, col metodo più adatto
   (pacchetto nativo, container Kali, pip, container Podman). Risultato: una ISO di
   <strong>~0,7 GB</strong> invece dei 4–8,5 GB delle distro di riferimento, con ogni
   tool eseguito in <strong>sandbox</strong>.</p>
   <p data-lang="en">NexusSec adopts the <strong>tool coverage</strong> of Kali/Parrot but
   with the opposite model: <strong>nothing preinstalled</strong>. The catalog counts
-  <strong>488 tools</strong> across 16 categories; each appears in the menu and is
+  <strong>505 tools</strong> across 17 categories; each appears in the menu and is
   downloaded and run <strong>on first use</strong>, with the most suitable method
   (native package, Kali container, pip, Podman container). Result: a <strong>~0.7 GB</strong>
   ISO instead of the 4–8.5 GB of the reference distros, with every tool run in a
@@ -149,8 +149,8 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
     <div class="card"><span class="tag"><span data-lang="it">dinamico</span><span data-lang="en">dynamic</span></span><p data-lang="it">Quattro profili operativi
       che ridisegnano sfondo, accent e menu in base al lavoro da svolgere.</p><p data-lang="en">Four operational profiles
       that reshape wallpaper, accent and menu based on the job at hand.</p></div>
-    <div class="card"><span class="tag">on-demand</span><p data-lang="it">488 tool a catalogo,
-      installati solo quando li apri. La live resta minimale.</p><p data-lang="en">488 tools in the catalog,
+    <div class="card"><span class="tag">on-demand</span><p data-lang="it">505 tool a catalogo,
+      installati solo quando li apri. La live resta minimale.</p><p data-lang="en">505 tools in the catalog,
       installed only when you open them. The live stays minimal.</p></div>
   </div>
 
@@ -171,7 +171,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
       <tr><td><span data-lang="it">Base / init</span><span data-lang="en">Base / init</span></td><td>Alpine · OpenRC</td><td>Debian · systemd</td><td>Debian · systemd</td><td>Debian · systemd</td><td>Ubuntu · systemd</td><td>Arch · systemd</td></tr>
       <tr><td><span data-lang="it">Dimensione ISO</span><span data-lang="en">ISO size</span></td><td><strong>~0,7 GB</strong></td><td>~4 GB</td><td>~2–5,5 GB</td><td>~1,5 GB</td><td>~4 GB</td><td>~14–20 GB</td></tr>
       <tr><td><span data-lang="it">Modello strumenti</span><span data-lang="en">Tool model</span></td><td><span data-lang="it">on-demand curato + Kali completo</span><span data-lang="en">curated on-demand + full Kali</span></td><td><span data-lang="it">preinstallati</span><span data-lang="en">preinstalled</span></td><td><span data-lang="it">preinstallati</span><span data-lang="en">preinstalled</span></td><td><span data-lang="it">minimale</span><span data-lang="en">minimal</span></td><td>forensic</td><td>~2800</td></tr>
-      <tr><td><span data-lang="it">N. strumenti</span><span data-lang="en"># tools</span></td><td>465 + Kali</td><td>~600</td><td>~600</td><td><span data-lang="it">pochi</span><span data-lang="en">few</span></td><td>forensic</td><td>~2800</td></tr>
+      <tr><td><span data-lang="it">N. strumenti</span><span data-lang="en"># tools</span></td><td>505 + Kali</td><td>~600</td><td>~600</td><td><span data-lang="it">pochi</span><span data-lang="en">few</span></td><td>forensic</td><td>~2800</td></tr>
       <tr><td><span data-lang="it">Isolamento tool (sandbox)</span><span data-lang="en">Tool isolation (sandbox)</span></td><td>✅✅ Podman/bwrap</td><td>➖</td><td>➖</td><td>➖</td><td>➖</td><td>➖</td></tr>
       <tr><td><span data-lang="it">Proxy Tor SOCKS</span><span data-lang="en">Tor SOCKS proxy</span></td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>➖</td><td>✅</td></tr>
       <tr><td><span data-lang="it">Anonimato globale Tor + kill-switch</span><span data-lang="en">Global Tor anonymity + kill-switch</span></td><td>✅</td><td>➖</td><td>✅</td><td>✅✅</td><td>➖</td><td>➖</td></tr>
@@ -298,16 +298,26 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
       <tr><td class="k">Forensics</td><td><span data-lang="it">Analisi disco/memoria, carving, anti-rootkit, timeline.</span><span data-lang="en">Disk/memory analysis, carving, anti-rootkit, timeline.</span></td></tr>
       <tr><td class="k">OSINT</td><td><span data-lang="it">Ricerca su fonti aperte: domini, email, username, social.</span><span data-lang="en">Open-source research: domains, emails, usernames, social.</span></td></tr>
       <tr><td class="k">Web</td><td><span data-lang="it">Sicurezza applicazioni web: scanner, fuzzer, proxy.</span><span data-lang="en">Web application security: scanners, fuzzers, proxies.</span></td></tr>
+      <tr><td class="k">Red Team</td><td><span data-lang="it">Simulazione d'attacco in 7 fasi numerate: 0 perimetro autorizzato, 1 scopri, 2 entra, 3 Active Directory, 4 controllo e movimento (Sliver), 5 password, 6 relazione e registro.</span><span data-lang="en">Attack simulation in 7 numbered phases: 0 authorised scope, 1 discover, 2 get in, 3 Active Directory, 4 control and movement (Sliver), 5 passwords, 6 report and journal.</span></td></tr>
+      <tr><td class="k">Blue Team</td><td><span data-lang="it">Difesa in 6 fasi numerate: 1 guarda la rete (Suricata, Zeek, ntopng), 2 cerca negli eventi (Sigma, Chainsaw, Hayabusa), 3 rispondi all'incidente (Velociraptor, casi forensi), 4 analizza (capa, yara, plaso), 5 verifica l'integrità, 6 rapporto e avvisi (Presidio NIS2, HORUS).</span><span data-lang="en">Defence in 6 numbered phases: 1 watch the network (Suricata, Zeek, ntopng), 2 search the events (Sigma, Chainsaw, Hayabusa), 3 respond to the incident (Velociraptor, forensic cases), 4 analyse (capa, yara, plaso), 5 check integrity, 6 report and alerts (NIS2 Presidio, HORUS).</span></td></tr>
     </tbody>
   </table>
   <p data-lang="it">Cambi profilo dal selettore all'avvio oppure in qualsiasi momento dalla voce
   <em>«Profilo: … (cambia)»</em> nel menu, o con <code>nxs-profile</code>. La
   spunta <em>«Pulisci profilo precedente»</em> rimuove il meta-pacchetto del
   profilo che lasci, per non accumulare pacchetti.</p>
+  <p data-lang="it">I profili <strong>Red Team</strong> e <strong>Blue Team</strong> non hanno un meta-pacchetto:
+  attivarli <strong>non installa nulla</strong>. Nel menu, al posto delle categorie, mostrano le
+  <strong>fasi numerate</strong> del lavoro, ognuna con le sue azioni e i suoi strumenti; ogni
+  strumento si scarica solo quando lo apri la prima volta.</p>
   <p data-lang="en">You switch profile from the selector at boot or at any time from the
   <em>«Profile: … (change)»</em> entry in the menu, or with <code>nxs-profile</code>. The
   <em>«Clean previous profile»</em> checkbox removes the meta-package of the
   profile you leave, to avoid piling up packages.</p>
+  <p data-lang="en">The <strong>Red Team</strong> and <strong>Blue Team</strong> profiles have no meta-package:
+  activating them <strong>installs nothing</strong>. In the menu, instead of categories, they show the
+  <strong>numbered phases</strong> of the work, each with its actions and tools; each tool is
+  downloaded only when you open it for the first time.</p>
 </section>
 
 <section id="menu">
@@ -448,14 +458,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   <code>kali-linux-everything</code>/<code>parrot-tools-full</code> metapackages is
   <strong>153/154</strong> on real tools. Full comparison:
   <a href="copertura-arsenale.html">arsenal coverage</a>.</p>
-  <div class="note"><strong><span data-lang="it">465 = selezione curata, non un limite.</span><span data-lang="en">465 = a curated selection, not a limit.</span></strong>
-  <span data-lang="it">I 488 strumenti a catalogo sono il set <strong>curato e
+  <div class="note"><strong><span data-lang="it">505 = selezione curata, non un limite.</span><span data-lang="en">505 = a curated selection, not a limit.</span></strong>
+  <span data-lang="it">I 505 strumenti a catalogo sono il set <strong>curato e
   categorizzato</strong> (con voce di menu, icona, descrizione e metodo). L'<strong>intero
   arsenale Kali</strong> (oltre 600 pacchetti) resta installabile ed eseguibile
   <strong>on-demand</strong> nell'ambiente Kali condiviso: <code>nxs-tool kali &lt;pacchetto&gt;</code>
   esegue qualunque strumento di <code>kali-rolling</code> (anche non elencato), e
   <code>nxs-tool kali-list</code> mostra quelli gia' presenti. Dal profilo <strong>base</strong>,
-  inoltre, la ricerca del menu spazia sull'intero catalogo.</span><span data-lang="en">The 465 catalog tools are the <strong>curated,
+  inoltre, la ricerca del menu spazia sull'intero catalogo.</span><span data-lang="en">The 505 catalog tools are the <strong>curated,
   categorized</strong> set (with a menu entry, icon, description and method). The <strong>entire
   Kali arsenal</strong> (600+ packages) remains installable and runnable
   <strong>on-demand</strong> in the shared Kali environment: <code>nxs-tool kali &lt;package&gt;</code>
@@ -492,10 +502,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
   </ul>
   <p data-lang="it">Risultati e log finiscono in <code>~/NexusSec-loot/</code>. Un
   <strong>costruttore grafico</strong> permette di creare wizard personalizzati
-  scegliendo i tool dal catalogo, senza scrivere codice.</p>
+  scegliendo i tool dal catalogo, senza scrivere codice. Ogni procedura, anche quelle già
+  pronte, ha il pulsante <strong>«Modifica»</strong>: per quelle di NexusSec si salva una tua copia
+  che le sostituisce, e <strong>«Ripristina originale»</strong> torna alla versione della distro.</p>
   <p data-lang="en">Results and logs end up in <code>~/NexusSec-loot/</code>. A
   <strong>graphical builder</strong> lets you create custom wizards
-  by picking tools from the catalog, without writing code.</p>
+  by picking tools from the catalog, without writing code. Every procedure, including the
+  ready-made ones, has an <strong>«Edit»</strong> button: for NexusSec's own ones your copy is saved
+  and replaces them, and <strong>«Restore original»</strong> goes back to the distro's version.</p>
 </section>
 
 <section id="browser">
@@ -1097,6 +1111,32 @@ apk add foremost medusa bulk-extractor</code></pre>
   (24 hours, 72 hours, one month) and GDPR ones, significant-incident criteria, GDPR assessment, drafts in Italian to send
   by hand, breach register. HTML <strong>report</strong> for management and audit. It does not replace a consultant or
   the obligations towards ACN.</p>
+
+  <h3><span data-lang="it">Perimetro autorizzato</span><span data-lang="en">Authorised scope</span></h3>
+  <p data-lang="it">Centro di Controllo → <strong>Perimetro autorizzato</strong> (o <code>nxs-perimetro</code>): elenco dei
+  bersagli dell'incarico (IP, reti, domini, URL, esclusioni), con committente e periodo. Si sceglie separatamente,
+  per gli <strong>strumenti</strong> e per l'<strong>IA</strong>, se lavorare <em>senza limiti</em> o <em>solo nel
+  perimetro</em>: in quel caso un bersaglio esterno viene bloccato, sia dal menu sia dal terminale, e il blocco
+  finisce nel registro. Il perimetro si può importare ed esportare in JSON (per esempio quello ricevuto dal
+  committente).</p>
+  <p data-lang="en">Control Center → <strong>Authorised scope</strong> (or <code>nxs-perimetro</code>): list of the
+  engagement's targets (IPs, networks, domains, URLs, exclusions), with client and period. You choose separately, for
+  the <strong>tools</strong> and for the <strong>AI</strong>, whether to work <em>without limits</em> or <em>only within
+  the scope</em>: in that case an outside target is blocked, both from the menu and from the terminal, and the block
+  goes into the journal. The scope can be imported and exported as JSON (for example the one received from the
+  client).</p>
+
+  <h3><span data-lang="it">Relazione di pentest</span><span data-lang="en">Pentest report</span></h3>
+  <p data-lang="it">Centro di Controllo → <strong>Relazione di pentest</strong> (o <code>nxs-relazione</code>): legge i
+  risultati in <code>~/NexusSec-loot</code> (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra),
+  li unisce in reperti con gravità e consiglio, ti fa rivedere ognuno (confermato, falso positivo, nota) e genera
+  una relazione HTML in 5 lingue, con i reperti fuori perimetro segnalati e le password sempre mascherate. La
+  relazione finisce nel registro con la sua impronta SHA-256.</p>
+  <p data-lang="en">Control Center → <strong>Pentest report</strong> (or <code>nxs-relazione</code>): reads the results
+  in <code>~/NexusSec-loot</code> (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra), merges them
+  into findings with severity and advice, lets you review each one (confirmed, false positive, note) and generates an
+  HTML report in 5 languages, with out-of-scope findings flagged and passwords always masked. The report goes into
+  the journal with its SHA-256 hash.</p>
 </section>
 
 <section id="cli">
@@ -1160,6 +1200,9 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-shutdown</td><td><span data-lang="it">Spegni / riavvia / esci. Se il supporto è scrivibile fa prima <code>lbu commit</code>, salvando la configurazione.<br><code>poweroff</code> · <code>reboot</code> · <code>logout</code></span><span data-lang="en">Shut down / reboot / log out. If the medium is writable it first runs <code>lbu commit</code>, saving the configuration.<br><code>poweroff</code> · <code>reboot</code> · <code>logout</code></span></td></tr>
       <tr><td class="k">nxs-boot-splash</td><td><span data-lang="it">Splash di avvio a schermo intero (interno: primo processo dell'autostart).</span><span data-lang="en">Full-screen boot splash (internal: first autostart process).</span></td></tr>
       <tr><td class="k">nxs-welcome</td><td><span data-lang="it">Messaggio di benvenuto nel terminale iniziale (interno).</span><span data-lang="en">Welcome message in the initial terminal (internal).</span></td></tr>
+      <tr><td class="k">doas</td><td><span data-lang="it">Intermediario di <code>doas</code> (viene prima di quello vero): dal terminale si comporta come doas; se un'azione partita dalla grafica richiede la password, apre la finestrella <code>nxs-doas-gui</code> invece di fallire.</span><span data-lang="en"><code>doas</code> wrapper (comes before the real one): from the terminal it behaves like doas; if an action started from the desktop needs the password, it opens the <code>nxs-doas-gui</code> dialog instead of failing.</span></td></tr>
+      <tr><td class="k">nxs-update</td><td><span data-lang="it">Aggiornamenti A/B del sistema <strong>installato</strong>: scrive la nuova versione nello slot libero, la verifica e al riavvio la prova; se non parte, torna da solo a quella di prima.<br><code>stato</code> · <code>controlla</code> · <code>online</code> · <code>da SORGENTE</code> · <code>conferma</code> · <code>torna-indietro</code></span><span data-lang="en">A/B updates of the <strong>installed</strong> system: writes the new version to the free slot, verifies it and tries it at reboot; if it fails, it goes back to the previous one by itself.<br><code>stato</code> · <code>controlla</code> · <code>online</code> · <code>da SORGENTE</code> · <code>conferma</code> · <code>torna-indietro</code></span></td></tr>
+      <tr><td class="k">nxs-toram</td><td><span data-lang="it">Copia il sistema in RAM in sottofondo, a desktop già avviato (la live parte subito); a copia finita la chiavetta si può togliere. Lanciato da solo all'avvio.</span><span data-lang="en">Copies the system to RAM in the background, once the desktop is up (the live starts right away); when done, the USB stick can be removed. Started automatically at boot.</span></td></tr>
     </tbody>
   </table>
 
@@ -1181,6 +1224,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-keys</td><td><span data-lang="it"><strong>Editor scorciatoie</strong> di Openbox (rc.xml): modifica solo le scorciatoie "esegui comando", applica al volo. GUI in Centro di Controllo → Tasti rapidi (cattura la combinazione, aggiungi/rimuovi).<br><code>list</code> · <code>add &lt;tasto&gt; &lt;comando&gt;</code> · <code>set &lt;vecchio&gt; &lt;nuovo&gt; &lt;comando&gt;</code> · <code>remove &lt;tasto&gt;</code></span><span data-lang="en"><strong>Shortcut editor</strong> for Openbox (rc.xml): edits only the "run command" shortcuts, applied live. GUI in Control Center → Keyboard shortcuts (capture the combo, add/remove).<br><code>list</code> · <code>add &lt;key&gt; &lt;cmd&gt;</code> · <code>set &lt;old&gt; &lt;new&gt; &lt;cmd&gt;</code> · <code>remove &lt;key&gt;</code></span></td></tr>
       <tr><td class="k">nxs-session</td><td><span data-lang="it"><strong>Dialogo grafico di fine sessione</strong>: Blocca / Esci / Riavvia / Spegni (menu → "Esci / Spegni…").</span><span data-lang="en"><strong>Graphical session dialog</strong>: Lock / Log out / Reboot / Shut down (menu → "Log out / Shut down…").</span></td></tr>
       <tr><td class="k">nxs-greeter</td><td><span data-lang="it"><strong>Login grafico</strong> (GTK): logo esagonale, sfondo honeycomb nel colore del tema, mostra/nascondi password, Riavvia/Spegni. Opzionale, per il sistema installato: si abilita con <code>nxs-harden greeter on</code> e compare DOPO la splash; autentica shadow via l'helper setuid <code>nxs-chkpwd</code> (Alpine non usa PAM). La live resta con autologin (fallback tty2).</span><span data-lang="en"><strong>Graphical login</strong> (GTK): hexagon logo, honeycomb background in the theme color, show/hide password, Reboot/Shutdown. Optional, for the installed system: enable with <code>nxs-harden greeter on</code>, shown AFTER the splash; authenticates shadow via the setuid helper <code>nxs-chkpwd</code> (Alpine has no PAM). The live keeps autologin (tty2 fallback).</span></td></tr>
+      <tr><td class="k">nxs-tor-pt</td><td><span data-lang="it">Bridge e trasporti di Tor (obfs4, webtunnel, meek, snowflake) condivisi da <code>nxs-anon</code> e <code>nxs-tor</code>; il pacchetto è già nella live e si installa senza rete.<br><code>find</code> · <code>install</code> · <code>lines [FILE]</code> · <code>torrc [FILE]</code> · <code>builtin TIPO</code> · <code>types</code></span><span data-lang="en">Tor bridges and transports (obfs4, webtunnel, meek, snowflake) shared by <code>nxs-anon</code> and <code>nxs-tor</code>; the package is already in the live and installs without network.<br><code>find</code> · <code>install</code> · <code>lines [FILE]</code> · <code>torrc [FILE]</code> · <code>builtin TIPO</code> · <code>types</code></span></td></tr>
     </tbody>
   </table>
 
@@ -1193,6 +1237,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-player</td><td><span data-lang="it">Lettore audio (GTK3 + GStreamer).</span><span data-lang="en">Audio player (GTK3 + GStreamer).</span></td></tr>
       <tr><td class="k">nxs-video</td><td><span data-lang="it">Visualizzatore video (GTK3 + GStreamer).</span><span data-lang="en">Video player (GTK3 + GStreamer).</span></td></tr>
       <tr><td class="k">nxs-screenshot</td><td><span data-lang="it">Cattura schermate con <code>scrot</code>, salvate in <code>~/Immagini/NexusSec</code> con notifica. Modalità: <code>full</code> (intero, default), <code>area</code> (selezione), <code>window</code> (finestra attiva); 2° argomento facoltativo = ritardo in secondi. Disponibile dal pannello (applet <strong>Autoprotezione</strong>), dal menu e col tasto <kbd>Stamp</kbd>.</span><span data-lang="en">Screenshots with <code>scrot</code>, saved to <code>~/Immagini/NexusSec</code> with a notification. Modes: <code>full</code> (whole screen, default), <code>area</code> (selection), <code>window</code> (active window); optional 2nd argument = delay in seconds. Available from the panel (<strong>Self-protection</strong> applet), from the menu and with the <kbd>PrtSc</kbd> key.</span></td></tr>
+      <tr><td class="k">nxs-recorder</td><td><span data-lang="it">Registratore vocale: forma d'onda dal vivo e salvataggio in WAV.</span><span data-lang="en">Voice recorder: live waveform and saving to WAV.</span></td></tr>
     </tbody>
   </table>
 
@@ -1228,6 +1273,30 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-horus</td><td><span data-lang="it"><strong>HORUS</strong>, l'Occhio OSINT/GEOINT globale: mappa mondiale con feed in tempo reale, GEOINT/SOCMINT/ricognizione, correlazioni e <strong>grafo relazioni</strong> (con arricchimento IP/dominio), fascicoli d'indagine ri-editabili con timeline ed export CSV/STIX/PDF, e news a 360° (DuckDuckGo + Google News). In più: <strong>mappa offline</strong> (cache tile IndexedDB + precarico mondo a basso zoom dalle Impostazioni), <strong>schermate</strong> allegabili al dossier e <strong>bundle ZIP</strong> completo (HTML+JSON+CSV+STIX+schermate); l'OSINT su numeri (PhoneInfoga) è esposto solo su <code>127.0.0.1:5000</code>. Vedi la sezione 10.</span><span data-lang="en"><strong>HORUS</strong>, the global OSINT/GEOINT eye: world map with real-time feeds, GEOINT/SOCMINT/recon, correlations and a <strong>relationship graph</strong> (with IP/domain enrichment), re-editable investigation dossiers with a timeline and CSV/STIX/PDF export, and 360° news (DuckDuckGo + Google News). Plus: <strong>offline map</strong> (IndexedDB tile cache + low-zoom world preload from the Settings), <strong>screenshots</strong> attachable to the dossier and a full <strong>ZIP bundle</strong> (HTML+JSON+CSV+STIX+screenshots); phone-number OSINT (PhoneInfoga) is exposed only on <code>127.0.0.1:5000</code>. See section 10.</span></td></tr>
       <tr><td class="k">nxs-ai</td><td><span data-lang="it"><strong>Assistente IA</strong> (consulente): risponde su comandi e tool, spiega gli output e <strong>propone i comandi</strong> — non li esegue. Backend <strong>selezionabile</strong> dal Centro di Controllo: <strong>locale</strong> (<code>ollama</code>, offline; modelli da 1 GB per PC da 4 GB fino ai MoE come Qwen3 30B-A3B e gpt-oss 20B per PC da 16-32 GB, compresa la famiglia Qwen3.5) o <strong>cloud</strong> (endpoint compatibile OpenAI, anche un proprio AIos, con consenso). Conosce il catalogo reale. Nulla si scarica da solo.<br><code>nxs-ai "domanda"</code> · <code>nxs-ai</code> conversazione · <code>&lt;comando&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "obiettivo"</code> genera una procedura · <strong>Super+A</strong> spotlight. Con l'esecuzione confermata (opt-in dal CC) puoi eseguire un comando proposto in sandbox, con conferma; i comandi distruttivi sono sempre bloccati.</span><span data-lang="en"><strong>AI assistant</strong> (advisor): answers about commands and tools, explains output and <strong>proposes commands</strong> — it does not run them. <strong>Selectable</strong> backend from Control Center: <strong>local</strong> (<code>ollama</code>, offline; models from 1 GB for 4 GB PCs up to MoE models such as Qwen3 30B-A3B and gpt-oss 20B for 16-32 GB PCs, including the Qwen3.5 family) or <strong>cloud</strong> (OpenAI-compatible endpoint, incl. your own AIos, with consent). It knows the real catalog. Nothing is downloaded automatically.<br><code>nxs-ai "question"</code> · <code>nxs-ai</code> chat · <code>&lt;command&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "goal"</code> generates a procedure · <strong>Super+A</strong> spotlight. With confirmed execution (opt-in from CC) you can run a proposed command in a sandbox, on confirmation; destructive commands are always blocked.</span></td></tr>
       <tr><td class="k">nxs-ai-sandbox</td><td><span data-lang="it">Sandbox <code>bubblewrap</code> per l'agente AI: root in sola lettura, home isolata, rete esclusa di default. Usata dall'esecuzione confermata (Fase 2).<br><code>nxs-ai-sandbox [--net] [--workspace CARTELLA] -- COMANDO</code></span><span data-lang="en"><code>bubblewrap</code> sandbox for the AI agent: read-only root, isolated home, network excluded by default. Used by confirmed execution (Phase 2).<br><code>nxs-ai-sandbox [--net] [--workspace FOLDER] -- COMMAND</code></span></td></tr>
+      <tr><td class="k">nxs-perimetro</td><td><span data-lang="it">Perimetro autorizzato dell'incarico (bersagli consentiti), separato per strumenti e IA. Senza argomenti mostra lo stato.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova BERSAGLIO</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span><span data-lang="en">Authorised scope of the engagement (allowed targets), separately for tools and AI. Without arguments it shows the status.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova TARGET</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span></td></tr>
+      <tr><td class="k">nxs-relazione</td><td><span data-lang="it">Relazione di pentest dai risultati degli strumenti (nmap, nuclei, nikto, wpscan, hydra...). Senza argomenti apre la finestra.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span><span data-lang="en">Pentest report from the tools' results (nmap, nuclei, nikto, wpscan, hydra...). Without arguments it opens the window.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span data-lang="it">Strumenti dei profili Red Team e Blue Team</span><span data-lang="en">Red Team and Blue Team profile tools</span></h3>
+  <p data-lang="it">Si lanciano dal menu (fasi numerate) o col loro nome nel terminale: se non sono ancora installati si installano al primo uso. Esempi d'uso tipici:</p>
+  <p data-lang="en">They are launched from the menu (numbered phases) or by name in the terminal: if not installed yet, they install on first use. Typical usage examples:</p>
+  <table>
+    <thead><tr><th><span data-lang="it">Strumento</span><span data-lang="en">Tool</span></th><th><span data-lang="it">Come si usa</span><span data-lang="en">How to use it</span></th></tr></thead>
+    <tbody>
+      <tr><td class="k">yara</td><td><span data-lang="it"><code>yara --firme CARTELLA</code>: cerca file sospetti con le regole pubbliche signature-base (scaricate al primo uso). <code>yara REGOLE.yar BERSAGLIO</code>: uso classico. Senza argomenti mostra una guida breve.</span><span data-lang="en"><code>yara --firme FOLDER</code>: looks for suspicious files with the public signature-base rules (downloaded on first use). <code>yara RULES.yar TARGET</code>: classic use. Without arguments it shows a short guide.</span></td></tr>
+      <tr><td class="k">hayabusa</td><td><span data-lang="it"><code>hayabusa dfir-timeline -d CARTELLA_EVTX -o timeline.csv</code>: timeline e rilevamenti dagli Event Log di Windows; le regole si scaricano da sole al primo uso (<code>hayabusa update-rules</code> le aggiorna).</span><span data-lang="en"><code>hayabusa dfir-timeline -d EVTX_FOLDER -o timeline.csv</code>: timeline and detections from Windows event logs; rules download by themselves on first use (<code>hayabusa update-rules</code> updates them).</span></td></tr>
+      <tr><td class="k">chainsaw</td><td><span data-lang="it"><code>chainsaw hunt CARTELLA_EVTX -s REGOLE_SIGMA --mapping MAPPA</code>: caccia veloce negli Event Log di Windows.</span><span data-lang="en"><code>chainsaw hunt EVTX_FOLDER -s SIGMA_RULES --mapping MAPPING</code>: fast hunting in Windows event logs.</span></td></tr>
+      <tr><td class="k">sigma-cli</td><td><span data-lang="it"><code>sigma plugin install splunk</code> poi <code>sigma convert -t splunk REGOLA.yml</code>: converte le regole Sigma nella ricerca del tuo SIEM (il comando si chiama <code>sigma</code>).</span><span data-lang="en"><code>sigma plugin install splunk</code> then <code>sigma convert -t splunk RULE.yml</code>: converts Sigma rules into your SIEM's search (the command is <code>sigma</code>).</span></td></tr>
+      <tr><td class="k">capa</td><td><span data-lang="it"><code>capa FILE</code> (per un ELF senza sistema riconosciuto: <code>capa --os linux FILE</code>): cosa sa fare un file sospetto; regole scaricate al primo uso.</span><span data-lang="en"><code>capa FILE</code> (for an ELF without a recognised OS: <code>capa --os linux FILE</code>): what a suspicious file can do; rules downloaded on first use.</span></td></tr>
+      <tr><td class="k">velociraptor</td><td><span data-lang="it"><code>velociraptor gui</code> (interfaccia web locale) oppure <code>velociraptor query "SELECT * FROM info()"</code>: raccolta e indagine sugli endpoint.</span><span data-lang="en"><code>velociraptor gui</code> (local web interface) or <code>velociraptor query "SELECT * FROM info()"</code>: endpoint collection and investigation.</span></td></tr>
+      <tr><td class="k">plaso / psort</td><td><span data-lang="it">I file vanno in <code>~/NexusSec-loot</code> (dentro lo strumento è <code>/loot</code>). <code>plaso --storage-file /loot/caso.plaso /loot/prove</code> crea la timeline, <code>psort -o dynamic -w /loot/caso.csv /loot/caso.plaso</code> la esporta.</span><span data-lang="en">Files go in <code>~/NexusSec-loot</code> (inside the tool it is <code>/loot</code>). <code>plaso --storage-file /loot/case.plaso /loot/evidence</code> builds the timeline, <code>psort -o dynamic -w /loot/case.csv /loot/case.plaso</code> exports it.</span></td></tr>
+      <tr><td class="k">zeek</td><td><span data-lang="it"><code>zeek -C -r /loot/cattura.pcap</code>: analizza una cattura (messa in <code>~/NexusSec-loot</code>) e scrive lì i log (conn, dns, http, ssl).</span><span data-lang="en"><code>zeek -C -r /loot/capture.pcap</code>: analyses a capture (placed in <code>~/NexusSec-loot</code>) and writes the logs there (conn, dns, http, ssl).</span></td></tr>
+      <tr><td class="k">suricata / snort</td><td><span data-lang="it"><code>suricata -r cattura.pcap -l CARTELLA</code>, <code>snort -r cattura.pcap</code>: rilevamento di intrusioni su una cattura o, con <code>doas</code>, su un'interfaccia.</span><span data-lang="en"><code>suricata -r capture.pcap -l FOLDER</code>, <code>snort -r capture.pcap</code>: intrusion detection on a capture or, with <code>doas</code>, on an interface.</span></td></tr>
+      <tr><td class="k">ntopng</td><td><span data-lang="it"><code>ntopng -i INTERFACCIA</code>: traffico in tempo reale, poi apri <code>http://127.0.0.1:3000</code> (admin/admin al primo accesso). Gira con <code>doas podman</code> per poter catturare.</span><span data-lang="en"><code>ntopng -i INTERFACE</code>: real-time traffic, then open <code>http://127.0.0.1:3000</code> (admin/admin on first login). Runs with <code>doas podman</code> so it can capture.</span></td></tr>
+      <tr><td class="k">cyberchef</td><td><span data-lang="it"><code>cyberchef</code>, poi apri <code>http://127.0.0.1:8000</code> nel browser.</span><span data-lang="en"><code>cyberchef</code>, then open <code>http://127.0.0.1:8000</code> in the browser.</span></td></tr>
+      <tr><td class="k">aide / audit / fail2ban</td><td><span data-lang="it"><code>doas aide --init</code> poi <code>doas aide --check</code> (cosa è cambiato); <code>doas auditctl -l</code> (regole di audit); <code>doas fail2ban-client status</code>.</span><span data-lang="en"><code>doas aide --init</code> then <code>doas aide --check</code> (what changed); <code>doas auditctl -l</code> (audit rules); <code>doas fail2ban-client status</code>.</span></td></tr>
+      <tr><td class="k">sliver-server / sliver-client</td><td><span data-lang="it">Avvia prima <code>sliver-server</code> (server e console nello stesso terminale); <code>sliver-client</code> si collega a un server con il file di accesso creato dalla console. Solo su sistemi per cui hai l'autorizzazione.</span><span data-lang="en">Start <code>sliver-server</code> first (server and console in the same terminal); <code>sliver-client</code> connects to a server with the access file created by the console. Only on systems you are authorised to test.</span></td></tr>
     </tbody>
   </table>
 
@@ -1253,6 +1322,37 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-unlock-data</td><td><span data-lang="it">Sblocca e monta la persistenza <strong>cifrata</strong> (LUKS2, etichetta <code>NXSCRYPT</code>). Chiamato dal login prima di <code>startx</code>.<br><code>login</code> · <code>status</code></span><span data-lang="en">Unlocks and mounts the <strong>encrypted</strong> persistence (LUKS2, label <code>NXSCRYPT</code>). Called by login before <code>startx</code>.<br><code>login</code> · <code>status</code></span></td></tr>
       <tr><td class="k">nxs-writeblock</td><td><span data-lang="it">Write-blocker forense a livello di <strong>blocco</strong> (<code>blockdev --setro</code>): più forte del solo <code>mount -o ro</code>, perché nessuno strumento può scrivere — nemmeno il replay del journal al montaggio. Agganciato al profilo <em>Forensics</em>, inerte negli altri.<br><code>on</code> · <code>off</code> · <code>status</code> · <code>lock DEVICE</code> · <code>unlock DEVICE</code><br>Il supporto di avvio e <code>NXSDATA</code> non vengono mai toccati.</span><span data-lang="en">Forensic write-blocker at the <strong>block</strong> level (<code>blockdev --setro</code>): stronger than <code>mount -o ro</code> alone, because no tool can write — not even the journal replay at mount time. Tied to the <em>Forensics</em> profile, inert in the others.<br><code>on</code> · <code>off</code> · <code>status</code> · <code>lock DEVICE</code> · <code>unlock DEVICE</code><br>The boot medium and <code>NXSDATA</code> are never touched.</span></td></tr>
       <tr><td class="k">nxs-harden</td><td><span data-lang="it">Irrobustimento del sistema <strong>installato</strong> (sulla live resta comoda: autologin e <code>doas</code> senza password).<br><code>status</code> · <code>apply</code> · <code>password</code> · <code>autologin on|off</code> · <code>doas pass|nopass</code> · <code>lockvt on|off</code> blocca il cambio VT</span><span data-lang="en">Hardening of the <strong>installed</strong> system (on the live it stays convenient: autologin and passwordless <code>doas</code>).<br><code>status</code> · <code>apply</code> · <code>password</code> · <code>autologin on|off</code> · <code>doas pass|nopass</code> · <code>lockvt on|off</code> blocks VT switching</span></td></tr>
+      <tr><td class="k">nxs-installer</td><td><span data-lang="it">Installatore grafico su disco (passo per passo: disco, password, utente).</span><span data-lang="en">Graphical disk installer (step by step: disk, password, user).</span></td></tr>
+      <tr><td class="k">nxs-install-disco</td><td><span data-lang="it">Installazione su disco da terminale, immutabile con due slot A/B e dati cifrati.<br><code>--disco /dev/sdX [--passfile FILE] [--utentefile FILE]</code></span><span data-lang="en">Disk installation from the terminal, immutable with two A/B slots and encrypted data.<br><code>--disco /dev/sdX [--passfile FILE] [--utentefile FILE]</code></span></td></tr>
+      <tr><td class="k">nxs-findlabel</td><td><span data-lang="it"><code>ETICHETTA [TIPO]</code>: stampa il dispositivo con quell'etichetta (al posto di <code>blkid -L</code>, che nella busybox di Alpine non funziona).</span><span data-lang="en"><code>LABEL [TYPE]</code>: prints the device with that label (instead of <code>blkid -L</code>, which does not work in Alpine's busybox).</span></td></tr>
+      <tr><td class="k">nxs-partdev</td><td><span data-lang="it"><code>PARTIZIONE</code>: dà un dispositivo utilizzabile per formattare o montare una partizione della chiavetta di avvio (il disco intero è già in uso dalla live).</span><span data-lang="en"><code>PARTITION</code>: gives a usable device to format or mount a partition of the boot stick (the whole disk is already in use by the live).</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span data-lang="it">App del desktop</span><span data-lang="en">Desktop apps</span></h3>
+  <table>
+    <thead><tr><th><span data-lang="it">Comando</span><span data-lang="en">Command</span></th><th><span data-lang="it">Cosa fa</span><span data-lang="en">What it does</span></th></tr></thead>
+    <tbody>
+      <tr><td class="k">nxs-files</td><td><span data-lang="it">File manager e desktop (icone, sfondo).<br><code>[CARTELLA]</code> · <code>--desktop</code> · <code>--arrange on|off|toggle</code> · <code>--desktop-menu</code></span><span data-lang="en">File manager and desktop (icons, wallpaper).<br><code>[FOLDER]</code> · <code>--desktop</code> · <code>--arrange on|off|toggle</code> · <code>--desktop-menu</code></span></td></tr>
+      <tr><td class="k">nxs-editor</td><td><span data-lang="it">Editor di testo e codice. <code>FILE [+RIGA]</code></span><span data-lang="en">Text and code editor. <code>FILE [+LINE]</code></span></td></tr>
+      <tr><td class="k">nxs-viewer</td><td><span data-lang="it">Visualizzatore di immagini. <code>[FILE o CARTELLA]</code></span><span data-lang="en">Image viewer. <code>[FILE or FOLDER]</code></span></td></tr>
+      <tr><td class="k">nxs-ai-spotlight</td><td><span data-lang="it">Finestra rapida dell'assistente IA (anche con <strong>Super+A</strong>).</span><span data-lang="en">Quick window of the AI assistant (also with <strong>Super+A</strong>).</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span data-lang="it">Aiuti interni (usati dalla distro)</span><span data-lang="en">Internal helpers (used by the distro)</span></h3>
+  <table>
+    <thead><tr><th><span data-lang="it">Comando</span><span data-lang="en">Command</span></th><th><span data-lang="it">Cosa fa</span><span data-lang="en">What it does</span></th></tr></thead>
+    <tbody>
+      <tr><td class="k">nxs-run-tool</td><td><span data-lang="it">Lancia un tool dal menu e tiene aperto il terminale per rilanciarlo con altri argomenti.</span><span data-lang="en">Launches a tool from the menu and keeps the terminal open to run it again with other arguments.</span></td></tr>
+      <tr><td class="k">nxs-term</td><td><span data-lang="it"><code>COMANDO [ARG...]</code>: esegue un comando in un terminale nuovo.</span><span data-lang="en"><code>COMMAND [ARG...]</code>: runs a command in a new terminal.</span></td></tr>
+      <tr><td class="k">nxs-app</td><td><span data-lang="it"><code>BINARIO [PACCHETTO]</code>: apre un'app grafica o dice come installarla.</span><span data-lang="en"><code>BINARY [PACKAGE]</code>: opens a desktop app or tells how to install it.</span></td></tr>
+      <tr><td class="k">nxs-launch</td><td><span data-lang="it">Apre più in fretta le finestre NexusSec (Centro di Controllo, profili, salvaschermo) tramite un processo già pronto.</span><span data-lang="en">Opens NexusSec windows faster (Control Center, profiles, screensaver) through an already-running process.</span></td></tr>
+      <tr><td class="k">nxs-gen-shims</td><td><span data-lang="it">Crea i comandi del catalogo: dal terminale un tool non ancora installato si installa al primo uso.</span><span data-lang="en">Creates the catalog commands: from the terminal, a tool not yet installed gets installed on first use.</span></td></tr>
+      <tr><td class="k">nxs-doas-gui</td><td><span data-lang="it">Finestrella della password di <code>doas</code> per le azioni partite dalla grafica.</span><span data-lang="en"><code>doas</code> password dialog for actions started from the desktop.</span></td></tr>
+      <tr><td class="k">nxs-authcheck</td><td><span data-lang="it"><code>UTENTE</code>: verifica una password (letta da stdin, mai sulla riga di comando); usato dal blocco schermo.</span><span data-lang="en"><code>USER</code>: checks a password (read from stdin, never on the command line); used by the screen lock.</span></td></tr>
+      <tr><td class="k">nxs-wifi-conf</td><td><span data-lang="it">Prepara la configurazione Wi-Fi perché <code>wpa_cli</code> funzioni anche da utente.</span><span data-lang="en">Prepares the Wi-Fi configuration so that <code>wpa_cli</code> works as a normal user too.</span></td></tr>
+      <tr><td class="k">nxs-ram-avviso</td><td><span data-lang="it">Fumetto «ora puoi togliere la chiavetta» quando <code>nxs-toram</code> ha finito.</span><span data-lang="en">“You can now remove the stick” bubble when <code>nxs-toram</code> is done.</span></td></tr>
     </tbody>
   </table>
 
