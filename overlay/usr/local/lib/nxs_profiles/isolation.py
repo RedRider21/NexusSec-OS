@@ -735,6 +735,12 @@ def launch_kali_pkg(pkg: str, binname: str = "", args_string: str = "",
     (~600+), anche NON elencato in repo.json: e la porta d'accesso "come Kali,
     tutti gli strumenti dentro". binname default = nome pacchetto (per i tool il
     cui comando differisce dal pacchetto, aggiungili a repo.json con 'bin')."""
+    try:
+        from nxs_profiles import perimetro
+        if not perimetro.controlla(binname or pkg, args_string, log=log):
+            return False
+    except Exception:                                   # noqa: BLE001
+        pass
     if not (_image_exists(KALI_ENV) and pkg in _kali_installed_pkgs()):
         if not install_kali_pkg(pkg, log):
             return False
@@ -1202,6 +1208,15 @@ def run(tool: str, args_string: str = "", log=print, foreground: bool = False) -
 def launch(tool: str, args_string: str = "", log=print) -> bool:
     """Installa-se-serve e poi esegue. Pensato per girare in un terminale
     (voce di menu del pannello)."""
+    # Perimetro autorizzato: con il limite acceso un bersaglio fuori dal
+    # perimetro blocca il lancio (e resta nel registro). Mai bloccare per un
+    # errore del controllo stesso.
+    try:
+        from nxs_profiles import perimetro
+        if not perimetro.controlla(tool, args_string, log=log):
+            return False
+    except Exception:                                   # noqa: BLE001
+        pass
     if not is_installed(tool):
         log(f"[*] {tool} non presente: lo ottengo ({_method(tool)})...")
         if not install(tool, log):

@@ -17,6 +17,18 @@ case ":$PATH:" in
   *) PATH="$PATH:/run/nxs-shims"; export PATH ;;
 esac
 
+# Perimetro autorizzato: con il limite acceso, ~/.cache/nxs/perimetro-guardia
+# contiene un piccolo controllo per ogni strumento di rete del catalogo (sta in
+# TESTA al PATH, prima di tutto). Con il limite spento la cartella e' vuota e
+# non cambia nulla. Rigenerata qui (veloce) e a ogni modifica del perimetro.
+case ":$PATH:" in
+  *":$HOME/.cache/nxs/perimetro-guardia:"*) ;;
+  *) PATH="$HOME/.cache/nxs/perimetro-guardia:$PATH"; export PATH ;;
+esac
+if [ -f "$HOME/.config/nxs/perimetro.json" ] && command -v nxs-perimetro >/dev/null 2>&1; then
+  nxs-perimetro guardia >/dev/null 2>&1
+fi
+
 # Prompt commutabile: busybox ash legge $ENV a ogni shell interattiva. Lo
 # esportiamo QUI (prima di startx) cosi' lo ereditano X, i terminali e le shell
 # figlie -> il prompt scelto (nxs-prompt) vale ovunque. bash usa invece ~/.bashrc

@@ -157,6 +157,8 @@ VIEW_MAP = {
     "aspetto": views.open_look,
     "look": views.open_look,
     "language": views.open_language,
+    "perimetro": lambda *_a: __import__("nxs_cc.perimetro_view", fromlist=["x"]).open_perimetro(),
+    "scope": lambda *_a: __import__("nxs_cc.perimetro_view", fromlist=["x"]).open_perimetro(),
     "canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
     "horus-canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
 }
@@ -270,6 +272,7 @@ def build_window() -> Gtk.Window:
             T("security-high-symbolic", "security", "sicurezza", "tor anonimato panico wipe mac"),
             T("network-transmit-receive-symbolic", "firewall", "firewall"),
             T("system-users-symbolic", "users", "utenti"),
+            T("find-location-symbolic", "perimetro", "perimetro", "scope incarico autorizzazione bersagli reti domini limite ia"),
             T("network-server-symbolic", "horuscanali", "canali", "horus chiavi api osint fonti pagamento misp opencti"),
         ]),
         (_t("cc.sec.tools"), [

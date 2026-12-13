@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del perímetro autorizado</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERIMETRO</b>
+  <a href="#inizio">Por dónde empiezo</a>
+  <a href="#limite">Sin límites o solo dentro del perímetro</a>
+  <a href="#bersagli">Cómo se leen los objetivos</a>
+  <a href="#terminale">Dónde se aplica</a>
+  <a href="#ia">El asistente IA</a>
+  <a href="#registro">Registro y pruebas</a>
+  <a href="#comandi">Desde la terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guía del perímetro autorizado</h1>
+<p class="sub">El perímetro autorizado mantiene las herramientas y la IA dentro del encargo: redes, dominios, periodo y horario acordados con el cliente. Es un ajuste: se puede trabajar sin límites o solo dentro del perímetro.</p>
+<h2 id="inizio">Por dónde empiezo</h2>
+<ol class="passi">
+  <li>Centro de control → <b>Perímetro autorizado</b>.</li>
+  <li>Rellena el <b>encargo</b>: cliente, quién autoriza, referencia (contrato o carta), periodo y, si hace falta, horario (p. ej. <code>09:00-18:00</code>).</li>
+  <li>Escribe los <b>objetivos</b>, uno por línea: redes (<code>192.168.10.0/24</code>), dominios (<code>ejemplo.es</code>, subdominios incluidos) y <b>excluidos</b> (p. ej. el servidor de producción).</li>
+  <li>Elige <b>«Solo dentro del perímetro autorizado»</b> para las herramientas y, aparte, para la IA.</li>
+  <li>Pulsa <b>«Guardar»</b>. Prueba un comando en la casilla de abajo antes de empezar.</li>
+</ol>
+<p>Un perímetro recibido del cliente en JSON se carga con <b>«Importar…»</b>.</p>
+<h2 id="limite">Sin límites o solo dentro del perímetro</h2>
+<table><tr><th>Opción</th><th>Qué pasa</th></tr>
+<tr><td><b>Sin límites</b></td><td>Como siempre: ningún control de objetivos. El registro de encargos sigue anotando cada lanzamiento.</td></tr>
+<tr><td><b>Solo dentro del perímetro autorizado</b></td><td>Antes de arrancar se lee el comando: si un objetivo está fuera de las redes o dominios, excluido, o fuera del periodo o del horario, el lanzamiento se <b>bloquea</b> y el motivo queda en el registro.</td></tr></table>
+<p>Las dos opciones (herramientas e IA) son independientes.</p>
+<h2 id="bersagli">Cómo se leen los objetivos</h2>
+<p>Del comando se reconocen direcciones IP, redes CIDR, rangos (<code>10.0.0.20-40</code>), dominios, URL, <code>usuario@host</code>, <code>host:puerto</code> y las listas pasadas con <code>-iL</code>, <code>-l</code>, <code>--list</code>.</p>
+<ul>
+  <li>Una red debe estar <b>entera</b> dentro de una red autorizada.</li>
+  <li>Si una red contiene una dirección excluida, quítala en el comando: <code>nmap --exclude 192.168.10.1 192.168.10.0/24</code>.</li>
+  <li>Un dominio autorizado incluye sus subdominios; <code>ejemplo.es.otro.com</code> no es <code>ejemplo.es</code>.</li>
+  <li>Este ordenador (<code>127.0.0.1</code>, <code>localhost</code>) siempre está permitido.</li>
+  <li>Un comando sin objetivos de red (p. ej. <code>hashcat hash.txt</code>) arranca con normalidad.</li>
+</ul>
+<h2 id="terminale">Dónde se aplica</h2>
+<p>Se aplica al menú, a <code>nxs-tool</code>, a las herramientas del arsenal Kali y, con el límite activado, también a los comandos escritos en la terminal para las <b>herramientas de red del catálogo</b> (una pequeña «guardia» al principio del PATH; con el límite desactivado no existe).</p>
+<p class="nota"><b>Nota:</b> un programa lanzado con su ruta completa no pasa por el control. El perímetro protege de errores de escritura y de objetivo, no es una jaula.</p>
+<h2 id="ia">El asistente IA</h2>
+<p>Con el límite para la IA activado, el asistente recibe el perímetro y solo propone comandos dentro; un comando fuera se bloquea de todos modos antes de ejecutarse. En ambos casos cada comando pide tu confirmación.</p>
+<h2 id="registro">Registro y pruebas</h2>
+<p>Cada guardado escribe en el <b>registro de encargos</b> la huella SHA-256 del perímetro y sus datos; cada bloqueo escribe herramienta, comando y motivo. El registro está encadenado: una línea cambiada se nota (<code>nxs-registro verifica</code>).</p>
+<h2 id="comandi">Desde la terminal</h2>
+<div class="sigla"><b>nxs-perimetro stato</b>: ajuste y huella.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> y <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro prova</b> <code>OBJETIVO…</code>: dice si está permitido.</div>
+<div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>ARCHIVO.json</code>.</div>
+</main></body></html>

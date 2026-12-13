@@ -86,6 +86,17 @@ def classify(cmd: str) -> tuple[str, bool, str]:
     if _active_profile() == "forensics" and re.search(r"\b(mount\b(?!.*\bro\b)|umount|mkfs|dd)\b", cmd):
         return ("blocked", False,
                 "profilo Forensics attivo: niente operazioni di scrittura sui dischi")
+    # perimetro autorizzato (impostazione «IA»: nessun limite / solo nel perimetro)
+    try:
+        sys.path.insert(0, "/usr/local/lib")
+        from nxs_profiles import perimetro
+        e = perimetro.verifica(cmd, per="ia")
+        if not e["ok"]:
+            perimetro._registro("fuori-perimetro", strumento="ia", comando=cmd, origine="ia",
+                                motivi=e["motivi"])
+            return ("blocked", False, "fuori dal perimetro autorizzato: " + "; ".join(e["motivi"]))
+    except Exception:                          # noqa: BLE001
+        pass
     first = re.split(r"[\s|;&]+", cmd.strip())
     tools = {re.sub(r"^.*/", "", t) for t in first if t}
     needs_net = bool(tools & _NET) or "http://" in cmd or "https://" in cmd

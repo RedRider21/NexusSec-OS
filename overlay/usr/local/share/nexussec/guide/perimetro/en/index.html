@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorised scope guide</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERIMETRO</b>
+  <a href="#inizio">Where to start</a>
+  <a href="#limite">No limits or only inside the scope</a>
+  <a href="#bersagli">How targets are read</a>
+  <a href="#terminale">Where it applies</a>
+  <a href="#ia">The AI assistant</a>
+  <a href="#registro">Journal and evidence</a>
+  <a href="#comandi">From the terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Authorised scope guide</h1>
+<p class="sub">The authorised scope keeps tools and AI inside the engagement: networks, domains, period and hours agreed with the client. It is a setting: you can work without limits or only inside the scope.</p>
+<h2 id="inizio">Where to start</h2>
+<ol class="passi">
+  <li>Control Centre → <b>Authorised scope</b>.</li>
+  <li>Fill in the <b>engagement</b>: client, who authorises, reference (contract or letter), period and, if needed, hours (e.g. <code>09:00-18:00</code>).</li>
+  <li>Write the <b>targets</b>, one per line: networks (<code>192.168.10.0/24</code>), domains (<code>example.com</code>, subdomains included) and <b>exclusions</b> (e.g. the production server).</li>
+  <li>Choose <b>“Only inside the authorised scope”</b> for tools and, separately, for the AI.</li>
+  <li>Press <b>“Save”</b>. Test a command in the box at the bottom before you start.</li>
+</ol>
+<p>A scope received from the client as JSON is loaded with <b>“Import…”</b>.</p>
+<h2 id="limite">No limits or only inside the scope</h2>
+<table><tr><th>Choice</th><th>What happens</th></tr>
+<tr><td><b>No limits</b></td><td>As always: no target checks. The engagement journal still records every launch.</td></tr>
+<tr><td><b>Only inside the authorised scope</b></td><td>Before starting, the command is read: if a target is outside the networks or domains, excluded, or outside the period or hours, the launch is <b>blocked</b> and the reason goes into the journal.</td></tr></table>
+<p>The two choices (tools and AI) are independent.</p>
+<h2 id="bersagli">How targets are read</h2>
+<p>The command is scanned for IP addresses, CIDR networks, ranges (<code>10.0.0.20-40</code>), domains, URLs, <code>user@host</code>, <code>host:port</code> and lists passed with <code>-iL</code>, <code>-l</code>, <code>--list</code>.</p>
+<ul>
+  <li>A network must lie <b>entirely</b> inside an authorised network.</li>
+  <li>If a network contains an excluded address, remove it in the command: <code>nmap --exclude 192.168.10.1 192.168.10.0/24</code>.</li>
+  <li>An authorised domain includes its subdomains; <code>example.com.other.net</code> is not <code>example.com</code>.</li>
+  <li>This computer (<code>127.0.0.1</code>, <code>localhost</code>) is always allowed.</li>
+  <li>A command without network targets (e.g. <code>hashcat hash.txt</code>) runs normally.</li>
+</ul>
+<h2 id="terminale">Where it applies</h2>
+<p>It applies to the menu, <code>nxs-tool</code>, the Kali arsenal tools and, with the limit on, also to commands typed in the terminal for the <b>catalogue's network tools</b> (a small “guard” at the head of PATH; with the limit off it is not there).</p>
+<p class="nota"><b>Note:</b> a program launched with its full path does not go through the check. The scope protects from typing and target mistakes; it is not a cage.</p>
+<h2 id="ia">The AI assistant</h2>
+<p>With the AI limit on, the assistant receives the scope and proposes only commands inside it; a command outside is blocked anyway before running. In both cases every command asks for your confirmation.</p>
+<h2 id="registro">Journal and evidence</h2>
+<p>Every save writes the scope's SHA-256 fingerprint and its data into the <b>engagement journal</b>; every block writes tool, command and reason. The journal is chained: a changed line shows up (<code>nxs-registro verifica</code>).</p>
+<h2 id="comandi">From the terminal</h2>
+<div class="sigla"><b>nxs-perimetro stato</b>: setting and fingerprint.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> and <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro prova</b> <code>TARGET…</code>: tells whether it is allowed.</div>
+<div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>FILE.json</code>.</div>
+</main></body></html>

@@ -71,6 +71,20 @@ def _context() -> str:
                          "<nome>`), per categoria:\n" + cat)
     except Exception:                          # noqa: BLE001
         pass
+    try:
+        from nxs_profiles import perimetro
+        p = perimetro.carica()
+        if p["limite_ia"] == "perimetro":
+            lines.append(
+                "PERIMETRO AUTORIZZATO (vincolante: proponi comandi SOLO verso questi "
+                "bersagli, i comandi fuori vengono bloccati): reti %s; domini %s (con i "
+                "sottodomini); esclusi %s; periodo %s; orario %s." % (
+                    ", ".join(p["reti"]) or "nessuna", ", ".join(p["domini"]) or "nessuno",
+                    ", ".join(p["esclusi"]) or "nessuno",
+                    " - ".join(x for x in (p["dal"], p["al"]) if x) or "libero",
+                    p["orario"] or "libero"))
+    except Exception:                          # noqa: BLE001
+        pass
     return "\n".join(lines)
 
 

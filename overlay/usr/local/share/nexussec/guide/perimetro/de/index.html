@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitfaden zum autorisierten Rahmen</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERIMETRO</b>
+  <a href="#inizio">Wo fange ich an</a>
+  <a href="#limite">Keine Grenzen oder nur im Rahmen</a>
+  <a href="#bersagli">Wie Ziele gelesen werden</a>
+  <a href="#terminale">Wo es gilt</a>
+  <a href="#ia">Der KI-Assistent</a>
+  <a href="#registro">Protokoll und Beweise</a>
+  <a href="#comandi">Im Terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
+</nav>
+<main>
+<h1>Leitfaden zum autorisierten Rahmen</h1>
+<p class="sub">Der autorisierte Rahmen hält Werkzeuge und KI im Auftrag: Netze, Domains, Zeitraum und Uhrzeiten, wie mit dem Auftraggeber vereinbart. Es ist eine Einstellung: ohne Grenzen arbeiten oder nur im Rahmen.</p>
+<h2 id="inizio">Wo fange ich an</h2>
+<ol class="passi">
+  <li>Kontrollzentrum → <b>Autorisierter Rahmen</b>.</li>
+  <li>Den <b>Auftrag</b> ausfüllen: Auftraggeber, wer autorisiert, Bezug (Vertrag oder Schreiben), Zeitraum und bei Bedarf Uhrzeit (z. B. <code>09:00-18:00</code>).</li>
+  <li>Die <b>Ziele</b> eintragen, eins pro Zeile: Netze (<code>192.168.10.0/24</code>), Domains (<code>beispiel.de</code>, Subdomains inklusive) und <b>Ausschlüsse</b> (z. B. der Produktionsserver).</li>
+  <li><b>„Nur im autorisierten Rahmen“</b> für die Werkzeuge und getrennt für die KI wählen.</li>
+  <li><b>„Speichern“</b> drücken. Vor Beginn einen Befehl im Feld unten testen.</li>
+</ol>
+<p>Ein vom Auftraggeber als JSON erhaltener Rahmen wird mit <b>„Importieren…“</b> geladen.</p>
+<h2 id="limite">Keine Grenzen oder nur im Rahmen</h2>
+<table><tr><th>Wahl</th><th>Was passiert</th></tr>
+<tr><td><b>Keine Grenzen</b></td><td>Wie bisher: keine Prüfung der Ziele. Das Auftragsprotokoll zeichnet weiterhin jeden Start auf.</td></tr>
+<tr><td><b>Nur im autorisierten Rahmen</b></td><td>Vor dem Start wird der Befehl gelesen: liegt ein Ziel außerhalb der Netze oder Domains, ist es ausgeschlossen oder ist man außerhalb von Zeitraum oder Uhrzeit, wird der Start <b>blockiert</b> und der Grund ins Protokoll geschrieben.</td></tr></table>
+<p>Die beiden Einstellungen (Werkzeuge und KI) sind unabhängig.</p>
+<h2 id="bersagli">Wie Ziele gelesen werden</h2>
+<p>Im Befehl werden IP-Adressen, CIDR-Netze, Bereiche (<code>10.0.0.20-40</code>), Domains, URLs, <code>benutzer@host</code>, <code>host:port</code> und mit <code>-iL</code>, <code>-l</code>, <code>--list</code> übergebene Listen erkannt.</p>
+<ul>
+  <li>Ein Netz muss <b>vollständig</b> in einem autorisierten Netz liegen.</li>
+  <li>Enthält ein Netz eine ausgeschlossene Adresse, diese im Befehl ausnehmen: <code>nmap --exclude 192.168.10.1 192.168.10.0/24</code>.</li>
+  <li>Eine autorisierte Domain umfasst ihre Subdomains; <code>beispiel.de.andere.com</code> ist nicht <code>beispiel.de</code>.</li>
+  <li>Dieser Computer (<code>127.0.0.1</code>, <code>localhost</code>) ist immer erlaubt.</li>
+  <li>Ein Befehl ohne Netzziele (z. B. <code>hashcat hash.txt</code>) startet normal.</li>
+</ul>
+<h2 id="terminale">Wo es gilt</h2>
+<p>Es gilt für das Menü, <code>nxs-tool</code>, die Werkzeuge des Kali-Arsenals und bei aktiver Grenze auch für im Terminal getippte Befehle der <b>Netzwerkwerkzeuge des Katalogs</b> (eine kleine „Wache“ am Anfang des PATH; bei ausgeschalteter Grenze gibt es sie nicht).</p>
+<p class="nota"><b>Hinweis:</b> ein mit vollem Pfad gestartetes Programm läuft nicht durch die Prüfung. Der Rahmen schützt vor Tipp- und Zielfehlern, er ist kein Käfig.</p>
+<h2 id="ia">Der KI-Assistent</h2>
+<p>Mit aktiver KI-Grenze erhält der Assistent den Rahmen und schlägt nur Befehle darin vor; ein Befehl außerhalb wird vor der Ausführung trotzdem blockiert. In beiden Fällen verlangt jeder Befehl deine Bestätigung.</p>
+<h2 id="registro">Protokoll und Beweise</h2>
+<p>Jedes Speichern schreibt den SHA-256-Fingerabdruck des Rahmens und seine Daten ins <b>Auftragsprotokoll</b>; jede Blockierung schreibt Werkzeug, Befehl und Grund. Das Protokoll ist verkettet: eine geänderte Zeile fällt auf (<code>nxs-registro verifica</code>).</p>
+<h2 id="comandi">Im Terminal</h2>
+<div class="sigla"><b>nxs-perimetro stato</b>: Einstellung und Fingerabdruck.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> und <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro prova</b> <code>ZIEL…</code>: sagt, ob es erlaubt ist.</div>
+<div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>DATEI.json</code>.</div>
+</main></body></html>

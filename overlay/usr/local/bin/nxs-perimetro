@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+"""nxs-perimetro - perimetro autorizzato dell'incarico (vedi nxs_profiles.perimetro).
+
+  nxs-perimetro [stato]               impostazione attuale e impronta
+  nxs-perimetro limite nessuno|perimetro     strumenti: nessun limite / solo nel perimetro
+  nxs-perimetro ia nessuno|perimetro         idem per i comandi proposti dall'IA
+  nxs-perimetro prova BERSAGLIO...    il bersaglio (IP, rete, dominio, URL) e' consentito?
+  nxs-perimetro importa FILE.json     carica un perimetro (es. ricevuto dal committente)
+  nxs-perimetro esporta FILE.json     salva il perimetro attuale
+  nxs-perimetro guardia               rigenera i controlli per il terminale
+  nxs-perimetro controlla TOOL -- ARGOMENTI   (uso interno: esce 1 se fuori perimetro)
+
+Il perimetro si compila dal Centro di Controllo -> Perimetro autorizzato.
+"""
+import json
+import sys
+sys.path.insert(0, "/usr/local/lib")
+from nxs_profiles import perimetro as P  # noqa: E402
+
+
+def _err(*a):
+    print(*a, file=sys.stderr)
+
+
+def stato():
+    d = P.carica()
+    lim = {"nessuno": "nessun limite", "perimetro": "solo nel perimetro"}
+    print("Strumenti : %s" % lim[d["limite"]])
+    print("IA        : %s" % lim[d["limite_ia"]])
+    for k, t in (("incarico", "Incarico"), ("committente", "Committente"),
+                 ("autorizzato_da", "Autorizza"), ("riferimento", "Riferimento")):
+        if d[k]:
+            print("%-10s: %s" % (t, d[k]))
+    print("Reti      : %s" % (", ".join(d["reti"]) or "-"))
+    print("Domini    : %s" % (", ".join(d["domini"]) or "-"))
+    print("Esclusi   : %s" % (", ".join(d["esclusi"]) or "-"))
+    per = " -> ".join(x for x in (d["dal"], d["al"]) if x)
+    print("Periodo   : %s" % (per or "-"))
+    print("Orario    : %s" % (d["orario"] or "-"))
+    print("Impronta  : %s" % P.impronta(d))
+    t = P.fuori_tempo(d)
+    if t and "perimetro" in (d["limite"], d["limite_ia"]):
+        print("ATTENZIONE: %s" % t)
+
+
+def main(a):
+    cmd = a[0] if a else "stato"
+    if cmd == "stato":
+        stato()
+        return 0
+    if cmd in ("limite", "ia") and len(a) == 2 and a[1] in P.LIMITI:
+        d = P.carica()
+        d["limite" if cmd == "limite" else "limite_ia"] = a[1]
+        try:
+            P.salva(d)
+        except ValueError as e:
+            _err("perimetro non valido: %s" % e)
+            return 1
+        stato()
+        return 0
+    if cmd == "prova" and len(a) > 1:
+        e = P.verifica(a[1:], dati=dict(P.carica(), limite="perimetro"))
+        if not e["bersagli"]:
+            print("nessun bersaglio di rete riconosciuto")
+        for testo, ok, motivo in e["bersagli"]:
+            print("%-40s %s%s" % (testo, "consentito" if ok else "FUORI",
+                                  (" (" + motivo + ")") if motivo else ""))
+        return 0 if e["ok"] else 1
+    if cmd == "importa" and len(a) == 2:
+        try:
+            d = dict(P.VUOTO)
+            d.update(json.load(open(a[1], encoding="utf-8")))
+            P.salva(d)
+        except (OSError, ValueError) as e:
+            _err("importazione non riuscita: %s" % e)
+            return 1
+        stato()
+        return 0
+    if cmd == "esporta" and len(a) == 2:
+        d = P.carica()
+        with open(a[1], "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=2, ensure_ascii=False)
+        print("salvato in %s (impronta %s)" % (a[1], P.impronta(d)))
+        return 0
+    if cmd == "guardia":
+        print("controlli per il terminale: %d" % P.aggiorna_guardia())
+        return 0
+    if cmd == "controlla" and len(a) >= 2:
+        tool = a[1]
+        resto = a[3:] if len(a) > 2 and a[2] == "--" else a[2:]
+        return 0 if P.controlla(tool, resto, log=_err) else 1
+    print(__doc__.strip())
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
