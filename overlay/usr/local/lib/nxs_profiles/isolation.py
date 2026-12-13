@@ -415,14 +415,38 @@ def _runnable(path: Path, log=print) -> bool:
     interp = _elf_interp(path)
     if not interp:
         return True                            # statico: gira sempre
-    if Path(interp).exists():
-        return True                            # loader gia' presente (gcompat)
-    if not have("apk"):
+    if not Path(interp).exists():
+        if not have("apk"):
+            return False
+        log("[*] binario glibc: installo gcompat (loader di compatibilita')")
+        subprocess.run(priv(["apk", "add", "--no-cache", "gcompat"]),
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not Path(interp).exists():
+            return False
+    return _parte_davvero(path, log)
+
+
+def _parte_davvero(path: Path, log=print) -> bool:
+    """Il loader c'e', ma gcompat non copre TUTTA la glibc: alcuni binari
+    (es. loki2: `__res_init`) muoiono subito con "Error relocating ... symbol
+    not found". Si prova a lanciarlo (--help, 10 s) e si guarda SOLO quel
+    tipo di errore del loader: il codice d'uscita non conta (molti tool
+    escono != 0 su --help)."""
+    try:
+        os.chmod(path, 0o755)
+        r = subprocess.run([str(path), "--help"], stdin=subprocess.DEVNULL,
+                           capture_output=True, timeout=10)
+        err = (r.stderr + r.stdout).decode("utf-8", "replace")
+    except subprocess.TimeoutExpired:
+        return True                            # parte (e aspetta): va bene
+    except OSError as e:
+        log(f"[*] il binario non si avvia ({e}).")
         return False
-    log("[*] binario glibc: installo gcompat (loader di compatibilita')")
-    subprocess.run(priv(["apk", "add", "--no-cache", "gcompat"]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return Path(interp).exists()
+    if "Error relocating" in err or "symbol not found" in err:
+        riga = next((l for l in err.splitlines() if "relocating" in l or "symbol" in l), "")
+        log(f"[*] binario glibc non compatibile con gcompat: {riga.strip()[:120]}")
+        return False
+    return True
 
 
 def _extract_one(path: Path, dest: Path) -> None:
