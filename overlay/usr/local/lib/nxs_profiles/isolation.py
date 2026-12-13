@@ -617,6 +617,20 @@ def _metti_lanciatore(tool: str) -> None:
     dst = LOCAL_BIN / binname
     casa = TOOLS_DATA / tool
     casa.mkdir(parents=True, exist_ok=True)
+    modello = (model.PREFIX / "lanciatori" / f"{lanc}.sh").read_text()
+    if _method(tool) == "apk":
+        # apk: il binario di sistema resta dov'e'; lo script in ~/.local/bin
+        # (prima nel PATH) lo richiama col percorso assoluto.
+        vero_sys = shutil.which(binname, path=os.pathsep.join(
+            d for d in os.environ.get("PATH", "").split(os.pathsep)
+            if d and Path(d) != LOCAL_BIN and "nxs-shims" not in d
+            and "perimetro-guardia" not in d))
+        if not vero_sys:
+            return
+        LOCAL_BIN.mkdir(parents=True, exist_ok=True)
+        dst.write_text(modello.replace("@DIR@", str(casa)).replace("@BIN@", vero_sys))
+        dst.chmod(0o755)
+        return
     vero = casa / binname
     if vero.exists() or vero.is_symlink():
         vero.unlink()
@@ -626,7 +640,6 @@ def _metti_lanciatore(tool: str) -> None:
     else:
         shutil.move(str(dst), str(vero))
         vero.chmod(0o755)
-    modello = (model.PREFIX / "lanciatori" / f"{lanc}.sh").read_text()
     dst.write_text(modello.replace("@DIR@", str(casa)).replace("@BIN@", binname))
     dst.chmod(0o755)
 
@@ -936,6 +949,8 @@ def install(tool: str, log=print) -> bool:
         log(_t("tool.src.note") % (tool, _fonte(tool)))
         _notify(f"Installo {tool}...", f"metodo: {_method(tool)}", "low")
     ok = _install_impl(tool, log)
+    if ok:
+        _lanciatore_apk(tool, log)
     if not already:
         if ok:
             _notify(f"{tool} pronto", "installazione completata", "low")
@@ -1029,6 +1044,19 @@ def _install_impl(tool: str, log=print) -> bool:
     return subprocess.run(priv(["apk", "add", "--no-cache"] + pkgs)).returncode == 0
 
 
+def _lanciatore_apk(tool: str, log=print) -> None:
+    """Dopo l'install (o se il pacchetto c'era gia'): mette lo script del
+    lanciatore per i tool apk che lo prevedono, se manca."""
+    if _method(tool) != "apk" or not model.tool_data(tool).get("lanciatore"):
+        return
+    if (LOCAL_BIN / _bin(tool)).exists():
+        return
+    try:
+        _metti_lanciatore(tool)
+    except Exception as e:                     # noqa: BLE001
+        log(f"[*] {tool}: lanciatore non applicato ({e}).")
+
+
 def uninstall(tool: str, log=print) -> bool:
     m = _method(tool)
     if m == "git":
@@ -1096,6 +1124,9 @@ def uninstall(tool: str, log=print) -> bool:
         log(f"[!] {tool}: rimozione pip manuale (pip uninstall {ref}).")
         return False
     pkg = _apk_name(tool)
+    if model.tool_data(tool).get("lanciatore"):
+        (LOCAL_BIN / _bin(tool)).unlink(missing_ok=True)
+        shutil.rmtree(TOOLS_DATA / tool, ignore_errors=True)
     if pkg and have("apk"):
         log(f"[*] apk del {pkg}")
         ok = subprocess.run(priv(["apk", "del", pkg])).returncode == 0
@@ -1121,7 +1152,7 @@ def _bwrap_argv(cmd: list[str]) -> list[str]:
     `unshare user ns: No space left on device` e il tool non partiva mai).
     """
     home = os.path.expanduser("~")
-    for d in (LOOT, Path(home) / ".config", Path(home) / ".cache"):
+    for d in (LOOT, Path(home) / ".config", Path(home) / ".cache", TOOLS_DATA):
         try:
             d.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -1135,6 +1166,9 @@ def _bwrap_argv(cmd: list[str]) -> list[str]:
         "--bind-try", str(LOOT), str(LOOT),          # output condiviso
         "--bind-try", f"{home}/.config", f"{home}/.config",
         "--bind-try", f"{home}/.cache", f"{home}/.cache",
+        # dati dei lanciatori (regole di hayabusa/capa/yara scaricate al primo
+        # uso): l'unica parte di ~/.local scrivibile dalla sandbox
+        "--bind-try", str(TOOLS_DATA), str(TOOLS_DATA),
         "--chdir", str(LOOT),
         "--unshare-pid", "--die-with-parent",
     ] + cmd
@@ -1259,6 +1293,9 @@ def build_cmd(tool: str, args: list[str], interactive: bool = True,
     # _which_real IGNORA gli shim di /run/nxs-shims: altrimenti 'exe' sarebbe lo
     # shim stesso, che richiama nxs-tool launch -> ricorsione infinita.
     exe = _which_real(_bin(tool)) or _which_real(tool) or _which_real(_apk_name(tool) or "")
+    lanc = LOCAL_BIN / _bin(tool)
+    if model.tool_data(tool).get("lanciatore") and lanc.exists():
+        exe = str(lanc)                 # lo script del lanciatore, non il binario nudo
     if not exe:
         log(f"[!] {tool}: non installato. Usa 'nxs-tool install {tool}'.")
         return None

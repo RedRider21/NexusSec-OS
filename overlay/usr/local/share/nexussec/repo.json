@@ -209,7 +209,8 @@
    "category": "forensics",
    "method": "apk",
    "apk": "yara",
-   "description": "Pattern matching malware."
+   "description": "Riconosce file sospetti con regole (malware, strumenti d'attacco). `yara --firme CARTELLA` usa le regole pubbliche signature-base.",
+   "lanciatore": "yara"
   },
   "clamav": {
    "category": "forensics",
@@ -3483,13 +3484,6 @@
     "re2"
    ]
   },
-  "loki": {
-   "category": "forensics",
-   "method": "go",
-   "gh_repo": "Neo23x0/loki2",
-   "bin": "loki",
-   "description": "Scanner di indicatori di compromissione (IOC, regole YARA)."
-  },
   "velociraptor": {
    "category": "forensics",
    "method": "go",
@@ -3558,6 +3552,14 @@
    "bin": "sliver-client",
    "asset": "client_linux",
    "description": "Framework di comando e controllo moderno (client dell'operatore)."
+  },
+  "sliver-server": {
+   "category": "exploit",
+   "method": "go",
+   "gh_repo": "BishopFox/sliver",
+   "bin": "sliver-server",
+   "asset": "server_linux",
+   "description": "Server di Sliver con la sua console: avvialo per primo, crea gli impianti e gli accessi per i client."
   }
  }
 }

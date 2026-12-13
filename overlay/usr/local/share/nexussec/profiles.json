@@ -552,6 +552,7 @@
     "certipy",
     "kerbrute",
     "sliver",
+    "sliver-server",
     "empire",
     "villain",
     "socat",
@@ -620,6 +621,7 @@
      "azioni": [],
      "tools": [
       "sliver",
+      "sliver-server",
       "empire",
       "villain",
       "socat",
@@ -678,7 +680,6 @@
     "chainsaw",
     "hayabusa",
     "sigma-cli",
-    "loki",
     "velociraptor",
     "capa",
     "yara",
@@ -716,8 +717,7 @@
      "tools": [
       "chainsaw",
       "hayabusa",
-      "sigma-cli",
-      "loki"
+      "sigma-cli"
      ]
     },
     {
