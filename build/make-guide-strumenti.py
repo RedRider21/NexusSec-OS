@@ -20,7 +20,7 @@ SORG = os.path.join(RADICE, "build", "guide")
 DEST = os.path.join(RADICE, "overlay", "usr", "local", "share", "nexussec", "guide")
 CSS_HORUS = os.path.join(RADICE, "overlay", "usr", "local", "lib", "nxs_horus", "web", "guida", "guida.css")
 LINGUE = ("it", "en", "fr", "es", "de")
-APPS = ("presidio", "casi", "perimetro")
+APPS = ("presidio", "casi", "perimetro", "relazione")
 
 
 def carica(nome):

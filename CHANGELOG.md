@@ -7,6 +7,17 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Perimetro autorizzato
+- Nuova impostazione nel Centro di Controllo (**Perimetro autorizzato**, anche dal menu Strumenti): incarico, committente, autorizzazione, periodo, orario, reti, domini ed esclusioni.
+- Due scelte indipendenti, per gli **strumenti** e per l'**assistente IA**: **nessun limite** (come prima) oppure **solo nel perimetro**. Con il limite acceso un comando verso un bersaglio fuori perimetro, escluso o fuori periodo/orario viene bloccato e il motivo finisce nel registro degli incarichi.
+- Vale per il menu, `nxs-tool`, l'arsenale Kali, gli strumenti di rete digitati in terminale e i comandi proposti dall'IA. Le esclusioni si rispettano anche con `--exclude` nel comando.
+- Comando `nxs-perimetro` (stato, limite, prova, importa/esporta), guida offline con «?».
+
+#### Relazione di pentest automatica
+- Nuova finestra **Relazione di pentest** (Centro di Controllo, `nxs-relazione`): legge i risultati salvati in NexusSec-loot (nmap/masscan con vulners, nuclei, naabu, httpx, nikto, sslscan, wpscan, hydra), unisce lo stesso problema visto da più strumenti e ordina i reperti per gravità (CVSS).
+- Revisione dei reperti: confermato, falso positivo, da verificare, con nota.
+- Relazione HTML in 5 lingue: copertina con l'incarico del perimetro, sintesi, piano di rimedio con scadenze, reperti con prova, rimedio, riferimenti e fonti con impronta SHA-256, inventario di host e servizi, credenziali deboli (mascherate), attività dal registro. Ogni relazione finisce nel registro con la sua impronta.
+
 #### HORUS: Bollettini CERT
 - **Avvisi dei CERT nazionali** in una finestra a parte (scheda Feed e scheda Minacce): CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC, con filtri per Paese, gravità, periodo e ricerca.
 - Per ogni bollettino: testo traducibile, CVE citate con «sfruttata in attacchi reali» (CISA KEV) e probabilità EPSS, indicatori nello Scambio CTI.

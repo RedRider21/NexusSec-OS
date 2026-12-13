@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+"""nxs-relazione - relazione di pentest dai risultati degli strumenti.
+
+  nxs-relazione                 apre la finestra (Centro di Controllo)
+  nxs-relazione reperti [DIR]   elenca i reperti trovati in DIR (default ~/NexusSec-loot)
+  nxs-relazione genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]
+"""
+import sys
+sys.path.insert(0, "/usr/local/lib")
+
+args = sys.argv[1:]
+if not args:
+    import os
+    os.execvp("nxs-control-center", ["nxs-control-center", "relazione"])
+cmd = args.pop(0)
+from nxs_relazione import model as M, report as R  # noqa: E402
+
+
+def opt(nome, default=None):
+    if nome in args:
+        i = args.index(nome)
+        v = args[i + 1] if i + 1 < len(args) else default
+        del args[i:i + 2]
+        return v
+    return default
+
+
+if cmd == "reperti":
+    rac = M.raccogli(args[0] if args else None)
+    T = R._Testi("it")
+    for r in M.ordina(rac.reperti.values()):
+        print("%-8s %-22s %s" % (r["gravita"], r["host"] + (":" + r["porta"] if r["porta"] else ""), R.titolo(r, T)))
+    print("-- %d reperti, %d host, %d file letti, %d credenziali" % (
+        len(rac.reperti), len(rac.host), len(rac.fonti), len(rac.credenziali)))
+    for e in rac.errori:
+        print("! " + e, file=sys.stderr)
+elif cmd == "genera":
+    lingua = opt("--lingua", "it")
+    cartella = opt("--dir")
+    dest = opt("-o")
+    info = "--senza-info" not in args
+    f, imp, dati = R.salva(lingua, cartella, includi_info=info, dest=dest)
+    print(f)
+    print("SHA-256 " + imp)
+else:
+    print(__doc__)
+    sys.exit(2)

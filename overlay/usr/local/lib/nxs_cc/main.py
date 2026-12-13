@@ -158,6 +158,8 @@ VIEW_MAP = {
     "look": views.open_look,
     "language": views.open_language,
     "perimetro": lambda *_a: __import__("nxs_cc.perimetro_view", fromlist=["x"]).open_perimetro(),
+    "relazione": lambda *_a: __import__("nxs_cc.relazione_view", fromlist=["x"]).open_relazione(),
+    "report": lambda *_a: __import__("nxs_cc.relazione_view", fromlist=["x"]).open_relazione(),
     "scope": lambda *_a: __import__("nxs_cc.perimetro_view", fromlist=["x"]).open_perimetro(),
     "canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
     "horus-canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
@@ -273,6 +275,7 @@ def build_window() -> Gtk.Window:
             T("network-transmit-receive-symbolic", "firewall", "firewall"),
             T("system-users-symbolic", "users", "utenti"),
             T("find-location-symbolic", "perimetro", "perimetro", "scope incarico autorizzazione bersagli reti domini limite ia"),
+            T("x-office-document-symbolic", "relazione", "relazione", "relazione report pentest reperti vulnerabilita cve rimedio nmap nuclei"),
             T("network-server-symbolic", "horuscanali", "canali", "horus chiavi api osint fonti pagamento misp opencti"),
         ]),
         (_t("cc.sec.tools"), [

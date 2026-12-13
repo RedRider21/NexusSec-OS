@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide du rapport de pentest</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>RELAZIONE</b>
+  <a href="#inizio">Par où commencer</a>
+  <a href="#formati">Formats lus</a>
+  <a href="#reperti">Constats et gravité</a>
+  <a href="#revisione">Revue</a>
+  <a href="#relazione">Contenu du rapport</a>
+  <a href="#comandi">Depuis le terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guide du rapport de pentest</h1>
+<p class="sub">Le rapport s&#x27;écrit tout seul à partir des résultats des outils : constats avec gravité, preuves et remédiation, plan avec échéances, inventaire des hôtes et activités du registre. Vous revoyez les constats et choisissez la langue.</p>
+<h2 id="inizio">Par où commencer</h2>
+<ol class="passi">
+  <li>Pendant la mission, enregistrez la sortie des outils dans <code>~/NexusSec-loot</code> (voir « Formats lus »).</li>
+  <li>Centre de contrôle → <b>Rapport de pentest</b> : les constats apparaissent déjà regroupés et triés par gravité.</li>
+  <li>Sélectionnez un constat et marquez-le <b>« Confirmé »</b>, <b>« Faux positif »</b> ou <b>« À vérifier »</b> ; vous pouvez ajouter une note.</li>
+  <li>Choisissez la <b>langue du rapport</b> et appuyez sur <b>« Générer le rapport »</b> : il s'ouvre dans le navigateur, prêt à imprimer en PDF.</li>
+</ol>
+<p>Si vous avez rempli le <b>Périmètre autorisé</b>, mission, client, période et cibles figurent en couverture.</p>
+<h2 id="formati">Formats lus</h2>
+<table><tr><th>Outil</th><th>Comment enregistrer</th></tr>
+<tr><td>nmap / masscan</td><td><code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml …</code></td></tr>
+<tr><td>nuclei</td><td><code>nuclei -u … -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code></td></tr>
+<tr><td>naabu / httpx</td><td><code>naabu -host … -json -o …</code> · <code>httpx -l … -json -o …</code></td></tr>
+<tr><td>nikto</td><td><code>nikto -h … -Format xml -o ~/NexusSec-loot/nikto.xml</code></td></tr>
+<tr><td>sslscan</td><td><code>sslscan --xml=~/NexusSec-loot/tls.xml …</code></td></tr>
+<tr><td>wpscan</td><td><code>wpscan --url … -f json -o /loot/wpscan.json</code></td></tr>
+<tr><td>hydra</td><td><code>hydra … -o ~/NexusSec-loot/hydra.txt</code></td></tr></table>
+<p>Les fichiers sont reconnus par leur contenu, pas par leur nom. Les dossiers <code>registro</code>, <code>casi</code>, <code>presidio</code> et <code>relazione</code> ne sont pas lus.</p>
+<h2 id="reperti">Constats et gravité</h2>
+<ul>
+  <li>Le même problème vu par deux outils devient <b>un seul constat</b> avec les deux sources.</li>
+  <li>La gravité suit le <b>CVSS</b> s'il existe (critique ≥ 9, élevée ≥ 7, moyenne ≥ 4) ; du script vulners de nmap, on prend les CVE à partir de 4.</li>
+  <li>Certaines règles s'appliquent d'elles-mêmes aux ports ouverts (Telnet, FTP, RDP, SMB, VNC, bases de données, SNMP, panneaux web), avec une remédiation déjà rédigée.</li>
+  <li>Les mots de passe trouvés par hydra apparaissent <b>masqués</b> : les complets restent uniquement dans le fichier de l'outil.</li>
+</ul>
+<h2 id="revisione">Revue</h2>
+<p>Les <b>faux positifs</b> sortent du rapport et restent listés en annexe. Les choix et les notes sont dans <code>~/NexusSec-loot/relazione/revisione.json</code> et valent aussi pour les rapports suivants.</p>
+<p>« Seulement la période de la mission » ne prend que les fichiers modifiés entre les dates du périmètre.</p>
+<h2 id="relazione">Contenu du rapport</h2>
+<ol>
+  <li>Couverture avec mission, empreinte du périmètre et système utilisé.</li>
+  <li>Synthèse avec les comptes par gravité.</li>
+  <li>Plan de remédiation avec échéances proposées (critique 7 jours, élevée 30, moyenne 90, faible 180).</li>
+  <li>Constats avec preuve, remédiation, références (CVE liées à la NVD) et <b>sources avec empreinte SHA-256</b>.</li>
+  <li>Inventaire des hôtes et services ; identifiants faibles.</li>
+  <li>Activités du registre des missions, avec la vérification de la chaîne et les lancements bloqués par le périmètre.</li>
+</ol>
+<p>Chaque rapport généré entre dans le registre avec son empreinte : on peut prouver quelle version a été remise.</p>
+<h2 id="comandi">Depuis le terminal</h2>
+<div class="sigla"><b>nxs-relazione</b> : ouvre la fenêtre.</div>
+<div class="sigla"><b>nxs-relazione reperti</b> <code>[DOSSIER]</code> : liste les constats.</div>
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>
+</main></body></html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del informe de pentest</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>RELAZIONE</b>
+  <a href="#inizio">Por dónde empiezo</a>
+  <a href="#formati">Formatos leídos</a>
+  <a href="#reperti">Hallazgos y gravedad</a>
+  <a href="#revisione">Revisión</a>
+  <a href="#relazione">Qué contiene el informe</a>
+  <a href="#comandi">Desde el terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guía del informe de pentest</h1>
+<p class="sub">El informe se escribe solo a partir de los resultados de las herramientas: hallazgos con gravedad, evidencias y corrección, plan con plazos, inventario de hosts y actividades del registro. Tú revisas los hallazgos y eliges el idioma.</p>
+<h2 id="inizio">Por dónde empiezo</h2>
+<ol class="passi">
+  <li>Durante el encargo guarda la salida de las herramientas en <code>~/NexusSec-loot</code> (ver «Formatos leídos»).</li>
+  <li>Centro de control → <b>Informe de pentest</b>: los hallazgos aparecen ya unidos y ordenados por gravedad.</li>
+  <li>Selecciona un hallazgo y márcalo <b>«Confirmado»</b>, <b>«Falso positivo»</b> o <b>«Por verificar»</b>; puedes añadir una nota.</li>
+  <li>Elige el <b>idioma del informe</b> y pulsa <b>«Generar el informe»</b>: se abre en el navegador, listo para imprimir en PDF.</li>
+</ol>
+<p>Si rellenaste el <b>Perímetro autorizado</b>, encargo, cliente, periodo y objetivos aparecen en la portada.</p>
+<h2 id="formati">Formatos leídos</h2>
+<table><tr><th>Herramienta</th><th>Cómo guardar</th></tr>
+<tr><td>nmap / masscan</td><td><code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml …</code></td></tr>
+<tr><td>nuclei</td><td><code>nuclei -u … -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code></td></tr>
+<tr><td>naabu / httpx</td><td><code>naabu -host … -json -o …</code> · <code>httpx -l … -json -o …</code></td></tr>
+<tr><td>nikto</td><td><code>nikto -h … -Format xml -o ~/NexusSec-loot/nikto.xml</code></td></tr>
+<tr><td>sslscan</td><td><code>sslscan --xml=~/NexusSec-loot/tls.xml …</code></td></tr>
+<tr><td>wpscan</td><td><code>wpscan --url … -f json -o /loot/wpscan.json</code></td></tr>
+<tr><td>hydra</td><td><code>hydra … -o ~/NexusSec-loot/hydra.txt</code></td></tr></table>
+<p>Los archivos se reconocen por su contenido, no por el nombre. Las carpetas <code>registro</code>, <code>casi</code>, <code>presidio</code> y <code>relazione</code> no se leen.</p>
+<h2 id="reperti">Hallazgos y gravedad</h2>
+<ul>
+  <li>El mismo problema visto por dos herramientas se convierte en <b>un solo hallazgo</b> con ambas fuentes.</li>
+  <li>La gravedad sigue el <b>CVSS</b> cuando existe (crítica ≥ 9, alta ≥ 7, media ≥ 4); del script vulners de nmap se toman las CVE desde 4.</li>
+  <li>Algunas reglas se aplican solas a los puertos abiertos (Telnet, FTP, RDP, SMB, VNC, bases de datos, SNMP, paneles web), con una corrección ya escrita.</li>
+  <li>Las contraseñas encontradas por hydra aparecen <b>enmascaradas</b>: las completas solo quedan en el archivo de la herramienta.</li>
+</ul>
+<h2 id="revisione">Revisión</h2>
+<p>Los <b>falsos positivos</b> salen del informe y quedan listados en el anexo. Las elecciones y notas están en <code>~/NexusSec-loot/relazione/revisione.json</code> y valen también para los informes siguientes.</p>
+<p>«Solo el periodo del encargo» considera solo los archivos modificados entre las fechas del perímetro.</p>
+<h2 id="relazione">Qué contiene el informe</h2>
+<ol>
+  <li>Portada con encargo, huella del perímetro y sistema utilizado.</li>
+  <li>Resumen con los recuentos por gravedad.</li>
+  <li>Plan de corrección con plazos propuestos (crítica 7 días, alta 30, media 90, baja 180).</li>
+  <li>Hallazgos con evidencia, corrección, referencias (CVE enlazadas a NVD) y <b>fuentes con huella SHA-256</b>.</li>
+  <li>Inventario de hosts y servicios; credenciales débiles.</li>
+  <li>Actividades del registro de encargos, con la verificación de la cadena y los lanzamientos bloqueados por el perímetro.</li>
+</ol>
+<p>Cada informe generado entra en el registro con su huella: se puede demostrar qué versión se entregó.</p>
+<h2 id="comandi">Desde el terminal</h2>
+<div class="sigla"><b>nxs-relazione</b>: abre la ventana.</div>
+<div class="sigla"><b>nxs-relazione reperti</b> <code>[CARPETA]</code>: lista los hallazgos.</div>
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>
+</main></body></html>

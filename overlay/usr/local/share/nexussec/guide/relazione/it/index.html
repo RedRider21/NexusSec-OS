@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida della Relazione di pentest</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>RELAZIONE</b>
+  <a href="#inizio">Da dove comincio</a>
+  <a href="#formati">Formati letti</a>
+  <a href="#reperti">Reperti e gravità</a>
+  <a href="#revisione">Revisione</a>
+  <a href="#relazione">Cosa c&#x27;è nella relazione</a>
+  <a href="#comandi">Da terminale</a>
+  <p class="lingue"><span>IT</span> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guida della Relazione di pentest</h1>
+<p class="sub">La relazione si scrive da sola dai risultati degli strumenti: reperti con gravità, prove e rimedio, piano con le scadenze, inventario degli host e attività dal registro. Tu rivedi i reperti e scegli la lingua.</p>
+<h2 id="inizio">Da dove comincio</h2>
+<ol class="passi">
+  <li>Durante l'incarico salva l'uscita degli strumenti in <code>~/NexusSec-loot</code> (vedi «Formati letti»).</li>
+  <li>Centro di Controllo → <b>Relazione di pentest</b>: i reperti compaiono già uniti e ordinati per gravità.</li>
+  <li>Seleziona un reperto e segnalo <b>«Confermato»</b>, <b>«Falso positivo»</b> o <b>«Da verificare»</b>; puoi aggiungere una nota.</li>
+  <li>Scegli la <b>lingua della relazione</b> e premi <b>«Genera la relazione»</b>: si apre nel browser, pronta da stampare in PDF.</li>
+</ol>
+<p>Se hai compilato il <b>Perimetro autorizzato</b>, incarico, committente, periodo e bersagli finiscono in copertina.</p>
+<h2 id="formati">Formati letti</h2>
+<table><tr><th>Strumento</th><th>Come salvare</th></tr>
+<tr><td>nmap / masscan</td><td><code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml …</code></td></tr>
+<tr><td>nuclei</td><td><code>nuclei -u … -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code></td></tr>
+<tr><td>naabu / httpx</td><td><code>naabu -host … -json -o …</code> · <code>httpx -l … -json -o …</code></td></tr>
+<tr><td>nikto</td><td><code>nikto -h … -Format xml -o ~/NexusSec-loot/nikto.xml</code></td></tr>
+<tr><td>sslscan</td><td><code>sslscan --xml=~/NexusSec-loot/tls.xml …</code></td></tr>
+<tr><td>wpscan</td><td><code>wpscan --url … -f json -o /loot/wpscan.json</code></td></tr>
+<tr><td>hydra</td><td><code>hydra … -o ~/NexusSec-loot/hydra.txt</code></td></tr></table>
+<p>I file si riconoscono dal contenuto, non dal nome. Le cartelle <code>registro</code>, <code>casi</code>, <code>presidio</code> e <code>relazione</code> non vengono lette.</p>
+<h2 id="reperti">Reperti e gravità</h2>
+<ul>
+  <li>Lo stesso problema visto da due strumenti diventa <b>un solo reperto</b> con entrambe le fonti.</li>
+  <li>La gravità segue il <b>CVSS</b> quando c'è (critica ≥ 9, alta ≥ 7, media ≥ 4); dallo script vulners di nmap si prendono le CVE da 4 in su.</li>
+  <li>Alcune regole si applicano da sole alle porte aperte (Telnet, FTP, RDP, SMB, VNC, database, SNMP, pannelli web), con un rimedio già scritto.</li>
+  <li>Le password trovate da hydra compaiono <b>mascherate</b>: quelle complete restano solo nel file dello strumento.</li>
+</ul>
+<h2 id="revisione">Revisione</h2>
+<p>I <b>falsi positivi</b> escono dalla relazione e restano elencati in appendice. Le scelte e le note stanno in <code>~/NexusSec-loot/relazione/revisione.json</code> e valgono anche per le relazioni successive.</p>
+<p>«Solo il periodo dell'incarico» considera solo i file modificati fra le date del perimetro.</p>
+<h2 id="relazione">Cosa c&#x27;è nella relazione</h2>
+<ol>
+  <li>Copertina con incarico, impronta del perimetro e sistema usato.</li>
+  <li>Sintesi con i conteggi per gravità.</li>
+  <li>Piano di rimedio con scadenze proposte (critica 7 giorni, alta 30, media 90, bassa 180).</li>
+  <li>Reperti con prova, rimedio, riferimenti (CVE collegate a NVD) e <b>fonti con impronta SHA-256</b>.</li>
+  <li>Inventario di host e servizi; credenziali deboli.</li>
+  <li>Attività dal registro degli incarichi, con la verifica della catena e i lanci bloccati dal perimetro.</li>
+</ol>
+<p>Ogni relazione generata finisce nel registro con la sua impronta: si può dimostrare quale versione è stata consegnata.</p>
+<h2 id="comandi">Da terminale</h2>
+<div class="sigla"><b>nxs-relazione</b>: apre la finestra.</div>
+<div class="sigla"><b>nxs-relazione reperti</b> <code>[CARTELLA]</code>: elenca i reperti.</div>
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>
+</main></body></html>

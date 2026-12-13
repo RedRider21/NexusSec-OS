@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leitfaden zum Pentest-Bericht</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>RELAZIONE</b>
+  <a href="#inizio">Wo fange ich an</a>
+  <a href="#formati">Gelesene Formate</a>
+  <a href="#reperti">Befunde und Schwere</a>
+  <a href="#revisione">Prüfung</a>
+  <a href="#relazione">Was der Bericht enthält</a>
+  <a href="#comandi">Im Terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
+</nav>
+<main>
+<h1>Leitfaden zum Pentest-Bericht</h1>
+<p class="sub">Der Bericht schreibt sich aus den Ergebnissen der Werkzeuge selbst: Befunde mit Schwere, Nachweisen und Behebung, Plan mit Fristen, Host-Inventar und Tätigkeiten aus dem Protokoll. Du prüfst die Befunde und wählst die Sprache.</p>
+<h2 id="inizio">Wo fange ich an</h2>
+<ol class="passi">
+  <li>Während des Auftrags die Ausgabe der Werkzeuge in <code>~/NexusSec-loot</code> speichern (siehe „Gelesene Formate“).</li>
+  <li>Kontrollzentrum → <b>Pentest-Bericht</b>: die Befunde erscheinen bereits zusammengeführt und nach Schwere sortiert.</li>
+  <li>Einen Befund auswählen und als <b>„Bestätigt“</b>, <b>„Fehlalarm“</b> oder <b>„Zu prüfen“</b> markieren; eine Anmerkung ist möglich.</li>
+  <li>Die <b>Sprache des Berichts</b> wählen und <b>„Bericht erstellen“</b> drücken: er öffnet sich im Browser, bereit zum Drucken als PDF.</li>
+</ol>
+<p>Wenn der <b>autorisierte Rahmen</b> ausgefüllt ist, stehen Auftrag, Auftraggeber, Zeitraum und Ziele auf dem Deckblatt.</p>
+<h2 id="formati">Gelesene Formate</h2>
+<table><tr><th>Werkzeug</th><th>So speichern</th></tr>
+<tr><td>nmap / masscan</td><td><code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml …</code></td></tr>
+<tr><td>nuclei</td><td><code>nuclei -u … -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code></td></tr>
+<tr><td>naabu / httpx</td><td><code>naabu -host … -json -o …</code> · <code>httpx -l … -json -o …</code></td></tr>
+<tr><td>nikto</td><td><code>nikto -h … -Format xml -o ~/NexusSec-loot/nikto.xml</code></td></tr>
+<tr><td>sslscan</td><td><code>sslscan --xml=~/NexusSec-loot/tls.xml …</code></td></tr>
+<tr><td>wpscan</td><td><code>wpscan --url … -f json -o /loot/wpscan.json</code></td></tr>
+<tr><td>hydra</td><td><code>hydra … -o ~/NexusSec-loot/hydra.txt</code></td></tr></table>
+<p>Dateien werden am Inhalt erkannt, nicht am Namen. Die Ordner <code>registro</code>, <code>casi</code>, <code>presidio</code> und <code>relazione</code> werden nicht gelesen.</p>
+<h2 id="reperti">Befunde und Schwere</h2>
+<ul>
+  <li>Dasselbe Problem, von zwei Werkzeugen gesehen, wird <b>ein einziger Befund</b> mit beiden Quellen.</li>
+  <li>Die Schwere folgt <b>CVSS</b>, wenn vorhanden (kritisch ≥ 9, hoch ≥ 7, mittel ≥ 4); aus dem vulners-Skript von nmap werden CVEs ab 4 übernommen.</li>
+  <li>Einige Regeln gelten automatisch für offene Ports (Telnet, FTP, RDP, SMB, VNC, Datenbanken, SNMP, Web-Oberflächen), mit bereits formulierter Behebung.</li>
+  <li>Von hydra gefundene Passwörter erscheinen <b>maskiert</b>: die vollständigen bleiben nur in der Datei des Werkzeugs.</li>
+</ul>
+<h2 id="revisione">Prüfung</h2>
+<p><b>Fehlalarme</b> fallen aus dem Bericht und bleiben im Anhang aufgeführt. Entscheidungen und Anmerkungen liegen in <code>~/NexusSec-loot/relazione/revisione.json</code> und gelten auch für spätere Berichte.</p>
+<p>„Nur der Auftragszeitraum“ berücksichtigt nur Dateien, die zwischen den Daten des Rahmens geändert wurden.</p>
+<h2 id="relazione">Was der Bericht enthält</h2>
+<ol>
+  <li>Deckblatt mit Auftrag, Fingerabdruck des Rahmens und verwendetem System.</li>
+  <li>Zusammenfassung mit Zählungen nach Schwere.</li>
+  <li>Maßnahmenplan mit vorgeschlagenen Fristen (kritisch 7 Tage, hoch 30, mittel 90, niedrig 180).</li>
+  <li>Befunde mit Nachweis, Behebung, Referenzen (CVEs mit NVD verlinkt) und <b>Quellen mit SHA-256-Fingerabdruck</b>.</li>
+  <li>Inventar der Hosts und Dienste; schwache Zugangsdaten.</li>
+  <li>Tätigkeiten aus dem Auftragsprotokoll, mit Prüfung der Kette und den vom Rahmen blockierten Starts.</li>
+</ol>
+<p>Jeder erstellte Bericht kommt mit seinem Fingerabdruck ins Protokoll: man kann belegen, welche Version übergeben wurde.</p>
+<h2 id="comandi">Im Terminal</h2>
+<div class="sigla"><b>nxs-relazione</b>: öffnet das Fenster.</div>
+<div class="sigla"><b>nxs-relazione reperti</b> <code>[ORDNER]</code>: listet die Befunde.</div>
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>
+</main></body></html>

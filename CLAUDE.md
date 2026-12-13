@@ -543,6 +543,28 @@ ricorrenti su **musl + gcc 15**:
   VERE di nxs_i18n. Manuale offline = copia di main:docs/manuale.html (+
   copertura-arsenale.html) via `build/copia-manuale-offline.sh`: RILANCIARLO
   prima di ogni release se il manuale e' cambiato. Comando `nxs-manuale`.
+- **Perimetro autorizzato (2026-12-13)**: `nxs_profiles/perimetro.py` (stdlib,
+  config `~/.config/nxs/perimetro.json` 600; `limite` e `limite_ia` =
+  `nessuno`/`perimetro`, indipendenti). Agganci: `isolation.launch` e
+  `launch_kali_pkg` (`perimetro.controlla`), `nxs_ai/executor.classify`
+  (per="ia"), `nxs_ai/agent._context`. MAI far fallire un lancio per un errore
+  del perimetro (try/except). Guardia del terminale: `aggiorna_guardia()` scrive
+  in `~/.cache/nxs/perimetro-guardia/` un wrapper per ogni tool di
+  CATEGORIE_RETE; la cartella sta IN TESTA al PATH (`.profile`), il wrapper
+  esegue il binario vero cercandolo nel PATH SENZA la guardia e SENZA
+  /run/nxs-shims (niente ricorsione, vedi fork bomb degli shim); con limite
+  `nessuno` la cartella si svuota. I valori di `--exclude`/`--excludefile` NON
+  sono bersagli. Vista CC `perimetro_view.py`, testi `pe.*` (fonte
+  privato/perimetro/tr_perimetro.py).
+- **Relazione di pentest (2026-12-13)**: pacchetto `nxs_relazione` (model =
+  lettori riconosciuti dal CONTENUTO, unione per `regola|host|porta`; report =
+  HTML autonomo, testi `rl.*` da nxs_i18n nella lingua scelta, fonte
+  privato/relazione/tr_relazione.py). Revisione in
+  `~/NexusSec-loot/relazione/revisione.json`; la relazione va nel registro
+  (`relazione-pentest` con sha256). Password di hydra SEMPRE mascherate
+  (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
+  mappa dell'incarico (idea 3, non ancora fatta). Vista CC
+  `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
 - **Modelli IA locali (2026-12-07)**: `nxs_ai/config.LOCAL_MODELS`. Il runtime e'
   ollama di Alpine edge (0.17.7, marzo 2026): mettere in lista SOLO modelli che
   quella versione supporta (Qwen3.5 >= 0.17.5 ok; Gemma 4 >= 0.20 e Qwen4 >=

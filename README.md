@@ -1174,8 +1174,8 @@ restano in italiano di proposito: sono atti del caso.
 
 ## Guide offline degli strumenti e manuale
 
-Il pulsante **«?»** in alto a destra nelle finestre di **Presidio NIS2** e
-**Casi forensi** apre la guida offline (5 lingue, quella attiva) alla sezione
+Il pulsante **«?»** in alto a destra nelle finestre di **Presidio NIS2**,
+**Casi forensi**, **Perimetro autorizzato** e **Relazione di pentest** apre la guida offline (5 lingue, quella attiva) alla sezione
 della scheda in uso: passi numerati, cosa significano gli esiti, glossario
 delle sigle e regole. Sono pagine statiche in
 `/usr/local/share/nexussec/guide/<strumento>/<lingua>/`, generate da
@@ -1220,6 +1220,43 @@ ogni giro finisce nel registro degli incarichi.
   rimedio con scadenze proposte, autovalutazione, inventario, perimetro,
   storico, incidenti, stato del registro).
 - Da terminale: `nxs-presidio --perimetro`, `nxs-presidio --rapporto`.
+
+## Perimetro autorizzato
+
+**Centro di Controllo → Perimetro autorizzato** (anche menu Strumenti,
+`nxs-perimetro`): si scrivono l'incarico (committente, chi autorizza,
+riferimento, periodo, orario) e i bersagli (reti, domini con i sottodomini,
+esclusioni). Poi si sceglie, **separatamente per gli strumenti e per l'IA**:
+
+- **Nessun limite**: tutto come prima, il registro continua a scrivere ogni lancio.
+- **Solo nel perimetro autorizzato**: prima del lancio il comando viene letto
+  (IP, reti, intervalli, domini, URL, `utente@host`, elenchi `-iL`/`-l`); un
+  bersaglio fuori, escluso o fuori periodo/orario **blocca** il lancio e il
+  motivo finisce nel registro. Vale per menu, `nxs-tool`, arsenale Kali,
+  strumenti di rete del catalogo digitati in terminale (una «guardia» in testa
+  al PATH, presente solo col limite acceso) e comandi proposti dall'IA.
+
+Nota onesta: un programma lanciato col percorso completo non passa dal
+controllo. Il perimetro protegge da errori di bersaglio, non è una gabbia.
+
+## Relazione di pentest
+
+**Centro di Controllo → Relazione di pentest** (`nxs-relazione`) legge i
+risultati salvati in `~/NexusSec-loot` (nmap/masscan `-oX` anche con lo script
+vulners, nuclei `-jsonl`, naabu e httpx `-json`, nikto xml/json, sslscan
+`--xml`, wpscan json, hydra `-o`), li unisce in **reperti** (lo stesso problema
+visto da due strumenti diventa uno) e li ordina per gravità (CVSS). Si
+rivedono i reperti (confermato / falso positivo / da verificare, con nota) e si
+genera una relazione HTML in 5 lingue, da stampare in PDF:
+
+- copertina con incarico e impronta del perimetro, sintesi per gravità;
+- **piano di rimedio** con scadenze proposte (7/30/90/180 giorni);
+- reperti con prova, rimedio, riferimenti e **fonti con impronta SHA-256**;
+- inventario di host e servizi, credenziali deboli **mascherate**;
+- attività dal registro degli incarichi (con verifica della catena).
+
+Ogni relazione generata entra nel registro con la sua impronta. Da terminale:
+`nxs-relazione reperti`, `nxs-relazione genera --lingua en -o FILE`.
 
 ## Registro degli incarichi
 
@@ -1726,6 +1763,8 @@ Centro di Controllo). Dettaglio completo con i sotto-comandi: manuale online.
 | | `nxs-ai wizard "obiettivo"` | genera una **procedura guidata** (catena di tool dal catalogo), rifinibile nel costruttore |
 | | `nxs-ai-sandbox` | sandbox bubblewrap per l'agente. **Fase 2**: esecuzione confermata dei comandi proposti (opt-in dal CC; conferma per comando; distruttivi/su disco bloccati) |
 | Sicurezza | `nxs-firewall` | firewall nftables (`on`/`off`/`allow`/…) |
+| | `nxs-perimetro` | perimetro autorizzato: nessun limite / solo nel perimetro, per strumenti e IA |
+| | `nxs-relazione` | relazione di pentest dai risultati degli strumenti |
 | e privacy | `nxs-tor` | Tor come proxy SOCKS 9050 (`on`/`off`/`status`) |
 | | `nxs-anon` | Modalità Anonima globale + kill-switch |
 | | `nxs-macspoof` | MAC casuale (`now`/`on`/`off`) |

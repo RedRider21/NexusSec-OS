@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentest report guide</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>RELAZIONE</b>
+  <a href="#inizio">Where to start</a>
+  <a href="#formati">Formats read</a>
+  <a href="#reperti">Findings and severity</a>
+  <a href="#revisione">Review</a>
+  <a href="#relazione">What the report contains</a>
+  <a href="#comandi">From the terminal</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Pentest report guide</h1>
+<p class="sub">The report writes itself from the tools&#x27; results: findings with severity, evidence and remediation, a plan with deadlines, the host inventory and the activities from the journal. You review the findings and choose the language.</p>
+<h2 id="inizio">Where to start</h2>
+<ol class="passi">
+  <li>During the engagement save the tools' output in <code>~/NexusSec-loot</code> (see “Formats read”).</li>
+  <li>Control Centre → <b>Pentest report</b>: findings appear already merged and sorted by severity.</li>
+  <li>Select a finding and mark it <b>“Confirmed”</b>, <b>“False positive”</b> or <b>“To verify”</b>; you can add a note.</li>
+  <li>Choose the <b>report language</b> and press <b>“Generate the report”</b>: it opens in the browser, ready to print to PDF.</li>
+</ol>
+<p>If you filled in the <b>Authorised scope</b>, engagement, client, period and targets go on the cover.</p>
+<h2 id="formati">Formats read</h2>
+<table><tr><th>Tool</th><th>How to save</th></tr>
+<tr><td>nmap / masscan</td><td><code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml …</code></td></tr>
+<tr><td>nuclei</td><td><code>nuclei -u … -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code></td></tr>
+<tr><td>naabu / httpx</td><td><code>naabu -host … -json -o …</code> · <code>httpx -l … -json -o …</code></td></tr>
+<tr><td>nikto</td><td><code>nikto -h … -Format xml -o ~/NexusSec-loot/nikto.xml</code></td></tr>
+<tr><td>sslscan</td><td><code>sslscan --xml=~/NexusSec-loot/tls.xml …</code></td></tr>
+<tr><td>wpscan</td><td><code>wpscan --url … -f json -o /loot/wpscan.json</code></td></tr>
+<tr><td>hydra</td><td><code>hydra … -o ~/NexusSec-loot/hydra.txt</code></td></tr></table>
+<p>Files are recognised by their content, not their name. The <code>registro</code>, <code>casi</code>, <code>presidio</code> and <code>relazione</code> folders are not read.</p>
+<h2 id="reperti">Findings and severity</h2>
+<ul>
+  <li>The same problem seen by two tools becomes <b>a single finding</b> with both sources.</li>
+  <li>Severity follows <b>CVSS</b> when present (critical ≥ 9, high ≥ 7, medium ≥ 4); from nmap's vulners script CVEs from 4 upwards are taken.</li>
+  <li>Some rules apply automatically to open ports (Telnet, FTP, RDP, SMB, VNC, databases, SNMP, web panels), with remediation already written.</li>
+  <li>Passwords found by hydra appear <b>masked</b>: the full ones stay only in the tool's file.</li>
+</ul>
+<h2 id="revisione">Review</h2>
+<p><b>False positives</b> leave the report and stay listed in the appendix. Choices and notes are kept in <code>~/NexusSec-loot/relazione/revisione.json</code> and apply to later reports too.</p>
+<p>“Only the engagement period” considers only files modified between the scope dates.</p>
+<h2 id="relazione">What the report contains</h2>
+<ol>
+  <li>Cover with engagement, scope fingerprint and system used.</li>
+  <li>Summary with counts by severity.</li>
+  <li>Remediation plan with proposed deadlines (critical 7 days, high 30, medium 90, low 180).</li>
+  <li>Findings with evidence, remediation, references (CVEs linked to NVD) and <b>sources with SHA-256 fingerprint</b>.</li>
+  <li>Host and service inventory; weak credentials.</li>
+  <li>Activities from the engagement journal, with the chain check and launches blocked by the scope.</li>
+</ol>
+<p>Every generated report goes into the journal with its fingerprint: you can prove which version was delivered.</p>
+<h2 id="comandi">From the terminal</h2>
+<div class="sigla"><b>nxs-relazione</b>: opens the window.</div>
+<div class="sigla"><b>nxs-relazione reperti</b> <code>[FOLDER]</code>: lists the findings.</div>
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>
+</main></body></html>
