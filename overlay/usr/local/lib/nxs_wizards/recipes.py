@@ -128,6 +128,46 @@ def is_custom(wid: str) -> bool:
     return bool(w and w.get("custom"))
 
 
+def is_standard(wid: str) -> bool:
+    """True se la procedura esiste nella distro (wizards.json)."""
+    return wid in _load_standard()
+
+
+def is_override(wid: str) -> bool:
+    """True se e' una procedura della distro che l'utente ha modificato: la sua
+    copia personale (stesso id) sostituisce l'originale, che resta intatto e si
+    puo' ripristinare cancellando la copia."""
+    return is_custom(wid) and is_standard(wid)
+
+
+def for_edit(wid: str) -> dict | None:
+    """Copia della ricetta pronta per il costruttore. Per una procedura della
+    distro non ancora modificata i testi arrivano TRADOTTI nella lingua attiva
+    (cosi' chi la modifica la vede come la usa); salvandola diventa una copia
+    personale con lo stesso id."""
+    w = get(wid)
+    if not w:
+        return None
+    w = json.loads(json.dumps(w))           # copia profonda
+    if w.get("custom"):
+        return w
+    w["name"] = wtr(w, "name", w.get("name", wid))
+    w["description"] = wtr(w, "desc", w.get("description", ""))
+    for f in w.get("fields", []) or []:
+        k = f.get("key", "")
+        f["label"] = wtr(w, "f.%s.label" % k, f.get("label", ""))
+        f["placeholder"] = wtr(w, "f.%s.ph" % k, f.get("placeholder", ""))
+    for m in w.get("modes", []) or []:
+        m["label"] = wtr(w, "m.%s.label" % m.get("id", ""), m.get("label", ""))
+        m["desc"] = wtr(w, "m.%s.desc" % m.get("id", ""), m.get("desc", ""))
+    for o in w.get("options", []) or []:
+        o["label"] = wtr(w, "o.%s.label" % o.get("id", ""), o.get("label", ""))
+        o["desc"] = wtr(w, "o.%s.desc" % o.get("id", ""), o.get("desc", ""))
+    for i, s in enumerate(w.get("steps", []) or []):
+        s["desc"] = wtr(w, "s.%d.desc" % i, s.get("desc", ""))
+    return w
+
+
 # ------------------------------------------------------- modalita' / opzioni
 def default_mode(wiz: dict) -> str | None:
     """Id della modalita' preselezionata (la prima con default=true, altrimenti

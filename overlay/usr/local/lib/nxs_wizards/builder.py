@@ -344,9 +344,11 @@ class BuilderScreen:
         self.option_rows = []
         self.step_rows = []
         self._containers = {}
-        self.prefill = (recipes.get(edit_id)
-                        if edit_id and recipes.is_custom(edit_id) else None)
+        # Si modifica QUALSIASI procedura: una della distro, salvata, diventa una
+        # copia personale con lo stesso id (l'originale resta, ripristinabile).
+        self.prefill = recipes.for_edit(edit_id) if edit_id else None
         self.edit_id = edit_id if self.prefill else None
+        self.edit_std = bool(self.edit_id and not recipes.is_custom(self.edit_id))
 
     # ---- gestione righe ----
     def _remove(self, lst, row):
@@ -401,6 +403,11 @@ class BuilderScreen:
                                 else _t("wb.head_new")))
         head.set_xalign(0); head.get_style_context().add_class("title")
         form.pack_start(head, False, False, 0)
+        if self.edit_std:
+            # procedura della distro: spiega che si salva una copia personale
+            nota = Gtk.Label(label=_t("wb.edit_std_note"))
+            nota.set_xalign(0); nota.set_line_wrap(True)
+            form.pack_start(nota, False, False, 0)
 
         # --- base ---
         grid = Gtk.Grid(); grid.set_row_spacing(6); grid.set_column_spacing(8)

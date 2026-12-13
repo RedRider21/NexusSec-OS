@@ -7,6 +7,10 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Procedure guidate: di nuovo modificabili
+- Pulsante **«Modifica»** su ogni procedura guidata, comprese quelle già pronte della distro (prima non c'era nessun modo di aprirle nel costruttore).
+- Modificando una procedura della distro se ne salva una copia personale che la sostituisce; l'originale resta e si torna indietro con **«Ripristina originale»**. Il costruttore si apre con i testi nella lingua in uso.
+
 #### Profili Red Team e Blue Team
 - Due nuovi profili nel selettore: **Red Team** (attacco autorizzato) e **Blue Team** (difesa e risposta), con colore, sfondo, icone, temi e logo propri.
 - Il menu dei due profili è diviso in **fasi numerate** nell'ordine di lavoro (Red: perimetro, scopri, entra, Active Directory, controllo e movimento, password, relazione; Blue: guarda la rete, cerca negli eventi con Sigma, rispondi, analizza, verifica l'integrità, rapporto e avvisi), con Perimetro, Relazione, Casi forensi, Presidio NIS2 e HORUS dentro la fase giusta.

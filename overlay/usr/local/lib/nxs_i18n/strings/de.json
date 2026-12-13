@@ -1465,7 +1465,7 @@
   "wb.f_label_ph": "angezeigte Beschriftung (z. B. IP oder Domain)",
   "wb.f_ph_ph": "Hinweis/Platzhalter (opt.)",
   "wb.f_target": "Ziel",
-  "wb.head_edit": "Benutzerdefinierten Assistenten bearbeiten",
+  "wb.head_edit": "Geführten Ablauf bearbeiten",
   "wb.head_new": "Neuer benutzerdefinierter Assistent",
   "wb.icon_ph": "Symbolname (opt., z. B. system-run-symbolic)",
   "wb.invalid": "Ungültiger Assistent",
@@ -2277,5 +2277,10 @@
   "fa.registro": "Auftragsprotokoll",
   "fa.casi": "Forensische Fälle (Erstmaßnahmen)",
   "fa.presidio": "NIS2-Presidio",
-  "fa.horus": "HORUS: CERT-Meldungen und Bedrohungen"
+  "fa.horus": "HORUS: CERT-Meldungen und Bedrohungen",
+  "wb.edit_std_note": "Dieser Ablauf gehört zu NexusSec: beim Speichern entsteht deine eigene Kopie, die ihn ersetzt. Das Original bleibt erhalten und lässt sich jederzeit wiederherstellen.",
+  "wiz.ui.edit": "Bearbeiten",
+  "wiz.ui.restore": "Original wiederherstellen",
+  "wiz.ui.restore_q": "Ursprünglichen Ablauf „%s“ wiederherstellen? Deine Änderungen werden gelöscht.",
+  "wiz.ui.modified_tag": "   (geändert)"
 }

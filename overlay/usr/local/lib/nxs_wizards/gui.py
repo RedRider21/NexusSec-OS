@@ -105,14 +105,28 @@ class _Wizard:
         for wid, w in ws.items():
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             label = recipes.wtr(w, "name", w.get("name", wid))
-            if w.get("custom"):
+            nome = label
+            override = recipes.is_override(wid)
+            if override:
+                label += _t("wiz.ui.modified_tag")
+            elif w.get("custom"):
                 label += _t("wiz.ui.custom_tag")
             btn = common.icon_button(label, w.get("icon", "system-run-symbolic"))
             btn.connect("clicked", lambda _b, i=wid: self.show_form(i))
             row.pack_start(btn, True, True, 0)
-            if w.get("custom"):
+            # Modifica: per TUTTE le procedure (quelle della distro si salvano
+            # come copia personale, l'originale resta e si puo' ripristinare).
+            edit = common.icon_button(_t("wiz.ui.edit"), "document-edit-symbolic")
+            edit.connect("clicked", lambda _b, i=wid: self.show_builder(i))
+            row.pack_start(edit, False, False, 0)
+            if override:
+                rip = common.icon_button(_t("wiz.ui.restore"), "edit-undo-symbolic")
+                rip.connect("clicked", lambda _b, i=wid, n=nome:
+                            self._delete_custom(i, n, ripristino=True))
+                row.pack_start(rip, False, False, 0)
+            elif w.get("custom"):
                 dele = common.icon_button(_t("wiz.ui.delete"), "user-trash-symbolic")
-                dele.connect("clicked", lambda _b, i=wid, n=recipes.wtr(w, "name", w.get("name", wid)):
+                dele.connect("clicked", lambda _b, i=wid, n=nome:
                              self._delete_custom(i, n))
                 row.pack_start(dele, False, False, 0)
             lst.pack_start(row, False, False, 0)
@@ -125,12 +139,12 @@ class _Wizard:
         self.body.pack_start(bar, False, False, 0)
         self.body.show_all()
 
-    def _delete_custom(self, wid, name):
+    def _delete_custom(self, wid, name, ripristino=False):
         dlg = Gtk.MessageDialog(
             transient_for=self.win, modal=True,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text=_t("wiz.ui.delete_q") % name)
+            text=_t("wiz.ui.restore_q" if ripristino else "wiz.ui.delete_q") % name)
         resp = dlg.run()
         dlg.destroy()
         if resp == Gtk.ResponseType.YES:

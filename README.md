@@ -275,7 +275,10 @@ Tutto ciò che offre NexusSec, a colpo d'occhio (dettagli nelle sezioni seguenti
   arsenale Kali** raggiungibile a richiesta (`nxs-tool kali <pkg>`), ciascuno in
   **sandbox** (Podman/bubblewrap). Niente preinstallato, ISO piccola.
 - **Procedure guidate (wizard)** — catene di tool con installazione al volo ed
-  eventuale instradamento via Tor (`nxs-wizard`).
+  eventuale instradamento via Tor (`nxs-wizard`). Ogni procedura, anche quelle
+  già pronte, si può **modificare**: per quelle della distro si salva una tua
+  copia che le sostituisce, e «Ripristina originale» torna alla versione di
+  NexusSec.
 - **HORUS** — dashboard **OSINT/GEOINT** locale: mappa + feed mondiali, recon,
   correlazioni, grafo relazioni, fascicoli d'indagine, news 360° (`nxs-horus`).
 - **Assistente IA** — consulente che spiega comandi/output e **propone** i comandi

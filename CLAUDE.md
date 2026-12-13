@@ -565,6 +565,13 @@ ricorrenti su **musl + gcc 15**:
   (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
   mappa dell'incarico (idea 3, non ancora fatta). Vista CC
   `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
+- **Procedure guidate modificabili (2026-12-14)**: nella scelta (`gui.show_chooser`)
+  ogni riga ha «Modifica» -> `show_builder(wid)`. `recipes.for_edit(wid)` da' la
+  copia per il costruttore (testi standard TRADOTTI via `wtr`); salvando con lo
+  STESSO id la copia personale in `~/.config/nxs/wizards/<id>.json` sostituisce
+  la standard (`_merged`: i personali vincono). `is_override` -> etichetta
+  «(modificata)» + «Ripristina originale» (= `delete_custom`). Prima il
+  costruttore accettava solo `is_custom` e nessun pulsante lo apriva in modifica.
 - **Profili Red Team / Blue Team (2026-12-13)**: in `profiles.json` con
   `"meta": ""` (NESSUN meta-pacchetto: `activate_profile` salta `apk add`, cosi'
   attivarli non installa nulla; richiesta esplicita dell'utente: tutto su

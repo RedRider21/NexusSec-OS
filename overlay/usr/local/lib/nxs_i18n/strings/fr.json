@@ -1465,7 +1465,7 @@
   "wb.f_label_ph": "libellé affiché (ex. IP ou domaine)",
   "wb.f_ph_ph": "indication/placeholder (opt.)",
   "wb.f_target": "Cible",
-  "wb.head_edit": "Modifier l'assistant personnalisé",
+  "wb.head_edit": "Modifier la procédure guidée",
   "wb.head_new": "Nouvel assistant personnalisé",
   "wb.icon_ph": "nom d'icône (opt., ex. system-run-symbolic)",
   "wb.invalid": "Assistant non valide",
@@ -2277,5 +2277,10 @@
   "fa.registro": "Registre des missions",
   "fa.casi": "Cas forensiques (première intervention)",
   "fa.presidio": "Presidio NIS2",
-  "fa.horus": "HORUS : bulletins CERT et menaces"
+  "fa.horus": "HORUS : bulletins CERT et menaces",
+  "wb.edit_std_note": "Cette procédure fait partie de NexusSec : en enregistrant, vous créez votre propre copie qui la remplace. L'original reste et vous pouvez le restaurer à tout moment.",
+  "wiz.ui.edit": "Modifier",
+  "wiz.ui.restore": "Restaurer l'original",
+  "wiz.ui.restore_q": "Restaurer la procédure d'origine « %s » ? Vos modifications seront supprimées.",
+  "wiz.ui.modified_tag": "   (modifiée)"
 }

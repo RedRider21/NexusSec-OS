@@ -1465,7 +1465,7 @@
   "wb.f_label_ph": "label shown (e.g. IP or domain)",
   "wb.f_ph_ph": "hint/placeholder (opt.)",
   "wb.f_target": "Target",
-  "wb.head_edit": "Edit custom wizard",
+  "wb.head_edit": "Edit guided procedure",
   "wb.head_new": "New custom wizard",
   "wb.icon_ph": "icon name (opt., e.g. system-run-symbolic)",
   "wb.invalid": "Invalid wizard",
@@ -2277,5 +2277,10 @@
   "fa.registro": "Engagement journal",
   "fa.casi": "Forensic cases (first response)",
   "fa.presidio": "NIS2 Presidio",
-  "fa.horus": "HORUS: CERT bulletins and threats"
+  "fa.horus": "HORUS: CERT bulletins and threats",
+  "wb.edit_std_note": "This procedure is part of NexusSec: saving creates your own copy that replaces it. The original stays and you can restore it at any time.",
+  "wiz.ui.edit": "Edit",
+  "wiz.ui.restore": "Restore original",
+  "wiz.ui.restore_q": "Restore the original procedure \"%s\"? Your changes will be deleted.",
+  "wiz.ui.modified_tag": "   (modified)"
 }

@@ -1465,7 +1465,7 @@
   "wb.f_label_ph": "etichetta mostrata (es. IP o dominio)",
   "wb.f_ph_ph": "suggerimento/placeholder (opz.)",
   "wb.f_target": "Bersaglio",
-  "wb.head_edit": "Modifica wizard personalizzato",
+  "wb.head_edit": "Modifica procedura guidata",
   "wb.head_new": "Nuovo wizard personalizzato",
   "wb.icon_ph": "nome icona (opz., es. system-run-symbolic)",
   "wb.invalid": "Wizard non valido",
@@ -2277,5 +2277,10 @@
   "fa.registro": "Registro degli incarichi",
   "fa.casi": "Casi forensi (primo intervento)",
   "fa.presidio": "Presidio NIS2",
-  "fa.horus": "HORUS: bollettini CERT e minacce"
+  "fa.horus": "HORUS: bollettini CERT e minacce",
+  "wb.edit_std_note": "Questa procedura fa parte di NexusSec: salvando ne crei una tua copia che la sostituisce. L'originale resta e puoi ripristinarlo quando vuoi.",
+  "wiz.ui.edit": "Modifica",
+  "wiz.ui.restore": "Ripristina originale",
+  "wiz.ui.restore_q": "Ripristinare la procedura originale \"%s\"? Le tue modifiche verranno cancellate.",
+  "wiz.ui.modified_tag": "   (modificata)"
 }
