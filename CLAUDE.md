@@ -565,6 +565,23 @@ ricorrenti su **musl + gcc 15**:
   (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
   mappa dell'incarico (idea 3, non ancora fatta). Vista CC
   `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
+- **Campi nuovi di repo.json (collaudo tool 2026-12-14, non re-derivare)**:
+  `lanciatore` (script in share/nexussec/lanciatori/<nome>.sh, @DIR@/@BIN@;
+  il comando vero va in ~/.local/share/nexussec/tools/<tool>/: hayabusa e capa
+  scaricano le regole al primo uso), `build_deps` (header temporanei pip, es.
+  sigma-cli re2-dev/abseil-cpp-dev/py3-pybind11-dev; le librerie runtime in
+  `apk_deps`), `user` (container: plaso gira come `ubuntu` e con podman
+  rootless NON scrive in /loot -> "root"), `workdir` (zeek scrive i log nella
+  cartella corrente -> /loot), `root` (doas podman: da podman rootless NON si
+  cattura traffico dalle interfacce, nemmeno con --privileged -> ntopng).
+  `_runnable` ora LANCIA il binario glibc (`_parte_davvero`): gcompat non ha
+  tutto (loki2: `__res_init`). Web dei container MAI su 0.0.0.0: `ports`
+  127.0.0.1:... o opzione del tool (ntopng `-w 127.0.0.1:3000`). Collaudo:
+  container alpine edge AMD64 (attenzione: `alpine:edge` locale era arm64!)
+  con ramo testing come la live; container con podman sul PC e
+  `_make_cli_shim` disattivato (scrive in ~/.local/bin vero).
+  DA VERIFICARE: i tool kali `privileged` di cattura (darkstat, netsniff-ng,
+  dsniff...) girano in podman rootless: probabilmente non catturano.
 - **Procedure guidate modificabili (2026-12-14)**: nella scelta (`gui.show_chooser`)
   ogni riga ha «Modifica» -> `show_builder(wid)`. `recipes.for_edit(wid)` da' la
   copia per il costruttore (testi standard TRADOTTI via `wtr`); salvando con lo

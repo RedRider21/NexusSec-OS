@@ -271,7 +271,7 @@ Tutto ciò che offre NexusSec, a colpo d'occhio (dettagli nelle sezioni seguenti
 
 - **Profili operativi dinamici** — Pen Testing / Forensics / OSINT / Web: cambiano
   menu, sfondo e accent in un clic (`nxs-profile`).
-- **Arsenale on-demand** — **488 tool curati** su 16 categorie **+ l'intero
+- **Arsenale on-demand** — **505 tool curati** su 16 categorie **+ l'intero
   arsenale Kali** raggiungibile a richiesta (`nxs-tool kali <pkg>`), ciascuno in
   **sandbox** (Podman/bubblewrap). Niente preinstallato, ISO piccola.
 - **Procedure guidate (wizard)** — catene di tool con installazione al volo ed
@@ -509,7 +509,7 @@ Legenda metodo: `apk` nativo Alpine · `pip` (pipx) · `ctr` container Podman ·
 | Hardware / SDR | ✅ | ✅ | ✅ | arduino·gtkterm·minicom·simtrace·libnfc `kali` |
 
 > Catalogo completo in `overlay/usr/local/share/nexussec/{profiles,repo}.json`
-> (**488 tool**). I tool non presenti nei repo Alpine sono forniti on-demand via
+> (**505 tool**). I tool non presenti nei repo Alpine sono forniti on-demand via
 > container Kali condiviso, container Podman, pip, o compilati come piccoli
 > pacchetti apk nel repo `nexussec`. Nessuno e' preinstallato: la ISO resta ~0.7 GB.
 
