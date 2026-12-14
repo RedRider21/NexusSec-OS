@@ -4,7 +4,8 @@
 
 Elenco dei reperti ricavati dai risultati degli strumenti (nxs_relazione.model),
 revisione (confermato / falso positivo / da verificare + nota) e generazione
-della relazione HTML (nxs_relazione.report). Solo GTK3 qui.
+della relazione HTML (nxs_relazione.report) e della mappa dell'incarico
+(nxs_relazione.mappa). Solo GTK3 qui.
 """
 from __future__ import annotations
 
@@ -129,6 +130,9 @@ def open_relazione(_btn=None):
     fondo = Gtk.Box(spacing=8)
     esito = _lab("")
     fondo.pack_start(esito, True, True, 0)
+    b_map = Gtk.Button(label=_t("rl.ui.map"))
+    b_map.set_tooltip_text(_t("rl.ui.map_sub"))
+    fondo.pack_start(b_map, False, False, 0)
     b_gen = Gtk.Button(label=_t("rl.ui.gen"))
     b_gen.get_style_context().add_class("suggested-action")
     fondo.pack_start(b_gen, False, False, 0)
@@ -224,6 +228,20 @@ def open_relazione(_btn=None):
         except OSError:
             pass
 
+    def mappa(*_a):
+        try:
+            from nxs_relazione import mappa as MP
+            dest, imp, _d = MP.salva(cb_lingua.get_active_id() or "it", stato["cartella"], ck_info.get_active())
+        except Exception as ex:            # noqa: BLE001
+            esito.set_text(str(ex))
+            return
+        esito.set_text(_t("rl.map.done", file=dest) + "  SHA-256 " + imp[:16])
+        try:
+            subprocess.Popen(["nxs-browser", "file://" + dest], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+
     tv.get_selection().connect("changed", mostra)
     for st, b in pulsanti.items():
         b.connect("clicked", lambda _b, s=st: segna(s))
@@ -232,6 +250,7 @@ def open_relazione(_btn=None):
     b_rileggi.connect("clicked", carica)
     ck_per.connect("toggled", carica)
     b_gen.connect("clicked", genera)
+    b_map.connect("clicked", mappa)
 
     try:
         from nxs_cc import guida

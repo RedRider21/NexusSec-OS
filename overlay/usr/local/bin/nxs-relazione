@@ -6,6 +6,8 @@
   nxs-relazione                 apre la finestra (Centro di Controllo)
   nxs-relazione reperti [DIR]   elenca i reperti trovati in DIR (default ~/NexusSec-loot)
   nxs-relazione genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]
+  nxs-relazione mappa  [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]
+                                mappa dell'incarico (host, servizi, reperti, credenziali)
 """
 import sys
 sys.path.insert(0, "/usr/local/lib")
@@ -42,6 +44,14 @@ elif cmd == "genera":
     dest = opt("-o")
     info = "--senza-info" not in args
     f, imp, dati = R.salva(lingua, cartella, includi_info=info, dest=dest)
+    print(f)
+    print("SHA-256 " + imp)
+elif cmd == "mappa":
+    from nxs_relazione import mappa as MP
+    lingua = opt("--lingua", "it")
+    cartella = opt("--dir")
+    dest = opt("-o")
+    f, imp, _d = MP.salva(lingua, cartella, includi_info="--senza-info" not in args, dest=dest)
     print(f)
     print("SHA-256 " + imp)
 else:

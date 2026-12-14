@@ -548,7 +548,7 @@ def _fasi(p, c):
                     if v.get("evento") == "fine")
     except Exception:                                   # noqa: BLE001
         pass
-    relazioni = list((c / "relazione").glob("*.html"))
+    relazioni = list((c / "relazione").glob("relazione-pentest-*.html"))
     out = [(bool(allegati), _t("pt.st.incarico"))]
     if p.get("tipologia") in M.CON_PERIMETRO:
         per = M._leggi_json(c / "perimetro.json", {})
@@ -825,8 +825,11 @@ def open_scheda(numero):
     pg.pack_start(srel, True, True, 0)
     rr = Gtk.Box(spacing=8)
     b_gen = icon_button(_t("pt.rep.make"), "x-office-document-symbolic", primary=True)
+    b_map = icon_button(_t("rl.ui.map"), "network-workgroup-symbolic")
+    b_map.set_tooltip_text(_t("rl.ui.map_sub"))
     b_vedi = icon_button(_t("pt.rep.view"), "document-open-symbolic")
-    rr.pack_start(b_gen, False, False, 0); rr.pack_start(b_vedi, False, False, 0)
+    rr.pack_start(b_gen, False, False, 0); rr.pack_start(b_map, False, False, 0)
+    rr.pack_start(b_vedi, False, False, 0)
     pg.pack_start(rr, False, False, 0)
 
     def r_relazione(pp):
@@ -837,6 +840,8 @@ def open_scheda(numero):
         lab_rel.set_text("" if fs else _t("pt.rep.none"))
         b_gen.set_sensitive(pp.get("stato") != "chiusa" and pp.get("tipologia") != "forense")
         b_gen.set_visible(pp.get("tipologia") != "forense")
+        b_map.set_sensitive(pp.get("stato") != "chiusa" and pp.get("tipologia") != "forense")
+        b_map.set_visible(pp.get("tipologia") != "forense")
     ricarica_pagine.append(r_relazione)
 
     def genera(_b):
@@ -846,11 +851,29 @@ def open_scheda(numero):
             if w is not None:
                 w.connect("destroy", lambda *_: aggiorna())
 
+    def mappa(_b):
+        if not serve_aperta():
+            return
+        try:
+            from nxs_i18n import current_lang
+            lingua = current_lang() or "it"
+        except Exception:                               # noqa: BLE001
+            lingua = "it"
+        try:
+            from nxs_relazione import mappa as MP
+            dest, _imp, _d = MP.salva(lingua)
+        except Exception as ex:                         # noqa: BLE001
+            lab_rel.set_text(str(ex))
+            return
+        aggiorna()
+        _apri_file(dest)
+
     def vedi(_b):
         m, it = tv_rel.get_selection().get_selected()
         if it:
             _apri_file(c / "relazione" / m[it][0])
     b_gen.connect("clicked", genera)
+    b_map.connect("clicked", mappa)
     b_vedi.connect("clicked", vedi)
     tv_rel.connect("row-activated", lambda *_: vedi(None))
 
