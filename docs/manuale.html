@@ -1112,14 +1112,42 @@ apk add foremost medusa bulk-extractor</code></pre>
   by hand, breach register. HTML <strong>report</strong> for management and audit. It does not replace a consultant or
   the obligations towards ACN.</p>
 
+  <h3><span data-lang="it">Pratiche (clienti e commesse)</span><span data-lang="en">Engagements (clients and jobs)</span></h3>
+  <p data-lang="it">Menu → <strong>Pratiche</strong> (anche Centro di Controllo, indicatore nella barra o
+  <code>nxs-pratiche</code>): l'archivio di tutti i lavori. Il <strong>cliente</strong> si inserisce una volta sola e
+  può avere più pratiche, di tipologie diverse (Pentest, Red Team, Blue Team / incidente, Forense, Verifica NIS2),
+  nella stessa data o in date diverse. In <strong>Nuova pratica</strong> le tipologie si scelgono con pulsanti a scelta
+  multipla: nasce una pratica per tipologia, con i dati comuni già copiati e il perimetro chiesto una volta sola; le
+  pratiche nate insieme restano collegate, ma ognuna si gestisce da sola.</p>
+  <p data-lang="it">Una pratica alla volta è <strong>aperta</strong> e la barra ne mostra numero e cliente. Mentre è
+  aperta, strumenti, container, procedure guidate, perimetro e relazione lavorano sulla pratica; ogni
+  <strong>terminale nuovo</strong> parte nella sua cartella con il numero nel prompt, e gli strumenti di rete digitati a
+  mano finiscono nel <strong>suo registro</strong> con esito e file prodotti. <strong>Sospendi</strong> la stacca (i
+  comandi tornano liberi) e la riprendi quando vuoi; <strong>Chiudi la pratica</strong> calcola le impronte SHA-256 di
+  tutti i file e la rende di sola lettura. La scheda ha Riepilogo con le fasi numerate e gli allegati, Cliente,
+  Perimetro, Registro, Risultati e Relazione; per la Forense il caso nasce dentro la pratica.</p>
+  <p data-lang="en">Menu → <strong>Engagements</strong> (also Control Center, panel indicator or
+  <code>nxs-pratiche</code>): the archive of all your work. The <strong>client</strong> is entered once and can have
+  several engagements of different types (Pentest, Red Team, Blue Team / incident, Forensics, NIS2 check), on the same
+  dates or on different ones. In <strong>New engagement</strong> the types are toggle buttons: one engagement is
+  created per type, with the common data already copied and the scope asked once; engagements created together stay
+  linked, but each one is handled on its own.</p>
+  <p data-lang="en">One engagement at a time is <strong>open</strong> and the panel shows its number and client. While
+  it is open, tools, containers, guided procedures, scope and report work on it; every <strong>new terminal</strong>
+  starts in its folder with the number in the prompt, and network tools typed by hand go into <strong>its
+  journal</strong> with result and produced files. <strong>Suspend</strong> detaches it (commands are free again) and
+  you resume it whenever you like; <strong>Close the engagement</strong> computes the SHA-256 hashes of all files and
+  makes it read-only. Its page has a Summary with numbered steps and attachments, Client, Scope, Journal, Results and
+  Report; for Forensics the case is created inside the engagement.</p>
+
   <h3><span data-lang="it">Perimetro autorizzato</span><span data-lang="en">Authorised scope</span></h3>
-  <p data-lang="it">Centro di Controllo → <strong>Perimetro autorizzato</strong> (o <code>nxs-perimetro</code>): elenco dei
+  <p data-lang="it">Pratiche → scheda → <strong>Perimetro</strong> (o <code>nxs-perimetro</code>; senza pratica aperta vale quello dell'esercitazione libera): elenco dei
   bersagli dell'incarico (IP, reti, domini, URL, esclusioni), con committente e periodo. Si sceglie separatamente,
   per gli <strong>strumenti</strong> e per l'<strong>IA</strong>, se lavorare <em>senza limiti</em> o <em>solo nel
   perimetro</em>: in quel caso un bersaglio esterno viene bloccato, sia dal menu sia dal terminale, e il blocco
   finisce nel registro. Il perimetro si può importare ed esportare in JSON (per esempio quello ricevuto dal
   committente).</p>
-  <p data-lang="en">Control Center → <strong>Authorised scope</strong> (or <code>nxs-perimetro</code>): list of the
+  <p data-lang="en">Engagements → page → <strong>Scope</strong> (or <code>nxs-perimetro</code>; with no open engagement the free-practice one applies): list of the
   engagement's targets (IPs, networks, domains, URLs, exclusions), with client and period. You choose separately, for
   the <strong>tools</strong> and for the <strong>AI</strong>, whether to work <em>without limits</em> or <em>only within
   the scope</em>: in that case an outside target is blocked, both from the menu and from the terminal, and the block
@@ -1127,13 +1155,13 @@ apk add foremost medusa bulk-extractor</code></pre>
   client).</p>
 
   <h3><span data-lang="it">Relazione di pentest</span><span data-lang="en">Pentest report</span></h3>
-  <p data-lang="it">Centro di Controllo → <strong>Relazione di pentest</strong> (o <code>nxs-relazione</code>): legge i
-  risultati in <code>~/NexusSec-loot</code> (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra),
+  <p data-lang="it">Pratiche → scheda → <strong>Relazione</strong> (o <code>nxs-relazione</code>): legge i
+  risultati della pratica aperta (senza pratica: <code>~/NexusSec-loot</code>) (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra),
   li unisce in reperti con gravità e consiglio, ti fa rivedere ognuno (confermato, falso positivo, nota) e genera
   una relazione HTML in 5 lingue, con i reperti fuori perimetro segnalati e le password sempre mascherate. La
   relazione finisce nel registro con la sua impronta SHA-256.</p>
-  <p data-lang="en">Control Center → <strong>Pentest report</strong> (or <code>nxs-relazione</code>): reads the results
-  in <code>~/NexusSec-loot</code> (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra), merges them
+  <p data-lang="en">Engagements → page → <strong>Report</strong> (or <code>nxs-relazione</code>): reads the results
+  of the open engagement (without one: <code>~/NexusSec-loot</code>) (nmap, masscan, nuclei, naabu, httpx, wpscan, nikto, sslscan, hydra), merges them
   into findings with severity and advice, lets you review each one (confirmed, false positive, note) and generates an
   HTML report in 5 languages, with out-of-scope findings flagged and passwords always masked. The report goes into
   the journal with its SHA-256 hash.</p>
@@ -1273,6 +1301,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-horus</td><td><span data-lang="it"><strong>HORUS</strong>, l'Occhio OSINT/GEOINT globale: mappa mondiale con feed in tempo reale, GEOINT/SOCMINT/ricognizione, correlazioni e <strong>grafo relazioni</strong> (con arricchimento IP/dominio), fascicoli d'indagine ri-editabili con timeline ed export CSV/STIX/PDF, e news a 360° (DuckDuckGo + Google News). In più: <strong>mappa offline</strong> (cache tile IndexedDB + precarico mondo a basso zoom dalle Impostazioni), <strong>schermate</strong> allegabili al dossier e <strong>bundle ZIP</strong> completo (HTML+JSON+CSV+STIX+schermate); l'OSINT su numeri (PhoneInfoga) è esposto solo su <code>127.0.0.1:5000</code>. Vedi la sezione 10.</span><span data-lang="en"><strong>HORUS</strong>, the global OSINT/GEOINT eye: world map with real-time feeds, GEOINT/SOCMINT/recon, correlations and a <strong>relationship graph</strong> (with IP/domain enrichment), re-editable investigation dossiers with a timeline and CSV/STIX/PDF export, and 360° news (DuckDuckGo + Google News). Plus: <strong>offline map</strong> (IndexedDB tile cache + low-zoom world preload from the Settings), <strong>screenshots</strong> attachable to the dossier and a full <strong>ZIP bundle</strong> (HTML+JSON+CSV+STIX+screenshots); phone-number OSINT (PhoneInfoga) is exposed only on <code>127.0.0.1:5000</code>. See section 10.</span></td></tr>
       <tr><td class="k">nxs-ai</td><td><span data-lang="it"><strong>Assistente IA</strong> (consulente): risponde su comandi e tool, spiega gli output e <strong>propone i comandi</strong> — non li esegue. Backend <strong>selezionabile</strong> dal Centro di Controllo: <strong>locale</strong> (<code>ollama</code>, offline; modelli da 1 GB per PC da 4 GB fino ai MoE come Qwen3 30B-A3B e gpt-oss 20B per PC da 16-32 GB, compresa la famiglia Qwen3.5) o <strong>cloud</strong> (endpoint compatibile OpenAI, anche un proprio AIos, con consenso). Conosce il catalogo reale. Nulla si scarica da solo.<br><code>nxs-ai "domanda"</code> · <code>nxs-ai</code> conversazione · <code>&lt;comando&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "obiettivo"</code> genera una procedura · <strong>Super+A</strong> spotlight. Con l'esecuzione confermata (opt-in dal CC) puoi eseguire un comando proposto in sandbox, con conferma; i comandi distruttivi sono sempre bloccati.</span><span data-lang="en"><strong>AI assistant</strong> (advisor): answers about commands and tools, explains output and <strong>proposes commands</strong> — it does not run them. <strong>Selectable</strong> backend from Control Center: <strong>local</strong> (<code>ollama</code>, offline; models from 1 GB for 4 GB PCs up to MoE models such as Qwen3 30B-A3B and gpt-oss 20B for 16-32 GB PCs, including the Qwen3.5 family) or <strong>cloud</strong> (OpenAI-compatible endpoint, incl. your own AIos, with consent). It knows the real catalog. Nothing is downloaded automatically.<br><code>nxs-ai "question"</code> · <code>nxs-ai</code> chat · <code>&lt;command&gt; 2&gt;&amp;1 | nxs-ai explain</code> · <code>nxs-ai wizard "goal"</code> generates a procedure · <strong>Super+A</strong> spotlight. With confirmed execution (opt-in from CC) you can run a proposed command in a sandbox, on confirmation; destructive commands are always blocked.</span></td></tr>
       <tr><td class="k">nxs-ai-sandbox</td><td><span data-lang="it">Sandbox <code>bubblewrap</code> per l'agente AI: root in sola lettura, home isolata, rete esclusa di default. Usata dall'esecuzione confermata (Fase 2).<br><code>nxs-ai-sandbox [--net] [--workspace CARTELLA] -- COMANDO</code></span><span data-lang="en"><code>bubblewrap</code> sandbox for the AI agent: read-only root, isolated home, network excluded by default. Used by confirmed execution (Phase 2).<br><code>nxs-ai-sandbox [--net] [--workspace FOLDER] -- COMMAND</code></span></td></tr>
+      <tr><td class="k">nxs-pratiche</td><td><span data-lang="it">Pratiche: archivio clienti e pratiche, pratica aperta. Senza argomenti apre l'archivio.<br><code>nuova</code> · <code>NUMERO</code> (scheda) · <code>stato</code> · <code>apri NUMERO</code> · <code>sospendi</code> · <code>elenco</code></span><span data-lang="en">Engagements: client and engagement archive, open engagement. Without arguments it opens the archive.<br><code>nuova</code> · <code>NUMBER</code> (page) · <code>stato</code> · <code>apri NUMBER</code> · <code>sospendi</code> · <code>elenco</code></span></td></tr>
       <tr><td class="k">nxs-perimetro</td><td><span data-lang="it">Perimetro autorizzato dell'incarico (bersagli consentiti), separato per strumenti e IA. Senza argomenti mostra lo stato.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova BERSAGLIO</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span><span data-lang="en">Authorised scope of the engagement (allowed targets), separately for tools and AI. Without arguments it shows the status.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova TARGET</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span></td></tr>
       <tr><td class="k">nxs-relazione</td><td><span data-lang="it">Relazione di pentest dai risultati degli strumenti (nmap, nuclei, nikto, wpscan, hydra...). Senza argomenti apre la finestra.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span><span data-lang="en">Pentest report from the tools' results (nmap, nuclei, nikto, wpscan, hydra...). Without arguments it opens the window.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span></td></tr>
     </tbody>
