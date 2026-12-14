@@ -1457,7 +1457,7 @@ privacy.
 | Cavi sottomarini | TeleGeography | dorsali dati oceaniche |
 | Stazione ISS | wheretheiss.at | posizione attuale della ISS |
 | **Satelliti** | CelesTrak (TLE) | orbite calcolate **live nel browser** (stazioni, GPS, Galileo, GLONASS, BeiDou, meteo, GOES, scienza, geostazionari) — ~840 oggetti curati. **Starlink** è un layer **separato opt-in** (~10 000 oggetti, spunta dedicata) |
-| **Telecamere del traffico** | reti pubbliche ufficiali (DOT) | webcam stradali **keyless**, migliaia di feed mondiali: TfL Londra (con clip video), Caltrans California (tutti i 12 distretti), DGT Spagna, Open Data Hub Alto Adige/Trentino/Alpi + A22 Autobrennero (Italia), Vegagerðin Islanda, Digitraffic Finlandia, TD Hong Kong, NZTA Nuova Zelanda, LTA Singapore (~10 000 telecamere) |
+| **Telecamere del traffico** | reti pubbliche ufficiali (DOT) | webcam stradali **keyless**, migliaia di feed mondiali: TfL Londra (con clip video), Caltrans California (tutti i 12 distretti), DGT Spagna, Open Data Hub Alto Adige/Trentino/Alpi + A22 Autobrennero (Italia), Vegagerðin Islanda, Digitraffic Finlandia, TD Hong Kong, NZTA Nuova Zelanda, LTA Singapore, DriveBC Columbia Britannica e Québec 511 (Canada) (~12 000 telecamere) |
 | **Infrastrutture militari** | Wikidata (QLever/WDQS) | basi, aeroporti e installazioni militari **mondiali** |
 | **Ospedali** | Wikidata (QLever/WDQS) | strutture sanitarie **mondiali** |
 | **Punti strategici** | Wikidata (QLever/WDQS) | infrastrutture critiche (energia, trasporti, comunicazioni) **mondiali** |

@@ -101,7 +101,7 @@ FEEDS = {
     },
     "cameras": {
         # Telecamere del traffico da enti PUBBLICI ufficiali (TfL Londra,
-        # Caltrans, DGT Spagna, Alpi/A22, Islanda, Finlandia, Hong Kong, NZ,
+        # Caltrans, DGT Spagna, Alpi/A22, Islanda, Finlandia, Hong Kong, DriveBC, NZ,
         # Singapore): tutte KEYLESS, con immagine in diretta. Reti stradali
         # ufficiali + webcam di montagna dell'Open Data Hub (licenza aperta). Aggregazione e cache in _cameras_official().
         "url": "",
@@ -2246,7 +2246,7 @@ _CALTRANS_DISTRICTS = tuple(range(1, 13))
 # centinaia/migliaia di telecamere).
 _CAM_CAP = {"tfl": 900, "caltrans": 4000, "finland": 800,
             "nz": 500, "singapore": 200, "spain": 2000, "hongkong": 1100,
-            "odh": 1500, "iceland": 600}
+            "odh": 1500, "iceland": 600, "drivebc": 1100}
 
 
 def _cam_feat(lat, lon, title, network, image, url, view, video=""):
@@ -2530,6 +2530,25 @@ def _cameras_official():
                                    (p.get("VEGHEITI") or "").strip()))
             cnt += 1
             if cnt >= _CAM_CAP["iceland"]:
+                break
+    except Exception:
+        pass
+    # DriveBC - Ministero dei trasporti della Columbia Britannica (Canada).
+    # Elenco JSON pubblico senza chiave (verificato 2026-12-14, ~1050 camere);
+    # l'immagine e' un JPEG diretto su images.drivebc.ca. Escluse quelle spente
+    # o segnate "vecchie" dal servizio stesso.
+    try:
+        arr = _fetch("https://www.drivebc.ca/api/webcams/", timeout=40)
+        cnt = 0
+        for c in arr if isinstance(arr, list) else []:
+            co = ((c.get("location") or {}).get("coordinates") or [])
+            if len(co) < 2 or not c.get("is_on", True) or c.get("marked_stale") or not c.get("id"):
+                continue
+            img = "https://images.drivebc.ca/bchighwaycam/pub/cameras/%s.jpg" % c["id"]
+            feats.append(_cam_feat(co[1], co[0], c.get("name") or "", "DriveBC · Canada", img,
+                                   "https://www.drivebc.ca/", c.get("caption") or ""))
+            cnt += 1
+            if cnt >= _CAM_CAP["drivebc"]:
                 break
     except Exception:
         pass
