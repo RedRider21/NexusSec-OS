@@ -71,10 +71,11 @@ def _context() -> str:
                          "<nome>`), per categoria:\n" + cat)
     except Exception:                          # noqa: BLE001
         pass
+    lines += _contesto_pratica()
     try:
         from nxs_profiles import perimetro
         p = perimetro.carica()
-        if p["limite_ia"] == "perimetro":
+        if config.modo_esecuzione() == "perimetro" and (p["reti"] or p["domini"]):
             lines.append(
                 "PERIMETRO AUTORIZZATO (vincolante: proponi comandi SOLO verso questi "
                 "bersagli, i comandi fuori vengono bloccati): reti %s; domini %s (con i "
@@ -86,6 +87,58 @@ def _context() -> str:
     except Exception:                          # noqa: BLE001
         pass
     return "\n".join(lines)
+
+
+ESEGUI_IT = """
+ESECUZIONE CON UN CLIC (attiva, modalita' «{modo}»): l'operatore puo' eseguire
+i comandi che proponi premendo «Esegui» accanto a ciascuno. Quindi:
+- metti UN comando per riga nei blocchi ```, completo e pronto (niente segnaposto
+  come <IP>: usa i bersagli veri del contesto; se non li conosci, chiedili);
+- preferisci comandi semplici di uno strumento del catalogo, senza pipe;
+- salva i risultati con nomi di file RELATIVI (es. nmap -oX servizi.xml,
+  nuclei -jsonl -o nuclei.jsonl, hydra -o hydra.txt): la cartella corrente e'
+  quella dei risultati della pratica e la relazione li legge da li';
+- proponi pochi comandi per volta (1-3), seguendo le fasi del lavoro;
+- quando ricevi l'uscita di un comando: riassumi in poche righe cosa e' emerso
+  e proponi il passo successivo.
+Non sei tu a eseguire: decide sempre l'operatore."""
+
+
+def _contesto_pratica() -> list[str]:
+    """Pratica aperta e reperti gia' trovati nei suoi risultati (sintesi)."""
+    out = []
+    try:
+        from nxs_pratiche import corrente, model as PM
+        num = corrente.aperta()
+        if num:
+            p = PM.pratica(num) or {}
+            out.append("Pratica aperta: %s (tipologia %s, oggetto: %s). I risultati vanno nella "
+                       "sua cartella." % (corrente.etichetta(), p.get("tipologia", ""),
+                                          p.get("oggetto", "") or "-"))
+        else:
+            out.append("Nessuna pratica aperta: esercitazione libera (risultati in ~/NexusSec-loot).")
+    except Exception:                          # noqa: BLE001
+        pass
+    try:
+        from nxs_relazione import model as RM
+        rac = RM.raccogli()
+        if rac.host or rac.reperti:
+            out.append("Gia' trovato nei risultati: %d host, %d servizi, %d reperti." % (
+                len(rac.host), sum(len(h["porte"]) for h in rac.host.values()), len(rac.reperti)))
+            righe = []
+            for ip in sorted(rac.host)[:15]:
+                porte = ", ".join(sorted(rac.host[ip]["porte"])[:12])
+                righe.append("  %s: %s" % (ip, porte or "nessuna porta nota"))
+            if righe:
+                out.append("Host e porte:\n" + "\n".join(righe))
+            rep = RM.ordina(rac.reperti.values())[:10]
+            if rep:
+                out.append("Reperti principali:\n" + "\n".join(
+                    "  [%s] %s %s" % (r["gravita"], r["host"] + (":" + r["porta"] if r["porta"] else ""),
+                                      r["titolo"] or r["regola"]) for r in rep))
+    except Exception:                          # noqa: BLE001
+        pass
+    return out
 
 
 def _iso_have(tool: str) -> bool:
@@ -117,7 +170,11 @@ def ask(prompt: str, history: list[dict] | None = None) -> str:
     """Una domanda -> risposta (con contesto + audit). `history` opzionale per la
     conversazione continua nella REPL/pannello."""
     ctx = _context()
-    sysmsg = SYSTEM_IT + (f"\n\nContesto corrente:\n{ctx}" if ctx else "")
+    sysmsg = SYSTEM_IT
+    modo = config.modo_esecuzione()
+    if modo != "spenta":
+        sysmsg += ESEGUI_IT.format(modo=modo)
+    sysmsg += (f"\n\nContesto corrente:\n{ctx}" if ctx else "")
     messages = [{"role": "system", "content": sysmsg}]
     if history:
         messages += history

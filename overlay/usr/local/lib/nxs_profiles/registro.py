@@ -227,6 +227,7 @@ class Lancio:
             prodotti = _file_prodotti(self._prima, istantanea_loot())
         except Exception:                  # noqa: BLE001
             prodotti = []
+        self.prodotti = prodotti
         esito = self.rc
         if tipo is not None:
             esito = "errore: %s" % (valore or tipo.__name__)

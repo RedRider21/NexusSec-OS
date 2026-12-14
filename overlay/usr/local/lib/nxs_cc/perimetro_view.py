@@ -9,6 +9,7 @@ usata da nxs-tool, dalla guardia del terminale e dall'IA): qui solo GTK3.
 from __future__ import annotations
 
 import json
+import subprocess
 
 import gi
 gi.require_version("Gtk", "3.0")
@@ -95,9 +96,22 @@ def open_perimetro(_btn=None):
 
     scelte = Gtk.Box(spacing=24, homogeneous=True)
     b_str, r_str = _scelta(_t("pe.tools"), _t("pe.tools_sub"))
-    b_ia, r_ia = _scelta(_t("pe.ai"), _t("pe.ai_sub"))
+    # i comandi dell'IA seguono la modalita' scelta nell'Assistente IA
+    # (spenta / con perimetro / libera): qui solo il promemoria
+    b_ia = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    b_ia.pack_start(_lab(_t("pe.ai"), "nxs-key", False), False, False, 0)
+    try:
+        from nxs_ai import config as _aic
+        _modo = _aic.modo_esecuzione()
+    except Exception:                      # noqa: BLE001
+        _modo = "spenta"
+    b_ia.pack_start(_lab(_t("ia.pe_mode", m=_t("ia.mode." + _modo))), False, False, 0)
+    _bm = Gtk.Button(label=_t("ia.pe_change"))
+    _bm.set_halign(Gtk.Align.START)
+    _bm.connect("clicked", lambda _b: subprocess.Popen(["nxs-ai", "finestra"],
+                                                        start_new_session=True))
+    b_ia.pack_start(_bm, False, False, 0)
     r_str.set_active(d["limite"] == "perimetro")
-    r_ia.set_active(d["limite_ia"] == "perimetro")
     scelte.pack_start(b_str, True, True, 0)
     scelte.pack_start(b_ia, True, True, 0)
     body.pack_start(scelte, False, False, 0)
@@ -166,7 +180,7 @@ def open_perimetro(_btn=None):
     def leggi():
         nuovo = dict(P.VUOTO)
         nuovo["limite"] = "perimetro" if r_str.get_active() else "nessuno"
-        nuovo["limite_ia"] = "perimetro" if r_ia.get_active() else "nessuno"
+        nuovo["limite_ia"] = d.get("limite_ia", "nessuno")    # non piu' usato: vedi Assistente IA
         for k, e in campi.items():
             v = e.get_text().strip()
             nuovo[k] = _data_iso(v) if k in ("dal", "al") else v

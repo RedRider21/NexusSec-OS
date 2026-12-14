@@ -1285,7 +1285,7 @@ class Panel(Gtk.Window):
             ("security-high-symbolic", _t("app.presidio"), ["nxs-presidio"], None, None),
             ("find-location-symbolic", _t("app.horus"), ["nxs-horus"], None, None),
             ("applications-science-symbolic", _t("pn.menu.ai"),
-             ["nxs-ai-spotlight"], None, None),
+             ["nxs-ai", "finestra"], None, None),
             (None, None, None, None, None),
             ("computer-symbolic", _t("app.sysinfo"),
              ["nxs-control-center", "sysinfo"], None, None),

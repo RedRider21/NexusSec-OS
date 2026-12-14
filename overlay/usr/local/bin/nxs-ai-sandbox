@@ -10,18 +10,23 @@
 # default (--net per abilitarla).
 #
 # Uso:
-#   nxs-ai-sandbox [--net] [--workspace DIR] -- <comando> [args...]
+#   nxs-ai-sandbox [--net] [--workspace DIR] [--dir DIR] -- <comando> [args...]
+#
+#   --dir DIR  cartella dei risultati (pratica aperta): l'UNICA scrivibile
+#              oltre alla workspace; il comando parte li' dentro.
 #
 # Esempio (quando l'agente esistera'):
 #   nxs-ai-sandbox --workspace ~/NexusSec-loot/ai -- python3 -m nxs_ai
 set -eu
 
 NET=0
+DIR=""
 WS="$HOME/.local/share/nxs-ai/workspace"
 while [ $# -gt 0 ]; do
   case "$1" in
     --net) NET=1; shift ;;
     --workspace) WS="$2"; shift 2 ;;
+    --dir) DIR="$2"; shift 2 ;;
     --) shift; break ;;
     *) break ;;
   esac
@@ -35,11 +40,20 @@ mkdir -p "$WS"
 NETOPT=""
 [ "$NET" = 0 ] && NETOPT="--unshare-net"
 
+# cartella dei risultati: montata DOPO la home isolata (sta dentro la home vera)
+DIROPT=""
+if [ -n "$DIR" ]; then
+  case "$DIR" in *" "*) echo "nxs-ai-sandbox: --dir senza spazi"; exit 2 ;; esac
+  mkdir -p "$DIR"
+  DIROPT="--bind $DIR $DIR --chdir $DIR"
+fi
+
 exec bwrap \
   --ro-bind / / \
   --dev /dev --proc /proc \
   --tmpfs /tmp --tmpfs /run \
   --bind "$WS" "$HOME" --setenv HOME "$HOME" \
+  $DIROPT \
   --unshare-pid --unshare-ipc --unshare-uts $NETOPT \
   --die-with-parent --new-session \
   "$@"

@@ -152,7 +152,7 @@ VIEW_MAP = {
     "touchpad": views.open_mouse,
     "ia": views.open_ai,
     "ai": views.open_ai,
-    "assistente": views.open_ai,
+    "assistente": lambda *_a: __import__("nxs_cc.ia_view", fromlist=["x"]).open_assistente(),
     "lingua": views.open_language,
     "aspetto": views.open_look,
     "look": views.open_look,

@@ -3942,9 +3942,18 @@ def open_ai(_btn=None):
     ehdr = Gtk.Label(label=_t("v.ai.exec_phase2")); ehdr.set_xalign(0)
     ehdr.get_style_context().add_class("nxs-key")
     ex.pack_start(ehdr, False, False, 0)
-    exec_chk = Gtk.CheckButton(label=_t("v.ai.exec_toggle"))
-    exec_chk.set_active(bool(cfg.get("allow_exec")))
-    ex.pack_start(exec_chk, False, False, 0)
+    exec_radio = {}
+    _g = None
+    _modo = ai_cfg.modo_esecuzione(cfg)
+    for _m in ai_cfg.MODI_ESECUZIONE:
+        _r = Gtk.RadioButton.new_with_label_from_widget(_g, _t("ia.mode." + _m))
+        _g = _g or _r
+        _r.set_active(_m == _modo)
+        ex.pack_start(_r, False, False, 0)
+        _d = Gtk.Label(label=_t("ia.mode_d." + _m)); _d.set_xalign(0); _d.set_line_wrap(True)
+        _d.set_margin_start(26); _d.get_style_context().add_class("nxs-footer")
+        ex.pack_start(_d, False, False, 0)
+        exec_radio[_m] = _r
     enote = Gtk.Label(label=_t("v.ai.exec_help"))
     enote.set_xalign(0); enote.set_line_wrap(True)
     enote.get_style_context().add_class("nxs-val")
@@ -3971,7 +3980,8 @@ def open_ai(_btn=None):
         ai_cfg.set_values(
             backend=be,
             consent_cloud=consent.get_active(),
-            allow_exec=exec_chk.get_active(),
+            exec_mode=next(m for m, r in exec_radio.items() if r.get_active()),
+            allow_exec=not exec_radio["spenta"].get_active(),
             local={"model": combo.get_active_id() or ai_cfg.DEFAULT_LOCAL_MODEL},
             cloud={"endpoint": ep.get_text().strip(),
                    "model": cm.get_text().strip(),
@@ -3979,8 +3989,7 @@ def open_ai(_btn=None):
         info_dialog(win, _t("v.ai.title"),
                     _t("v.ai.saved_hint"))
     b_save.connect("clicked", _save)
-    b_chat.connect("clicked", lambda _b: run_bg(
-        ["lxterminal", "--title=Assistente IA", "-e", "nxs-ai"]))
+    b_chat.connect("clicked", lambda _b: run_bg(["nxs-ai", "finestra"]))
 
     win.show_all()
     return win

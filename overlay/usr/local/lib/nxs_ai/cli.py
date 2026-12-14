@@ -27,6 +27,11 @@ def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     cfg = config.load()
 
+    # finestra della conversazione (fase 2: comandi eseguibili col tuo clic)
+    if argv and argv[0] in ("finestra", "--finestra"):
+        from nxs_cc.ia_view import main as finestra
+        return finestra()
+
     if cfg.get("backend", "off") == "off":
         print("Assistente IA disattivato. Attivalo dal Centro di Controllo "
               "-> Assistente IA (scegli backend locale o cloud).", file=sys.stderr)
@@ -124,7 +129,7 @@ def main(argv=None) -> int:
                     {"role": "assistant", "content": reply}]
         history = history[-12:]                 # limita la memoria di contesto
         # Fase 2: se abilitata, offri l'esecuzione CONFERMATA dei comandi proposti
-        if cfg.get("allow_exec") and sys.stdin.isatty():
+        if config.modo_esecuzione(cfg) != "spenta" and sys.stdin.isatty():
             _offer_exec(reply, history)
 
 

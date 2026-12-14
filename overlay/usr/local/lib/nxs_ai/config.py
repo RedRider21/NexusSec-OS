@@ -69,7 +69,8 @@ def model_ram(mid):
 DEFAULTS = {
     "backend": "off",              # off | local | cloud
     "consent_cloud": False,        # il contesto puo' uscire verso il cloud?
-    "allow_exec": False,           # Fase 2: esecuzione confermata dei comandi (sandbox)
+    "allow_exec": False,           # vecchio interruttore (compatibilita'): vedi exec_mode
+    "exec_mode": "",               # spenta | perimetro | libera ("" = da allow_exec)
     "cloud": {
         "endpoint": "",            # es. https://api.openai.com  oppure il proprio AIos
         "api_key": "",
@@ -106,6 +107,27 @@ def save(data: dict) -> None:
         CONF.chmod(0o600)                      # contiene la chiave API
     except Exception:                          # noqa: BLE001
         pass
+
+
+MODI_ESECUZIONE = ("spenta", "perimetro", "libera")
+
+
+def modo_esecuzione(cfg: dict | None = None) -> str:
+    """Modalita' di esecuzione dei comandi proposti dall'IA:
+    spenta (solo consigli) | perimetro (solo bersagli del perimetro) |
+    libera (anche fuori perimetro e senza pratica; i distruttivi restano
+    bloccati). Le config vecchie con allow_exec=True valgono «perimetro»."""
+    cfg = cfg if cfg is not None else load()
+    m = cfg.get("exec_mode")
+    if m in MODI_ESECUZIONE:
+        return m
+    return "perimetro" if cfg.get("allow_exec") else "spenta"
+
+
+def imposta_modo(modo: str) -> None:
+    if modo not in MODI_ESECUZIONE:
+        raise ValueError(modo)
+    set_values(exec_mode=modo, allow_exec=modo != "spenta")
 
 
 def get(key: str, default=None):

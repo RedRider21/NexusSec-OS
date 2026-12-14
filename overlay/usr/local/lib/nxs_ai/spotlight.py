@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
 """Spotlight dell'assistente IA: finestrella rapida richiamabile da hotkey
 (Super+A). Scrivi una domanda, ottieni la risposta con i comandi da copiare.
-La IA resta un consulente (Fase 1): non esegue nulla.
+La finestrella resta un consulente: non esegue nulla. Per eseguire i comandi
+proposti (col tuo clic) c'e' «Apri la conversazione» -> nxs-ai finestra.
 
 Threading: la chiamata al backend gira in un thread; la UI si aggiorna via
 GLib.idle_add (mai bloccare il main loop GTK)."""
@@ -49,9 +50,16 @@ class Spotlight(Gtk.Window):
         self.entry.connect("activate", self._on_send)
         box.pack_start(self.entry, False, False, 0)
 
+        riga = Gtk.Box(spacing=8)
         self.status = Gtk.Label(xalign=0)
         self.status.get_style_context().add_class("nxs-val")
-        box.pack_start(self.status, False, False, 0)
+        self.status.set_line_wrap(True)
+        riga.pack_start(self.status, True, True, 0)
+        # conversazione completa: comandi eseguibili col tuo clic (fase 2)
+        b_conv = Gtk.Button(label=_t("ia.open_conv"))
+        b_conv.connect("clicked", self._apri_conversazione)
+        riga.pack_end(b_conv, False, False, 0)
+        box.pack_start(riga, False, False, 0)
 
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -73,6 +81,14 @@ class Spotlight(Gtk.Window):
             self._set_status("Assistente IA disattivato — configuralo nel Centro "
                              "di Controllo → Assistente IA.")
             self.entry.set_sensitive(False)
+
+    def _apri_conversazione(self, _b):
+        import subprocess
+        try:
+            subprocess.Popen(["nxs-ai", "finestra"], start_new_session=True)
+        except OSError:
+            pass
+        self.destroy()
 
     def _set_status(self, text):
         self.status.set_text(text)

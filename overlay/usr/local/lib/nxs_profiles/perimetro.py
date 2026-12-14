@@ -63,7 +63,7 @@ VUOTO = {
 }
 
 # estensioni di file che sembrano domini (nmap.xml, lista.txt, regole.yar...)
-_EST_FILE = set("""txt xml json csv tsv lst list log out gnmap nmap html htm py sh pl rb
+_EST_FILE = set("""txt xml json jsonl ndjson csv tsv lst list log out gnmap nmap html htm py sh pl rb
 js php conf cfg ini yaml yml md gz zip tar tgz xz bz2 7z rar pcap pcapng cap png jpg jpeg
 gif bmp pdf doc docx xls xlsx nse rc yar yara rules bin exe dll so img iso e01 raw dd mem
 db sqlite key pem crt cer der p12 pfx hash hashes pot dic wordlist ovpn kdbx apk jar war
