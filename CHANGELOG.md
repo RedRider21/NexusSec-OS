@@ -7,6 +7,11 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Gestione dischi: cancellazione certificata
+- Nuovo pulsante **«Cancellazione certificata»** (anche `nxs-disks cancella`): cancella un disco in modo che i dati non siano recuperabili, secondo **NIST SP 800-88 rev. 1**. Metodi proposti in base al disco: **sovrascrittura completa con verifica** (Clear), **ATA Secure Erase** normale o avanzato per i SATA, **formattazione sicura NVMe** (Purge). Su SSD e chiavette la sola sovrascrittura è dichiarata «Clear».
+- Il disco di avvio della live, la persistenza e i dischi con partizioni montate o in swap **non compaiono**; l'aiuto da root `nxs-cancella-disco` ripete tutti i controlli al momento del clic. Per procedere si **riscrive il numero di serie** del disco e si indica l'operatore.
+- Verifica a campione (1, 10 o 100%) con confronto prima/dopo; **attestato** HTML stampabile con spazi per le firme + JSON firmato con la chiave Ed25519 della postazione, salvato in `attestati-cancellazione/` della pratica aperta e annotato nel registro con l'impronta SHA-256. `hdparm` e `nvme-cli` si installano con un clic solo se servono.
+
 #### Assistente IA: propone ed esegue col tuo sì
 - Nuova finestra di **conversazione** (menu → Assistente IA, «Apri la conversazione» da Super+A, `nxs-ai finestra`): ogni comando proposto ha un **semaforo** (verde si può eseguire, arancio usa la rete, rosso bloccato con il motivo) e i pulsanti **Esegui**, **Modifica**, **Scarta**; nulla parte senza il tuo clic.
 - **Modalità di esecuzione** (pulsante «Esecuzione» o Impostazioni): **Spenta** (predefinita, solo consigli), **Con perimetro** (solo comandi locali o verso il perimetro della pratica aperta o quello generale), **Libera** (anche senza pratica, per esempio nel tuo laboratorio). I comandi distruttivi restano sempre bloccati. Sostituisce la vecchia scelta «IA» nel Perimetro autorizzato.

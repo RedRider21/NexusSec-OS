@@ -755,6 +755,18 @@ ricorrenti su **musl + gcc 15**:
   finiscono in `/run/nxs/persist-ignored`. Collaudato con chiavetta estranea.
 - **Mai chiamare funzioni interattive dentro `while read ... done < FILE`**: le
   loro `read` leggono il file (nxs-persist faceva cosi': risposte casuali).
+- **Cancellazione certificata (2026-12-14)**: `nxs_disks/cancella.py` (logica,
+  senza GTK) + `cancella_view.py` (pulsante in Gestione dischi, `nxs-disks
+  cancella`). Il lavoro distruttivo lo fa SOLO `bin/nxs-cancella-disco` lanciato
+  con doas, che RIPETE i controlli (`motivo_escluso`: persistenza, montato via
+  /proc/mounts o swap, supporto di un loop = disco di avvio, iso9660/squashfs)
+  e confronta il numero di serie; stampa AVANZ/PASSO/VERIFICA ed `ESITO {json}`
+  (non scrive file: l'attestato lo scrive l'utente con `attestato()`, chiave
+  Ed25519 della postazione in `$NXS_CONF_DIR/attestati/`, openssl -rawin).
+  Collaudo SOLO con `--file-di-collaudo` su un file immagine (rifiuta /dev).
+  ATA: verifica "frozen" e password temporanea NXS; hdparm di busybox non basta
+  (`_hdparm_vero`). L'IA lo tratta come distruttivo (`_DANGER`). DA PROVARE IN
+  VM con un secondo disco virtuale (doas, sovrascrittura vera).
 - **Gestore dischi**: `model.motivo_sistema(node)` ('live'/'persist'/'mount')
   blocca smonta/monta/protezione/installatore su live e persistenza. Spazio
   libero con `sfdisk -F` (parted solo ripiego).

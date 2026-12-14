@@ -299,6 +299,11 @@ Tutto ciò che offre NexusSec, a colpo d'occhio (dettagli nelle sezioni seguenti
   Controllo.
 - **Anti-forensics** — dischi **mai montati/scritti in automatico** (sola lettura,
   write-blocking); persistenza opzionale anche **cifrata LUKS** (NXSDATA).
+- **Cancellazione certificata** — Gestione dischi → «Cancellazione certificata»:
+  cancella un disco secondo **NIST SP 800-88** (sovrascrittura con verifica,
+  ATA Secure Erase, NVMe format), conferma scrivendo il **numero di serie**,
+  disco di avvio, persistenza e dischi montati esclusi; produce un **attestato**
+  HTML + JSON firmato (Ed25519) che finisce nel registro della pratica.
 - **Desktop curato (Python/GTK3 su Openbox)** — pannello con applet (audio,
   **microfono on-demand**, batteria, Bluetooth, Wi-Fi, schermi, orologio+fuso,
   **monitor risorse**, scudo sicurezza), **notifiche** (dunst), **registratore
@@ -1851,6 +1856,8 @@ Centro di Controllo). Dettaglio completo con i sotto-comandi: manuale online.
 | | `nxs-screens` / `nxs-wifi` / `nxs-bluetooth` | schermi / Wi-Fi / Bluetooth (i dispositivi che non trasmettono un nome sono nascosti di default, come su Android/iOS) |
 | Sistema/dati | `nxs-sysinfo` / `nxs-monitor` / `nxs-netinfo` | info / monitor risorse / rete |
 | | `nxs-disks` / `nxs-case` | dischi (ro, no automount) / casi forensi |
+| | `nxs-disks cancella` / `cancellabili` / `attestato ESITO.json OPERATORE [RIF]` | cancellazione certificata: finestra / elenco dei dischi cancellabili / attestato da un esito salvato |
+| | `nxs-cancella-disco DISCO SERIE [--metodo sovrascrittura\|ata\|ata-enhanced\|nvme] [--verifica PERC]` | aiuto da root (con doas) che cancella davvero, IRREVERSIBILE; rifiuta disco di avvio, persistenza, montati e numero di serie diverso |
 
 ## Build (richiede Alpine)
 
