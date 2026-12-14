@@ -132,11 +132,15 @@ def kali_catalog() -> dict:
 def kali_installed() -> list[str]:
     """Pacchetti Kali gia installati nell'ambiente condiviso (file di stato di
     isolation._kali_mark). Letto come semplice file per evitare cicli di import."""
-    try:
-        return [ln.strip() for ln in (CONF_DIR / "kali_installed.txt")
-                .read_text().splitlines() if ln.strip()]
-    except OSError:
-        return []
+    out: list[str] = []
+    # anche l'ambiente di root dei tool di cattura (isolation.KALI_STATE_ROOT)
+    for nome in ("kali_installed.txt", "kali_installed_root.txt"):
+        try:
+            out += [ln.strip() for ln in (CONF_DIR / nome)
+                    .read_text().splitlines() if ln.strip() and ln.strip() not in out]
+        except OSError:
+            pass
+    return out
 
 
 def tool_data(name: str) -> dict:

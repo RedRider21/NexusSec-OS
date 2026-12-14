@@ -152,6 +152,21 @@ KALI_IMG = "docker.io/kalilinux/kali-rolling:latest"     # base Debian/Kali (sca
 # o persistenza live); l'elenco dei pacchetti gia dentro sta in un file di stato.
 KALI_ENV = "localhost/nxs-kali:latest"
 KALI_STATE = model.CONF_DIR / "kali_installed.txt"       # un pacchetto apt per riga
+# Ambiente Kali di ROOT (stesso nome d'immagine, ma nello storage di root, via
+# doas podman) per i tool `privileged` (cattura, wireless, raw socket): da podman
+# senza privilegi NON si cattura dalle interfacce vere, nemmeno con --privileged
+# ("Operation not permitted"). Si crea solo al primo uso di uno di questi tool;
+# gli altri tool Kali restano nell'ambiente dell'utente.
+KALI_STATE_ROOT = model.CONF_DIR / "kali_installed_root.txt"
+
+
+def _kali_root(tool: str) -> bool:
+    return bool(model.tool_data(tool).get("privileged"))
+
+
+def _pod(root: bool = False) -> list[str]:
+    """Comando podman: dell'utente o di root (doas) per l'ambiente di root."""
+    return priv(["podman"]) if root else ["podman"]
 
 
 def have(cmd: str) -> bool:
@@ -248,20 +263,22 @@ def _kali_pkg(tool: str) -> str:
     return model.tool_data(tool).get("apt", tool)
 
 
-def _kali_installed_pkgs() -> set[str]:
+def _kali_installed_pkgs(root: bool = False) -> set[str]:
     """Pacchetti gia presenti nell'ambiente Kali condiviso (file di stato)."""
     try:
-        return {ln.strip() for ln in KALI_STATE.read_text().splitlines() if ln.strip()}
+        f = KALI_STATE_ROOT if root else KALI_STATE
+        return {ln.strip() for ln in f.read_text().splitlines() if ln.strip()}
     except OSError:
         return set()
 
 
-def _kali_mark(pkg: str, present: bool) -> None:
-    pkgs = _kali_installed_pkgs()
+def _kali_mark(pkg: str, present: bool, root: bool = False) -> None:
+    pkgs = _kali_installed_pkgs(root)
     pkgs.add(pkg) if present else pkgs.discard(pkg)
+    f = KALI_STATE_ROOT if root else KALI_STATE
     try:
-        KALI_STATE.parent.mkdir(parents=True, exist_ok=True)
-        KALI_STATE.write_text("\n".join(sorted(pkgs)) + ("\n" if pkgs else ""))
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("\n".join(sorted(pkgs)) + ("\n" if pkgs else ""))
     except OSError:
         pass
 
@@ -272,7 +289,8 @@ def is_installed(tool: str) -> bool:
         return _image_exists(_image(tool), _root_tool(tool))
     if m == "kali":
         # installato = l'ambiente condiviso esiste E contiene gia il pacchetto.
-        return _image_exists(KALI_ENV) and _kali_pkg(tool) in _kali_installed_pkgs()
+        r = _kali_root(tool)
+        return _image_exists(KALI_ENV, r) and _kali_pkg(tool) in _kali_installed_pkgs(r)
     if m in ("git", "go", "cargo"):
         return _which_real(_bin(tool)) is not None or (LOCAL_BIN / _bin(tool)).exists()
     # apk / pip: il comando vive nel PATH una volta installato. NB: _which_real
@@ -751,7 +769,7 @@ def _install_cargo(tool: str, log=print) -> bool:
 
 
 # ---------------------------------------------------------------- kali (container Debian)
-def install_kali_pkg(pkg: str, log=print) -> bool:
+def install_kali_pkg(pkg: str, log=print, root: bool = False) -> bool:
     """Installa UN pacchetto apt nell'ambiente Kali condiviso e lo persiste.
 
     Base = l'ambiente condiviso se esiste (cosi accumula), altrimenti kali-rolling
@@ -762,11 +780,14 @@ def install_kali_pkg(pkg: str, log=print) -> bool:
     if not have("podman"):
         log("[!] podman non disponibile (apk add podman).")
         return False
-    env_ready = _image_exists(KALI_ENV)
+    pod = _pod(root)
+    env_ready = _image_exists(KALI_ENV, root)
     base = KALI_ENV if env_ready else KALI_IMG
+    if root:
+        log("[*] strumento di cattura: uso l'ambiente Kali di root (doas podman).")
     if not env_ready:
         log(f"[*] primo uso Kali: podman pull {KALI_IMG} (una sola volta)...")
-        if subprocess.run(["podman", "pull", KALI_IMG]).returncode != 0:
+        if subprocess.run(pod + ["pull", KALI_IMG]).returncode != 0:
             log("[!] impossibile scaricare la base Kali (rete? spazio su disco?).")
             return False
     # Se costruiamo dalla base grezza servono gli indici apt (update); se invece
@@ -782,9 +803,9 @@ def install_kali_pkg(pkg: str, log=print) -> bool:
         do_upd = (not env_ready) or attempt > 1
         upd = ("for i in 1 2 3; do apt-get update && break || sleep 3; done; "
                if do_upd else "")
-        subprocess.run(["podman", "rm", "-f", cname],
+        subprocess.run(pod + ["rm", "-f", cname],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        rc = subprocess.run(["podman", "run", "--name", cname, base, "sh", "-c",
+        rc = subprocess.run(pod + ["run", "--name", cname, base, "sh", "-c",
                              f"{upd}DEBIAN_FRONTEND=noninteractive "
                              f"apt-get install -y --no-install-recommends {pkg}"]).returncode
         if rc == 0:
@@ -793,21 +814,21 @@ def install_kali_pkg(pkg: str, log=print) -> bool:
             f"(rete?), riprovo...")
         time.sleep(3)
     if rc != 0:
-        subprocess.run(["podman", "rm", "-f", cname],
+        subprocess.run(pod + ["rm", "-f", cname],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         log(f"[!] apt install {pkg} fallito dopo 3 tentativi.")
         return False
-    ok = subprocess.run(["podman", "commit", cname, KALI_ENV]).returncode == 0
-    subprocess.run(["podman", "rm", "-f", cname],
+    ok = subprocess.run(pod + ["commit", cname, KALI_ENV]).returncode == 0
+    subprocess.run(pod + ["rm", "-f", cname],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if ok:
-        _kali_mark(pkg, True)
+        _kali_mark(pkg, True, root)
         log(f"[+] {pkg} pronto nell'ambiente Kali ({KALI_ENV}).")
     return ok
 
 
 def _install_kali(tool: str, log=print) -> bool:
-    return install_kali_pkg(_kali_pkg(tool), log)
+    return install_kali_pkg(_kali_pkg(tool), log, root=_kali_root(tool))
 
 
 def launch_kali_pkg(pkg: str, binname: str = "", args_string: str = "",
@@ -850,8 +871,8 @@ def launch_kali_pkg(pkg: str, binname: str = "", args_string: str = "",
 
 
 def kali_env_pkgs() -> list[str]:
-    """Elenco dei tool Kali gia installati nell'ambiente condiviso."""
-    return sorted(_kali_installed_pkgs())
+    """Elenco dei tool Kali gia installati (ambiente dell'utente + di root)."""
+    return sorted(_kali_installed_pkgs() | _kali_installed_pkgs(True))
 
 
 def local_images() -> set[str]:
@@ -1084,23 +1105,25 @@ def uninstall(tool: str, log=print) -> bool:
         # NON cancellare l'ambiente condiviso (ci vivono gli altri tool Kali):
         # rimuovo solo QUESTO pacchetto e ricommitto, poi aggiorno lo stato.
         pkg = _kali_pkg(tool)
-        if not (have("podman") and _image_exists(KALI_ENV)):
-            _kali_mark(pkg, False)
+        r = _kali_root(tool)
+        pod = _pod(r)
+        if not (have("podman") and _image_exists(KALI_ENV, r)):
+            _kali_mark(pkg, False, r)
             log(f"[*] {tool}: ambiente Kali assente, niente da rimuovere.")
             return True
         cname = "nxs-kali-build"
-        subprocess.run(["podman", "rm", "-f", cname],
+        subprocess.run(pod + ["rm", "-f", cname],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         log(f"[*] apt-get purge {pkg} dall'ambiente Kali condiviso...")
-        rc = subprocess.run(["podman", "run", "--name", cname, KALI_ENV, "sh", "-c",
+        rc = subprocess.run(pod + ["run", "--name", cname, KALI_ENV, "sh", "-c",
                              f"DEBIAN_FRONTEND=noninteractive apt-get purge -y {pkg} "
                              f"&& apt-get autoremove -y"]).returncode
         if rc == 0:
-            subprocess.run(["podman", "commit", cname, KALI_ENV],
+            subprocess.run(pod + ["commit", cname, KALI_ENV],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["podman", "rm", "-f", cname],
+        subprocess.run(pod + ["rm", "-f", cname],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        _kali_mark(pkg, False)
+        _kali_mark(pkg, False, r)
         return rc == 0
     if m == "container":
         img = _image(tool)
@@ -1226,8 +1249,37 @@ def _x11_flags() -> list[str]:
     il container (montando il socket X e passando DISPLAY). Innocuo per i CLI."""
     disp = os.environ.get("DISPLAY")
     if disp and Path("/tmp/.X11-unix").exists():
-        return ["-e", f"DISPLAY={disp}", "-v", "/tmp/.X11-unix:/tmp/.X11-unix"]
+        return ["-e", f"DISPLAY={disp}", "-v", "/tmp/.X11-unix:/tmp/.X11-unix"] \
+            + _xauth_flags(disp)
     return []
+
+
+def _xauth_flags(disp: str) -> list[str]:
+    """Cookie di X per il container: il server X della live (startx) accetta
+    solo chi ha il cookie, e il container (soprattutto quello di root dei tool
+    di cattura) non ce l'ha. Ne facciamo una copia valida per QUALSIASI nome
+    host (famiglia "ffff", ricetta standard) in ~/.cache/nxs, montata in sola
+    lettura. Se xauth manca o fallisce: niente cookie (come prima)."""
+    if not have("xauth"):
+        return []
+    try:
+        dest = Path(os.path.expanduser("~")) / ".cache" / "nxs" / "xauth-container"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        voci = subprocess.run(["xauth", "nlist", disp], capture_output=True,
+                              text=True, timeout=5).stdout
+        if not voci.strip():
+            return []
+        voci = "".join("ffff" + r[4:] + "\n" for r in voci.splitlines() if len(r) > 4)
+        dest.unlink(missing_ok=True)
+        subprocess.run(["xauth", "-f", str(dest), "nmerge", "-"], input=voci,
+                       capture_output=True, text=True, timeout=5)
+        if not dest.exists():
+            return []
+        dest.chmod(0o600)       # basta al proprietario: root la legge comunque, e il
+                                # container dell'utente gira come l'utente
+        return ["-e", "XAUTHORITY=/tmp/.nxs-xauth", "-v", f"{dest}:/tmp/.nxs-xauth:ro"]
+    except Exception:                                   # noqa: BLE001
+        return []
 
 
 def _podman_flags(interactive: bool) -> list[str]:
@@ -1275,8 +1327,12 @@ def _kali_run(tool: str, args: list[str], interactive: bool = True) -> list[str]
         cmd += ["--privileged"]
     if data.get("net") == "host":
         cmd += ["--net", "host"]
+    if data.get("pid") == "host":         # es. unhide: deve vedere i processi VERI
+        cmd += ["--pid", "host"]
     cmd.append(KALI_ENV)                  # ambiente Kali condiviso (accumula i tool)
-    return cmd + [_bin(tool)] + args
+    cmd += [_bin(tool)] + args
+    # cattura/wireless: ambiente di root (doas podman), vedi KALI_STATE_ROOT
+    return priv(cmd) if _kali_root(tool) else cmd
 
 
 def build_cmd(tool: str, args: list[str], interactive: bool = True,

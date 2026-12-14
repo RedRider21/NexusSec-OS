@@ -1442,7 +1442,8 @@
    "method": "kali",
    "apt": "unhide",
    "description": "Rileva processi e porte nascosti dai rootkit.",
-   "privileged": true
+   "privileged": true,
+   "pid": "host"
   },
   "exiv2": {
    "category": "forensics",

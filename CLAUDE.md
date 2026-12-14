@@ -585,8 +585,15 @@ ricorrenti su **musl + gcc 15**:
   La sandbox bwrap monta ~/.local in SOLA LETTURA: TOOLS_DATA e' l'unica parte
   scrivibile (bind in `_bwrap_argv`), senza i lanciatori non salvano le regole.
   Collaudo con bwrap: container `--user root --privileged` (bwrap_works True).
-  DA VERIFICARE: i tool kali `privileged` di cattura (darkstat, netsniff-ng,
-  dsniff...) girano in podman rootless: probabilmente non catturano.
+  Tool kali `privileged` (20: cattura/wireless/raw socket): ambiente Kali di
+  ROOT separato (stesso nome `localhost/nxs-kali`, storage di root via
+  `_pod(True)` = doas podman; stato in `kali_installed_root.txt`;
+  `kali_env_pkgs()` e `model.kali_installed()` uniscono i due). `pid: host`
+  per unhide. Lo storage di root (/var/lib/containers) NON e' nella
+  persistenza: dopo un riavvio si riscarica (lo stato lo rileva). Cookie X
+  per i container: `_xauth_flags` (copia "ffff" in ~/.cache/nxs/xauth-container,
+  600, montata ro). DA PROVARE IN VM: cattura vera (darkstat/netsniff-ng) e
+  finestra di un tool grafico dal container di root (driftnet).
 - **Procedure guidate modificabili (2026-12-14)**: nella scelta (`gui.show_chooser`)
   ogni riga ha «Modifica» -> `show_builder(wid)`. `recipes.for_edit(wid)` da' la
   copia per il costruttore (testi standard TRADOTTI via `wtr`); salvando con lo
