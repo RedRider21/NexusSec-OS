@@ -7,6 +7,13 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Pratiche: clienti e commesse
+- Nuovo archivio **Pratiche** (menu, Centro di Controllo, indicatore nella barra, `nxs-pratiche`): il cliente si inserisce una volta, ogni cliente può avere più pratiche di tipologie diverse (Pentest, Red Team, Blue Team / incidente, Forense, Verifica NIS2).
+- **Nuova pratica** con tipologie a scelta multipla: una pratica per tipologia, dati comuni scritti una volta sola, perimetro chiesto una volta; le pratiche nate insieme restano collegate.
+- **Pratica aperta**: strumenti, container, Kali, procedure guidate, relazione e perimetro lavorano sulla pratica. I terminali nuovi partono nella sua cartella con il numero nel prompt, e gli strumenti di rete digitati a mano finiscono nel suo registro con i file prodotti.
+- **Sospendi** (la riprendi dopo) e **Chiudi la pratica** (impronte SHA-256 di tutti i file, sola lettura), **Esporta pacchetto**.
+- Il caso forense nasce dentro la pratica Forense. Perimetro autorizzato e Relazione di pentest non sono più tessere a sé nel Centro di Controllo: stanno nella scheda della pratica (le viste e i comandi restano e dicono a quale pratica si riferiscono).
+
 #### Strumenti nuovi collaudati davvero (uno per uno, installati e avviati)
 - Corretti dal collaudo: **ntopng** (immagine inesistente; ora cattura via `doas podman` e la pagina web risponde solo su 127.0.0.1:3000), **fail2ban** (comando `fail2ban-client`), **hayabusa** e **capa** (al primo uso scaricano da soli le regole in una cartella fissa: prima non analizzavano nulla), **sigma-cli** (non si installava: dipendenze di compilazione giuste), **cyberchef** (era esposto a tutta la rete locale: ora solo 127.0.0.1:8000), **plaso** (non scriveva in ~/NexusSec-loot), **zeek** (i log restavano nel container).
 - **loki** tolto (su Alpine non parte): al suo posto **yara** potenziato, `yara --firme CARTELLA` analizza con le regole pubbliche signature-base (scaricate al primo uso), come faceva loki. Nuova voce **sliver-server** accanto al client nella fase 4 del Red Team.

@@ -1235,10 +1235,46 @@ ogni giro finisce nel registro degli incarichi.
   storico, incidenti, stato del registro).
 - Da terminale: `nxs-presidio --perimetro`, `nxs-presidio --rapporto`.
 
+## Pratiche (clienti e commesse)
+
+**Pratiche** (menu, Centro di Controllo, indicatore nella barra, `nxs-pratiche`)
+è l'archivio di tutti i lavori. Il **cliente** si inserisce una volta sola; a
+ogni cliente si possono aprire più pratiche, di tipologie diverse (Pentest, Red
+Team, Blue Team / incidente, Forense, Verifica NIS2), nella stessa data o in
+date diverse. Nella **Nuova pratica** le tipologie si scelgono con pulsanti a
+scelta multipla: nasce una pratica per tipologia, con cliente, oggetto, date e
+riferimento già copiati e il perimetro chiesto una volta sola. Le pratiche nate
+insieme restano collegate («stesso incarico»), ma ognuna si gestisce da sola.
+
+Una pratica alla volta è **aperta** (la barra mostra numero e cliente). Mentre è
+aperta:
+
+- gli strumenti (menu, `nxs-tool`, container, Kali, procedure guidate) salvano
+  nella **sua** cartella dei risultati e vale il **suo** perimetro;
+- ogni **terminale nuovo** parte nella cartella della pratica e il prompt ne
+  mostra il numero; gli strumenti di rete digitati a mano passano dalla guardia
+  e finiscono nel **registro della pratica** (comando, esito, file prodotti);
+- la relazione legge solo i risultati della pratica.
+
+**Sospendi** la stacca (i comandi tornano liberi) e la si riprende quando si
+vuole con «Apri la pratica». **Chiudi la pratica** calcola le impronte SHA-256
+di tutti i file (`impronte.sha256`) e la rende di sola lettura; «Esporta
+pacchetto» crea un `.tar.gz` con la sua impronta. Senza pratica aperta tutto
+funziona come prima (esercitazione libera in `~/NexusSec-loot`).
+
+La scheda della pratica ha Riepilogo (fasi numerate, dati, allegati come la
+lettera d'incarico firmata), Cliente, Perimetro, Registro, Risultati e
+Relazione; per la Forense il **caso** (catena di custodia, reperti, linea
+temporale) nasce dentro la pratica. Dati in `~/NexusSec-loot/pratiche/`
+(cartelle 700, file 600: sono dati dei clienti, meglio con la persistenza
+cifrata). Da terminale: `nxs-pratiche stato|apri NUMERO|sospendi|elenco`.
+
 ## Perimetro autorizzato
 
-**Centro di Controllo → Perimetro autorizzato** (anche menu Strumenti,
-`nxs-perimetro`): si scrivono l'incarico (committente, chi autorizza,
+Con una pratica aperta vale il perimetro **della pratica** (si modifica dalla
+sua scheda); senza, quello dell'esercitazione libera.
+
+**Pratiche → scheda → Perimetro** (anche `nxs-perimetro`): si scrivono l'incarico (committente, chi autorizza,
 riferimento, periodo, orario) e i bersagli (reti, domini con i sottodomini,
 esclusioni). Poi si sceglie, **separatamente per gli strumenti e per l'IA**:
 
@@ -1248,15 +1284,16 @@ esclusioni). Poi si sceglie, **separatamente per gli strumenti e per l'IA**:
   bersaglio fuori, escluso o fuori periodo/orario **blocca** il lancio e il
   motivo finisce nel registro. Vale per menu, `nxs-tool`, arsenale Kali,
   strumenti di rete del catalogo digitati in terminale (una «guardia» in testa
-  al PATH, presente solo col limite acceso) e comandi proposti dall'IA.
+  al PATH, attiva col limite acceso o con una pratica aperta) e comandi
+  proposti dall'IA.
 
 Nota onesta: un programma lanciato col percorso completo non passa dal
 controllo. Il perimetro protegge da errori di bersaglio, non è una gabbia.
 
 ## Relazione di pentest
 
-**Centro di Controllo → Relazione di pentest** (`nxs-relazione`) legge i
-risultati salvati in `~/NexusSec-loot` (nmap/masscan `-oX` anche con lo script
+**Pratiche → scheda → Relazione** (`nxs-relazione`) legge i
+risultati della pratica aperta (senza pratica: `~/NexusSec-loot`) (nmap/masscan `-oX` anche con lo script
 vulners, nuclei `-jsonl`, naabu e httpx `-json`, nikto xml/json, sslscan
 `--xml`, wpscan json, hydra `-o`), li unisce in **reperti** (lo stesso problema
 visto da due strumenti diventa uno) e li ordina per gravità (CVSS). Si

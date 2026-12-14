@@ -565,6 +565,30 @@ ricorrenti su **musl + gcc 15**:
   (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
   mappa dell'incarico (idea 3, non ancora fatta). Vista CC
   `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
+- **Pratiche (2026-12-14)**: pacchetto `nxs_pratiche` (model = clienti/pratiche
+  solo stdlib, `corrente` = pratica aperta, view GTK3, `__main__` testo+finestre),
+  comando `nxs-pratiche`, tessera CC `pratiche`, indicatore in `panel.py`
+  (`_refresh_pratica`/`_menu_pratica`). Dati in `~/NexusSec-loot/pratiche/`
+  (`NXS_PRATICHE_DIR`), pratica aperta in `~/.config/nxs/pratica-aperta`.
+  `corrente.loot()/registro_dir()/perimetro_file()/relazione_dir()` sono il
+  PUNTO UNICO: isolation `_loot()`, registro `_loot()/_dir()/_file()`,
+  perimetro `_file()`, relazione `loot()/cartella_rel()` li ricalcolano a
+  ogni chiamata (HORUS e CC restano aperti a lungo). MAI riusare le vecchie
+  costanti LOOT/FILE/DIR per scrivere. `registro.annota(..., _in=FILE)` scrive
+  nel registro di una pratica precisa (chiusura, allegati); `voci(file)` e
+  `verifica(file)` leggono quello di una pratica non aperta. Con pratica aperta
+  `istantanea_loot` NON esclude `pratiche/` (loot e' li' dentro).
+  Guardia del terminale attiva anche a limite spento se c'e' una pratica
+  aperta: gli script chiamano `nxs-perimetro esegui` (controllo + `Lancio`
+  origine "terminale", SIGINT al figlio). Spenta: restano passaggi diretti
+  (le shell gia' aperte hanno il percorso in hash: cancellarli = "File o
+  directory non esistente"). `shrc`: terminale nuovo nella cartella della
+  pratica + `[P-...]` nel prompt (statico: «Sospendi» vale per i terminali
+  nuovi). Pratiche chiuse = 0400 + `impronte.sha256`: MAI riscriverne i file
+  (anche i collegamenti). Forense: `Caso.crea(pratica, "caso")`. Collaudo
+  finestre: broadwayd :7 (porta 8087) + `GTK_THEME=NexusSec-Core` con
+  `~/.themes` copiato, foto con Chrome headless; senza tema schede e liste
+  risultano bianche (non e' un difetto della live).
 - **Campi nuovi di repo.json (collaudo tool 2026-12-14, non re-derivare)**:
   `lanciatore` (script in share/nexussec/lanciatori/<nome>.sh, @DIR@/@BIN@;
   il comando vero va in ~/.local/share/nexussec/tools/<tool>/: hayabusa e capa
