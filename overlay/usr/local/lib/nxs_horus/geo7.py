@@ -80,7 +80,8 @@ def _conflitti(_fetch, _cd):
                      ["Attenzione", "notizie geolocalizzate in automatico, non eventi verificati"],
                      ["Fonte", "GDELT Project (ultima ora)"]],
             "links": [["Articolo %d" % (i + 1), u] for i, u in enumerate(p["fonti"])],
-            "c": col, "r": 3 if solo_paese else min(12, 4 + p["art"] // 5)}))
+            "c": col, "r": 3 if solo_paese else min(12, 4 + p["art"] // 5),
+            "cc": p["paese"], "nn": p["n"]}))
     return extra._fc(feats)
 
 

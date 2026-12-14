@@ -49,6 +49,7 @@ from nxs_horus import fonti      # canali dati: gratuiti / chiave / a pagamento 
 from nxs_horus import cti        # scambio CTI: STIX, TAXII, MISP, OpenCTI (A5)
 from nxs_horus import soggetto   # scheda persona / gruppo (A8)
 from nxs_horus import geo7       # nuovi livelli: conflitti GDELT, ACLED, zone contese (A7)
+from nxs_horus import geo8       # linea del fronte, avvisi di viaggio, zone di guerra e crisi
 
 WEB = Path(__file__).resolve().parent / "web"
 # PySocks vendorizzato (BSD): serve a instradare i feed via Tor senza dover
@@ -3742,6 +3743,9 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, ValueError):
                 return self._json({"error": "parametri area mancanti"}, 400)
             return self._json(_area(*vals))
+        if path == "/api/farnesina":
+            q = parse_qs(urlparse(self.path).query)
+            return self._json(geo8.farnesina((q.get("p", [""])[0] or "")))
         if path == "/api/wdlabel":
             q = parse_qs(urlparse(self.path).query)
             ids = (q.get("ids", [""])[0] or "").split(",")
@@ -4346,6 +4350,7 @@ PIVOT_MENU_EXTRA = None          # fonti.py (A4): voci di menu delle fonti attiv
 prove.VIA = _via_prove
 fonti.aggancia(sys.modules[__name__])
 geo7.aggancia(sys.modules[__name__])
+geo8.aggancia(sys.modules[__name__])
 prove.POST = _post_bytes
 
 

@@ -1479,6 +1479,9 @@ privacy.
 | **Scontri dalle notizie** | GDELT 2.0 Events | aggressioni, combattimenti e violenza di massa dell'ultima ora, geolocalizzati dalle notizie del mondo (non verificati) |
 | **Conflitti verificati** | ACLED (accesso gratuito) | battaglie, esplosioni, violenza su civili e proteste degli ultimi 30 giorni, verificati da ricercatori |
 | **Zone contese** | Natural Earth (pubblico dominio) | territori contesi e separatisti |
+| **Linea del fronte** | DeepStateMap.Live | Ucraina: territorio occupato, zona grigia, liberato di recente, direzioni d'attacco (fonte ucraina, dichiarata nel fumetto; esclusi posizioni delle unità e «territori» politici) |
+| **Avvisi di viaggio** | governi di USA, Canada, Germania + Farnesina (Viaggiare Sicuri) al clic | Paesi colorati dal livello più severo (scala comune 1-5); confini Natural Earth scaricati una volta e semplificati |
+| **Zone di guerra e crisi** | calcolato da HORUS | guerra / crisi grave / tensione con regole fisse spiegate nel fumetto (avvisi, notizie di scontri delle ultime 24 ore, ACLED, zone contese, fronte); non ufficiale |
 | **Porti** | Wikidata (CC0) | porti marittimi e fluviali del mondo |
 | **Telecamere del Québec** | Québec 511 | telecamere stradali pubbliche (collegamento alla fonte) |
 | **AIS satellitare** | Datalastic (a pagamento, facoltativo) | navi anche in mare aperto, aggiunte al livello Navi |

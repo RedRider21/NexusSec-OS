@@ -248,6 +248,8 @@ function renderUniform(color) {
       if (p.actor) html += '<button class="actor-link" data-n="' + esc(p.actor) + '">&#128737; Scheda del gruppo</button>';
       else if (p.actor_q) html += '<button class="actor-link" data-q="' + esc(p.actor_q) + '">&#128737; Chi usa questo malware</button>';
       if (p.bolp) html += '<button class="bol-link" data-p="' + esc(p.bolp) + '"><span class="notr">&#128227;</span> <span>Elenco dei bollettini</span></button>';
+      // Avvisi di viaggio / zone di crisi: la scheda della Farnesina si legge al clic
+      if (p.far) html += '<div class="far-box"><button class="far-link" data-p="' + esc(p.far) + '"><span class="notr">&#127470;&#127481;</span> <span>Scheda della Farnesina</span></button></div>';
       // Sala operativa (sala.js): segnala questo punto a chi analizza
       if (g.type === "Point") html += '<button class="pass-analyst" data-t="' + esc(p.t || "") + '" data-d="' +
         esc((p.rows || []).slice(0, 3).map(r => r[0] + ": " + (r[1] == null ? "" : r[1])).join(" · ")) +
@@ -273,8 +275,8 @@ function renderUniform(color) {
         L.circleMarker([c[1], c[0]], st)
           .bindPopup(html, { maxWidth: 320 }).addTo(layer);
       } else {
-        L.geoJSON(f, { style: { color: col, weight: 1.5, opacity: 0.9,
-                                 fillColor: col, fillOpacity: 0.18 } })
+        L.geoJSON(f, { style: { color: col, weight: p.w || 1.5, opacity: 0.9, dashArray: p.dash || null,
+                                 fillColor: col, fillOpacity: p.fo != null ? p.fo : 0.18 } })
           .bindPopup(html, { maxWidth: 320 }).addTo(layer);
       }
       n++;
@@ -629,6 +631,20 @@ const FEEDS = [
   { id: "contese", group: "Geopolitica e conflitti", nome: "Zone contese", color: "#ffb000",
     desc: "Natural Earth - territori contesi e separatisti (pubblico dominio)",
     render: renderUniform("#ffb000") },
+  { id: "fronte", group: "Geopolitica e conflitti", nome: "Linea del fronte", color: "#e5213a",
+    desc: "DeepStateMap - Ucraina: territorio occupato, zona grigia, liberato di recente, direzioni d'attacco (fonte ucraina, aggiornata ogni giorno)",
+    scala: [["#e5213a", "Occupato"], ["#bcaaa4", "Zona grigia o non chiara"], ["#23d18b", "Liberato di recente"],
+            ["#ffb000", "Direzione d'attacco"]],
+    render: renderUniform("#e5213a") },
+  { id: "avvisi", group: "Geopolitica e conflitti", nome: "Avvisi di viaggio", color: "#ff9f1c",
+    desc: "Governi di USA, Canada e Germania: Paesi colorati dal livello più severo; la scheda della Farnesina si apre dal fumetto",
+    scala: [["#23d18b", "Normale"], ["#7bd88f", "Più attenzione"], ["#ffb000", "Riconsiderare o in parte sconsigliato"],
+            ["#ff6a2a", "Sconsigliati i viaggi non essenziali"], ["#b0003a", "Sconsigliato ogni viaggio"]],
+    render: renderUniform("#ff9f1c") },
+  { id: "crisi", group: "Geopolitica e conflitti", nome: "Zone di guerra e crisi", color: "#b0003a",
+    desc: "Indice calcolato da HORUS (avvisi di viaggio, scontri, ACLED, zone contese, fronte): i motivi sono nel fumetto",
+    scala: [["#b0003a", "Guerra o conflitto armato"], ["#ff6a2a", "Crisi grave"], ["#ffd34d", "Tensione"]],
+    render: renderUniform("#b0003a") },
   { id: "outages", group: "Cyber e Internet", nome: "Blackout Internet", color: "#ffb000",
     desc: "IODA (Georgia Tech) - interruzioni e censure per Paese, ultime 24h",
     render: renderUniform("#ffb000") },
@@ -679,7 +695,7 @@ const VIEWS = {
   trasporti: { nome: "Spazio e trasporti", layers: ["flights", "ships", "ports", "iss", "satellites",
     "starlink", "launches", "fireballs", "airports", "cameras", "cables"],
     on: ["flights", "ships", "iss", "satellites", "launches"] },
-  geopolitica: { nome: "Geopolitica", layers: ["conflitti", "acled", "contese", "military", "strategic", "ports",
+  geopolitica: { nome: "Geopolitica", layers: ["conflitti", "acled", "contese", "fronte", "avvisi", "crisi", "military", "strategic", "ports",
     "hospitals", "cables", "outages", "gdacs", "ships", "ransomware"], on: ["conflitti", "contese", "outages"] },
   // 2026-12: attori delle minacce (scheda Minacce aperta da sola, minacce.js)
   minacce: { nome: "Minacce", layers: ["attackers", "c2", "ransomware", "bollettini", "outages", "cables"],
@@ -1027,8 +1043,30 @@ function legendHTML() {
   on.forEach(f => {
     h += '<div class="row"><span class="box" style="background:' + f.color +
          '"></span>' + f.nome + "</div>";
+    // livelli a scala (avvisi, crisi, fronte): un colore per livello
+    (f.scala || []).forEach(s => {
+      h += '<div class="row sub"><span class="box" style="background:' + s[0] + '"></span>' + s[1] + "</div>";
+    });
   });
   return h;
+}
+// Scheda della Farnesina nel fumetto (avvisi di viaggio, zone di crisi): la
+// frase sullo sconsiglio dei viaggi resta in italiano (e' il testo ufficiale).
+function apriFarnesina(btn) {
+  const box = btn.closest(".far-box") || btn.parentNode;
+  box.innerHTML = '<div class="hint">Lettura della scheda…</div>';
+  fetch("api/farnesina?p=" + encodeURIComponent(btn.dataset.p)).then(r => r.json()).then(d => {
+    if (d.error && !d.livello) { box.innerHTML = '<div class="hint">' + esc(d.error) + "</div>"; return; }
+    let h = '<table><tr><td>Italia (Farnesina)</td><td>' + esc(d.livello || "") + "</td></tr>";
+    if (d.aggiornata) h += '<tr><td>Scheda aggiornata</td><td class="notr">' + esc(d.aggiornata) + "</td></tr>";
+    h += "</table>";
+    if (d.frase) h += '<div class="far-frase notr">«' + esc(d.frase) + "»</div>";
+    (d.ultima || []).forEach(u => {
+      h += '<div class="far-ultima"><span class="notr">' + esc(u.data) + " · " + esc(u.titolo) + "</span></div>";
+    });
+    h += '<a href="' + esc(d.url) + '" target="_blank" rel="noopener" class="linklike">Viaggiare Sicuri</a>';
+    box.innerHTML = h;
+  }).catch(() => { box.innerHTML = '<div class="hint">Farnesina non raggiungibile</div>'; });
 }
 function updateLegend() { if (legend._div) legend._div.innerHTML = legendHTML(); }
 
@@ -1088,6 +1126,9 @@ const STREAM = {
   conflitti: { live: false, interval: 900 },
   acled:     { live: false, interval: 21600 },
   contese:   { live: false, interval: 604800 },
+  fronte:    { live: false, interval: 21600 },
+  avvisi:    { live: false, interval: 43200 },
+  crisi:     { live: false, interval: 1800 },
   hospitals: { live: false, interval: 43200 },
   strategic: { live: false, interval: 43200 },
 };
@@ -3260,6 +3301,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("a.bol-back")) { e.preventDefault(); openBollettini(); return; }
   const bl = e.target.closest("button.bol-link");
   if (bl) { e.preventDefault(); openBollettini(bl.dataset.p); return; }
+  const fl = e.target.closest("button.far-link");
+  if (fl) { e.preventDefault(); apriFarnesina(fl); return; }
   const lv = e.target.closest("a.live-open");
   if (lv) { e.preventDefault(); openLive(); return; }
   const a = e.target.closest("a.news-item");

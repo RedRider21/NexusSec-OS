@@ -478,6 +478,20 @@ ricorrenti su **musl + gcc 15**:
   parole della fonte, ESCLUSO "critical infrastructure" & co. (`_INFRA`).
   Scelta dell'utente: queste informazioni stanno in una finestra separata o in
   un livello che si accende a scelta; MAI cambiare menu/schede di HORUS.
+- **HORUS fronte/avvisi/crisi (2026-12-15)**: `nxs_horus/geo8.py` (registrato
+  come geo7 in `extra.BUILDERS`, tutti e tre in `extra.SLOW` con cache su file).
+  Confini: Natural Earth 50m semplificati in `horus-paesi.json` (90 gg). Chiavi
+  Paese: ADM0_A3 (Kosovo KOS); USA = codice ISO3 nel LINK della voce RSS
+  (`destination.omn.html`, alias xks/xgz/xwb) e FIPS nel `dc:identifier` ->
+  mappa FIPS->A3 salvata nei dati `avvisi` (serve per GDELT, che usa FIPS:
+  proprieta' `cc`/`nn` aggiunte ai punti di `conflitti`). Canada/Germania = ISO2.
+  Scala comune 1-5 (`LIVELLI`). Farnesina = SOLO al clic (`/api/farnesina?p=ISO3`,
+  JSON pubblici del sito viaggiaresicuri.it, frase con "sconsigli"). Crisi: storico
+  orario di 24 h in `horus-crisi-storico.json` (GDELT da' solo l'ultima ora);
+  regole in `_crisi` (violenza = >=10 notizie/24 h o >=20 ACLED). DeepState: si
+  tengono SOLO status occupied/unknown/dismissed + attack_direction (MAI unita'
+  ne' geoJSON.territories.*). `renderUniform` accetta `fo`/`dash`/`w`; i feed
+  con `scala` mostrano i livelli nella legenda. Testi: privato/horus/tr_geo8.py.
 - **HORUS analisi email/file (2026-12-14)**: `nxs_horus/analisi.py` (stdlib:
   lettore OLE/CFB minimo + decompressione MS-OVBA per le macro, `email` per le
   .eml) + `web/analisi.js` (riquadro #reader come i Bollettini, classe

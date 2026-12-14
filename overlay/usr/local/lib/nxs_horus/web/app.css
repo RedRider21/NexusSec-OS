@@ -1274,3 +1274,10 @@ details.wf-src summary { cursor: pointer; }
 .wf-motivo input { width: 100%; }
 .wf-avanti { width: 100%; margin-top: 10px; }
 .wf-tri { color: #b77cff; font-size: 18px; line-height: 18px; }
+
+/* Legenda a scala (avvisi di viaggio, zone di crisi, fronte) */
+.horus-legend .row.sub { margin-left: 14px; font-size: 10.5px; opacity: .9; }
+/* Scheda della Farnesina nei fumetti */
+.far-box { margin-top: 6px; }
+.far-frase { margin: 6px 0; font-style: italic; color: var(--text); font-size: 11.5px; line-height: 1.4; }
+.far-ultima { color: var(--muted); font-size: 11px; margin: 2px 0; }

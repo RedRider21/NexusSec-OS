@@ -14,6 +14,12 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Controlli online facoltativi (solo nomi di dominio, IP e impronte: RDAP, posizione dei server, VirusTotal con chiave). «Nel fascicolo» conserva il campione in sola lettura nella pratica e lo annota nel registro; poi grafo, mappa e Scambio CTI. In 5 lingue, con la guida «?».
 - Corretto: il contatore delle voci del fascicolo impediva la traduzione delle etichette.
 
+#### HORUS: linea del fronte, avvisi di viaggio, zone di guerra e crisi
+- Tre livelli nuovi nel gruppo «Geopolitica e conflitti» (spenti di serie, legenda con la scala dei colori), in 5 lingue con la guida «?».
+- **Linea del fronte**: Ucraina da DeepStateMap (occupato, zona grigia, liberato di recente, direzioni d'attacco). Fonte di una parte, lo dice il fumetto; non si mostrano posizioni delle unità né «territori» con etichette politiche.
+- **Avvisi di viaggio**: livelli ufficiali di USA, Canada e Germania su una scala comune; dal fumetto la **scheda della Farnesina** (frase sullo sconsiglio dei viaggi e notizie «Ultima ora» di Viaggiare Sicuri).
+- **Zone di guerra e crisi**: indice calcolato da HORUS con regole fisse e spiegate (governi che sconsigliano ogni viaggio, notizie di scontri delle ultime 24 ore, ACLED se attivo, zone contese, fronte). Non è una classificazione ufficiale.
+
 #### HORUS: telecamere di DriveBC (Canada)
 - Il livello Telecamere aggiunge le ~1050 webcam stradali ufficiali della Columbia Britannica (DriveBC, senza chiave, immagine diretta): ~11 800 telecamere in tutto. Valutate e scartate: Transport for NSW (le immagini non vengono servite ai programmi) e le piattaforme 511 di Ontario, Alberta, Idaho e Georgia (serve una chiave).
 
