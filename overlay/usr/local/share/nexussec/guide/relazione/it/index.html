@@ -13,6 +13,7 @@
   <a href="#reperti">Reperti e gravità</a>
   <a href="#revisione">Revisione</a>
   <a href="#relazione">Cosa c&#x27;è nella relazione</a>
+  <a href="#mappa">Mappa dell&#x27;incarico</a>
   <a href="#comandi">Da terminale</a>
   <p class="lingue"><span>IT</span> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
 </nav>
@@ -57,8 +58,18 @@
   <li>Attività dal registro degli incarichi, con la verifica della catena e i lanci bloccati dal perimetro.</li>
 </ol>
 <p>Ogni relazione generata finisce nel registro con la sua impronta: si può dimostrare quale versione è stata consegnata.</p>
+<h2 id="mappa">Mappa dell&#x27;incarico</h2>
+<p>Il pulsante <b>«Mappa dell'incarico»</b> (nella finestra della relazione e nella scheda della pratica) disegna gli stessi dati come un grafo: l'incarico al centro, poi gli host, i loro servizi (quadratini), i reperti e le credenziali.</p>
+<ul>
+  <li>Il colore dell'host è quello del reperto più grave che lo riguarda; un host <b>fuori dal perimetro</b> ha il bordo rosso tratteggiato.</li>
+  <li>Clic su un nodo: i dettagli a destra. Doppio clic su un host: l'elenco dei suoi reperti.</li>
+  <li>Le caselle in alto nascondono gravità, servizi o credenziali; la rotella ingrandisce, si trascinano i nodi e lo sfondo; «Rimetti in ordine» ridispone tutto.</li>
+  <li>I falsi positivi non compaiono; le password restano mascherate.</li>
+</ul>
+<p>La mappa è una pagina HTML che funziona senza rete: si salva nella cartella della relazione e finisce nel registro con la sua impronta, come la relazione.</p>
 <h2 id="comandi">Da terminale</h2>
 <div class="sigla"><b>nxs-relazione</b>: apre la finestra.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[CARTELLA]</code>: elenca i reperti.</div>
 <div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>
 </main></body></html>

@@ -13,6 +13,7 @@
   <a href="#reperti">Constats et gravité</a>
   <a href="#revisione">Revue</a>
   <a href="#relazione">Contenu du rapport</a>
+  <a href="#mappa">Carte de la mission</a>
   <a href="#comandi">Depuis le terminal</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
 </nav>
@@ -57,8 +58,18 @@
   <li>Activités du registre des missions, avec la vérification de la chaîne et les lancements bloqués par le périmètre.</li>
 </ol>
 <p>Chaque rapport généré entre dans le registre avec son empreinte : on peut prouver quelle version a été remise.</p>
+<h2 id="mappa">Carte de la mission</h2>
+<p>Le bouton <b>«Carte de la mission»</b> (dans la fenêtre du rapport et dans la fiche du dossier) dessine les mêmes données sous forme de graphe : la mission au centre, puis les hôtes, leurs services (petits carrés), les constats et les identifiants.</p>
+<ul>
+  <li>Un hôte prend la couleur de son constat le plus grave ; un hôte <b>hors du périmètre</b> a une bordure rouge en pointillés.</li>
+  <li>Clic sur un nœud : les détails à droite. Double-clic sur un hôte : la liste de ses constats.</li>
+  <li>Les cases en haut masquent gravités, services ou identifiants ; la molette zoome, on fait glisser nœuds et fond ; «Réorganiser» redispose tout.</li>
+  <li>Les faux positifs n'apparaissent pas ; les mots de passe restent masqués.</li>
+</ul>
+<p>La carte est une page HTML qui fonctionne hors ligne : elle est enregistrée dans le dossier du rapport et inscrite au registre avec son empreinte, comme le rapport.</p>
 <h2 id="comandi">Depuis le terminal</h2>
 <div class="sigla"><b>nxs-relazione</b> : ouvre la fenêtre.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[DOSSIER]</code> : liste les constats.</div>
 <div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>
 </main></body></html>

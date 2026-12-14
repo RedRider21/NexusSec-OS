@@ -7,6 +7,11 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Mappa dell'incarico
+- Nuovo pulsante **«Mappa dell'incarico»** nella Relazione di pentest e nella scheda della pratica (anche `nxs-relazione mappa`): host, servizi, reperti e credenziali dell'incarico disegnati come grafo, con l'incarico al centro.
+- Colore dell'host = reperto più grave; host fuori dal perimetro con il bordo rosso tratteggiato; clic per i dettagli, doppio clic su un host per l'elenco dei suoi reperti; filtri per gravità, servizi e credenziali; zoom e trascinamento.
+- Pagina HTML che funziona senza rete, salvata nella cartella della relazione della pratica e annotata nel registro con l'impronta SHA-256. Falsi positivi esclusi, password mascherate. Testi in 5 lingue.
+
 #### Pratiche: clienti e commesse
 - Nuovo archivio **Pratiche** (menu, Centro di Controllo, indicatore nella barra, `nxs-pratiche`): il cliente si inserisce una volta, ogni cliente può avere più pratiche di tipologie diverse (Pentest, Red Team, Blue Team / incidente, Forense, Verifica NIS2).
 - **Nuova pratica** con tipologie a scelta multipla: una pratica per tipologia, dati comuni scritti una volta sola, perimetro chiesto una volta; le pratiche nate insieme restano collegate.

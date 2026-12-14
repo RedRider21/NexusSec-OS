@@ -13,6 +13,7 @@
   <a href="#reperti">Befunde und Schwere</a>
   <a href="#revisione">Prüfung</a>
   <a href="#relazione">Was der Bericht enthält</a>
+  <a href="#mappa">Auftragskarte</a>
   <a href="#comandi">Im Terminal</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
 </nav>
@@ -57,8 +58,18 @@
   <li>Tätigkeiten aus dem Auftragsprotokoll, mit Prüfung der Kette und den vom Rahmen blockierten Starts.</li>
 </ol>
 <p>Jeder erstellte Bericht kommt mit seinem Fingerabdruck ins Protokoll: man kann belegen, welche Version übergeben wurde.</p>
+<h2 id="mappa">Auftragskarte</h2>
+<p>Die Schaltfläche <b>«Auftragskarte»</b> (im Berichtsfenster und in der Akte) zeichnet dieselben Daten als Graph: der Auftrag in der Mitte, dann die Hosts, ihre Dienste (kleine Quadrate), die Befunde und die Zugangsdaten.</p>
+<ul>
+  <li>Ein Host bekommt die Farbe seines schwersten Befunds; ein Host <b>außerhalb des Rahmens</b> hat einen rot gestrichelten Rand.</li>
+  <li>Klick auf einen Knoten: Details rechts. Doppelklick auf einen Host: die Liste seiner Befunde.</li>
+  <li>Die Kästchen oben blenden Schweregrade, Dienste oder Zugangsdaten aus; das Mausrad zoomt, Knoten und Hintergrund lassen sich ziehen; «Neu anordnen» ordnet alles neu an.</li>
+  <li>Fehlalarme erscheinen nicht; Passwörter bleiben maskiert.</li>
+</ul>
+<p>Die Karte ist eine HTML-Seite, die ohne Netz funktioniert: sie wird im Berichtsordner gespeichert und mit ihrem Fingerabdruck ins Protokoll eingetragen, wie der Bericht.</p>
 <h2 id="comandi">Im Terminal</h2>
 <div class="sigla"><b>nxs-relazione</b>: öffnet das Fenster.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[ORDNER]</code>: listet die Befunde.</div>
 <div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>
 </main></body></html>

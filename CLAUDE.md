@@ -562,9 +562,22 @@ ricorrenti su **musl + gcc 15**:
   privato/relazione/tr_relazione.py). Revisione in
   `~/NexusSec-loot/relazione/revisione.json`; la relazione va nel registro
   (`relazione-pentest` con sha256). Password di hydra SEMPRE mascherate
-  (`model.maschera`). Le chiavi `rl.ui.map*`/`rl.ui.tab_*` sono pronte per la
-  mappa dell'incarico (idea 3, non ancora fatta). Vista CC
-  `relazione_view.py` (tessera/vista `relazione`), comando `nxs-relazione`.
+  (`model.maschera`). Vista CC `relazione_view.py` (tessera/vista
+  `relazione`), comando `nxs-relazione`.
+- **Mappa dell'incarico (2026-12-14)**: `nxs_relazione/mappa.py` (`dati()` ->
+  nodi/archi da `model.raccogli` + revisione, falsi esclusi, max 600 reperti;
+  `salva()` -> `cartella_rel()/mappa-incarico-*.html` + registro
+  `mappa-incarico`). Pagina AUTONOMA: SVG + JS a forze nel file, niente CDN.
+  Il grafo si ASSESTA prima del primo disegno (passi limitati a 4e7/n^2) e la
+  vista si adatta subito: nel Chrome headless requestAnimationFrame non avanza
+  (la foto mostrava la disposizione iniziale). Etichette a dimensione costante
+  (`--fs` = 11*zs limitato / zs). Testi `rl.map.*` (fonte
+  privato/relazione/tr_relazione.py: quello script RIORDINA in fondo tutte le
+  chiavi rl.*; per aggiunte piccole inserire solo le chiavi nuove). Lo stato
+  «relazione fatta» della pratica conta solo `relazione-pentest-*.html`.
+  Pulsanti: relazione_view (`b_map`) e scheda pratica (linguetta Relazione).
+  Lettore hydra: il file deve cominciare con «# Hydra» (se inizia con «[»
+  viene preso per JSON).
 - **Pratiche (2026-12-14)**: pacchetto `nxs_pratiche` (model = clienti/pratiche
   solo stdlib, `corrente` = pratica aperta, view GTK3, `__main__` testo+finestre),
   comando `nxs-pratiche`, tessera CC `pratiche`, indicatore in `panel.py`

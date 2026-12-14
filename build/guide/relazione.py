@@ -56,10 +56,20 @@ SEZIONI = {
   <li>Attività dal registro degli incarichi, con la verifica della catena e i lanci bloccati dal perimetro.</li>
 </ol>
 <p>Ogni relazione generata finisce nel registro con la sua impronta: si può dimostrare quale versione è stata consegnata.</p>"""),
+("mappa", "Mappa dell'incarico", """
+<p>Il pulsante <b>«Mappa dell'incarico»</b> (nella finestra della relazione e nella scheda della pratica) disegna gli stessi dati come un grafo: l'incarico al centro, poi gli host, i loro servizi (quadratini), i reperti e le credenziali.</p>
+<ul>
+  <li>Il colore dell'host è quello del reperto più grave che lo riguarda; un host <b>fuori dal perimetro</b> ha il bordo rosso tratteggiato.</li>
+  <li>Clic su un nodo: i dettagli a destra. Doppio clic su un host: l'elenco dei suoi reperti.</li>
+  <li>Le caselle in alto nascondono gravità, servizi o credenziali; la rotella ingrandisce, si trascinano i nodi e lo sfondo; «Rimetti in ordine» ridispone tutto.</li>
+  <li>I falsi positivi non compaiono; le password restano mascherate.</li>
+</ul>
+<p>La mappa è una pagina HTML che funziona senza rete: si salva nella cartella della relazione e finisce nel registro con la sua impronta, come la relazione.</p>"""),
 ("comandi", "Da terminale", """
 <div class="sigla"><b>nxs-relazione</b>: apre la finestra.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[CARTELLA]</code>: elenca i reperti.</div>
-<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>"""),
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir CARTELLA] [--senza-info] [-o FILE]</code>.</div>"""),
 ],
 "en": [
 ("inizio", "Where to start", """
@@ -92,10 +102,20 @@ SEZIONI = {
   <li>Activities from the engagement journal, with the chain check and launches blocked by the scope.</li>
 </ol>
 <p>Every generated report goes into the journal with its fingerprint: you can prove which version was delivered.</p>"""),
+("mappa", "Engagement map", """
+<p>The <b>«Engagement map»</b> button (in the report window and in the engagement record) draws the same data as a graph: the engagement in the middle, then the hosts, their services (small squares), the findings and the credentials.</p>
+<ul>
+  <li>A host takes the colour of its most severe finding; a host <b>outside the scope</b> has a dashed red border.</li>
+  <li>Click a node: details on the right. Double-click a host: the list of its findings.</li>
+  <li>The boxes at the top hide severities, services or credentials; the wheel zooms, nodes and background can be dragged; «Tidy up» lays everything out again.</li>
+  <li>False positives are left out; passwords stay masked.</li>
+</ul>
+<p>The map is an HTML page that works offline: it is saved in the report folder and goes into the journal with its fingerprint, like the report.</p>"""),
 ("comandi", "From the terminal", """
 <div class="sigla"><b>nxs-relazione</b>: opens the window.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[FOLDER]</code>: lists the findings.</div>
-<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>"""),
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>"""),
 ],
 "fr": [
 ("inizio", "Par où commencer", """
@@ -128,10 +148,20 @@ SEZIONI = {
   <li>Activités du registre des missions, avec la vérification de la chaîne et les lancements bloqués par le périmètre.</li>
 </ol>
 <p>Chaque rapport généré entre dans le registre avec son empreinte : on peut prouver quelle version a été remise.</p>"""),
+("mappa", "Carte de la mission", """
+<p>Le bouton <b>«Carte de la mission»</b> (dans la fenêtre du rapport et dans la fiche du dossier) dessine les mêmes données sous forme de graphe : la mission au centre, puis les hôtes, leurs services (petits carrés), les constats et les identifiants.</p>
+<ul>
+  <li>Un hôte prend la couleur de son constat le plus grave ; un hôte <b>hors du périmètre</b> a une bordure rouge en pointillés.</li>
+  <li>Clic sur un nœud : les détails à droite. Double-clic sur un hôte : la liste de ses constats.</li>
+  <li>Les cases en haut masquent gravités, services ou identifiants ; la molette zoome, on fait glisser nœuds et fond ; «Réorganiser» redispose tout.</li>
+  <li>Les faux positifs n'apparaissent pas ; les mots de passe restent masqués.</li>
+</ul>
+<p>La carte est une page HTML qui fonctionne hors ligne : elle est enregistrée dans le dossier du rapport et inscrite au registre avec son empreinte, comme le rapport.</p>"""),
 ("comandi", "Depuis le terminal", """
 <div class="sigla"><b>nxs-relazione</b> : ouvre la fenêtre.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[DOSSIER]</code> : liste les constats.</div>
-<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>"""),
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir DOSSIER] [--senza-info] [-o FICHIER]</code>.</div>"""),
 ],
 "es": [
 ("inizio", "Por dónde empiezo", """
@@ -164,10 +194,20 @@ SEZIONI = {
   <li>Actividades del registro de encargos, con la verificación de la cadena y los lanzamientos bloqueados por el perímetro.</li>
 </ol>
 <p>Cada informe generado entra en el registro con su huella: se puede demostrar qué versión se entregó.</p>"""),
+("mappa", "Mapa del encargo", """
+<p>El botón <b>«Mapa del encargo»</b> (en la ventana del informe y en la ficha del expediente) dibuja los mismos datos como un grafo: el encargo en el centro, luego los hosts, sus servicios (cuadraditos), los hallazgos y las credenciales.</p>
+<ul>
+  <li>Un host toma el color de su hallazgo más grave; un host <b>fuera del perímetro</b> tiene el borde rojo discontinuo.</li>
+  <li>Clic en un nodo: los detalles a la derecha. Doble clic en un host: la lista de sus hallazgos.</li>
+  <li>Las casillas de arriba ocultan gravedades, servicios o credenciales; la rueda amplía, se arrastran nodos y fondo; «Reordenar» vuelve a colocar todo.</li>
+  <li>Los falsos positivos no aparecen; las contraseñas siguen enmascaradas.</li>
+</ul>
+<p>El mapa es una página HTML que funciona sin red: se guarda en la carpeta del informe y se anota en el registro con su huella, como el informe.</p>"""),
 ("comandi", "Desde el terminal", """
 <div class="sigla"><b>nxs-relazione</b>: abre la ventana.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[CARPETA]</code>: lista los hallazgos.</div>
-<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>"""),
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>"""),
 ],
 "de": [
 ("inizio", "Wo fange ich an", """
@@ -200,9 +240,19 @@ SEZIONI = {
   <li>Tätigkeiten aus dem Auftragsprotokoll, mit Prüfung der Kette und den vom Rahmen blockierten Starts.</li>
 </ol>
 <p>Jeder erstellte Bericht kommt mit seinem Fingerabdruck ins Protokoll: man kann belegen, welche Version übergeben wurde.</p>"""),
+("mappa", "Auftragskarte", """
+<p>Die Schaltfläche <b>«Auftragskarte»</b> (im Berichtsfenster und in der Akte) zeichnet dieselben Daten als Graph: der Auftrag in der Mitte, dann die Hosts, ihre Dienste (kleine Quadrate), die Befunde und die Zugangsdaten.</p>
+<ul>
+  <li>Ein Host bekommt die Farbe seines schwersten Befunds; ein Host <b>außerhalb des Rahmens</b> hat einen rot gestrichelten Rand.</li>
+  <li>Klick auf einen Knoten: Details rechts. Doppelklick auf einen Host: die Liste seiner Befunde.</li>
+  <li>Die Kästchen oben blenden Schweregrade, Dienste oder Zugangsdaten aus; das Mausrad zoomt, Knoten und Hintergrund lassen sich ziehen; «Neu anordnen» ordnet alles neu an.</li>
+  <li>Fehlalarme erscheinen nicht; Passwörter bleiben maskiert.</li>
+</ul>
+<p>Die Karte ist eine HTML-Seite, die ohne Netz funktioniert: sie wird im Berichtsordner gespeichert und mit ihrem Fingerabdruck ins Protokoll eingetragen, wie der Bericht.</p>"""),
 ("comandi", "Im Terminal", """
 <div class="sigla"><b>nxs-relazione</b>: öffnet das Fenster.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[ORDNER]</code>: listet die Befunde.</div>
-<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>"""),
+<div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir ORDNER] [--senza-info] [-o DATEI]</code>.</div>"""),
 ],
 }

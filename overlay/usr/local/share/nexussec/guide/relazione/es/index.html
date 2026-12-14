@@ -13,6 +13,7 @@
   <a href="#reperti">Hallazgos y gravedad</a>
   <a href="#revisione">Revisión</a>
   <a href="#relazione">Qué contiene el informe</a>
+  <a href="#mappa">Mapa del encargo</a>
   <a href="#comandi">Desde el terminal</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
 </nav>
@@ -57,8 +58,18 @@
   <li>Actividades del registro de encargos, con la verificación de la cadena y los lanzamientos bloqueados por el perímetro.</li>
 </ol>
 <p>Cada informe generado entra en el registro con su huella: se puede demostrar qué versión se entregó.</p>
+<h2 id="mappa">Mapa del encargo</h2>
+<p>El botón <b>«Mapa del encargo»</b> (en la ventana del informe y en la ficha del expediente) dibuja los mismos datos como un grafo: el encargo en el centro, luego los hosts, sus servicios (cuadraditos), los hallazgos y las credenciales.</p>
+<ul>
+  <li>Un host toma el color de su hallazgo más grave; un host <b>fuera del perímetro</b> tiene el borde rojo discontinuo.</li>
+  <li>Clic en un nodo: los detalles a la derecha. Doble clic en un host: la lista de sus hallazgos.</li>
+  <li>Las casillas de arriba ocultan gravedades, servicios o credenciales; la rueda amplía, se arrastran nodos y fondo; «Reordenar» vuelve a colocar todo.</li>
+  <li>Los falsos positivos no aparecen; las contraseñas siguen enmascaradas.</li>
+</ul>
+<p>El mapa es una página HTML que funciona sin red: se guarda en la carpeta del informe y se anota en el registro con su huella, como el informe.</p>
 <h2 id="comandi">Desde el terminal</h2>
 <div class="sigla"><b>nxs-relazione</b>: abre la ventana.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[CARPETA]</code>: lista los hallazgos.</div>
 <div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir CARPETA] [--senza-info] [-o ARCHIVO]</code>.</div>
 </main></body></html>

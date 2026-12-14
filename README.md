@@ -1309,6 +1309,15 @@ genera una relazione HTML in 5 lingue, da stampare in PDF:
 Ogni relazione generata entra nel registro con la sua impronta. Da terminale:
 `nxs-relazione reperti`, `nxs-relazione genera --lingua en -o FILE`.
 
+**Mappa dell'incarico** (pulsante nella finestra della relazione e nella scheda
+della pratica, o `nxs-relazione mappa`): gli stessi dati disegnati come grafo,
+con l'incarico al centro e poi host, servizi, reperti e credenziali (mascherate).
+Colore dell'host = reperto più grave; host fuori dal perimetro col bordo rosso
+tratteggiato; clic per i dettagli, doppio clic su un host per i suoi reperti,
+filtri per gravità, zoom e trascinamento. È una pagina HTML che funziona senza
+rete, salvata nella cartella della relazione e annotata nel registro con
+l'impronta. I falsi positivi della revisione non compaiono.
+
 ## Registro degli incarichi
 
 Ogni strumento lanciato da NexusSec (menu, terminale, ricognizioni di HORUS,
@@ -1815,7 +1824,7 @@ Centro di Controllo). Dettaglio completo con i sotto-comandi: manuale online.
 | | `nxs-ai-sandbox` | sandbox bubblewrap per l'agente. **Fase 2**: esecuzione confermata dei comandi proposti (opt-in dal CC; conferma per comando; distruttivi/su disco bloccati) |
 | Sicurezza | `nxs-firewall` | firewall nftables (`on`/`off`/`allow`/…) |
 | | `nxs-perimetro` | perimetro autorizzato: nessun limite / solo nel perimetro, per strumenti e IA |
-| | `nxs-relazione` | relazione di pentest dai risultati degli strumenti |
+| | `nxs-relazione` | relazione di pentest e mappa dell'incarico dai risultati degli strumenti |
 | e privacy | `nxs-tor` | Tor come proxy SOCKS 9050 (`on`/`off`/`status`) |
 | | `nxs-anon` | Modalità Anonima globale + kill-switch |
 | | `nxs-macspoof` | MAC casuale (`now`/`on`/`off`) |

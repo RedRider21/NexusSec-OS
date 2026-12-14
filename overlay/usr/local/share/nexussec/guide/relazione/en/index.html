@@ -13,6 +13,7 @@
   <a href="#reperti">Findings and severity</a>
   <a href="#revisione">Review</a>
   <a href="#relazione">What the report contains</a>
+  <a href="#mappa">Engagement map</a>
   <a href="#comandi">From the terminal</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
 </nav>
@@ -57,8 +58,18 @@
   <li>Activities from the engagement journal, with the chain check and launches blocked by the scope.</li>
 </ol>
 <p>Every generated report goes into the journal with its fingerprint: you can prove which version was delivered.</p>
+<h2 id="mappa">Engagement map</h2>
+<p>The <b>«Engagement map»</b> button (in the report window and in the engagement record) draws the same data as a graph: the engagement in the middle, then the hosts, their services (small squares), the findings and the credentials.</p>
+<ul>
+  <li>A host takes the colour of its most severe finding; a host <b>outside the scope</b> has a dashed red border.</li>
+  <li>Click a node: details on the right. Double-click a host: the list of its findings.</li>
+  <li>The boxes at the top hide severities, services or credentials; the wheel zooms, nodes and background can be dragged; «Tidy up» lays everything out again.</li>
+  <li>False positives are left out; passwords stay masked.</li>
+</ul>
+<p>The map is an HTML page that works offline: it is saved in the report folder and goes into the journal with its fingerprint, like the report.</p>
 <h2 id="comandi">From the terminal</h2>
 <div class="sigla"><b>nxs-relazione</b>: opens the window.</div>
 <div class="sigla"><b>nxs-relazione reperti</b> <code>[FOLDER]</code>: lists the findings.</div>
 <div class="sigla"><b>nxs-relazione genera</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>
+<div class="sigla"><b>nxs-relazione mappa</b> <code>[--lingua it|en|fr|es|de] [--dir FOLDER] [--senza-info] [-o FILE]</code>.</div>
 </main></body></html>
