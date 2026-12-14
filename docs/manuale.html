@@ -689,6 +689,14 @@ apk add foremost medusa bulk-extractor</code></pre>
   mandare CVE, IP e domini allo Scambio CTI. Sulla mappa è a scelta: il livello «Bollettini CERT» (spento di
   serie) disegna un anello per Paese. CSIRT Italia, avvisi CISA, CCN-CERT e ACSC restano «da verificare»:
   rifiutano le richieste automatiche e HORUS non aggira le protezioni dei siti.</p>
+  <p data-lang="it"><strong>Analisi di un'email o di un file sospetto.</strong> Nella scheda Minacce i pulsanti
+  <strong>«Analizza un'email sospetta»</strong> e <strong>«Analizza un file sospetto»</strong> aprono una finestra
+  a parte a quattro passi. Nulla viene aperto, eseguito o visitato. Per un'email (.eml o sorgente incollato):
+  mittente vero, SPF/DKIM/DMARC, percorso dei server, link che imitano il mittente o nascondono la destinazione,
+  allegati. Per un file: tipo reale ed estensione ingannevole, macro VBA lette e spiegate, PDF attivi,
+  collegamenti LNK, PowerShell codificato decodificato, indicatori e regole (anche YARA). I controlli online
+  sono facoltativi e mandano solo nomi di dominio, IP e impronte. «Nel fascicolo» conserva una copia del
+  campione in sola lettura nella pratica e la annota nel registro; poi grafo, mappa e Scambio CTI.</p>
   <p data-lang="it"><strong>Reti Wi-Fi e celle telefoniche.</strong> Nella scheda GEOINT il pulsante
   <strong>«Reti Wi-Fi e celle telefoniche»</strong> apre una finestra a parte: profili Wi-Fi salvati in un disco o
   un'immagine montati in sola lettura (Windows, Linux, Android, macOS; le password non vengono lette), scansioni
@@ -733,6 +741,14 @@ apk add foremost medusa bulk-extractor</code></pre>
   send CVEs, IPs and domains to the CTI exchange. On the map it is optional: the “CERT bulletins” layer (off by
   default) draws one ring per country. CSIRT Italia, CISA advisories, CCN-CERT and ACSC stay “to be verified”:
   they refuse automated requests and HORUS does not bypass site protections.</p>
+  <p data-lang="en"><strong>Analysing a suspicious email or file.</strong> In the Threats tab the
+  <strong>“Analyse a suspicious email”</strong> and <strong>“Analyse a suspicious file”</strong> buttons open a
+  separate window with four steps. Nothing is opened, run or visited. For an email (.eml or pasted source): real
+  sender, SPF/DKIM/DMARC, server route, links that imitate the sender or hide their destination, attachments. For
+  a file: real type and misleading extension, VBA macros read and explained, active PDFs, LNK shortcuts, decoded
+  encoded PowerShell, indicators and rules (YARA too). Online checks are optional and only send domain names,
+  IPs and hashes. “Into the dossier” keeps a read-only copy of the sample in the engagement and logs it in the
+  journal; then graph, map and CTI exchange.</p>
   <p data-lang="en"><strong>Wi-Fi networks and mobile cells.</strong> In the GEOINT tab the
   <strong>“Wi-Fi networks and mobile cells”</strong> button opens a separate window: Wi-Fi profiles saved on a disk or
   an image mounted read-only (Windows, Linux, Android, macOS; passwords are not read), scans from the NexusSec ESP32
