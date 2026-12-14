@@ -1514,8 +1514,9 @@ fascicolo, MISP). Sulla mappa la visualizzazione è **a scelta**: il livello
 **«Bollettini CERT»** (viste Cyber e Minacce, quindi anche sulle pareti della
 sala) è spento di serie e, se lo accendi, mostra **un anello per Paese** (colore
 = gravità più alta, grandezza = bollettini degli ultimi 7 giorni); dal fumetto si
-apre l'elenco già filtrato su quel Paese. CSIRT Italia (ACN), gli avvisi CISA,
-CCN-CERT e ACSC compaiono come **«da verificare»**: oggi rifiutano le richieste
+apre l'elenco già filtrato su quel Paese. Dal 2026-12-14 ci sono anche
+**CSIRT Italia** (feed ufficiale del portale ACN) e **ACSC** (Australia, avvisi e
+advisory); gli avvisi CISA e CCN-CERT compaiono ancora come **«da verificare»**: oggi rifiutano le richieste
 automatiche e HORUS non aggira le protezioni dei siti. Aggiornamento ogni 30
 minuti; se una fonte non risponde resta la sua ultima copia buona.
 

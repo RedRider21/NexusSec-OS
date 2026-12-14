@@ -14,6 +14,9 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 - Controlli online facoltativi (solo nomi di dominio, IP e impronte: RDAP, posizione dei server, VirusTotal con chiave). «Nel fascicolo» conserva il campione in sola lettura nella pratica e lo annota nel registro; poi grafo, mappa e Scambio CTI. In 5 lingue, con la guida «?».
 - Corretto: il contatore delle voci del fascicolo impediva la traduzione delle etichette.
 
+#### HORUS Bollettini CERT: CSIRT Italia e ACSC attivi
+- **CSIRT Italia** ora arriva dal feed ufficiale pubblicato dal portale ACN, e **ACSC** (Australia) dai suoi feed di avvisi e advisory. CISA e CCN-CERT restano «da verificare»: rifiutano ancora le richieste dei programmi e HORUS non aggira il blocco.
+
 #### Gestione dischi: cancellazione certificata
 - Nuovo pulsante **«Cancellazione certificata»** (anche `nxs-disks cancella`): cancella un disco in modo che i dati non siano recuperabili, secondo **NIST SP 800-88 rev. 1**. Metodi proposti in base al disco: **sovrascrittura completa con verifica** (Clear), **ATA Secure Erase** normale o avanzato per i SATA, **formattazione sicura NVMe** (Purge). Su SSD e chiavette la sola sovrascrittura è dichiarata «Clear».
 - Il disco di avvio della live, la persistenza e i dischi con partizioni montate o in swap **non compaiono**; l'aiuto da root `nxs-cancella-disco` ripete tutti i controlli al momento del clic. Per procedere si **riscrive il numero di serie** del disco e si indica l'operatore.

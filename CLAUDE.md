@@ -468,7 +468,8 @@ ricorrenti su **musl + gcc 15**:
     TLE 25544 (`issDaOrbita()` in app.js, satellite.js) con gli stessi campi.
   - Collaudo: giro Chrome headless di schede/viste/lingue; gli errori 4xx/5xx
     delle API e `HorusLang.missing()` (esclusi i titoli delle notizie) a zero.
-- **HORUS Bollettini CERT (2026-12-12)**: `nxs_horus/bollettini.py` (FONTI con
+- **HORUS Bollettini CERT (2026-12-12)**: `nxs_horus/bollettini.py` (dal 14/12 CSIRT Italia = feed del portale ACN
+  `acn.gov.it/portale/feedrss/...`, ACSC = `cyber.gov.au/rss/{alerts,advisories}`; CISA e CCN-CERT ancora 403; FONTI con
   `stato: "verifica"` = mai interrogate: 403/timeout al controllo, NON aggirare
   con User-Agent da browser). `/api/bollettini` = elenco (finestra a parte,
   `openBollettini` in app.js); il livello mappa `bollettini` passa da

@@ -36,7 +36,9 @@ FONTI = [
     {"id": "certagid", "paese": "IT", "nome": "CERT-AgID", "lingua": "it",
      "url": "https://cert-agid.gov.it/feed/", "sito": "https://cert-agid.gov.it/"},
     {"id": "csirtit", "paese": "IT", "nome": "CSIRT Italia (ACN)", "lingua": "it",
-     "url": "", "sito": "https://www.csirt.gov.it/", "stato": "verifica"},
+     # feed ufficiale degli avvisi del CSIRT, pubblicato dal portale ACN (verificato 2026-12-14)
+     "url": "https://www.acn.gov.it/portale/feedrss/-/journal/rss/20119/723192",
+     "sito": "https://www.acn.gov.it/portale/csirt-italia/alert-e-bollettini"},
     {"id": "certeu", "paese": "EU", "nome": "CERT-EU", "lingua": "en",
      "url": "https://cert.europa.eu/publications/security-advisories-rss",
      "sito": "https://cert.europa.eu/"},
@@ -63,7 +65,9 @@ FONTI = [
      "url": "", "sito": "https://www.cisa.gov/news-events/cybersecurity-advisories",
      "stato": "verifica"},
     {"id": "acsc", "paese": "AU", "nome": "ACSC (Australia)", "lingua": "en",
-     "url": "", "sito": "https://www.cyber.gov.au/", "stato": "verifica"},
+     "url": "https://www.cyber.gov.au/rss/alerts", "sito": "https://www.cyber.gov.au/"},
+    {"id": "acscadv", "paese": "AU", "nome": "ACSC (advisory)", "lingua": "en",
+     "url": "https://www.cyber.gov.au/rss/advisories", "sito": "https://www.cyber.gov.au/"},
 ]
 
 # Coordinate per la mappa dei Paesi non coperti dai centroidi (UE = Bruxelles)
