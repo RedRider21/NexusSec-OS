@@ -7,6 +7,12 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+(niente ancora)
+
+---
+
+## v2026.12.15
+
 #### HORUS Minacce: analisi di un'email o di un file sospetto
 - Due pulsanti nuovi nella scheda Minacce, **«Analizza un'email sospetta»** e **«Analizza un file sospetto»**, aprono una finestra a parte a passi numerati. Nulla viene aperto, eseguito o visitato: i byte si leggono come dati.
 - **Email**: mittente vero e «rispondi a», SPF/DKIM/DMARC, percorso dei server, link ingannevoli (testo diverso, accorciati, IP, caratteri internazionali, imitazioni del mittente), urgenza, allegati; esito con punteggio e spiegazione.
