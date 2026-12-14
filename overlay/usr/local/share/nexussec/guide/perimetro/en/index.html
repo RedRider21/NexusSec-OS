@@ -25,7 +25,7 @@
   <li>Control Centre → <b>Authorised scope</b>.</li>
   <li>Fill in the <b>engagement</b>: client, who authorises, reference (contract or letter), period and, if needed, hours (e.g. <code>09:00-18:00</code>).</li>
   <li>Write the <b>targets</b>, one per line: networks (<code>192.168.10.0/24</code>), domains (<code>example.com</code>, subdomains included) and <b>exclusions</b> (e.g. the production server).</li>
-  <li>Choose <b>“Only inside the authorised scope”</b> for tools and, separately, for the AI.</li>
+  <li>Choose <b>“Only inside the authorised scope”</b> for tools. AI commands follow the mode chosen in the <b>AI assistant</b>.</li>
   <li>Press <b>“Save”</b>. Test a command in the box at the bottom before you start.</li>
 </ol>
 <p>A scope received from the client as JSON is loaded with <b>“Import…”</b>.</p>
@@ -33,7 +33,7 @@
 <table><tr><th>Choice</th><th>What happens</th></tr>
 <tr><td><b>No limits</b></td><td>As always: no target checks. The engagement journal still records every launch.</td></tr>
 <tr><td><b>Only inside the authorised scope</b></td><td>Before starting, the command is read: if a target is outside the networks or domains, excluded, or outside the period or hours, the launch is <b>blocked</b> and the reason goes into the journal.</td></tr></table>
-<p>The two choices (tools and AI) are independent.</p>
+<p>Commands proposed by the AI have their own setting, in the AI assistant (see below).</p>
 <h2 id="bersagli">How targets are read</h2>
 <p>The command is scanned for IP addresses, CIDR networks, ranges (<code>10.0.0.20-40</code>), domains, URLs, <code>user@host</code>, <code>host:port</code> and lists passed with <code>-iL</code>, <code>-l</code>, <code>--list</code>.</p>
 <ul>
@@ -47,7 +47,12 @@
 <p>It applies to the menu, <code>nxs-tool</code>, the Kali arsenal tools and, with the limit on, also to commands typed in the terminal for the <b>catalogue's network tools</b> (a small “guard” at the head of PATH; with the limit off it is not there).</p>
 <p class="nota"><b>Note:</b> a program launched with its full path does not go through the check. The scope protects from typing and target mistakes; it is not a cage.</p>
 <h2 id="ia">The AI assistant</h2>
-<p>With the AI limit on, the assistant receives the scope and proposes only commands inside it; a command outside is blocked anyway before running. In both cases every command asks for your confirmation.</p>
+<p>In the <b>AI assistant</b> (menu) the <b>“Running”</b> button chooses how the proposed commands may run, always and only when you click “Run”:</p>
+<ul>
+  <li><b>Off</b>: the AI only advises.</li>
+  <li><b>Within scope</b>: the assistant receives the scope (of the open engagement or the general one) and commands towards targets outside are blocked and logged. With no scope filled in, only local commands run.</li>
+  <li><b>Free (even without an engagement)</b>: the scope is not applied, for example in your lab. Destructive commands stay blocked.</li>
+</ul>
 <h2 id="registro">Journal and evidence</h2>
 <p>Every save writes the scope's SHA-256 fingerprint and its data into the <b>engagement journal</b>; every block writes tool, command and reason. The journal is chained: a changed line shows up (<code>nxs-registro verifica</code>).</p>
 <h2 id="comandi">From the terminal</h2>

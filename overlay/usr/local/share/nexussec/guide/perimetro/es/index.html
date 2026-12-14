@@ -25,7 +25,7 @@
   <li>Centro de control → <b>Perímetro autorizado</b>.</li>
   <li>Rellena el <b>encargo</b>: cliente, quién autoriza, referencia (contrato o carta), periodo y, si hace falta, horario (p. ej. <code>09:00-18:00</code>).</li>
   <li>Escribe los <b>objetivos</b>, uno por línea: redes (<code>192.168.10.0/24</code>), dominios (<code>ejemplo.es</code>, subdominios incluidos) y <b>excluidos</b> (p. ej. el servidor de producción).</li>
-  <li>Elige <b>«Solo dentro del perímetro autorizado»</b> para las herramientas y, aparte, para la IA.</li>
+  <li>Elige <b>«Solo dentro del perímetro autorizado»</b> para las herramientas. Los comandos de la IA siguen el modo elegido en el <b>Asistente IA</b>.</li>
   <li>Pulsa <b>«Guardar»</b>. Prueba un comando en la casilla de abajo antes de empezar.</li>
 </ol>
 <p>Un perímetro recibido del cliente en JSON se carga con <b>«Importar…»</b>.</p>
@@ -33,7 +33,7 @@
 <table><tr><th>Opción</th><th>Qué pasa</th></tr>
 <tr><td><b>Sin límites</b></td><td>Como siempre: ningún control de objetivos. El registro de encargos sigue anotando cada lanzamiento.</td></tr>
 <tr><td><b>Solo dentro del perímetro autorizado</b></td><td>Antes de arrancar se lee el comando: si un objetivo está fuera de las redes o dominios, excluido, o fuera del periodo o del horario, el lanzamiento se <b>bloquea</b> y el motivo queda en el registro.</td></tr></table>
-<p>Las dos opciones (herramientas e IA) son independientes.</p>
+<p>Los comandos propuestos por la IA tienen su propio ajuste, en el Asistente IA (ver abajo).</p>
 <h2 id="bersagli">Cómo se leen los objetivos</h2>
 <p>Del comando se reconocen direcciones IP, redes CIDR, rangos (<code>10.0.0.20-40</code>), dominios, URL, <code>usuario@host</code>, <code>host:puerto</code> y las listas pasadas con <code>-iL</code>, <code>-l</code>, <code>--list</code>.</p>
 <ul>
@@ -47,7 +47,12 @@
 <p>Se aplica al menú, a <code>nxs-tool</code>, a las herramientas del arsenal Kali y, con el límite activado, también a los comandos escritos en la terminal para las <b>herramientas de red del catálogo</b> (una pequeña «guardia» al principio del PATH; con el límite desactivado no existe).</p>
 <p class="nota"><b>Nota:</b> un programa lanzado con su ruta completa no pasa por el control. El perímetro protege de errores de escritura y de objetivo, no es una jaula.</p>
 <h2 id="ia">El asistente IA</h2>
-<p>Con el límite para la IA activado, el asistente recibe el perímetro y solo propone comandos dentro; un comando fuera se bloquea de todos modos antes de ejecutarse. En ambos casos cada comando pide tu confirmación.</p>
+<p>En el <b>Asistente IA</b> (menú) el botón <b>«Ejecución»</b> elige cómo pueden lanzarse los comandos propuestos, siempre y solo con tu clic en «Ejecutar»:</p>
+<ul>
+  <li><b>Apagada</b>: la IA solo aconseja.</li>
+  <li><b>Con perímetro</b>: el asistente recibe el perímetro (del expediente abierto o el general) y los comandos hacia objetivos fuera se bloquean y registran. Sin perímetro completado, solo se lanzan comandos locales.</li>
+  <li><b>Libre (incluso sin expediente)</b>: el perímetro no se aplica, por ejemplo en tu laboratorio. Los comandos destructivos siguen bloqueados.</li>
+</ul>
 <h2 id="registro">Registro y pruebas</h2>
 <p>Cada guardado escribe en el <b>registro de encargos</b> la huella SHA-256 del perímetro y sus datos; cada bloqueo escribe herramienta, comando y motivo. El registro está encadenado: una línea cambiada se nota (<code>nxs-registro verifica</code>).</p>
 <h2 id="comandi">Desde la terminal</h2>

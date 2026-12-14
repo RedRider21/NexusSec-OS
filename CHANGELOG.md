@@ -7,6 +7,14 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Assistente IA: propone ed esegue col tuo sì
+- Nuova finestra di **conversazione** (menu → Assistente IA, «Apri la conversazione» da Super+A, `nxs-ai finestra`): ogni comando proposto ha un **semaforo** (verde si può eseguire, arancio usa la rete, rosso bloccato con il motivo) e i pulsanti **Esegui**, **Modifica**, **Scarta**; nulla parte senza il tuo clic.
+- **Modalità di esecuzione** (pulsante «Esecuzione» o Impostazioni): **Spenta** (predefinita, solo consigli), **Con perimetro** (solo comandi locali o verso il perimetro della pratica aperta o quello generale), **Libera** (anche senza pratica, per esempio nel tuo laboratorio). I comandi distruttivi restano sempre bloccati. Sostituisce la vecchia scelta «IA» nel Perimetro autorizzato.
+- Con una pratica aperta l'IA ne conosce tipologia, perimetro, host e reperti già trovati. L'uscita si salva in `risultati/ia/`, i file prodotti restano nella pratica e ogni lancio entra nel suo registro (origine «ia»): arrivano a relazione e mappa.
+- Gli strumenti del catalogo partono come dal menu (container, Kali, sandbox); se uno manca compare **«Installa»**. I comandi generici girano nella sandbox dell'IA, con la sola cartella dei risultati scrivibile e la rete solo se serve.
+- **Interrompi** per i comandi lunghi; a fine comando l'IA riassume e propone il passo successivo; **Fine** chiude il giro.
+- Perimetro: i file `.jsonl` (per esempio `nuclei -o x.jsonl`) non vengono più scambiati per domini.
+
 #### Mappa dell'incarico
 - Nuovo pulsante **«Mappa dell'incarico»** nella Relazione di pentest e nella scheda della pratica (anche `nxs-relazione mappa`): host, servizi, reperti e credenziali dell'incarico disegnati come grafo, con l'incarico al centro.
 - Colore dell'host = reperto più grave; host fuori dal perimetro con il bordo rosso tratteggiato; clic per i dettagli, doppio clic su un host per l'elenco dei suoi reperti; filtri per gravità, servizi e credenziali; zoom e trascinamento.

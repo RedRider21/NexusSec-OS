@@ -281,8 +281,13 @@ Tutto ciò che offre NexusSec, a colpo d'occhio (dettagli nelle sezioni seguenti
   NexusSec.
 - **HORUS** — dashboard **OSINT/GEOINT** locale: mappa + feed mondiali, recon,
   correlazioni, grafo relazioni, fascicoli d'indagine, news 360° (`nxs-horus`).
-- **Assistente IA** — consulente che spiega comandi/output e **propone** i comandi
-  senza eseguirli (`nxs-ai`; Fase 1, human-in-the-loop). Backend **selezionabile**
+- **Assistente IA** — spiega comandi e output e **propone** i comandi; nella
+  finestra di conversazione (menu → Assistente IA, `nxs-ai finestra`) ogni
+  comando ha un semaforo e parte **solo col tuo clic** su «Esegui». Modalità di
+  esecuzione: **spenta** (predefinita, solo consigli), **con perimetro** o
+  **libera** (anche senza pratica; i comandi distruttivi restano bloccati). Con
+  una pratica aperta conosce tipologia, perimetro e reperti; uscita e lanci
+  finiscono nella pratica (registro, relazione, mappa). Backend **selezionabile**
   dal Centro di Controllo: **locale** (`ollama`, offline) o **cloud** (endpoint
   compatibile OpenAI, anche un proprio AIos, con consenso). Nessun download
   automatico; il modello locale può risiedere nella **persistenza** (NXSDATA).
@@ -1284,8 +1289,9 @@ esclusioni). Poi si sceglie, **separatamente per gli strumenti e per l'IA**:
   bersaglio fuori, escluso o fuori periodo/orario **blocca** il lancio e il
   motivo finisce nel registro. Vale per menu, `nxs-tool`, arsenale Kali,
   strumenti di rete del catalogo digitati in terminale (una «guardia» in testa
-  al PATH, attiva col limite acceso o con una pratica aperta) e comandi
-  proposti dall'IA.
+  al PATH, attiva col limite acceso o con una pratica aperta). I comandi
+  proposti dall'IA seguono la modalità scelta nell'Assistente IA (spenta / con
+  perimetro / libera).
 
 Nota onesta: un programma lanciato col percorso completo non passa dal
 controllo. Il perimetro protegge da errori di bersaglio, non è una gabbia.
@@ -1818,10 +1824,11 @@ Centro di Controllo). Dettaglio completo con i sotto-comandi: manuale online.
 | | `nxs-wizard` | procedure guidate (catene di tool) |
 | | `nxs-horus` | dashboard OSINT/GEOINT |
 | | `nxs-browser` | browser stealth (WebKit) |
-| IA | `nxs-ai` | assistente consulente (backend locale `ollama` o cloud OpenAI-compat); *propone* i comandi, non li esegue. Conosce il catalogo reale |
+| IA | `nxs-ai` | assistente (backend locale `ollama` o cloud OpenAI-compat); *propone* i comandi. Conosce il catalogo reale e la pratica aperta |
+| | `nxs-ai finestra` | conversazione con **semaforo** per ogni comando ed esecuzione **col tuo clic** (modalità spenta / con perimetro / libera); uscita e lanci nella pratica |
 | | `nxs-ai-spotlight` | finestra rapida (hotkey **Super+A**); `nxs-ai explain` spiega un output/errore (via pipe) |
 | | `nxs-ai wizard "obiettivo"` | genera una **procedura guidata** (catena di tool dal catalogo), rifinibile nel costruttore |
-| | `nxs-ai-sandbox` | sandbox bubblewrap per l'agente. **Fase 2**: esecuzione confermata dei comandi proposti (opt-in dal CC; conferma per comando; distruttivi/su disco bloccati) |
+| | `nxs-ai-sandbox` | sandbox bubblewrap dei comandi generici proposti dall'IA (sistema in sola lettura, home isolata, `--dir` = sola cartella dei risultati scrivibile, rete solo con `--net`) |
 | Sicurezza | `nxs-firewall` | firewall nftables (`on`/`off`/`allow`/…) |
 | | `nxs-perimetro` | perimetro autorizzato: nessun limite / solo nel perimetro, per strumenti e IA |
 | | `nxs-relazione` | relazione di pentest e mappa dell'incarico dai risultati degli strumenti |

@@ -578,6 +578,23 @@ ricorrenti su **musl + gcc 15**:
   Pulsanti: relazione_view (`b_map`) e scheda pratica (linguetta Relazione).
   Lettore hydra: il file deve cominciare con «# Hydra» (se inizia con «[»
   viene preso per JSON).
+- **Assistente IA fase 2 (2026-12-14)**: modalita' in `ai.json` `exec_mode`
+  (`config.modo_esecuzione()`: spenta|perimetro|libera; vecchio `allow_exec`
+  True = perimetro) e' l'UNICA regola per i comandi dell'IA (`limite_ia` del
+  perimetro non si usa piu': la vista Perimetro mostra solo la modalita').
+  `executor.valuta(cmd)` = semaforo (livello/rete/motivo/strumento/installato);
+  `perimetro` -> verifica con `limite_ia` forzato, perimetro vuoto + bersagli =
+  `senza-perimetro`. `Esecuzione` (thread, `start_new_session`, Interrompi =
+  killpg TERM poi KILL, limite 2 h): tool SEMPLICE del catalogo ->
+  `isolation.build_cmd(interactive=False)` (+ `-w /loot` ai podman), altro ->
+  `nxs-ai-sandbox --dir <loot>` (`sh -c`). cwd = `corrente.loot()`, uscita in
+  `<loot>/ia/`, `registro.Lancio(origine="ia")` (`Lancio.prodotti`). Finestra
+  `nxs_cc/ia_view.py` (vista CC `assistente`, `nxs-ai finestra`, voce barra):
+  widget `no_show_all` si mostrano con `_mostra()` (show_all li IGNORA, anche
+  chiamato su di loro: pulsanti vuoti). Dopo un comando l'IA riceve l'uscita e
+  risponde da sola (`auto`, spento da «Fine»). Testi `ia.*` (fonte
+  privato/ia/tr_ia.py: valori al loro posto, chiavi nuove in fondo).
+  nmap del catalogo e' `privileged` -> doas (sul PC sudo chiede la password).
 - **Pratiche (2026-12-14)**: pacchetto `nxs_pratiche` (model = clienti/pratiche
   solo stdlib, `corrente` = pratica aperta, view GTK3, `__main__` testo+finestre),
   comando `nxs-pratiche`, tessera CC `pratiche`, indicatore in `panel.py`

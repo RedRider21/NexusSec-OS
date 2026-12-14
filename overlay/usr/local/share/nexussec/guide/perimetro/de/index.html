@@ -25,7 +25,7 @@
   <li>Kontrollzentrum → <b>Autorisierter Rahmen</b>.</li>
   <li>Den <b>Auftrag</b> ausfüllen: Auftraggeber, wer autorisiert, Bezug (Vertrag oder Schreiben), Zeitraum und bei Bedarf Uhrzeit (z. B. <code>09:00-18:00</code>).</li>
   <li>Die <b>Ziele</b> eintragen, eins pro Zeile: Netze (<code>192.168.10.0/24</code>), Domains (<code>beispiel.de</code>, Subdomains inklusive) und <b>Ausschlüsse</b> (z. B. der Produktionsserver).</li>
-  <li><b>„Nur im autorisierten Rahmen“</b> für die Werkzeuge und getrennt für die KI wählen.</li>
+  <li><b>„Nur im autorisierten Rahmen“</b> für die Werkzeuge wählen. Befehle der KI folgen dem im <b>KI-Assistenten</b> gewählten Modus.</li>
   <li><b>„Speichern“</b> drücken. Vor Beginn einen Befehl im Feld unten testen.</li>
 </ol>
 <p>Ein vom Auftraggeber als JSON erhaltener Rahmen wird mit <b>„Importieren…“</b> geladen.</p>
@@ -33,7 +33,7 @@
 <table><tr><th>Wahl</th><th>Was passiert</th></tr>
 <tr><td><b>Keine Grenzen</b></td><td>Wie bisher: keine Prüfung der Ziele. Das Auftragsprotokoll zeichnet weiterhin jeden Start auf.</td></tr>
 <tr><td><b>Nur im autorisierten Rahmen</b></td><td>Vor dem Start wird der Befehl gelesen: liegt ein Ziel außerhalb der Netze oder Domains, ist es ausgeschlossen oder ist man außerhalb von Zeitraum oder Uhrzeit, wird der Start <b>blockiert</b> und der Grund ins Protokoll geschrieben.</td></tr></table>
-<p>Die beiden Einstellungen (Werkzeuge und KI) sind unabhängig.</p>
+<p>Von der KI vorgeschlagene Befehle haben eine eigene Einstellung im KI-Assistenten (siehe unten).</p>
 <h2 id="bersagli">Wie Ziele gelesen werden</h2>
 <p>Im Befehl werden IP-Adressen, CIDR-Netze, Bereiche (<code>10.0.0.20-40</code>), Domains, URLs, <code>benutzer@host</code>, <code>host:port</code> und mit <code>-iL</code>, <code>-l</code>, <code>--list</code> übergebene Listen erkannt.</p>
 <ul>
@@ -47,7 +47,12 @@
 <p>Es gilt für das Menü, <code>nxs-tool</code>, die Werkzeuge des Kali-Arsenals und bei aktiver Grenze auch für im Terminal getippte Befehle der <b>Netzwerkwerkzeuge des Katalogs</b> (eine kleine „Wache“ am Anfang des PATH; bei ausgeschalteter Grenze gibt es sie nicht).</p>
 <p class="nota"><b>Hinweis:</b> ein mit vollem Pfad gestartetes Programm läuft nicht durch die Prüfung. Der Rahmen schützt vor Tipp- und Zielfehlern, er ist kein Käfig.</p>
 <h2 id="ia">Der KI-Assistent</h2>
-<p>Mit aktiver KI-Grenze erhält der Assistent den Rahmen und schlägt nur Befehle darin vor; ein Befehl außerhalb wird vor der Ausführung trotzdem blockiert. In beiden Fällen verlangt jeder Befehl deine Bestätigung.</p>
+<p>Im <b>KI-Assistenten</b> (Menü) legt die Schaltfläche <b>„Ausführung“</b> fest, wie vorgeschlagene Befehle laufen dürfen, immer und nur nach deinem Klick auf „Ausführen“:</p>
+<ul>
+  <li><b>Aus</b>: die KI berät nur.</li>
+  <li><b>Im Rahmen</b>: der Assistent erhält den Rahmen (des offenen Auftrags oder den allgemeinen); Befehle gegen Ziele außerhalb werden gesperrt und protokolliert. Ohne ausgefüllten Rahmen laufen nur lokale Befehle.</li>
+  <li><b>Frei (auch ohne Auftrag)</b>: der Rahmen gilt nicht, z. B. im eigenen Labor. Zerstörerische Befehle bleiben gesperrt.</li>
+</ul>
 <h2 id="registro">Protokoll und Beweise</h2>
 <p>Jedes Speichern schreibt den SHA-256-Fingerabdruck des Rahmens und seine Daten ins <b>Auftragsprotokoll</b>; jede Blockierung schreibt Werkzeug, Befehl und Grund. Das Protokoll ist verkettet: eine geänderte Zeile fällt auf (<code>nxs-registro verifica</code>).</p>
 <h2 id="comandi">Im Terminal</h2>

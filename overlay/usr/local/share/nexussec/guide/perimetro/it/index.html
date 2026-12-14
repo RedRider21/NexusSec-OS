@@ -25,7 +25,7 @@
   <li>Centro di Controllo → <b>Perimetro autorizzato</b>.</li>
   <li>Compila l'<b>incarico</b>: committente, chi autorizza, riferimento (contratto o lettera), periodo e, se serve, orario (es. <code>09:00-18:00</code>).</li>
   <li>Scrivi i <b>bersagli</b>, uno per riga: reti (<code>192.168.10.0/24</code>), domini (<code>esempio.it</code>, sottodomini compresi) ed <b>esclusi</b> (es. il server di produzione).</li>
-  <li>Scegli <b>«Solo nel perimetro autorizzato»</b> per gli strumenti e, a parte, per l'IA.</li>
+  <li>Scegli <b>«Solo nel perimetro autorizzato»</b> per gli strumenti. I comandi dell'IA seguono la modalità scelta nell'<b>Assistente IA</b>.</li>
   <li>Premi <b>«Salva»</b>. Prova un comando nella casella in basso prima di cominciare.</li>
 </ol>
 <p>Un perimetro ricevuto dal committente in JSON si carica con <b>«Importa…»</b>.</p>
@@ -33,7 +33,7 @@
 <table><tr><th>Scelta</th><th>Cosa succede</th></tr>
 <tr><td><b>Nessun limite</b></td><td>Come sempre: nessun controllo sui bersagli. Il registro degli incarichi continua a scrivere ogni lancio.</td></tr>
 <tr><td><b>Solo nel perimetro autorizzato</b></td><td>Prima di partire, il comando viene letto: se un bersaglio è fuori dalle reti o dai domini, è escluso, o si è fuori dal periodo o dall'orario, il lancio viene <b>bloccato</b> e il motivo finisce nel registro.</td></tr></table>
-<p>Le due scelte (strumenti e IA) sono indipendenti.</p>
+<p>I comandi proposti dall'IA hanno una scelta a parte, nell'Assistente IA (vedi sotto).</p>
 <h2 id="bersagli">Come vengono letti i bersagli</h2>
 <p>Dal comando si riconoscono indirizzi IP, reti CIDR, intervalli (<code>10.0.0.20-40</code>), domini, URL, <code>utente@host</code>, <code>host:porta</code> e gli elenchi passati con <code>-iL</code>, <code>-l</code>, <code>--list</code>.</p>
 <ul>
@@ -47,7 +47,12 @@
 <p>Vale per il menu, per <code>nxs-tool</code>, per gli strumenti dell'arsenale Kali e, con il limite acceso, anche per i comandi digitati in terminale per gli <b>strumenti di rete del catalogo</b> (una piccola «guardia» in testa al PATH; con il limite spento non c'è).</p>
 <p class="nota"><b>Nota:</b> un programma lanciato con il percorso completo non passa dal controllo. Il perimetro protegge dagli errori di battitura e di bersaglio, non è una gabbia.</p>
 <h2 id="ia">L&#x27;assistente IA</h2>
-<p>Con il limite per l'IA acceso, l'assistente riceve il perimetro e propone solo comandi dentro; un comando fuori viene comunque bloccato prima dell'esecuzione. In entrambi i casi ogni comando chiede la tua conferma.</p>
+<p>Nell'<b>Assistente IA</b> (menu) il pulsante <b>«Esecuzione»</b> sceglie come possono partire i comandi proposti, sempre e solo con il tuo clic su «Esegui»:</p>
+<ul>
+  <li><b>Spenta</b>: l'IA consiglia soltanto.</li>
+  <li><b>Con perimetro</b>: l'assistente riceve il perimetro (della pratica aperta o quello generale) e i comandi verso bersagli fuori sono bloccati e registrati. Senza perimetro compilato partono solo i comandi locali.</li>
+  <li><b>Libera (anche senza pratica)</b>: il perimetro non si applica, per esempio nel tuo laboratorio. I comandi distruttivi restano bloccati.</li>
+</ul>
 <h2 id="registro">Registro e prove</h2>
 <p>Ogni salvataggio scrive nel <b>registro degli incarichi</b> l'impronta SHA-256 del perimetro e i suoi dati; ogni blocco scrive strumento, comando e motivo. Il registro è concatenato: una riga cambiata si vede (<code>nxs-registro verifica</code>).</p>
 <h2 id="comandi">Da terminale</h2>
