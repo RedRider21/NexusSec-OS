@@ -1165,6 +1165,16 @@ apk add foremost medusa bulk-extractor</code></pre>
   into findings with severity and advice, lets you review each one (confirmed, false positive, note) and generates an
   HTML report in 5 languages, with out-of-scope findings flagged and passwords always masked. The report goes into
   the journal with its SHA-256 hash.</p>
+  <p data-lang="it"><strong>Mappa dell'incarico</strong> (pulsante nella relazione e nella scheda della pratica, o
+  <code>nxs-relazione mappa</code>): gli stessi dati disegnati come grafo, con l'incarico al centro e poi host,
+  servizi, reperti e credenziali. L'host prende il colore del reperto più grave; un host fuori dal perimetro ha il
+  bordo rosso tratteggiato. Clic per i dettagli, doppio clic su un host per i suoi reperti, filtri per gravità,
+  zoom e trascinamento. È una pagina HTML che funziona senza rete e finisce nel registro con la sua impronta.</p>
+  <p data-lang="en"><strong>Engagement map</strong> (button in the report and in the engagement page, or
+  <code>nxs-relazione mappa</code>): the same data drawn as a graph, with the engagement in the middle, then hosts,
+  services, findings and credentials. A host takes the colour of its most severe finding; a host outside the scope
+  has a dashed red border. Click for details, double-click a host for its findings, filters by severity, zoom and
+  drag. It is an HTML page that works offline and goes into the journal with its hash.</p>
 </section>
 
 <section id="cli">
@@ -1303,7 +1313,7 @@ nxs-persist status          # disk persistence status</code></pre>
       <tr><td class="k">nxs-ai-sandbox</td><td><span data-lang="it">Sandbox <code>bubblewrap</code> per l'agente AI: root in sola lettura, home isolata, rete esclusa di default. Usata dall'esecuzione confermata (Fase 2).<br><code>nxs-ai-sandbox [--net] [--workspace CARTELLA] -- COMANDO</code></span><span data-lang="en"><code>bubblewrap</code> sandbox for the AI agent: read-only root, isolated home, network excluded by default. Used by confirmed execution (Phase 2).<br><code>nxs-ai-sandbox [--net] [--workspace FOLDER] -- COMMAND</code></span></td></tr>
       <tr><td class="k">nxs-pratiche</td><td><span data-lang="it">Pratiche: archivio clienti e pratiche, pratica aperta. Senza argomenti apre l'archivio.<br><code>nuova</code> · <code>NUMERO</code> (scheda) · <code>stato</code> · <code>apri NUMERO</code> · <code>sospendi</code> · <code>elenco</code></span><span data-lang="en">Engagements: client and engagement archive, open engagement. Without arguments it opens the archive.<br><code>nuova</code> · <code>NUMBER</code> (page) · <code>stato</code> · <code>apri NUMBER</code> · <code>sospendi</code> · <code>elenco</code></span></td></tr>
       <tr><td class="k">nxs-perimetro</td><td><span data-lang="it">Perimetro autorizzato dell'incarico (bersagli consentiti), separato per strumenti e IA. Senza argomenti mostra lo stato.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova BERSAGLIO</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span><span data-lang="en">Authorised scope of the engagement (allowed targets), separately for tools and AI. Without arguments it shows the status.<br><code>limite nessuno|perimetro</code> · <code>ia nessuno|perimetro</code> · <code>prova TARGET</code> · <code>importa FILE.json</code> · <code>esporta FILE.json</code> · <code>guardia</code></span></td></tr>
-      <tr><td class="k">nxs-relazione</td><td><span data-lang="it">Relazione di pentest dai risultati degli strumenti (nmap, nuclei, nikto, wpscan, hydra...). Senza argomenti apre la finestra.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span><span data-lang="en">Pentest report from the tools' results (nmap, nuclei, nikto, wpscan, hydra...). Without arguments it opens the window.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code></span></td></tr>
+      <tr><td class="k">nxs-relazione</td><td><span data-lang="it">Relazione di pentest dai risultati degli strumenti (nmap, nuclei, nikto, wpscan, hydra...). Senza argomenti apre la finestra.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code> · <code>mappa [--lingua ...] [--dir DIR] [-o FILE]</code> (mappa dell'incarico)</span><span data-lang="en">Pentest report from the tools' results (nmap, nuclei, nikto, wpscan, hydra...). Without arguments it opens the window.<br><code>reperti [DIR]</code> · <code>genera [--lingua it|en|fr|es|de] [--dir DIR] [--senza-info] [-o FILE]</code> · <code>mappa [--lingua ...] [--dir DIR] [-o FILE]</code> (engagement map)</span></td></tr>
     </tbody>
   </table>
 
