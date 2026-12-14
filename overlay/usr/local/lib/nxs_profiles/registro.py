@@ -37,6 +37,37 @@ MAX_FILES = 300                        # file elencati per singolo lancio
 _GENESI = "0" * 64
 
 
+# Pratica aperta (nxs_pratiche): registro e risultati stanno nella SUA
+# cartella; senza pratica aperta le cartelle di sempre. Ricalcolate a ogni
+# chiamata (HORUS e il Centro di Controllo restano aperti a lungo).
+def _loot():
+    try:
+        from nxs_pratiche import corrente
+        return corrente.loot()
+    except Exception:                                   # noqa: BLE001
+        return LOOT
+
+
+def _dir():
+    try:
+        from nxs_pratiche import corrente
+        return corrente.registro_dir()
+    except Exception:                                   # noqa: BLE001
+        return DIR
+
+
+def _file():
+    return _dir() / "registro-incarichi.jsonl"
+
+
+def _pratica():
+    try:
+        from nxs_pratiche import corrente
+        return corrente.aperta() or ""
+    except Exception:                                   # noqa: BLE001
+        return ""
+
+
 def _utc():
     return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -80,10 +111,15 @@ def istantanea_loot():
     """{percorso_relativo: (mtime, size)} dei file in NexusSec-loot (escluso il
     registro stesso). Serve a capire cosa ha prodotto un lancio."""
     out = {}
-    if not LOOT.is_dir():
+    loot, reg = _loot(), _dir()
+    # senza pratica aperta l'archivio delle pratiche non e' output di un lancio;
+    # con una pratica aperta loot E' dentro l'archivio: niente esclusione
+    prat = LOOT / "pratiche" if loot == LOOT else Path("/nonesiste-nxs")
+    if not loot.is_dir():
         return out
-    for radice, dirs, files in os.walk(LOOT):
-        if Path(radice) == DIR or DIR in Path(radice).parents:
+    for radice, dirs, files in os.walk(loot):
+        r = Path(radice)
+        if r == reg or reg in r.parents or r == prat or prat in r.parents:
             continue
         for n in files:
             p = Path(radice) / n
@@ -91,7 +127,7 @@ def istantanea_loot():
                 st = p.stat()
             except OSError:
                 continue
-            out[str(p.relative_to(LOOT))] = (st.st_mtime, st.st_size)
+            out[str(p.relative_to(loot))] = (st.st_mtime, st.st_size)
     return out
 
 
@@ -99,7 +135,7 @@ def _file_prodotti(prima, dopo):
     nuovi = [k for k, v in dopo.items() if prima.get(k) != v]
     res = []
     for rel in sorted(nuovi)[:MAX_FILES]:
-        p = LOOT / rel
+        p = _loot() / rel
         mt, sz = dopo[rel]
         voce = {"file": rel, "byte": sz}
         if sz <= MAX_FILE_HASH:
@@ -115,9 +151,9 @@ def _file_prodotti(prima, dopo):
     return res
 
 
-def _ultimo_hash():
+def _ultimo_hash(file=None):
     try:
-        with open(FILE, "rb") as f:
+        with open(file or _file(), "rb") as f:
             f.seek(0, 2)
             pos = f.tell()
             buf = b""
@@ -138,23 +174,27 @@ def _calcola_hash(voce):
                           .encode()).hexdigest()
 
 
-def annota(evento, **dati):
-    """Aggiunge una riga al registro (append-only, concatenata). Mai eccezioni."""
+def annota(evento, _in=None, **dati):
+    """Aggiunge una riga al registro (append-only, concatenata). Mai eccezioni.
+    _in = file di registro di una pratica precisa (es. alla chiusura)."""
     try:
-        DIR.mkdir(parents=True, exist_ok=True)
+        dest = Path(_in) if _in else _file()
+        dest.parent.mkdir(parents=True, exist_ok=True)
         voce = {"utc": _utc(), "locale": _locale(), "evento": evento,
                 "utente": os.environ.get("USER") or str(os.getuid()),
                 "host": socket.gethostname(), "versione": _versione(),
                 "profilo": _profilo(), "rete": _rete()}
+        if _pratica() and not _in:
+            voce["pratica"] = _pratica()
         voce.update(dati)
-        voce["prec"] = _ultimo_hash()
+        voce["prec"] = _ultimo_hash(dest)
         voce["hash"] = _calcola_hash(voce)
-        with open(FILE, "a", encoding="utf-8") as f:
+        with open(dest, "a", encoding="utf-8") as f:
             f.write(json.dumps(voce, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
         try:
-            os.chmod(FILE, 0o600)          # dati d'incarico: solo l'utente
+            os.chmod(dest, 0o600)          # dati d'incarico: solo l'utente
         except OSError:
             pass
         return voce
@@ -196,11 +236,11 @@ class Lancio:
         return False                       # le eccezioni proseguono normalmente
 
 
-def voci():
+def voci(file=None):
     """Tutte le righe del registro (le malformate come {'errore': ...})."""
     out = []
     try:
-        with open(FILE, encoding="utf-8") as f:
+        with open(file or _file(), encoding="utf-8") as f:
             for n, riga in enumerate(f, 1):
                 if not riga.strip():
                     continue
@@ -213,11 +253,11 @@ def voci():
     return out
 
 
-def verifica():
+def verifica(file=None):
     """(ok, messaggi). Controlla la catena: ogni riga deve avere l'impronta
     giusta e puntare alla precedente. Una riga modificata o tolta si vede."""
     prec, msg = _GENESI, []
-    tutte = voci()
+    tutte = voci(file)
     for i, v in enumerate(tutte, 1):
         if "errore" in v:
             msg.append(v["errore"])
@@ -238,7 +278,7 @@ def verifica_file():
             h = fp.get("sha256", "")
             if len(h) != 64:
                 continue
-            p = LOOT / fp.get("file", "")
+            p = _loot() / fp.get("file", "")
             if not p.exists():
                 msg.append("assente: %s" % fp["file"])
                 continue
@@ -286,7 +326,7 @@ def salva_log(cartella=None):
     con la persistenza non si perdono allo spegnimento. Ritorna la cartella."""
     import glob
     import shutil
-    dest = Path(cartella) if cartella else DIR / "log" / _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    dest = Path(cartella) if cartella else _dir() / "log" / _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     sorgenti = glob.glob("/tmp/nxs-*.log") + ["/var/log/nxs-boot.log",
                                               os.path.expanduser("~/.local/share/xorg/Xorg.0.log")]
     copiati = 0

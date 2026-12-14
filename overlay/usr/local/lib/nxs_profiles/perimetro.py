@@ -35,7 +35,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 CONF_DIR = Path(os.environ.get("NXS_CONF_DIR") or os.path.expanduser("~/.config/nxs"))
-FILE = CONF_DIR / "perimetro.json"
+FILE = CONF_DIR / "perimetro.json"       # senza pratica aperta (vedi _file)
+
+
+def _file():
+    """Con una pratica aperta vale il SUO perimetro (nxs_pratiche)."""
+    try:
+        from nxs_pratiche import corrente
+        return corrente.perimetro_file()
+    except Exception:                                   # noqa: BLE001
+        return FILE
 GUARDIA = Path(os.environ.get("NXS_PERIMETRO_GUARDIA")
                or os.path.expanduser("~/.cache/nxs/perimetro-guardia"))
 REPO = os.environ.get("NXS_REPO_JSON") or "/usr/local/share/nexussec/repo.json"
@@ -73,7 +82,7 @@ _OPZ_ESCLUDI = {"--exclude", "--exclude-hosts", "--excludefile", "-eh", "-exclud
 def carica():
     d = dict(VUOTO)
     try:
-        dati = json.loads(FILE.read_text(encoding="utf-8"))
+        dati = json.loads(_file().read_text(encoding="utf-8"))
         if isinstance(dati, dict):
             d.update({k: v for k, v in dati.items() if k in VUOTO})
     except (OSError, ValueError):
@@ -130,11 +139,12 @@ def salva(d):
     err = problemi(pulito)
     if err:
         raise ValueError("; ".join(err))
-    CONF_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = FILE.with_suffix(".tmp")
+    dest = _file()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".tmp")
     tmp.write_text(json.dumps(pulito, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.chmod(tmp, 0o600)
-    os.replace(tmp, FILE)
+    os.replace(tmp, dest)
     _registro("perimetro-impostato", limite=pulito["limite"], limite_ia=pulito["limite_ia"],
               incarico=pulito["incarico"], committente=pulito["committente"],
               autorizzato_da=pulito["autorizzato_da"], riferimento=pulito["riferimento"],
@@ -491,31 +501,96 @@ def _strumenti_rete():
     return nomi
 
 
+def _pratica_aperta():
+    try:
+        from nxs_pratiche import corrente
+        return corrente.aperta()
+    except Exception:                                   # noqa: BLE001
+        return None
+
+
 def aggiorna_guardia(d=None):
-    """Con il limite acceso crea, in una cartella in testa al PATH, un piccolo
-    script per ogni strumento di rete del catalogo: controlla il perimetro e poi
-    esegue il programma vero (cercato nel PATH SENZA la guardia e senza gli shim:
-    niente ricorsione). Con il limite spento la cartella si svuota."""
+    """Cartella in testa al PATH con un piccolo script per ogni strumento di
+    rete del catalogo. Attiva se il limite e' acceso OPPURE se c'e' una
+    pratica aperta: lo script passa da `nxs-perimetro esegui`, che controlla
+    il perimetro (blocca solo col limite acceso) e, con una pratica aperta,
+    annota il lancio nel SUO registro (comando, esito, file prodotti).
+    Senza limite e senza pratica la cartella si svuota (come prima)."""
     d = d or carica()
     GUARDIA.mkdir(parents=True, exist_ok=True)
+    c_erano = False
     for p in GUARDIA.iterdir():
         if p.is_file():
             p.unlink()
-    if d["limite"] != "perimetro":
+            c_erano = True
+    attiva = d["limite"] == "perimetro" or bool(_pratica_aperta())
+    # Spenta: se prima c'erano dei controlli, al loro posto restano semplici
+    # passaggi al programma vero. Le shell gia' aperte si ricordano il percorso
+    # (hash): cancellarli darebbe "File o directory non esistente".
+    if not attiva and not c_erano:
         return 0
     n = 0
     for nome, tid in _strumenti_rete().items():
         p = GUARDIA / nome
-        p.write_text(
-            "#!/bin/sh\n"
-            "# Guardia del perimetro autorizzato (NexusSec): generata, non modificare.\n"
-            "nxs-perimetro controlla %s -- \"$@\" || exit 126\n"
-            "P=$(printf '%%s' \"$PATH\" | tr ':' '\\n' | grep -v -e '/perimetro-guardia' -e '^/run/nxs-shims' | paste -sd: -)\n"
-            "R=$(PATH=\"$P\" command -v %s 2>/dev/null)\n"
-            "[ -n \"$R\" ] && exec \"$R\" \"$@\"\n"
-            "[ -x /run/nxs-shims/%s ] && exec /run/nxs-shims/%s \"$@\"\n"
-            "echo \"%s: non installato\" >&2; exit 127\n"
-            % (shlex.quote(nome), shlex.quote(nome), nome, nome, nome), encoding="utf-8")
+        if attiva:
+            corpo = "exec nxs-perimetro esegui %s -- \"$@\"\n" % shlex.quote(nome)
+        else:
+            corpo = ("P=$(printf '%%s' \"$PATH\" | tr ':' '\\n' | grep -v -e '/perimetro-guardia' -e '^/run/nxs-shims' | paste -sd: -)\n"
+                     "R=$(PATH=\"$P\" command -v %s 2>/dev/null)\n"
+                     "[ -n \"$R\" ] && exec \"$R\" \"$@\"\n"
+                     "[ -x /run/nxs-shims/%s ] && exec /run/nxs-shims/%s \"$@\"\n"
+                     "echo \"%s: non installato\" >&2; exit 127\n"
+                     % (shlex.quote(nome), nome, nome, nome))
+        p.write_text("#!/bin/sh\n# Guardia del perimetro e della pratica (NexusSec): "
+                     "generata, non modificare.\n" + corpo, encoding="utf-8")
         os.chmod(p, 0o755)
         n += 1
-    return n
+    return n if attiva else 0
+
+
+def _vero(nome):
+    """Il programma vero: nel PATH SENZA la guardia e senza gli shim."""
+    import shutil
+    parti = [x for x in os.environ.get("PATH", "").split(":")
+             if x and "/perimetro-guardia" not in x and not x.startswith("/run/nxs-shims")]
+    return shutil.which(nome, path=":".join(parti))
+
+
+def esegui(nome, argomenti):
+    """Lancio dal terminale attraverso la guardia. Ritorna il codice d'uscita.
+    - programma vero non installato -> shim del catalogo (nxs-tool launch fa
+      gia' perimetro e registro: qui solo il controllo, niente doppioni);
+    - pratica aperta -> lancio annotato nel registro della pratica;
+    - altrimenti -> exec diretto, come prima."""
+    import signal
+    import subprocess
+    import sys
+    if not controlla(nome, argomenti, log=lambda *a: print(*a, file=sys.stderr)):
+        return 126
+    vero = _vero(nome)
+    if not vero:
+        shim = "/run/nxs-shims/" + nome
+        if os.access(shim, os.X_OK):
+            os.execv(shim, [shim] + list(argomenti))
+        print("%s: non installato" % nome, file=sys.stderr)
+        return 127
+    if not _pratica_aperta():
+        os.execv(vero, [nome] + list(argomenti))
+    try:
+        from nxs_profiles import registro
+        reg = registro.Lancio(nome, " ".join(shlex.quote(a) for a in argomenti),
+                              "terminale", origine="terminale")
+    except Exception:                                   # noqa: BLE001
+        os.execv(vero, [nome] + list(argomenti))
+    # Ctrl+C va al programma, non a questo intermediario (che deve annotare la fine)
+    vecchio = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    with reg:
+        try:
+            rc = subprocess.call([vero] + list(argomenti), executable=vero,
+                                 preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+        except OSError as e:
+            print("%s: %s" % (nome, e), file=sys.stderr)
+            rc = 126
+        reg.rc = rc
+    signal.signal(signal.SIGINT, vecchio)
+    return 128 - rc if rc < 0 else rc

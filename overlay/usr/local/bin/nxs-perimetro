@@ -11,6 +11,7 @@
   nxs-perimetro esporta FILE.json     salva il perimetro attuale
   nxs-perimetro guardia               rigenera i controlli per il terminale
   nxs-perimetro controlla TOOL -- ARGOMENTI   (uso interno: esce 1 se fuori perimetro)
+  nxs-perimetro esegui TOOL -- ARGOMENTI      (uso interno della guardia del terminale)
 
 Il perimetro si compila dal Centro di Controllo -> Perimetro autorizzato.
 """
@@ -87,6 +88,9 @@ def main(a):
     if cmd == "guardia":
         print("controlli per il terminale: %d" % P.aggiorna_guardia())
         return 0
+    if cmd == "esegui" and len(a) >= 2:
+        resto = a[3:] if len(a) > 2 and a[2] == "--" else a[2:]
+        return P.esegui(a[1], resto)
     if cmd == "controlla" and len(a) >= 2:
         tool = a[1]
         resto = a[3:] if len(a) > 2 and a[2] == "--" else a[2:]

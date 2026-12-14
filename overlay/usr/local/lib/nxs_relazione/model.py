@@ -29,8 +29,35 @@ from pathlib import Path
 LOOT = Path(os.environ.get("NXS_LOOT") or os.path.expanduser("~/NexusSec-loot"))
 CARTELLA = LOOT / "relazione"
 REVISIONE = CARTELLA / "revisione.json"
-SALTA = {"registro", "relazione", "casi", "presidio", "horus"}   # non sono risultati di scansione
+SALTA = {"registro", "relazione", "casi", "presidio", "horus", "pratiche"}   # non sono risultati di scansione
 MAX_FILE = 64 * 1024 * 1024
+
+
+def loot():
+    """Risultati da leggere: quelli della pratica aperta (nxs_pratiche),
+    altrimenti ~/NexusSec-loot (NXS_LOOT per i collaudi vince sempre)."""
+    if not os.environ.get("NXS_LOOT"):
+        try:
+            from nxs_pratiche import corrente
+            return corrente.loot()
+        except Exception:                               # noqa: BLE001
+            pass
+    return LOOT
+
+
+def cartella_rel():
+    """Dove vanno relazioni e revisione (della pratica aperta, se c'e')."""
+    if not os.environ.get("NXS_LOOT"):
+        try:
+            from nxs_pratiche import corrente
+            return corrente.relazione_dir()
+        except Exception:                               # noqa: BLE001
+            pass
+    return CARTELLA
+
+
+def file_revisione():
+    return cartella_rel() / "revisione.json"
 ESTENSIONI = (".xml", ".json", ".jsonl", ".txt", ".log", ".out")
 
 GRAVITA = ("critica", "alta", "media", "bassa", "info")
@@ -434,7 +461,7 @@ def leggi_file(rac, percorso, rel):
 def raccogli(cartella=None, dal=None, al=None):
     """Legge tutti i risultati in <cartella> (default ~/NexusSec-loot), solo i
     file modificati fra dal e al (date) se indicati."""
-    radice = Path(cartella or LOOT)
+    radice = Path(cartella or loot())
     rac = Raccolta()
     for base, dirs, files in os.walk(radice):
         rel_base = os.path.relpath(base, radice)
@@ -455,17 +482,17 @@ def raccogli(cartella=None, dal=None, al=None):
 # --------------------------------------------------------------- revisione e perimetro
 def revisione():
     try:
-        d = json.loads(REVISIONE.read_text(encoding="utf-8"))
+        d = json.loads(file_revisione().read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
 def salva_revisione(d):
-    CARTELLA.mkdir(parents=True, exist_ok=True)
-    tmp = REVISIONE.with_suffix(".tmp")
+    cartella_rel().mkdir(parents=True, exist_ok=True)
+    tmp = file_revisione().with_suffix(".tmp")
     tmp.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, REVISIONE)
+    os.replace(tmp, file_revisione())
 
 
 def fuori_perimetro(host):

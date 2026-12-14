@@ -25,7 +25,8 @@ case ":$PATH:" in
   *":$HOME/.cache/nxs/perimetro-guardia:"*) ;;
   *) PATH="$HOME/.cache/nxs/perimetro-guardia:$PATH"; export PATH ;;
 esac
-if [ -f "$HOME/.config/nxs/perimetro.json" ] && command -v nxs-perimetro >/dev/null 2>&1; then
+if { [ -f "$HOME/.config/nxs/perimetro.json" ] || [ -f "$HOME/.config/nxs/pratica-aperta" ]; } \
+   && command -v nxs-perimetro >/dev/null 2>&1; then
   nxs-perimetro guardia >/dev/null 2>&1
 fi
 

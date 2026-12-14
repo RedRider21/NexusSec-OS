@@ -168,7 +168,7 @@ def run_wizard(wid: str, values: dict, emit, stop=None,
     steps = [s for s in wiz.get("steps", [])
              if recipes.step_active(s, mode_id, active_opts, stealth)]
 
-    run_dir = isolation.LOOT / f"{wid}-{time.strftime('%Y%m%d-%H%M%S')}"
+    run_dir = isolation._loot() / f"{wid}-{time.strftime('%Y%m%d-%H%M%S')}"
     run_dir.mkdir(parents=True, exist_ok=True)
     logf = open(run_dir / "report.log", "w")
 

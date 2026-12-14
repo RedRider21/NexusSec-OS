@@ -1,0 +1,21 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# NexusSec OS - Pratiche: clienti, pratiche per tipologia, perimetro, registro,
+# risultati e relazione di ogni lavoro.
+#   nxs-pratiche                    archivio delle pratiche
+#   nxs-pratiche nuova              nuova pratica (una o piu' tipologie)
+#   nxs-pratiche P-2026-014         scheda di una pratica
+#   nxs-pratiche stato              pratica aperta (testo)
+#   nxs-pratiche apri P-2026-014    apre la pratica (strumenti e terminali la seguono)
+#   nxs-pratiche sospendi           la stacca: i comandi tornano liberi
+#   nxs-pratiche elenco             tutte le pratiche (testo)
+for c in python3 python3.12 python3.11 python3.10; do
+  if command -v "$c" >/dev/null 2>&1; then
+    exec env GTK_IM_MODULE=gtk-im-context-simple \
+         PYTHONPATH="/usr/local/lib${PYTHONPATH:+:$PYTHONPATH}" \
+         "$c" -m nxs_pratiche "$@"
+  fi
+done
+echo "nxs-pratiche: python3 non disponibile" >&2
+exit 1

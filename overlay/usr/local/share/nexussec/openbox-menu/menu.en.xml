@@ -17,6 +17,7 @@
     <item label="Keyboard shortcuts" icon="/usr/local/share/nexussec/menu-icons/keyboard.svg"><action name="Execute"><command>nxs-control-center hotkey</command></action></item>
     <item label="Disks" icon="/usr/local/share/nexussec/menu-icons/disks.svg"><action name="Execute"><command>nxs-disks</command></action></item>
     <item label="Forensic cases" icon="/usr/local/share/nexussec/menu-icons/cases.svg"><action name="Execute"><command>nxs-case</command></action></item>
+    <item label="Engagements" icon="/usr/local/share/nexussec/menu-icons/cases.svg"><action name="Execute"><command>nxs-pratiche</command></action></item>
     <item label="Authorised scope" icon="/usr/local/share/nexussec/menu-icons/lock.svg"><action name="Execute"><command>nxs-control-center perimetro</command></action></item>
     <item label="NIS2 Presidio" icon="/usr/local/share/nexussec/menu-icons/security.svg"><action name="Execute"><command>nxs-presidio</command></action></item>
     <item label="Guided procedures (Wizard)" icon="/usr/local/share/nexussec/menu-icons/wizard.svg"><action name="Execute"><command>nxs-wizard</command></action></item>

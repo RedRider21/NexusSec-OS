@@ -598,6 +598,24 @@ class Panel(Gtk.Window):
         right = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
         root.pack_end(right, False, False, 0)
 
+        # Pratica aperta (Pratiche): si sa sempre per chi si sta lavorando.
+        # Senza pratica solo l'icona; clic = menu (scheda, sospendi, cambia).
+        self.prat_btn = Gtk.Button()
+        self.prat_btn.set_relief(Gtk.ReliefStyle.NONE)
+        self.prat_btn.get_style_context().add_class("nxs-icon")
+        _pb = Gtk.Box(spacing=4)
+        _pb.pack_start(_tray_img("x-office-address-book-symbolic"), False, False, 0)
+        self.prat_lab = Gtk.Label()
+        self.prat_lab.get_style_context().add_class("nxs-clock-date")
+        self.prat_lab.set_no_show_all(True)      # la visibilita' la decide _refresh_pratica
+        _pb.pack_start(self.prat_lab, False, False, 0)
+        self.prat_btn.add(_pb)
+        self.prat_btn.connect("clicked", self._menu_pratica)
+        right.pack_start(self.prat_btn, False, False, 2)
+        self._prat_sig = None
+        self._refresh_pratica()
+        GLib.timeout_add(4000, self._refresh_pratica)
+
         # Mini-grafici CPU/RAM/Rete/Disco (stile multiload), clic -> Monitor.
         self.loadmon = LoadMonitor()
         right.pack_start(self.loadmon, False, False, 4)
@@ -1262,6 +1280,7 @@ class Panel(Gtk.Window):
             # Dischi e casi forensi: raggiungibili anche dal menu, non solo
             # dalle icone del desktop (che si coprono con le finestre aperte).
             ("drive-harddisk-symbolic", _t("app.disks"), ["nxs-disks"], None, None),
+            ("x-office-address-book-symbolic", _t("cc.t.pratiche"), ["nxs-pratiche"], None, None),
             ("folder-documents-symbolic", _t("app.cases"), ["nxs-case"], None, None),
             ("security-high-symbolic", _t("app.presidio"), ["nxs-presidio"], None, None),
             ("find-location-symbolic", _t("app.horus"), ["nxs-horus"], None, None),
@@ -2401,6 +2420,54 @@ class Panel(Gtk.Window):
             GLib.idle_add(apply)
         threading.Thread(target=work, daemon=True).start()
         return False
+
+    def _refresh_pratica(self):
+        """Etichetta della pratica aperta (lettura di due piccoli file)."""
+        if not self._alive:
+            return False
+        try:
+            from nxs_pratiche import corrente
+            num, et = corrente.aperta(), corrente.etichetta()
+        except Exception:                # noqa: BLE001
+            num, et = None, ""
+        if (num, et) != self._prat_sig:
+            self._prat_sig = (num, et)
+            if num:
+                breve = " · ".join(et.split(" · ")[:2])
+                self.prat_lab.set_text(breve[:34])
+                self.prat_lab.show()
+                self.prat_btn.set_tooltip_text(_t("pt.in_use", e=et))
+            else:
+                self.prat_lab.set_text("")
+                self.prat_lab.hide()
+                self.prat_btn.set_tooltip_text(_t("pt.p.none"))
+        return True
+
+    def _menu_pratica(self, btn):
+        try:
+            from nxs_pratiche import corrente
+            num, et = corrente.aperta(), corrente.etichetta()
+        except Exception:                # noqa: BLE001
+            num, et = None, ""
+        m = Gtk.Menu()
+        testa = Gtk.MenuItem(label=_t("pt.in_use", e=et) if num else _t("pt.free"))
+        testa.set_sensitive(False)
+        m.append(testa)
+        m.append(Gtk.SeparatorMenuItem())
+        voci = []
+        if num:
+            voci += [(_t("pt.go"), ["nxs-pratiche", num]),
+                     (_t("pt.park"), ["nxs-pratiche", "sospendi"])]
+        voci += [(_t("pt.p.change") if num else _t("pt.p.archive"), ["nxs-pratiche"]),
+                 (_t("pt.p.new"), ["nxs-pratiche", "nuova"])]
+        for lab, cmd in voci:
+            it = Gtk.MenuItem(label=lab)
+            it.connect("activate", lambda _i, c=cmd: (run_bg(c),
+                       GLib.timeout_add(700, self._refresh_pratica)))
+            m.append(it)
+        m.show_all()
+        m.attach_to_widget(btn, None)
+        m.popup_at_widget(btn, Gdk.Gravity.NORTH_WEST, Gdk.Gravity.SOUTH_WEST, None)
 
     def _refresh_sec_icon_periodic(self):
         self._refresh_sec_icon()

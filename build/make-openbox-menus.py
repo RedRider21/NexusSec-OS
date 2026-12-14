@@ -42,6 +42,7 @@ TR = {
                                 "Atajos de teclado", "Tastenkürzel"),
     "Dischi": ("Disks", "Disques", "Discos", "Datenträger"),
     "Casi forensi": ("Forensic cases", "Affaires forensiques", "Casos forenses", "Forensische Fälle"),
+    "Pratiche": ("Engagements", "Dossiers", "Expedientes", "Aufträge"),
     "Perimetro autorizzato": ("Authorised scope", "Périmètre autorisé", "Perímetro autorizado",
                               "Autorisierter Rahmen"),
     "Presidio NIS2": ("NIS2 Presidio", "Presidio NIS2", "Presidio NIS2", "NIS2-Presidio"),

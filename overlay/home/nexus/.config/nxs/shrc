@@ -62,6 +62,21 @@ ${_nxs_c}└──╼ \$\[${_nxs_e}[0m\] "
     PS1="\[${_nxs_e}[${_nxs_ac}m\]${_nxs_u}\[${_nxs_e}[0m\]@\[${_nxs_e}[${_nxs_id}m\]${_nxs_h}\[${_nxs_e}[0m\]:\[${_nxs_e}[${_nxs_wh}m\]\w\[${_nxs_e}[0m\]\\$ "
     ;;
 esac
+# Pratica aperta (Pratiche): il terminale nuovo parte nella cartella dei
+# risultati della pratica e il prompt ne mostra il numero, cosi' i file dei
+# comandi digitati a mano finiscono nella pratica (e nella sua relazione).
+# «Sospendi» la stacca: i terminali aperti DOPO tornano liberi.
+_nxs_pr=$(cat "$HOME/.config/nxs/pratica-aperta" 2>/dev/null)
+case "$_nxs_pr" in
+  P-[0-9]*)
+    _nxs_pd="$HOME/NexusSec-loot/pratiche/$_nxs_pr"
+    if [ -f "$_nxs_pd/pratica.json" ] && ! grep -q '"stato": "chiusa"' "$_nxs_pd/pratica.json" 2>/dev/null; then
+      [ "$PWD" = "$HOME" ] && cd "$_nxs_pd/risultati" 2>/dev/null
+      PS1="\[${_nxs_e}[${_nxs_ac}m\][${_nxs_pr}]\[${_nxs_e}[0m\] $PS1"
+    fi
+    ;;
+esac
+unset _nxs_pr _nxs_pd
 unset _nxs_pstyle _nxs_u _nxs_h _nxs_e _nxs_hex _nxs_ac _nxs_tx _nxs_wh _nxs_al _nxs_id
 export PS1
 

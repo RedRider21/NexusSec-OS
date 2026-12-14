@@ -82,6 +82,16 @@ def _fonte(tool: str) -> str:
     return m
 
 LOOT = Path(os.path.expanduser("~")) / "NexusSec-loot"   # output condiviso coi container
+
+
+def _loot() -> Path:
+    """Cartella dei risultati: quella della pratica aperta (nxs_pratiche),
+    altrimenti ~/NexusSec-loot. Ricalcolata a ogni lancio."""
+    try:
+        from nxs_pratiche import corrente
+        return corrente.loot()
+    except Exception:                                   # noqa: BLE001
+        return LOOT
 GIT_BASE = Path(os.path.expanduser("~")) / ".local" / "share" / "nexussec" / "git"
 LOCAL_BIN = Path(os.path.expanduser("~")) / ".local" / "bin"
 # Binari release che hanno bisogno di un LANCIATORE (campo `lanciatore` di
@@ -846,7 +856,7 @@ def launch_kali_pkg(pkg: str, binname: str = "", args_string: str = "",
     if not (_image_exists(KALI_ENV) and pkg in _kali_installed_pkgs()):
         if not install_kali_pkg(pkg, log):
             return False
-    LOOT.mkdir(parents=True, exist_ok=True)
+    _loot().mkdir(parents=True, exist_ok=True)
     cmd = _podman_flags(True) + _x11_flags()
     if net_host:
         cmd += ["--net", "host"]
@@ -1175,7 +1185,7 @@ def _bwrap_argv(cmd: list[str]) -> list[str]:
     `unshare user ns: No space left on device` e il tool non partiva mai).
     """
     home = os.path.expanduser("~")
-    for d in (LOOT, Path(home) / ".config", Path(home) / ".cache", TOOLS_DATA):
+    for d in (_loot(), Path(home) / ".config", Path(home) / ".cache", TOOLS_DATA):
         try:
             d.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -1186,13 +1196,13 @@ def _bwrap_argv(cmd: list[str]) -> list[str]:
         "--dev", "/dev", "--proc", "/proc",
         "--tmpfs", "/tmp",
         "--ro-bind-try", "/tmp/.X11-unix", "/tmp/.X11-unix",
-        "--bind-try", str(LOOT), str(LOOT),          # output condiviso
+        "--bind-try", str(_loot()), str(_loot()),          # output condiviso
         "--bind-try", f"{home}/.config", f"{home}/.config",
         "--bind-try", f"{home}/.cache", f"{home}/.cache",
         # dati dei lanciatori (regole di hayabusa/capa/yara scaricate al primo
         # uso): l'unica parte di ~/.local scrivibile dalla sandbox
         "--bind-try", str(TOOLS_DATA), str(TOOLS_DATA),
-        "--chdir", str(LOOT),
+        "--chdir", str(_loot()),
         "--unshare-pid", "--die-with-parent",
     ] + cmd
 
@@ -1285,13 +1295,13 @@ def _xauth_flags(disp: str) -> list[str]:
 def _podman_flags(interactive: bool) -> list[str]:
     # -it solo in modo interattivo: per i wizard (output catturato) niente tty.
     return ["podman", "run", "--rm"] + (["-it"] if interactive else []) \
-        + ["-v", f"{LOOT}:/loot"]
+        + ["-v", f"{_loot()}:/loot"]
 
 
 def _podman_run(tool: str, args: list[str], interactive: bool = True) -> list[str]:
     data = model.tool_data(tool)
     img = _image(tool)
-    LOOT.mkdir(parents=True, exist_ok=True)
+    _loot().mkdir(parents=True, exist_ok=True)
     cmd = _podman_flags(interactive)
     if data.get("privileged"):           # tool che richiedono accesso completo
         cmd += ["--privileged"]
@@ -1321,7 +1331,7 @@ def _podman_run(tool: str, args: list[str], interactive: bool = True) -> list[st
 
 def _kali_run(tool: str, args: list[str], interactive: bool = True) -> list[str]:
     data = model.tool_data(tool)
-    LOOT.mkdir(parents=True, exist_ok=True)
+    _loot().mkdir(parents=True, exist_ok=True)
     cmd = _podman_flags(interactive) + _x11_flags()
     if data.get("privileged"):
         cmd += ["--privileged"]

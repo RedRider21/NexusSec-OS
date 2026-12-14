@@ -252,8 +252,8 @@ def genera(lingua="it", cartella=None, dal=None, al=None, includi_info=True):
 
 def salva(lingua="it", cartella=None, dal=None, al=None, includi_info=True, dest=None):
     doc, dati = genera(lingua, cartella, dal, al, includi_info)
-    M.CARTELLA.mkdir(parents=True, exist_ok=True)
-    dest = dest or str(M.CARTELLA / ("relazione-pentest-%s.html" % _dt.datetime.now().strftime("%Y%m%d-%H%M%S")))
+    M.cartella_rel().mkdir(parents=True, exist_ok=True)
+    dest = dest or str(M.cartella_rel() / ("relazione-pentest-%s.html" % _dt.datetime.now().strftime("%Y%m%d-%H%M%S")))
     with open(dest, "w", encoding="utf-8") as f:
         f.write(doc)
     impronta = hashlib.sha256(doc.encode("utf-8")).hexdigest()

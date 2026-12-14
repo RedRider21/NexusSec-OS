@@ -53,7 +53,15 @@ def _periodo(attivo):
 
 def open_relazione(_btn=None):
     win, body = panel_window(_t("cc.t.relazione"), 980, 720)
-    stato = {"cartella": str(M.LOOT), "reperti": []}
+    try:                                   # pratica a cui si riferisce (nxs_pratiche)
+        from nxs_pratiche import corrente as _pc
+        _e = _pc.etichetta()
+        _pl = Gtk.Label(label=_t("pt.in_use", e=_e) if _e else _t("pt.free"))
+        _pl.set_xalign(0); _pl.get_style_context().add_class("nxs-card-title")
+        body.pack_start(_pl, False, False, 0)
+    except Exception:                      # noqa: BLE001
+        pass
+    stato = {"cartella": str(M.loot()), "reperti": []}
 
     body.pack_start(_lab(_t("rl.ui.intro")), False, False, 0)
 
