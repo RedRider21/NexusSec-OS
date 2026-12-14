@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+"""nxs-cancella-disco - cancellazione certificata di un disco (NIST SP 800-88).
+
+IRREVERSIBILE. Di solito lo lancia la finestra Gestione dischi ->
+«Cancellazione certificata», che poi scrive l'attestato. Da terminale:
+
+  doas nxs-cancella-disco DISCO NUMERO_DI_SERIE [--metodo M] [--verifica PERC]
+
+  DISCO            disco intero, es. /dev/sdb (mai una partizione)
+  NUMERO_DI_SERIE  quello del disco, da riscrivere a mano: e' la conferma
+  --metodo         sovrascrittura (predefinito) | ata | ata-enhanced | nvme
+  --verifica       percentuale letta a campione dopo la cancellazione (1)
+
+Rifiuta: disco della live, persistenza, dischi con partizioni montate o in
+swap, numero di serie diverso, metodo non adatto al disco. Stampa
+AVANZ/PASSO/VERIFICA durante il lavoro e alla fine `ESITO {json}`.
+L'attestato si fa poi con:  nxs-disks attestato ESITO.json OPERATORE RIFERIMENTO
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, "/usr/local/lib")
+from nxs_disks import cancella as C  # noqa: E402
+
+
+def main(a):
+    if len(a) < 2 or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 2
+    disco, seriale = a[0], a[1]
+    resto = a[2:]
+    metodo, perc, finto = "sovrascrittura", 1.0, False
+    i = 0
+    while i < len(resto):
+        if resto[i] == "--metodo" and i + 1 < len(resto):
+            metodo = resto[i + 1]; i += 2
+        elif resto[i] == "--verifica" and i + 1 < len(resto):
+            perc = max(0.01, min(100.0, float(resto[i + 1]))); i += 2
+        elif resto[i] == "--file-di-collaudo":           # solo collaudo su un file immagine
+            finto = True; i += 1
+        else:
+            print("opzione sconosciuta: " + resto[i], file=sys.stderr)
+            return 2
+    if finto:
+        if disco.startswith("/dev/") or not os.path.isfile(disco):
+            print("ERRORE collaudo: serve un FILE immagine, mai un device", flush=True)
+            return 2
+    elif os.geteuid() != 0:
+        print("ERRORE serve-root (lancialo con doas)", flush=True)
+        return 1
+    try:
+        e = C.esegui(disco, seriale, metodo, perc, finto=finto)
+    except RuntimeError as ex:
+        print("ERRORE %s" % ex, flush=True)
+        return 1
+    except OSError as ex:
+        print("ERRORE io: %s" % ex, flush=True)
+        return 1
+    return 0 if e.get("ok") else 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

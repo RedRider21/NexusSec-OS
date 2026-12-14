@@ -111,7 +111,8 @@ def open_disks(_btn=None):
     b_prot = icon_button(_t("dk.lock_write"), "changes-prevent-symbolic")
     b_img = icon_button(_t("dk.image_dd"), "media-floppy-symbolic")
     b_agg = icon_button(_t("v.refresh"), "view-refresh-symbolic")
-    for b in (b_prot, b_img, b_agg):
+    b_wipe = icon_button(_t("dk.wipe.btn"), "edit-delete-symbolic")
+    for b in (b_prot, b_img, b_wipe, b_agg):
         azioni2.pack_start(b, False, False, 0)
 
     ctx = {"nodi": [], "sel": None, "busy": False}
@@ -290,6 +291,12 @@ def open_disks(_btn=None):
     b_apri.connect("clicked", on_apri)
     b_img.connect("clicked", on_img)
     b_agg.connect("clicked", ricarica)
+
+    def on_wipe(_w):
+        from nxs_disks import cancella_view
+        w = cancella_view.open_cancella(parent=win)
+        w.connect("destroy", lambda _x: ricarica())
+    b_wipe.connect("clicked", on_wipe)
 
     ricarica()
     win.show_all()

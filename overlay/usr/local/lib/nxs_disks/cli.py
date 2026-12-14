@@ -152,6 +152,32 @@ def main(argv=None):
         for r in spazio_libero_righe(argv[1]):
             print(r)
         return 0
-    print("uso: nxs-disks [--lista|--lista-completa|--partizioni|--liberi DISCO]",
+    if cmd == "cancellabili":
+        from nxs_disks import cancella as C
+        for d in C.candidati(tutti=True):
+            if d["escluso"] == "tipo":
+                continue
+            print("  %-14s %10s  %-5s %-28s S/N %-20s %s" % (
+                d["path"], model.human(d["byte"]), d["tipo"], (d["modello"] or "-")[:28],
+                d["seriale"] or "-", ("escluso: " + d["escluso"]) if d["escluso"]
+                else "metodi: " + ", ".join(C.metodi(d))))
+        return 0
+    if cmd == "attestato" and len(argv) >= 3:
+        # attestato da un ESITO salvato a mano (uscita di nxs-cancella-disco)
+        import json
+        from nxs_disks import cancella as C
+        testo = open(argv[1], encoding="utf-8").read().strip()
+        if testo.startswith("ESITO "):
+            testo = testo[6:]
+        try:
+            from nxs_i18n import t as T
+        except Exception:                               # noqa: BLE001
+            T = None
+        html, imp = C.attestato(json.loads(testo), argv[2], argv[3] if len(argv) > 3 else "", testi=T)
+        print(html)
+        print("sha256 " + imp)
+        return 0
+    print("uso: nxs-disks [--lista|--lista-completa|--partizioni|--liberi DISCO|"
+          "cancellabili|attestato ESITO.json OPERATORE [RIFERIMENTO]|cancella]",
           file=sys.stderr)
     return 2

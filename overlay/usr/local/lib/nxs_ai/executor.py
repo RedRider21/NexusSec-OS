@@ -47,7 +47,7 @@ _DANGER = [re.compile(p, re.I) for p in [
     r"\b(halt|poweroff|reboot|init\s+0|shutdown)\b",
     r"\bmv\b.*\s+/(bin|sbin|etc|usr|boot|lib)\b",
     r"/dev/(sd|nvme|mmc|vd)[a-z0-9]*",   # riferimenti a dischi reali
-    r"\bnxs-panic\b",
+    r"\bnxs-panic\b", r"\bnxs-cancella-disco\b", r"\bhdparm\b.*--security", r"\bnvme\s+(format|sanitize)\b",
 ]]
 
 # tool che richiedono rete: la sandbox va aperta con --net (mostrato all'utente)
