@@ -80,6 +80,14 @@
   <li><b>« Indicateurs vers l'échange CTI »</b> envoie les CVE, IP et domaines cités vers le graphe, les surveillances, le dossier ou MISP.</li>
 </ol>
 <p class="nota">Sources : CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT et ACSC sont « à vérifier » : aujourd'hui ils refusent les requêtes automatiques et HORUS ne contourne pas les protections des sites.</p>
+<h3 id="analisi">Un e-mail ou un fichier suspect</h3>
+<ol class="passi">
+  <li>Onglet <b>Menaces</b> → <b>«Analyser un e-mail suspect»</b> ou <b>«Analyser un fichier suspect»</b> : une fenêtre à part s'ouvre avec quatre étapes.</li>
+  <li>Glissez le fichier (pour un e-mail, le fichier .eml enregistré depuis la messagerie) ou collez la source du message. Rien n'est ouvert, exécuté ni visité : les octets sont lus comme des données.</li>
+  <li>Lisez le résultat : pour un e-mail l'expéditeur réel, SPF/DKIM/DMARC, le parcours des serveurs, les liens qui imitent ou cachent leur destination, les pièces jointes ; pour un fichier le type réel, l'extension trompeuse, ce que fait la macro, le texte caché décodé et les règles correspondantes.</li>
+  <li><b>«Dans le dossier»</b> enregistre une copie en lecture seule de l'échantillon dans le dossier client ouvert et la note au registre ; puis <b>«Dans le graphe»</b>, <b>«Sur la carte»</b> (serveurs du parcours) et <b>«Indicateurs vers CTI»</b>.</li>
+</ol>
+<p class="nota">Les contrôles en ligne sont facultatifs (case à l'étape 1) et n'envoient que des noms de domaine, des IP et des empreintes : âge des domaines (RDAP), position des serveurs, empreinte sur VirusTotal si vous avez saisi la clé. Les règles YARA publiques s'ajoutent en installant yara et en lançant une fois «yara --firme DOSSIER».</p>
 <h3 id="reti">Un réseau Wi-Fi ou une cellule mobile</h3>
 <ol class="passi">
   <li>Onglet <b>GEOINT</b> → bouton <b>« Réseaux Wi-Fi et cellules mobiles »</b> : une fenêtre à part s'ouvre.</li>

@@ -1519,6 +1519,26 @@ CCN-CERT e ACSC compaiono come **«da verificare»**: oggi rifiutano le richiest
 automatiche e HORUS non aggira le protezioni dei siti. Aggiornamento ogni 30
 minuti; se una fonte non risponde resta la sua ultima copia buona.
 
+**Analisi di un'email o di un file sospetto** (dal 2026-12-14). Nella scheda
+**Minacce** due pulsanti aprono una **finestra a parte** a passi numerati
+(carica, analisi, esito, fascicolo). Tutto in **sola lettura**: il file non si
+apre e non si esegue, i link non si visitano. **Email** (.eml o sorgente
+incollato): mittente mostrato e reale, «rispondi a», **SPF/DKIM/DMARC**, percorso
+dei server, link con testo diverso dalla destinazione, accorciati, con IP, con
+caratteri internazionali o che **imitano** il dominio del mittente, toni di
+urgenza, allegati analizzati come file; punteggio e frase chiara. **File**:
+impronte, **tipo reale** dai primi byte (estensione ingannevole, doppia
+estensione), **macro VBA lette** dai documenti Office (vecchio e nuovo formato),
+modelli remoti, PDF con JavaScript/azioni, collegamenti LNK che lanciano comandi,
+**PowerShell codificato decodificato**, contenuto degli archivi, indicatori
+estratti, regole NexusSec e **YARA signature-base** se preparate con
+`yara --firme`. **Controlli online facoltativi** (escono solo nomi di dominio, IP
+e impronte): età dei domini (RDAP), posizione dei server del percorso, impronta su
+**VirusTotal** se c'è la chiave. «Nel fascicolo» conserva una **copia del
+campione in sola lettura** (`horus-analisi/<sha256>.campione`) nella pratica
+aperta e la annota nel registro; poi grafo, mappa e Scambio CTI. Guida «?» in
+5 lingue.
+
 **Reti Wi-Fi e celle telefoniche** (dal 2026-12-12). Nella scheda **GEOINT** il
 pulsante **«Reti Wi-Fi e celle telefoniche»** apre una finestra a parte in
 quattro passi (Fonte, Cerca, Mappa, Fascicolo). Le reti arrivano da:

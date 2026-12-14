@@ -7,6 +7,13 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### HORUS Minacce: analisi di un'email o di un file sospetto
+- Due pulsanti nuovi nella scheda Minacce, **«Analizza un'email sospetta»** e **«Analizza un file sospetto»**, aprono una finestra a parte a passi numerati. Nulla viene aperto, eseguito o visitato: i byte si leggono come dati.
+- **Email**: mittente vero e «rispondi a», SPF/DKIM/DMARC, percorso dei server, link ingannevoli (testo diverso, accorciati, IP, caratteri internazionali, imitazioni del mittente), urgenza, allegati; esito con punteggio e spiegazione.
+- **File**: tipo reale ed estensioni ingannevoli, **macro VBA lette e spiegate** (Office vecchio e nuovo formato), modelli remoti, PDF attivi, LNK, PowerShell codificato decodificato, archivi, indicatori, regole e YARA.
+- Controlli online facoltativi (solo nomi di dominio, IP e impronte: RDAP, posizione dei server, VirusTotal con chiave). «Nel fascicolo» conserva il campione in sola lettura nella pratica e lo annota nel registro; poi grafo, mappa e Scambio CTI. In 5 lingue, con la guida «?».
+- Corretto: il contatore delle voci del fascicolo impediva la traduzione delle etichette.
+
 #### Gestione dischi: cancellazione certificata
 - Nuovo pulsante **«Cancellazione certificata»** (anche `nxs-disks cancella`): cancella un disco in modo che i dati non siano recuperabili, secondo **NIST SP 800-88 rev. 1**. Metodi proposti in base al disco: **sovrascrittura completa con verifica** (Clear), **ATA Secure Erase** normale o avanzato per i SATA, **formattazione sicura NVMe** (Purge). Su SSD e chiavette la sola sovrascrittura è dichiarata «Clear».
 - Il disco di avvio della live, la persistenza e i dischi con partizioni montate o in swap **non compaiono**; l'aiuto da root `nxs-cancella-disco` ripete tutti i controlli al momento del clic. Per procedere si **riscrive il numero di serie** del disco e si indica l'operatore.

@@ -80,6 +80,14 @@
   <li><b>„Indikatoren in den CTI-Austausch“</b> bringt die genannten CVEs, IPs und Domains in den Graphen, die Überwachungen, die Akte oder zu MISP.</li>
 </ol>
 <p class="nota">Quellen: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT und ACSC sind „zu prüfen“: Sie lehnen derzeit automatische Anfragen ab, und HORUS umgeht keine Schutzmaßnahmen von Websites.</p>
+<h3 id="analisi">Eine verdächtige E-Mail oder Datei</h3>
+<ol class="passi">
+  <li>Registerkarte <b>Bedrohungen</b> → <b>«Verdächtige E-Mail analysieren»</b> oder <b>«Verdächtige Datei analysieren»</b>: Ein eigenes Fenster mit vier Schritten öffnet sich.</li>
+  <li>Datei hineinziehen (bei einer E-Mail die aus dem Mailprogramm gespeicherte .eml-Datei) oder den Quelltext der Nachricht einfügen. Nichts wird geöffnet, ausgeführt oder besucht: Die Bytes werden als Daten gelesen.</li>
+  <li>Ergebnis lesen: bei einer E-Mail der echte Absender, SPF/DKIM/DMARC, der Weg über die Server, Links, die ihr Ziel imitieren oder verstecken, Anhänge; bei einer Datei der tatsächliche Typ, eine irreführende Endung, was das Makro tut, dekodierter versteckter Text und passende Regeln.</li>
+  <li><b>«In die Akte»</b> speichert eine schreibgeschützte Kopie der Probe im offenen Auftrag und vermerkt sie im Protokoll; dann <b>«In den Graphen»</b>, <b>«Auf der Karte»</b> (Server des Weges) und <b>«Indikatoren in CTI»</b>.</li>
+</ol>
+<p class="nota">Online-Prüfungen sind freiwillig (Kästchen in Schritt 1) und senden nur Domainnamen, IPs und Hashes: Alter der Domains (RDAP), Standort der Server, Hash bei VirusTotal, falls der Schlüssel eingetragen ist. Öffentliche YARA-Regeln kommen hinzu, indem man yara installiert und einmal «yara --firme ORDNER» ausführt.</p>
 <h3 id="reti">Ein WLAN-Netz oder eine Mobilfunkzelle</h3>
 <ol class="passi">
   <li>Reiter <b>GEOINT</b> → Schaltfläche <b>„WLAN-Netze und Mobilfunkzellen“</b>: Ein eigenes Fenster öffnet sich.</li>

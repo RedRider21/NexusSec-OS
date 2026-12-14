@@ -80,6 +80,14 @@
   <li><b>«Indicadores al intercambio CTI»</b> lleva las CVE, IP y dominios citados al grafo, las vigilancias, el expediente o MISP.</li>
 </ol>
 <p class="nota">Fuentes: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT y ACSC están «por verificar»: hoy rechazan las peticiones automáticas y HORUS no elude las protecciones de los sitios.</p>
+<h3 id="analisi">Un correo o un archivo sospechoso</h3>
+<ol class="passi">
+  <li>Pestaña <b>Amenazas</b> → <b>«Analizar un correo sospechoso»</b> o <b>«Analizar un archivo sospechoso»</b>: se abre una ventana aparte con cuatro pasos.</li>
+  <li>Arrastra el archivo (para un correo, el archivo .eml guardado desde el programa de correo) o pega el código fuente del mensaje. Nada se abre, se ejecuta ni se visita: los bytes se leen como datos.</li>
+  <li>Lee el resultado: para un correo el remitente real, SPF/DKIM/DMARC, el recorrido de los servidores, los enlaces que imitan u ocultan su destino, los adjuntos; para un archivo el tipo real, la extensión engañosa, qué hace la macro, el texto oculto descodificado y las reglas que coinciden.</li>
+  <li><b>«Al expediente»</b> guarda una copia de solo lectura de la muestra en el caso abierto y la anota en el registro; después <b>«En el grafo»</b>, <b>«En el mapa»</b> (servidores del recorrido) e <b>«Indicadores a CTI»</b>.</li>
+</ol>
+<p class="nota">Las comprobaciones en línea son opcionales (casilla del paso 1) y solo envían nombres de dominio, IP y huellas: antigüedad de los dominios (RDAP), ubicación de los servidores, huella en VirusTotal si has introducido la clave. Las reglas YARA públicas se añaden instalando yara y ejecutando una vez «yara --firme CARPETA».</p>
 <h3 id="reti">Una red Wi-Fi o una celda móvil</h3>
 <ol class="passi">
   <li>Pestaña <b>GEOINT</b> → botón <b>«Redes Wi-Fi y celdas móviles»</b>: se abre una ventana aparte.</li>

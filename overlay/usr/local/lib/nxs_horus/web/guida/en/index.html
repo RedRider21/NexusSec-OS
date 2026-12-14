@@ -80,6 +80,14 @@
   <li><b>“Indicators to CTI exchange”</b> sends the cited CVEs, IPs and domains to the graph, watches, case file or MISP.</li>
 </ol>
 <p class="nota">Sources: CERT-AgID, CERT-EU, CERT-FR, CERT-Bund, NCSC, INCIBE-CERT, CCCS, JPCERT/CC. CSIRT Italia, CISA, CCN-CERT and ACSC are “to be verified”: today they refuse automated requests and HORUS does not bypass site protections.</p>
+<h3 id="analisi">A suspicious email or file</h3>
+<ol class="passi">
+  <li><b>Threats</b> tab → <b>“Analyse a suspicious email”</b> or <b>“Analyse a suspicious file”</b>: a separate window opens with four steps.</li>
+  <li>Drag the file (for an email, the .eml file saved from your mail program) or paste the message source. Nothing is opened, run or visited: the bytes are read as data.</li>
+  <li>Read the result: for an email the real sender, SPF/DKIM/DMARC, server route, links that imitate or hide their destination, attachments; for a file the real type, a misleading extension, what the macro does, decoded hidden text and matching rules.</li>
+  <li><b>“Into the dossier”</b> saves a read-only copy of the sample in the open engagement and logs it in the journal; then <b>“Into the graph”</b>, <b>“On the map”</b> (route servers) and <b>“Indicators to CTI”</b>.</li>
+</ol>
+<p class="nota">Online checks are optional (checkbox in step 1) and only send domain names, IPs and hashes: domain age (RDAP), server location, hash on VirusTotal if you entered the key. Public YARA rules are added by installing yara and running “yara --firme FOLDER” once.</p>
 <h3 id="reti">A Wi-Fi network or a mobile cell</h3>
 <ol class="passi">
   <li><b>GEOINT</b> tab → <b>“Wi-Fi networks and mobile cells”</b> button: a separate window opens.</li>

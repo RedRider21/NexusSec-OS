@@ -477,6 +477,18 @@ ricorrenti su **musl + gcc 15**:
   parole della fonte, ESCLUSO "critical infrastructure" & co. (`_INFRA`).
   Scelta dell'utente: queste informazioni stanno in una finestra separata o in
   un livello che si accende a scelta; MAI cambiare menu/schede di HORUS.
+- **HORUS analisi email/file (2026-12-14)**: `nxs_horus/analisi.py` (stdlib:
+  lettore OLE/CFB minimo + decompressione MS-OVBA per le macro, `email` per le
+  .eml) + `web/analisi.js` (riquadro #reader come i Bollettini, classe
+  `an-mode` nasconde Traduci/Cattura/apri; MutationObserver sul titolo la toglie
+  quando il riquadro mostra altro). Rotte `/api/analisi/{email,file,conserva}`
+  (body JSON con `dati` base64, max 40 MB); `_ANALISI_ULTIMI` tiene in memoria
+  gli ultimi campioni (anche gli allegati: `_raw` tolto prima di rispondere).
+  Spiegazioni = codici `{k,a,w}` tradotti dalla pagina (FRASI in analisi.js):
+  testi composti in nodi `notr`. Online SOLO con la casella (RDAP via `S._rdap`,
+  `S._geoip`, VirusTotal con `fonti.chiave`). Campione: `<loot>/horus-analisi/
+  <sha256>.campione` 0400 + `.analisi.json` + registro. Collaudo: vbaProject.bin
+  finto con `gsf createole` (dir nel ministream, modulo nei settori normali).
 - **HORUS Reti Wi-Fi e celle (2026-12-12)**: `nxs_horus/reti.py` + `web/reti.js`
   (finestra a parte dal pulsante `#wf-open` in GEOINT, rotte `/api/reti/*`).
   Archivio SQLite `horus-reti.sqlite` (una riga per rete+fonte, `_salva` unisce)
