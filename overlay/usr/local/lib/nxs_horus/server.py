@@ -871,6 +871,60 @@ def _news(query="world", df="", lang="it"):
 # (rete/ASN/registrar), DNS (A/reverse) e geolocalizzazione. Tutto da servizi
 # liberi, best-effort: ogni pezzo che fallisce viene semplicemente omesso.
 # ---------------------------------------------------------------------------
+# --- Minacce: analisi email / file (nxs_horus.analisi) ----------------------
+# Ultimi campioni analizzati (sha256 -> (byte, nome, tipo, esito)), solo in
+# memoria: servono a «Nel fascicolo» per conservarne la copia nella pratica.
+_ANALISI_ULTIMI = {}
+
+
+def _analisi_post(azione, body):
+    from nxs_horus import analisi
+    if azione in ("email", "file"):
+        try:
+            raw = base64.b64decode(str(body.get("dati") or ""), validate=False)
+        except (ValueError, TypeError):
+            return {"error": "file non leggibile"}
+        if not raw:
+            return {"error": "vuoto"}
+        if len(raw) > analisi.MAX:
+            return {"error": "file troppo grande (massimo 40 MB)"}
+        nome = str(body.get("nome") or ("email.eml" if azione == "email" else "file"))[:200]
+        with prove.Raccolta("analisi " + azione) as rac:
+            try:
+                r = (analisi.analizza_email(raw, nome) if azione == "email"
+                     else analisi.analizza_file(raw, nome))
+                if body.get("online"):
+                    if azione == "email":
+                        analisi.online_email(r, sys.modules[__name__])
+                    else:
+                        analisi.online_file(r, sys.modules[__name__])
+            except Exception as e:                       # noqa: BLE001
+                return {"error": "analisi non riuscita: %s" % e}
+        r["_prove"] = rac.ids
+        h = r["impronte"]["sha256"]
+        _ANALISI_ULTIMI[h] = (raw, nome, azione, r)
+        for a in r.get("allegati") or []:
+            ab = a.pop("_raw", b"")
+            if ab:
+                _ANALISI_ULTIMI[a["impronte"]["sha256"]] = (ab, a["nome"], "file", a)
+        while len(_ANALISI_ULTIMI) > 12:
+            _ANALISI_ULTIMI.pop(next(iter(_ANALISI_ULTIMI)))
+        return r
+    if azione == "conserva":
+        v = _ANALISI_ULTIMI.get(str(body.get("sha256") or ""))
+        if not v:
+            return {"error": "analisi non piu' in memoria: rifalla"}
+        raw, nome, tipo, r = v
+        sintesi = {k: r.get(k) for k in ("nome", "impronte", "esito", "punteggio", "segni", "regole",
+                                          "indicatori", "oggetto", "mittente", "mittente_reale", "auth",
+                                          "percorso", "link", "tipo_desc", "macro_cose", "righe", "noto")}
+        if tipo == "email":
+            sintesi["allegati"] = [{k: a.get(k) for k in ("nome", "impronte", "esito", "punteggio",
+                                                          "regole", "tipo_desc")} for a in r.get("allegati") or []]
+        return analisi.conserva(raw, nome, tipo, sintesi, analisi.cartella_campioni())
+    return {"error": "azione sconosciuta"}
+
+
 def _rdap(path):
     try:
         return json.loads(_http_text("https://rdap.org/" + path, timeout=10,
@@ -3924,6 +3978,17 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 return self._json({"error": "richiesta non valida"}, 400)
             return self._json(_cti_post(path[len("/api/cti/"):], body))
+        if path.startswith("/api/analisi/"):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if n > 60 * 1024 * 1024:
+                    return self._json({"error": "file troppo grande (massimo 40 MB)"}, 413)
+                body = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            except (ValueError, json.JSONDecodeError):
+                return self._json({"error": "richiesta non valida"}, 400)
+            if not isinstance(body, dict):
+                return self._json({"error": "richiesta non valida"}, 400)
+            return self._json(_analisi_post(path[len("/api/analisi/"):], body))
         if path.startswith("/api/reti/"):
             try:
                 n = int(self.headers.get("Content-Length", 0))

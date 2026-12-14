@@ -2200,7 +2200,7 @@ const DOSSIER_LABEL = {
   email: "Email", correlazione: "Correlazione", area: "Area",
   exif: "Metadati foto", nota: "Nota", news: "Notizia", screenshot: "Schermata",
   attore: "Attore delle minacce", pagina: "Pagina catturata", pivot: "Pivot",
-  wifi: "Rete Wi-Fi",
+  wifi: "Rete Wi-Fi", "analisi-email": "Analisi email", "analisi-file": "Analisi file",
 };
 function dossierLabel(t) { return DOSSIER_LABEL[t] || t; }
 function renderDossier() {
@@ -2222,7 +2222,7 @@ function renderDossier() {
   if (stats) {
     let s = '<span class="rep-chip rep-chip-tot">' + dossier.length + " voci</span>";
     Object.keys(cnt).forEach(k => {
-      s += '<span class="rep-chip">' + esc(dossierLabel(k)) + " " + cnt[k] + "</span>";
+      s += '<span class="rep-chip"><span>' + esc(dossierLabel(k)) + '</span> <span class="notr">' + cnt[k] + "</span></span>";
     });
     if (geo) s += '<span class="rep-chip rep-chip-geo">&#128205; ' + geo + " su mappa</span>";
     stats.innerHTML = s;
