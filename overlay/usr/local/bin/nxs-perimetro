@@ -5,7 +5,8 @@
 
   nxs-perimetro [stato]               impostazione attuale e impronta
   nxs-perimetro limite nessuno|perimetro     strumenti: nessun limite / solo nel perimetro
-  nxs-perimetro ia nessuno|perimetro         idem per i comandi proposti dall'IA
+  nxs-perimetro ia spenta|perimetro|libera   modalita' dei comandi proposti dall'IA
+                                            (come nell'Assistente IA; nessuno = libera)
   nxs-perimetro prova BERSAGLIO...    il bersaglio (IP, rete, dominio, URL) e' consentito?
   nxs-perimetro importa FILE.json     carica un perimetro (es. ricevuto dal committente)
   nxs-perimetro esporta FILE.json     salva il perimetro attuale
@@ -29,7 +30,13 @@ def stato():
     d = P.carica()
     lim = {"nessuno": "nessun limite", "perimetro": "solo nel perimetro"}
     print("Strumenti : %s" % lim[d["limite"]])
-    print("IA        : %s" % lim[d["limite_ia"]])
+    try:
+        from nxs_ai import config as AIC
+        modi = {"spenta": "esecuzione spenta", "perimetro": "solo nel perimetro",
+                "libera": "libera (perimetro non applicato)"}
+        print("IA        : %s" % modi[AIC.modo_esecuzione()])
+    except Exception:                                   # noqa: BLE001
+        pass
     for k, t in (("incarico", "Incarico"), ("committente", "Committente"),
                  ("autorizzato_da", "Autorizza"), ("riferimento", "Riferimento")):
         if d[k]:
@@ -42,7 +49,7 @@ def stato():
     print("Orario    : %s" % (d["orario"] or "-"))
     print("Impronta  : %s" % P.impronta(d))
     t = P.fuori_tempo(d)
-    if t and "perimetro" in (d["limite"], d["limite_ia"]):
+    if t and d["limite"] == "perimetro":
         print("ATTENZIONE: %s" % t)
 
 
@@ -51,9 +58,14 @@ def main(a):
     if cmd == "stato":
         stato()
         return 0
-    if cmd in ("limite", "ia") and len(a) == 2 and a[1] in P.LIMITI:
+    if cmd == "ia" and len(a) == 2 and a[1] in ("spenta", "perimetro", "libera", "nessuno"):
+        from nxs_ai import config as AIC
+        AIC.imposta_modo("libera" if a[1] == "nessuno" else a[1])
+        stato()
+        return 0
+    if cmd == "limite" and len(a) == 2 and a[1] in P.LIMITI:
         d = P.carica()
-        d["limite" if cmd == "limite" else "limite_ia"] = a[1]
+        d["limite"] = a[1]
         try:
             P.salva(d)
         except ValueError as e:

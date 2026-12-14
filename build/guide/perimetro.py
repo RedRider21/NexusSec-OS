@@ -54,7 +54,7 @@ SEZIONI = {
 <p>Ogni salvataggio scrive nel <b>registro degli incarichi</b> l'impronta SHA-256 del perimetro e i suoi dati; ogni blocco scrive strumento, comando e motivo. Il registro è concatenato: una riga cambiata si vede (<code>nxs-registro verifica</code>).</p>"""),
 ("comandi", "Da terminale", """
 <div class="sigla"><b>nxs-perimetro stato</b>: impostazione e impronta.</div>
-<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> e <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> e <b>nxs-perimetro ia spenta|perimetro|libera</b>.</div>
 <div class="sigla"><b>nxs-perimetro prova</b> <code>BERSAGLIO…</code>: dice se è consentito.</div>
 <div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>FILE.json</code>.</div>"""),
 ],
@@ -96,7 +96,7 @@ SEZIONI = {
 <p>Every save writes the scope's SHA-256 fingerprint and its data into the <b>engagement journal</b>; every block writes tool, command and reason. The journal is chained: a changed line shows up (<code>nxs-registro verifica</code>).</p>"""),
 ("comandi", "From the terminal", """
 <div class="sigla"><b>nxs-perimetro stato</b>: setting and fingerprint.</div>
-<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> and <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> and <b>nxs-perimetro ia spenta|perimetro|libera</b>.</div>
 <div class="sigla"><b>nxs-perimetro prova</b> <code>TARGET…</code>: tells whether it is allowed.</div>
 <div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>FILE.json</code>.</div>"""),
 ],
@@ -138,7 +138,7 @@ SEZIONI = {
 <p>Chaque enregistrement écrit dans le <b>registre des missions</b> l'empreinte SHA-256 du périmètre et ses données ; chaque blocage écrit l'outil, la commande et la raison. Le registre est chaîné : une ligne modifiée se voit (<code>nxs-registro verifica</code>).</p>"""),
 ("comandi", "Depuis le terminal", """
 <div class="sigla"><b>nxs-perimetro stato</b> : réglage et empreinte.</div>
-<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> et <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> et <b>nxs-perimetro ia spenta|perimetro|libera</b>.</div>
 <div class="sigla"><b>nxs-perimetro prova</b> <code>CIBLE…</code> : indique si c'est autorisé.</div>
 <div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>FICHIER.json</code>.</div>"""),
 ],
@@ -180,7 +180,7 @@ SEZIONI = {
 <p>Cada guardado escribe en el <b>registro de encargos</b> la huella SHA-256 del perímetro y sus datos; cada bloqueo escribe herramienta, comando y motivo. El registro está encadenado: una línea cambiada se nota (<code>nxs-registro verifica</code>).</p>"""),
 ("comandi", "Desde la terminal", """
 <div class="sigla"><b>nxs-perimetro stato</b>: ajuste y huella.</div>
-<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> y <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> y <b>nxs-perimetro ia spenta|perimetro|libera</b>.</div>
 <div class="sigla"><b>nxs-perimetro prova</b> <code>OBJETIVO…</code>: dice si está permitido.</div>
 <div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>ARCHIVO.json</code>.</div>"""),
 ],
@@ -222,7 +222,7 @@ SEZIONI = {
 <p>Jedes Speichern schreibt den SHA-256-Fingerabdruck des Rahmens und seine Daten ins <b>Auftragsprotokoll</b>; jede Blockierung schreibt Werkzeug, Befehl und Grund. Das Protokoll ist verkettet: eine geänderte Zeile fällt auf (<code>nxs-registro verifica</code>).</p>"""),
 ("comandi", "Im Terminal", """
 <div class="sigla"><b>nxs-perimetro stato</b>: Einstellung und Fingerabdruck.</div>
-<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> und <b>nxs-perimetro ia nessuno|perimetro</b>.</div>
+<div class="sigla"><b>nxs-perimetro limite nessuno|perimetro</b> und <b>nxs-perimetro ia spenta|perimetro|libera</b>.</div>
 <div class="sigla"><b>nxs-perimetro prova</b> <code>ZIEL…</code>: sagt, ob es erlaubt ist.</div>
 <div class="sigla"><b>nxs-perimetro importa / esporta</b> <code>DATEI.json</code>.</div>"""),
 ],

@@ -544,10 +544,11 @@ ricorrenti su **musl + gcc 15**:
   copertura-arsenale.html) via `build/copia-manuale-offline.sh`: RILANCIARLO
   prima di ogni release se il manuale e' cambiato. Comando `nxs-manuale`.
 - **Perimetro autorizzato (2026-12-13)**: `nxs_profiles/perimetro.py` (stdlib,
-  config `~/.config/nxs/perimetro.json` 600; `limite` e `limite_ia` =
-  `nessuno`/`perimetro`, indipendenti). Agganci: `isolation.launch` e
-  `launch_kali_pkg` (`perimetro.controlla`), `nxs_ai/executor.classify`
-  (per="ia"), `nxs_ai/agent._context`. MAI far fallire un lancio per un errore
+  config `~/.config/nxs/perimetro.json` 600; `limite` = `nessuno`/`perimetro`;
+  `limite_ia` resta nel file ma dal 14/12 NON conta: per l'IA vale
+  `exec_mode` dell'Assistente, vedi sotto). Agganci: `isolation.launch` e
+  `launch_kali_pkg` (`perimetro.controlla`), `nxs_ai/executor.valuta`,
+  `nxs_ai/agent._context`. MAI far fallire un lancio per un errore
   del perimetro (try/except). Guardia del terminale: `aggiorna_guardia()` scrive
   in `~/.cache/nxs/perimetro-guardia/` un wrapper per ogni tool di
   CATEGORIE_RETE; la cartella sta IN TESTA al PATH (`.profile`), il wrapper
