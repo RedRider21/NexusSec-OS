@@ -5,7 +5,7 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ---
 
-## Prossima versione (in preparazione)
+## v2026.12.16
 
 #### Casi forensi certificabili
 - Il tipo di caso (certificabile o di lavoro) si sceglie all'apertura, in «Nuovo caso» e nella «Nuova pratica» forense (proposto certificabile), e non si cambia più.
