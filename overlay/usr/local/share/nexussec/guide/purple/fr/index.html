@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide du Purple team</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PURPLE</b>
+  <a href="#inizio">À quoi ça sert</a>
+  <a href="#scegli">1. Choisir les techniques</a>
+  <a href="#attacca">2. Attaquer</a>
+  <a href="#verifica">3. Vérifier la détection</a>
+  <a href="#esito">4. Résultat et remise</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guide du Purple team</h1>
+<p class="sub">Attaque et défense dans le même exercice : vous lancez une technique, vérifiez si les défenses l&#x27;ont vue et obtenez la couverture des détections avec les règles manquantes à remettre au SOC.</p>
+<h2 id="inizio">À quoi ça sert</h2>
+<p>Le Purple team répond à une question qu'un pentest classique laisse ouverte : pas seulement « suis-je entré ? », mais « m'auraient-ils vu ? ». Le même opérateur mène une attaque contrôlée et vérifie aussitôt si les défenses l'ont détectée.</p>
+<ol class="passi">
+  <li>Ouvrez un <b>dossier</b> et définissez le <b>périmètre autorisé</b> avec les cibles du client : l'attaque ne vise qu'elles et tout va dans le registre.</li>
+  <li>Activez le profil <b>Red Team</b> ou <b>Blue Team</b> (« Purple team » est dans le menu des phases), ou Centre de contrôle → <b>Purple team</b>, ou la commande <code>nxs-purple</code>.</li>
+</ol>
+<p>Les quatre phases sont en haut de la fenêtre : <a href="#scegli">Choisir</a>, <a href="#attacca">Attaquer</a>, <a href="#verifica">Vérifier</a>, <a href="#esito">Résultat</a>.</p>
+<h2 id="scegli">1. Choisir les techniques</h2>
+<p>À gauche, les techniques par tactique (ATT&amp;CK) : reconnaissance, accès, exécution, identifiants, mouvement latéral, exfiltration. Cochez celles à tester.</p>
+<ul>
+  <li>Pour chaque technique, à droite, la <b>commande d'attaque</b> (côté Red) et les <b>règles qui devraient la repérer</b> (côté Blue : Suricata pour le réseau, Sigma pour les journaux).</li>
+  <li>Ouvrez <b>« Cibles de l'exercice »</b> et saisissez réseau, hôte, domaine et, au besoin, utilisateurs et mots de passe de test. S'il manque une valeur à une technique, il vous le dit.</li>
+</ul>
+<p>Les règles citées proviennent des paquets libres (SigmaHQ, Emerging Threats Open) et sont copiées dans le dossier : le résultat reste vérifiable ensuite.</p>
+<h2 id="attacca">2. Attaquer</h2>
+<p>Le tableau liste les techniques choisies avec cible, début, fin et état. Vous pouvez les lancer <b>une à la fois</b> ou <b>toutes à la suite</b> avec une pause entre elles.</p>
+<ul>
+  <li>La pause espace les tests dans le temps, pour que chaque alerte du SOC corresponde à la bonne technique.</li>
+  <li>Vers une cible <b>hors périmètre</b>, le test ne part pas (état « bloquée »). Chaque lancement est inscrit au registre des missions.</li>
+  <li>Les techniques génèrent une télémétrie détectable, <b>rien de destructif</b>. « Arrêter » stoppe tout.</li>
+</ul>
+<h2 id="verifica">3. Vérifier la détection</h2>
+<p>Trois façons, au choix, aussi combinées :</p>
+<ul>
+  <li><b>a · Réseau</b> : mettez Suricata à l'écoute pendant l'attaque, puis « Vérifier depuis le réseau » : il contrôle les alertes dans la fenêtre horaire de chaque test et mesure le délai.</li>
+  <li><b>b · Journaux de la cible</b> : importez les journaux d'événements (.evtx) ou logs de l'ordinateur touché ; Hayabusa les compare aux règles Sigma de l'exercice.</li>
+  <li><b>c · SOC du client</b> : notez à la main « détecté / partiel / non détecté », avec une note. La liaison automatique à CyberSec Control Room est prévue comme étape séparée.</li>
+</ul>
+<p>Le tableau montre le résultat technique par technique, avec le délai de détection et la règle qui a déclenché l'alerte.</p>
+<h2 id="esito">4. Résultat et remise</h2>
+<p>La phase finale rassemble tout :</p>
+<ul>
+  <li><b>Couverture des détections</b> : combien de techniques détectées, partielles, non détectées, et le délai moyen de détection.</li>
+  <li><b>Règles manquantes</b> : pour les techniques non vues, les références Sigma et Suricata à activer. « Exporter les règles » crée un fichier à remettre au SOC.</li>
+  <li><b>Générer le chapitre</b> : ajoute « Couverture des détections » au rapport de pentest ; le résultat reste dans le dossier, en lecture seule à la clôture, et au registre.</li>
+</ul>
+<p>Le client reçoit ainsi non seulement les vulnérabilités, mais aussi les règles qui lui manquent, testées sur son environnement.</p>
+</main></body></html>

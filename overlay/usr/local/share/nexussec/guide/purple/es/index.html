@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del Purple team</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PURPLE</b>
+  <a href="#inizio">Para qué sirve</a>
+  <a href="#scegli">1. Elige las técnicas</a>
+  <a href="#attacca">2. Ataca</a>
+  <a href="#verifica">3. Verifica la detección</a>
+  <a href="#esito">4. Resultado y entrega</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Guía del Purple team</h1>
+<p class="sub">Ataque y defensa en el mismo ejercicio: lanzas una técnica, compruebas si las defensas la vieron y terminas con la cobertura de detección y las reglas que faltan para entregar al SOC.</p>
+<h2 id="inizio">Para qué sirve</h2>
+<p>El Purple team responde a una pregunta que un pentest normal deja abierta: no solo «¿he entrado?», sino «¿me habrían visto?». El mismo operador realiza un ataque controlado y comprueba enseguida si las defensas lo detectaron.</p>
+<ol class="passi">
+  <li>Abre un <b>expediente</b> y define el <b>perímetro autorizado</b> con los objetivos del cliente: el ataque solo se lanza contra ellos y todo va al registro.</li>
+  <li>Activa el perfil <b>Red Team</b> o <b>Blue Team</b> («Purple team» está en el menú de fases), o Centro de Control → <b>Purple team</b>, o el comando <code>nxs-purple</code>.</li>
+</ol>
+<p>Las cuatro fases están arriba en la ventana: <a href="#scegli">Elegir</a>, <a href="#attacca">Atacar</a>, <a href="#verifica">Verificar</a>, <a href="#esito">Resultado</a>.</p>
+<h2 id="scegli">1. Elige las técnicas</h2>
+<p>A la izquierda, las técnicas por táctica (ATT&amp;CK): reconocimiento, acceso, ejecución, credenciales, movimiento lateral, exfiltración. Marca las que vas a probar.</p>
+<ul>
+  <li>Para cada técnica, a la derecha, ves el <b>comando de ataque</b> (lado Red) y las <b>reglas que deberían detectarlo</b> (lado Blue: Suricata para la red, Sigma para los registros).</li>
+  <li>Abre <b>«Objetivos del ejercicio»</b> y escribe red, host, dominio y, donde haga falta, usuarios y contraseñas de prueba. Si a una técnica le falta un dato, te lo indica.</li>
+</ul>
+<p>Las reglas citadas provienen de los paquetes libres (SigmaHQ, Emerging Threats Open) y se copian en el expediente: el resultado sigue siendo verificable después.</p>
+<h2 id="attacca">2. Ataca</h2>
+<p>La tabla enumera las técnicas elegidas con objetivo, inicio, fin y estado. Puedes lanzarlas <b>una a una</b> o <b>todas seguidas</b> con una pausa entre ellas.</p>
+<ul>
+  <li>La pausa separa las pruebas en el tiempo, para que cada alerta del SOC corresponda a la técnica correcta.</li>
+  <li>Contra un objetivo <b>fuera del perímetro</b> la prueba no se lanza (estado «bloqueada»). Cada lanzamiento se anota en el registro de encargos.</li>
+  <li>Las técnicas generan telemetría detectable, <b>nada destructivo</b>. «Detener» para todo.</li>
+</ul>
+<h2 id="verifica">3. Verifica la detección</h2>
+<p>Tres formas, a elegir, también combinadas:</p>
+<ul>
+  <li><b>a · Red</b>: pon Suricata a la escucha durante el ataque, luego «Verificar desde la red»: comprueba las alertas en la franja horaria de cada prueba y mide tras cuánto saltó.</li>
+  <li><b>b · Registros del objetivo</b>: importa los registros de eventos (.evtx) o logs del equipo afectado; Hayabusa los compara con las reglas Sigma del ejercicio.</li>
+  <li><b>c · SOC del cliente</b>: anota a mano «detectado / parcial / no detectado», con nota. La conexión automática con CyberSec Control Room está prevista como paso aparte.</li>
+</ul>
+<p>La tabla muestra el resultado técnica por técnica, con el tiempo de detección y la regla que disparó la alerta.</p>
+<h2 id="esito">4. Resultado y entrega</h2>
+<p>La fase final reúne todo:</p>
+<ul>
+  <li><b>Cobertura de detección</b>: cuántas técnicas detectadas, parciales, no detectadas, y el tiempo medio de detección.</li>
+  <li><b>Reglas que faltan</b>: para las técnicas no vistas, las referencias Sigma y Suricata que activar. «Exportar las reglas» crea un archivo para entregar al SOC.</li>
+  <li><b>Generar el capítulo</b>: añade «Cobertura de detección» al informe de pentest; el resultado queda en el expediente, de solo lectura al cerrar, y en el registro.</li>
+</ul>
+<p>El cliente recibe así no solo las vulnerabilidades, sino también las reglas que le faltan, probadas en su entorno.</p>
+</main></body></html>

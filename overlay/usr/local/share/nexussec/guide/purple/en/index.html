@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purple team guide</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PURPLE</b>
+  <a href="#inizio">What it is for</a>
+  <a href="#scegli">1. Choose the techniques</a>
+  <a href="#attacca">2. Attack</a>
+  <a href="#verifica">3. Verify the detection</a>
+  <a href="#esito">4. Result and handover</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Purple team guide</h1>
+<p class="sub">Attack and defence in one exercise: you run a technique, check whether the defences saw it and end with the detection coverage plus the missing rules ready to hand to the SOC.</p>
+<h2 id="inizio">What it is for</h2>
+<p>Purple team answers a question a normal pentest leaves open: not only «did I get in?», but «would they have seen me?». The same operator runs a controlled attack and immediately checks whether the defences detected it.</p>
+<ol class="passi">
+  <li>Open an <b>engagement</b> and set the <b>authorised scope</b> with the client's targets: the attack runs only against them and everything goes into the journal.</li>
+  <li>Activate the <b>Red Team</b> or <b>Blue Team</b> profile («Purple team» is in the phase menu), or Control Center → <b>Purple team</b>, or the command <code>nxs-purple</code>.</li>
+</ol>
+<p>The four phases are at the top of the window: <a href="#scegli">Choose</a>, <a href="#attacca">Attack</a>, <a href="#verifica">Verify</a>, <a href="#esito">Result</a>.</p>
+<h2 id="scegli">1. Choose the techniques</h2>
+<p>On the left, the techniques by tactic (ATT&amp;CK): reconnaissance, access, execution, credentials, lateral movement, exfiltration. Tick the ones to try.</p>
+<ul>
+  <li>For each technique, on the right, you see the <b>attack command</b> (Red side) and the <b>rules that should catch it</b> (Blue side: Suricata for the network, Sigma for the logs).</li>
+  <li>Open <b>«Exercise targets»</b> and enter network, host, domain and, where needed, test users and passwords. If a technique is missing a value, it tells you.</li>
+</ul>
+<p>The cited rules come from the free packages (SigmaHQ, Emerging Threats Open) and are copied into the engagement: the result stays verifiable later.</p>
+<h2 id="attacca">2. Attack</h2>
+<p>The table lists the chosen techniques with target, start, end and state. You can run them <b>one at a time</b> or <b>all in sequence</b> with a pause between them.</p>
+<ul>
+  <li>The pause spaces the tests out in time, so each SOC alert maps to the right technique.</li>
+  <li>Against an <b>out-of-scope</b> target the test does not run (state «blocked»). Every launch is recorded in the engagement journal.</li>
+  <li>The techniques generate detectable telemetry, <b>nothing destructive</b>. «Stop» halts everything.</li>
+</ul>
+<h2 id="verifica">3. Verify the detection</h2>
+<p>Three ways, your choice, also combined:</p>
+<ul>
+  <li><b>a · Network</b>: start Suricata listening during the attack, then «Verify from the network»: it checks the alerts in each test's time window and measures how long it took.</li>
+  <li><b>b · Target's logs</b>: import the event logs (.evtx) or logs of the hit computer; Hayabusa matches them against the exercise's Sigma rules.</li>
+  <li><b>c · Client's SOC</b>: mark by hand «detected / partial / not detected», with a note. The automatic link to CyberSec Control Room is planned as a separate step.</li>
+</ul>
+<p>The table shows the result technique by technique, with the detection time and the rule that raised the alert.</p>
+<h2 id="esito">4. Result and handover</h2>
+<p>The final phase gathers everything:</p>
+<ul>
+  <li><b>Detection coverage</b>: how many techniques detected, partial, not detected, and the average detection time.</li>
+  <li><b>Missing rules</b>: for the techniques not seen, the Sigma and Suricata references to enable. «Export the rules» creates a file to hand to the SOC.</li>
+  <li><b>Generate the chapter</b>: adds «Detection coverage» to the pentest report; the result stays in the engagement, read-only on closing, and in the journal.</li>
+</ul>
+<p>The client thus gets not only the vulnerabilities, but also the rules they're missing, tested on their own environment.</p>
+</main></body></html>
