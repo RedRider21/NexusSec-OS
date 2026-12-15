@@ -2309,6 +2309,7 @@
   "fa.registro": "Registre des missions",
   "fa.casi": "Cas forensiques (première intervention)",
   "fa.presidio": "Presidio NIS2",
+  "fa.purple": "Purple team : couverture des détections",
   "fa.horus": "HORUS : bulletins CERT et menaces",
   "wb.edit_std_note": "Cette procédure fait partie de NexusSec : en enregistrant, vous créez votre propre copie qui la remplace. L'original reste et vous pouvez le restaurer à tout moment.",
   "wiz.ui.edit": "Modifier",

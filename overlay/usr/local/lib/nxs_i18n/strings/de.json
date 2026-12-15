@@ -2309,6 +2309,7 @@
   "fa.registro": "Auftragsprotokoll",
   "fa.casi": "Forensische Fälle (Erstmaßnahmen)",
   "fa.presidio": "NIS2-Presidio",
+  "fa.purple": "Purple Team: Erkennungsabdeckung",
   "fa.horus": "HORUS: CERT-Meldungen und Bedrohungen",
   "wb.edit_std_note": "Dieser Ablauf gehört zu NexusSec: beim Speichern entsteht deine eigene Kopie, die ihn ersetzt. Das Original bleibt erhalten und lässt sich jederzeit wiederherstellen.",
   "wiz.ui.edit": "Bearbeiten",

@@ -20,6 +20,7 @@
     <item label="Aufträge" icon="/usr/local/share/nexussec/menu-icons/cases.svg"><action name="Execute"><command>nxs-pratiche</command></action></item>
     <item label="Autorisierter Rahmen" icon="/usr/local/share/nexussec/menu-icons/lock.svg"><action name="Execute"><command>nxs-control-center perimetro</command></action></item>
     <item label="NIS2-Presidio" icon="/usr/local/share/nexussec/menu-icons/security.svg"><action name="Execute"><command>nxs-presidio</command></action></item>
+    <item label="Purple team" icon="/usr/local/share/nexussec/menu-icons/security.svg"><action name="Execute"><command>nxs-purple</command></action></item>
     <item label="Geführte Abläufe (Wizard)" icon="/usr/local/share/nexussec/menu-icons/wizard.svg"><action name="Execute"><command>nxs-wizard</command></action></item>
     <item label="Kontrollzentrum" icon="/usr/local/share/nexussec/menu-icons/control-center.svg"><action name="Execute"><command>nxs-control-center</command></action></item>
   </menu>

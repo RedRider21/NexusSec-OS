@@ -46,6 +46,7 @@ TR = {
     "Perimetro autorizzato": ("Authorised scope", "Périmètre autorisé", "Perímetro autorizado",
                               "Autorisierter Rahmen"),
     "Presidio NIS2": ("NIS2 Presidio", "Presidio NIS2", "Presidio NIS2", "NIS2-Presidio"),
+    "Purple team": ("Purple team", "Purple team", "Purple team", "Purple team"),
     "Procedure guidate (Wizard)": ("Guided procedures (Wizard)", "Procédures guidées (Wizard)",
                                    "Procedimientos guiados (Wizard)", "Geführte Abläufe (Wizard)"),
     "Centro di Controllo": ("Control Center", "Centre de contrôle", "Centro de control", "Kontrollzentrum"),
