@@ -7,6 +7,11 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Purple team
+- Nuova finestra «Purple team» (Centro di Controllo, menu dei profili Red/Blue Team, comando `nxs-purple`): attacco controllato + verifica dei rilevamenti nello stesso esercizio, in 5 lingue con guida «?».
+- 12 tecniche ATT&CK con comando d'attacco (strumenti Red) e regole attese (Suricata + Sigma); attacchi solo verso il perimetro, nel registro, una alla volta o in sequenza con pausa.
+- Verifica in tre modi: Suricata di rete (con tempo di rilevamento), registri del bersaglio via Hayabusa, o a mano dal SOC. Esito con copertura, regole mancanti da esportare e capitolo «Copertura dei rilevamenti» nella relazione di pentest.
+
 #### Percorsi di lavoro
 - Sei lavori tipici dall'inizio alla fine, passo per passo, in 5 lingue: pentest di rete, pentest di un'applicazione web, incidente su un PC Windows, analisi forense di un disco, indagine OSINT con HORUS, Presidio NIS2 di un ente. Per ognuno: profilo, finestre, comandi con i formati che la relazione sa leggere e documento finale; pulsanti citati con le etichette vere.
 - Offline dal menu → «Percorsi di lavoro» o con `nxs-percorsi [rete|web|incidente|disco|osint|nis2]`; nel manuale un capitolo nuovo, sul sito un pulsante dedicato che li apre nel browser.

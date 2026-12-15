@@ -629,6 +629,18 @@ ricorrenti su **musl + gcc 15**:
   risponde da sola (`auto`, spento da «Fine»). Testi `ia.*` (fonte
   privato/ia/tr_ia.py: valori al loro posto, chiavi nuove in fondo).
   nmap del catalogo e' `privileged` -> doas (sul PC sudo chiede la password).
+- **Purple team (2026-12-15)**: pacchetto `nxs_purple` (model = catalogo 12
+  tecniche ATT&CK con cmd+regole e stato esercizio; esegui = attacco in thread
+  come executor IA, perimetro+registro origine "purple"; verifica = Suricata
+  eve.json con latenza / Hayabusa sui .evtx / manuale; rapporto = capitolo
+  nella relazione + esporto regole). Vista `nxs_cc/purple_view.py` (4 fasi in
+  Notebook, vista CC `purple`, `nxs-purple`), tessera `purple`, fa.purple nelle
+  fasi Red/Blue. Capitolo agganciato in `nxs_relazione/report.py` (sez. 7,
+  appendice ora 8). Esercizio in `<pratica>/purple/` (config/stato.json,
+  wordlist di prova create da sole, MAI password reali). Testi pu.* (fonte
+  privato/purple/tr_purple.py). Le tecniche NON sono distruttive: generano
+  telemetria rilevabile. CyberSec Control Room (progetto cybersec-control/, SIEM
+  PHP con API /api/alerts) = aggancio automatico previsto come passo a parte.
 - **Pratiche (2026-12-14)**: pacchetto `nxs_pratiche` (model = clienti/pratiche
   solo stdlib, `corrente` = pratica aperta, view GTK3, `__main__` testo+finestre),
   comando `nxs-pratiche`, tessera CC `pratiche`, indicatore in `panel.py`

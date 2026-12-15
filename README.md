@@ -1340,6 +1340,31 @@ filtri per gravità, zoom e trascinamento. È una pagina HTML che funziona senza
 rete, salvata nella cartella della relazione e annotata nel registro con
 l'impronta. I falsi positivi della revisione non compaiono.
 
+## Purple team
+
+**Centro di Controllo → Purple team** (`nxs-purple`, anche dal menu delle fasi
+dei profili **Red Team** e **Blue Team**) mette attacco e difesa nello stesso
+esercizio: provi una tecnica e verifichi subito se le difese l'hanno vista.
+Sempre dentro una pratica e il suo perimetro. Quattro fasi:
+
+1. **Scegli** fra 12 tecniche ATT&CK comuni (scansione porte, forza bruta,
+   Kerberoasting, PowerShell codificato, SMB remoto, esfiltrazione DNS…): per
+   ognuna il comando d'attacco (strumenti del profilo Red) e le regole che
+   dovrebbero vederla (Suricata per la rete, Sigma per i registri). I bersagli
+   (rete, host, dominio, utenti/password di prova) si impostano una volta.
+2. **Attacca**: le prove partono solo verso il perimetro, una alla volta o
+   tutte di fila con una pausa; nulla di distruttivo; ogni lancio nel registro.
+3. **Verifica** il rilevamento in tre modi: Suricata locale in ascolto (con il
+   tempo di rilevamento), i registri eventi del bersaglio passati a Hayabusa,
+   o a mano dal SOC del cliente.
+4. **Esito**: copertura dei rilevamenti (rilevate/parziali/non rilevate, tempo
+   medio), **regole mancanti** da consegnare al SOC (`Esporta le regole`) e un
+   capitolo «Copertura dei rilevamenti» che entra nella relazione di pentest.
+
+Le regole citate vengono dai pacchetti liberi (SigmaHQ, Emerging Threats Open)
+e sono copiate nella pratica, così l'esito resta verificabile. Il collegamento
+automatico a CyberSec Control Room è previsto come passo successivo.
+
 ## Registro degli incarichi
 
 Ogni strumento lanciato da NexusSec (menu, terminale, ricognizioni di HORUS,
