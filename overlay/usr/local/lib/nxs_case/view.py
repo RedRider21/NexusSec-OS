@@ -21,7 +21,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Pango  # noqa: E402
 
 from nxs_cc.common import panel_window, icon_button, info_dialog, have, run_bg
-from nxs_case import model, report, schede
+from nxs_case import model, report, schede, scheda_cert
 
 try:
     from nxs_i18n import t as _t
@@ -91,6 +91,8 @@ def open_case(_btn=None, cartella=None):
     barra.pack_start(b_nuovo, False, False, 0)
     barra.pack_start(b_apri, False, False, 0)
     body.pack_start(barra, False, False, 0)
+    w_fascia, agg_fascia = scheda_cert.fascia(ctx)
+    body.pack_start(w_fascia, False, False, 0)
 
     nb = Gtk.Notebook()
     nb.set_margin_top(10)
@@ -291,43 +293,17 @@ def open_case(_btn=None, cartella=None):
 
     # --- nuovo caso -------------------------------------------------------
     def on_nuovo(_w):
-        d = Gtk.Dialog(title=_t("cs.new_case"), transient_for=win, modal=True)
-        d.add_buttons(_t("v.cancel"), Gtk.ResponseType.CANCEL, _t("v.create"), Gtk.ResponseType.OK)
-        box = d.get_content_area()
-        box.set_spacing(6); box.set_margin_top(10); box.set_margin_bottom(10)
-        box.set_margin_start(12); box.set_margin_end(12)
-        campi = {}
-        for chiave, etichetta, segnaposto in (
-                ("nome", _t("cs.f_name"), _t("cs.ph_name")),
-                ("operatore", _t("cs.f_operator"), _t("cs.ph_operator")),
-                ("riferimento", _t("cs.f_reference"), _t("cs.ph_reference"))):
-            box.pack_start(_lab(etichetta, "nxs-key", wrap=False), False, False, 0)
-            e = Gtk.Entry(); e.set_placeholder_text(segnaposto)
-            box.pack_start(e, False, False, 0)
-            campi[chiave] = e
-        box.pack_start(_lab(_t("cs.initial_notes"), "nxs-key", wrap=False), False, False, 0)
-        tvn = Gtk.TextView(); tvn.set_wrap_mode(Gtk.WrapMode.WORD)
-        scd = Gtk.ScrolledWindow(); scd.set_size_request(-1, 80); scd.add(tvn)
-        box.pack_start(scd, True, True, 0)
-        d.show_all()
-        r = d.run()
-        if r == Gtk.ResponseType.OK:
-            b = tvn.get_buffer()
-            note = b.get_text(b.get_start_iter(), b.get_end_iter(), True)
-            nome = campi["nome"].get_text().strip()
-            oper = campi["operatore"].get_text().strip()
-            d.destroy()
-            if not nome or not oper:
-                info_dialog(_t("cs.missing_data"),
-                            _t("cs.missing_data_body"), "warning", win)
-                return
-            os.makedirs(model.BASE_DEFAULT, exist_ok=True)
-            ctx["caso"] = model.Caso.crea(model.BASE_DEFAULT, nome, oper,
-                                          campi["riferimento"].get_text().strip(), note)
-            aggiorna_caso()
-            stato.set_text(_t("cs.case_created") % ctx["caso"].dir)
-        else:
-            d.destroy()
+        v = scheda_cert.dialogo_nuovo(win)
+        if not v:
+            return
+        os.makedirs(model.BASE_DEFAULT, exist_ok=True)
+        try:
+            ctx["caso"] = scheda_cert.crea_da_dialogo(v)
+        except Exception as e:                          # noqa: BLE001
+            info_dialog(_t("cs.missing_data"), str(e), "warning", win)
+            return
+        aggiorna_caso()
+        stato.set_text(_t("cs.case_created") % ctx["caso"].dir)
 
     def on_apri(_w):
         casi = model.Caso.elenco()
@@ -472,12 +448,18 @@ def open_case(_btn=None, cartella=None):
     pg_tempo, agg_tempo = schede.pagina_tempo(ctx, win, lavora, stato, serve_caso)
     nb.insert_page(pg_primo, Gtk.Label(label=_t("cs.tab_first")), 0)
     nb.insert_page(pg_tempo, Gtk.Label(label=_t("cs.tab_timeline")), 2)
+
+    def _mostra_caso(c):
+        ctx["caso"] = c
+        aggiorna_caso()
+    pg_cert, agg_cert = scheda_cert.pagina(ctx, win, stato, serve_caso, _mostra_caso)
+    nb.append_page(pg_cert, Gtk.Label(label=_t("cs.cert.tab")))
     # «?»: guida offline alla sezione della scheda in uso (ordine delle schede)
     from nxs_cc import guida
-    _ancore = ("primo", "acquisizione", "tempo", "verbale", "relazione")
+    _ancore = ("primo", "acquisizione", "tempo", "verbale", "relazione", "certificazione")
     guida.pulsante(win, "casi", lambda: _ancore[nb.get_current_page()]
                    if 0 <= nb.get_current_page() < len(_ancore) else "inizio")
-    ctx["aggiorna"] = [agg_primo, agg_tempo]
+    ctx["aggiorna"] = [agg_primo, agg_tempo, agg_fascia, agg_cert]
 
     b_nuovo.connect("clicked", on_nuovo)
     b_apri.connect("clicked", on_apri)
@@ -495,8 +477,8 @@ def open_case(_btn=None, cartella=None):
     if cartella and os.path.isfile(os.path.join(cartella, "caso.json")):
         ctx["caso"] = model.Caso(cartella)
     aggiorna_dispositivi()
-    aggiorna_caso()
     win.show_all()
+    aggiorna_caso()          # dopo show_all: nasconde fascia/parti che non servono
     return win
 
 

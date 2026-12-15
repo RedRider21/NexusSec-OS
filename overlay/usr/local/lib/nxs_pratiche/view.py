@@ -261,6 +261,28 @@ def dialogo_nuova(parent, cliente_id=None):
     e_op = Gtk.Entry(); e_op.set_text(os.environ.get("USER", ""))
     g.attach(lab_op, 0, r, 1, 1); g.attach(e_op, 1, r, 1, 1); r += 1
 
+    # forense: tipo di caso scelto ADESSO (la catena vale dall'apertura)
+    fr_cs = Gtk.Frame(label=_t("cs.cert.type"))
+    gc = Gtk.Grid(column_spacing=10, row_spacing=6)
+    for m in ("top", "bottom", "start", "end"):
+        getattr(gc, "set_margin_" + m)(8)
+    fr_cs.add(gc)
+    ck_cert = Gtk.CheckButton(label=_t("cs.cert.type_cert")); ck_cert.set_active(True)
+    gc.attach(ck_cert, 0, 0, 2, 1)
+    gc.attach(_lab(_t("cs.cert.type_cert_d"), "nxs-val"), 0, 1, 2, 1)
+    cs_campi = {}
+    for i, (k, tit, ph) in enumerate((("qualifica", "cs.cert.f_role", "cs.cert.ph_role"),
+                                      ("luogo", "cs.cert.f_place", "cs.cert.ph_place"),
+                                      ("presenti", "cs.cert.f_present", "cs.cert.ph_present")), 2):
+        gc.attach(_lab(_t(tit), "nxs-key", wrap=False), 0, i, 1, 1)
+        e = Gtk.Entry(); e.set_hexpand(True); e.set_placeholder_text(_t(ph))
+        gc.attach(e, 1, i, 1, 1)
+        cs_campi[k] = e
+    ck_tsa = Gtk.CheckButton(label=_t("cs.cert.tsa")); ck_tsa.set_active(True)
+    gc.attach(ck_tsa, 0, 5, 2, 1)
+    ck_cert.connect("toggled", lambda b: [w.set_sensitive(b.get_active())
+                                          for w in list(cs_campi.values()) + [ck_tsa]])
+
     # perimetro (solo se serve)
     fr = Gtk.Frame(label=_t("pt.n.scope"))
     gp = Gtk.Grid(column_spacing=10, row_spacing=6)
@@ -281,6 +303,7 @@ def dialogo_nuova(parent, cliente_id=None):
     chk = Gtk.CheckButton(label=_t("pt.n.limit")); chk.set_active(True)
     gp.attach(chk, 0, 4, 2, 1)
     box.pack_start(fr, False, False, 0)
+    box.pack_start(fr_cs, False, False, 0)
 
     anteprima = _lab("", "nxs-val")
     box.pack_start(anteprima, False, False, 0)
@@ -295,6 +318,7 @@ def dialogo_nuova(parent, cliente_id=None):
             tb.set_label(("✓ " if tb.get_active() else "") + _tipo(t))
         fr.set_visible(any(t in M.CON_PERIMETRO for t in sc))
         lab_op.set_visible("forense" in sc); e_op.set_visible("forense" in sc)
+        fr_cs.set_visible("forense" in sc)
         b_ok.set_sensitive(bool(sc))
         if not sc:
             anteprima.set_text("")
@@ -319,6 +343,10 @@ def dialogo_nuova(parent, cliente_id=None):
             continue
         dati = {k: e.get_text() for k, e in campi.items()}
         dati["operatore"] = e_op.get_text().strip()
+        dati["certificabile"] = ck_cert.get_active()
+        dati["tsa"] = ck_cert.get_active() and ck_tsa.get_active()
+        for k, e in cs_campi.items():
+            dati[k] = e.get_text().strip()
         perim = {k: e.get_text() for k, e in per.items()}
         perim["limite"] = "perimetro" if chk.get_active() else "nessuno"
         try:

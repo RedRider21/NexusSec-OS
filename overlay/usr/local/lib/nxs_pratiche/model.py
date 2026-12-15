@@ -221,7 +221,7 @@ def nuove(cliente_id: str, tipologie, dati: dict, perimetro: dict | None = None)
         for s in SOTTOCARTELLE:
             (c / s).mkdir(mode=0o700)
         if t == "forense":
-            _crea_caso(c, cl, comuni, dati.get("operatore"))
+            _crea_caso(c, cl, comuni, dati.get("operatore"), dati)
         p = dict(comuni, numero=num, tipologia=t, cliente=cliente_id,
                  incarico=incarico, collegate=[n for n in numeri if n != num],
                  stato="in_corso", creata=ora())
@@ -231,14 +231,28 @@ def nuove(cliente_id: str, tipologie, dati: dict, perimetro: dict | None = None)
     return numeri
 
 
-def _crea_caso(c: Path, cl: dict, comuni: dict, operatore=None) -> None:
+def _crea_caso(c: Path, cl: dict, comuni: dict, operatore=None, dati=None) -> None:
     """Forense: il caso (catena di custodia, reperti, linea temporale) nasce
-    dentro la pratica, in <pratica>/caso, con gli strumenti dei casi forensi."""
+    dentro la pratica, in <pratica>/caso, con gli strumenti dei casi forensi.
+    Il tipo (certificabile o di lavoro) si sceglie qui: la catena certificata
+    vale dall'apertura e non si attiva dopo."""
+    dati = dati or {}
+    from nxs_case import model as caso
+    argomenti = (str(c), "caso", operatore or os.environ.get("USER") or "nexus",
+                 comuni.get("riferimento", ""),
+                 "%s - %s" % (cl.get("ragione", ""), comuni.get("oggetto", "")))
+    if dati.get("certificabile"):
+        # se la firma non e' possibile si deve SAPERE: niente ripiego muto
+        try:
+            caso.Caso.crea(*argomenti, certificabile=True, qualifica=dati.get("qualifica", ""),
+                           luogo=dati.get("luogo", ""), presenti=dati.get("presenti", ""),
+                           tsa=bool(dati.get("tsa")))
+        except Exception as e:                          # noqa: BLE001
+            shutil.rmtree(c, ignore_errors=True)        # la pratica appena creata, vuota
+            raise OSError("caso certificabile non creato: %s" % e) from e
+        return
     try:
-        from nxs_case import model as caso
-        caso.Caso.crea(str(c), "caso", operatore or os.environ.get("USER") or "nexus",
-                       comuni.get("riferimento", ""),
-                       "%s - %s" % (cl.get("ragione", ""), comuni.get("oggetto", "")))
+        caso.Caso.crea(*argomenti)
     except Exception:                                   # noqa: BLE001
         (c / "caso").mkdir(mode=0o700, exist_ok=True)
 

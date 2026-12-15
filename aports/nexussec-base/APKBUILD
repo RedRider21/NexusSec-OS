@@ -3,7 +3,7 @@
 # Sostituisce i pacchetti TinyCore (.tcz) con gli equivalenti Alpine.
 pkgname=nexussec-base
 pkgver=1.0.0
-pkgrel=15
+pkgrel=16
 pkgdesc="NexusSec OS - desktop base (Openbox + Python + isolamento tool)"
 url="https://github.com/thecloners21"
 arch="noarch"
@@ -122,6 +122,7 @@ depends="
 	torsocks
 	tzdata
 	cryptsetup
+	openssl
 	nftables
 	pipewire
 	pipewire-pulse
