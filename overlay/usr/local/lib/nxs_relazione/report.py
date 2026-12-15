@@ -235,8 +235,17 @@ def genera(lingua="it", cartella=None, dal=None, al=None, includi_info=True):
     if fuori:
         parti.append("<p class='nota'>%s</p>" % e(T("rl.blocked", n=len(fuori))))
 
+    # ---- copertura dei rilevamenti (Purple team), se c'e' un esercizio
+    try:
+        from nxs_purple import rapporto as _PT
+        cap = _PT.capitolo_html(lingua, numero="7")
+        if cap:
+            parti.append(cap)
+    except Exception:                                   # noqa: BLE001
+        pass
+
     # ---- appendice
-    parti.append("<h2>7. %s</h2><p>%s</p>" % (e(T("rl.method")), e(T("rl.method_text"))))
+    parti.append("<h2>8. %s</h2><p>%s</p>" % (e(T("rl.method")), e(T("rl.method_text"))))
     parti.append("<table><tr><th>%s</th><th>%s</th><th>SHA-256</th></tr>%s</table>" % (
         e(T("rl.col.file")), e(T("rl.col.tool")),
         "".join("<tr><td>%s</td><td>%s</td><td><code>%s</code></td></tr>" % (e(f), e(v["strumento"]), e(v["sha256"]))
