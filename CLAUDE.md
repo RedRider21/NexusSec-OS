@@ -641,6 +641,26 @@ ricorrenti su **musl + gcc 15**:
   privato/purple/tr_purple.py). Le tecniche NON sono distruttive: generano
   telemetria rilevabile. CyberSec Control Room (progetto cybersec-control/, SIEM
   PHP con API /api/alerts) = aggancio automatico previsto come passo a parte.
+- **Casi certificabili (2026-12-15)**: `nxs_case/certifica.py` (logica) +
+  `verbale.py` (verbale/ricevuta, SEMPRE italiano) + `scheda_cert.py` (dialogo
+  «Nuovo caso» con il tipo, fascia, scheda «Certificazione»). Il tipo si sceglie
+  ALL'APERTURA (`Caso.crea(..., certificabile=True, qualifica, luogo, presenti,
+  tsa)`, anche da `nxs_pratiche.model._crea_caso` con `dati["certificabile"]`) e
+  NON si attiva dopo (scelta dell'utente: una catena a meta' non regge): i casi di
+  lavoro passano a un caso NUOVO con `certifica.collegato()` (vecchio in
+  `preliminare/`, 0444 + manifesto). `Caso.registra(azione, dettagli, file=)`
+  scrive SEMPRE il .log e, se certificabile, la voce in `catena-certificata.jsonl`
+  (prev+hash del JSON canonico senza hash/firma, firma Ed25519 dell'hash con la
+  chiave di `nxs_disks.cancella._chiave_postazione`); se la catena fallisce scrive
+  «CATENA CERTIFICATA NON AGGIORNATA» nel .log e la verifica lo segnala (log piu'
+  lungo della catena). Marche RFC 3161 in `marche/NNNNNN.tsr` (mai toccare le
+  righe), `aggiungi_marche` con urllib verso `tsa_url` (FreeTSA di serie,
+  `NXS_TSA_URL`); controllo marca<->voce con `openssl asn1parse` (nel testo di
+  `ts -reply -text` l'impronta e' spezzata). Collaudo: TSA finta locale
+  (`openssl ts -reply` + http.server su 127.0.0.1), MAI la TSA vera nei test.
+  Pacchetto zip: tutto il caso tranne file >50 MB + COME-VERIFICARE.txt +
+  verifica-catena.py autonomo. openssl in nexussec-base (pkgrel 16); su ARM
+  fino alla build completa potrebbe mancare -> errore chiaro, pratica non creata.
 - **Pratiche (2026-12-14)**: pacchetto `nxs_pratiche` (model = clienti/pratiche
   solo stdlib, `corrente` = pratica aperta, view GTK3, `__main__` testo+finestre),
   comando `nxs-pratiche`, tessera CC `pratiche`, indicatore in `panel.py`

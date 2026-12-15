@@ -7,6 +7,12 @@ dai vecchi `out/RELEASE_NOTES_AAMMGG.md`.)
 
 ## Prossima versione (in preparazione)
 
+#### Casi forensi certificabili
+- Il tipo di caso (certificabile o di lavoro) si sceglie all'apertura, in «Nuovo caso» e nella «Nuova pratica» forense (proposto certificabile), e non si cambia più.
+- Caso certificabile: catena di custodia firmata Ed25519 e concatenata dall'apertura, marche temporali RFC 3161 (anche aggiunte dopo, se si lavora senza rete), sigilli con foto, consegne con ricevuta, allegati, verbale di acquisizione e pacchetto per il perito verificabile senza NexusSec (sha256sum, openssl, script autonomo).
+- Caso di lavoro che diventa importante: «Apri un caso certificabile collegato», dove entra come attività preliminare documentata.
+- `openssl` aggiunto alle dipendenze di `nexussec-base`.
+
 #### Purple team
 - Nuova finestra «Purple team» (Centro di Controllo, menu dei profili Red/Blue Team, comando `nxs-purple`): attacco controllato + verifica dei rilevamenti nello stesso esercizio, in 5 lingue con guida «?».
 - 12 tecniche ATT&CK con comando d'attacco (strumenti Red) e regole attese (Suricata + Sigma); attacchi solo verso il perimetro, nel registro, una alla volta o in sequenza con pausa.

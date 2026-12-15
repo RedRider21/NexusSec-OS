@@ -1196,6 +1196,32 @@ lavoro:
 I testi dei reperti (catena di custodia, elementi da guardare, eventi)
 restano in italiano di proposito: sono atti del caso.
 
+### Caso certificabile («valigetta forense certificabile»)
+
+Il **tipo di caso** si sceglie **all'apertura** («Nuovo caso», o «Nuova
+pratica» forense, dove è proposto già attivo) e **non si cambia più**: una
+catena di custodia vale solo se non ha buchi (ISO/IEC 27037 la fa partire
+dall'identificazione del reperto).
+
+- **Caso certificabile**: dal primo istante ogni passo entra in
+  `catena-certificata.jsonl`, **concatenato** all'impronta del precedente e
+  **firmato** Ed25519 con la chiave della postazione (la stessa degli attestati
+  di cancellazione). Con Internet si aggiunge la **marca temporale RFC 3161**
+  (FreeTSA di serie); senza rete le marche restano «in attesa» e si aggiungono
+  dopo. Scheda **Certificazione**: verifica d'integrità (catena, firme, file,
+  marche), **sigilli** con foto, **consegne** con ricevuta da firmare,
+  allegati, **verbale di acquisizione** stampabile e **pacchetto per il
+  perito**: uno zip verificabile da chiunque **senza NexusSec**
+  (`COME-VERIFICARE.txt` con sha256sum e openssl, script autonomo
+  `verifica-catena.py`; le immagini grandi restano fuori, con l'impronta).
+- **Caso di lavoro**: registro e impronte come prima (triage, esercitazioni).
+  Se diventa importante non si promuove: «Apri un caso certificabile
+  collegato» lo porta in un nuovo caso come **attività preliminare
+  documentata** (non certificata) e il reperto originale si riacquisisce da lì.
+
+NexusSec aiuta a rispettare ISO/IEC 27037 e L. 48/2008; la validità come prova
+la valuta sempre il giudice. Verbale e ricevute sono in italiano (atti del caso).
+
 ## Guide offline degli strumenti e manuale
 
 Il pulsante **«?»** in alto a destra nelle finestre di **Presidio NIS2**,
