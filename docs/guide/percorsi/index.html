@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-percorsi-web.py: porta alla lingua salvata o del browser. -->
+<html><head><meta charset="utf-8"><title>NexusSec OS — Percorsi di lavoro</title>
+<script>
+(function(){ var ok=["it","en","fr","es","de"], l=null;
+  try{ l=localStorage.getItem("nx_percorsi_lang")||localStorage.getItem("nx_site_lang"); }catch(e){}
+  if(ok.indexOf(l)<0){ l=(navigator.language||"it").slice(0,2); }
+  if(ok.indexOf(l)<0){ l="en"; }
+  location.replace(l+"/index.html"+location.hash); })();
+</script></head>
+<body><p><a href="it/index.html">Italiano</a> · <a href="en/index.html">English</a> ·
+<a href="fr/index.html">Français</a> · <a href="es/index.html">Español</a> · <a href="de/index.html">Deutsch</a></p></body></html>

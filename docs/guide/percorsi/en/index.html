@@ -1,26 +1,116 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later
      Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
-     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+     GENERATO da build/make-percorsi-web.py (ramo master): modificare build/guide/percorsi.py -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Work paths</title>
-<link rel="stylesheet" href="../../guida.css"></head>
+<title>NexusSec OS — Work paths</title>
+<link rel="icon" href="../../../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../../../favicon-32.png">
+<script>
+(function(){ try{
+  var th=localStorage.getItem("nx_site_theme"); if(th){ document.documentElement.setAttribute("data-theme", th); }
+}catch(e){} })();
+</script>
+<style>
+:root{
+  --bg:#f5f8fb; --panel:#ffffff; --ink:#0b1a24; --muted:#5a7382; --line:#d5e2ea;
+  --accent:#0088a8; --accent-ink:#006b82; --chip:#eef4f7; --sec:#eaf3f7; --warn:#9a7a1a;
+  --mono:ui-monospace,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#050a14; --panel:#0a1a26; --ink:#c8f5ff; --muted:#5a8a9a; --line:#1a3a52;
+  --accent:#00e5ff; --accent-ink:#8fe9ff; --chip:#0e2230; --sec:#0d2432; --warn:#e0b83a;
+}}
+:root[data-theme="dark"]{
+  --bg:#050a14; --panel:#0a1a26; --ink:#c8f5ff; --muted:#5a8a9a; --line:#1a3a52;
+  --accent:#00e5ff; --accent-ink:#8fe9ff; --chip:#0e2230; --sec:#0d2432; --warn:#e0b83a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.62;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.hero{border-bottom:2px solid var(--accent);padding:56px 0 28px;margin-bottom:8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--accent-ink);margin:0 0 14px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:0 0 14px;letter-spacing:-.015em;font-weight:800}
+.hero p{color:var(--muted);max-width:64ch;margin:8px 0 0;font-size:16px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;align-items:start;margin:40px 0 80px}
+nav.toc{position:sticky;top:24px;font-size:14px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:6px 0 6px 12px;color:var(--muted);text-decoration:none;
+  border-left:2px solid transparent;transition:.15s}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--accent)}
+main{min-width:0}
+section{margin:0 0 44px;scroll-margin-top:24px}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em;font-weight:700}
+p{margin:10px 0}
+a{color:var(--accent-ink)}
+code{font-family:var(--mono);font-size:.88em;background:var(--chip);border:1px solid var(--line);
+  border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+ul{margin:10px 0;padding-left:22px}
+li{margin:6px 0}
+ol.passi{list-style:none;counter-reset:passo;margin:14px 0;padding:0}
+ol.passi>li{counter-increment:passo;position:relative;padding:12px 16px 12px 54px;margin:10px 0;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px}
+ol.passi>li::before{content:counter(passo);position:absolute;left:14px;top:11px;width:28px;height:28px;
+  border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--mono);font-weight:700;
+  font-size:14px;line-height:28px;text-align:center}
+.tip{border-left:3px solid var(--accent);background:var(--sec);border-radius:0 10px 10px 0;
+  padding:12px 16px;margin:16px 0;font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);font-size:13px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}nav.toc{position:static}}
+.i18nbar{position:fixed;top:14px;right:16px;z-index:50;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.i18nbar a,.i18nbar button,.i18nbar span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  color:var(--accent-ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;
+  padding:6px 10px;cursor:pointer;text-decoration:none;line-height:1.2}
+.i18nbar a:hover,.i18nbar button:hover{border-color:var(--accent)}
+.i18nbar .lng{display:flex;gap:0}
+.i18nbar .lng a,.i18nbar .lng span{border-radius:0;margin-left:-1px}
+.i18nbar .lng :first-child{border-radius:6px 0 0 6px;margin-left:0}
+.i18nbar .lng :last-child{border-radius:0 6px 6px 0}
+.i18nbar .lng span{background:var(--accent);color:var(--bg);border-color:var(--accent);cursor:default}
+.i18nbar .themebtn{font-size:15px;padding:4px 9px}
+#nxs-totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border:none;border-radius:50%;
+  background:var(--accent);color:var(--bg);font-size:22px;line-height:44px;padding:0;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .2s,transform .2s,visibility .2s;z-index:9999}
+#nxs-totop.show{opacity:.92;visibility:visible;transform:none}
+#nxs-totop:hover{opacity:1}
+@media print{#nxs-totop,.i18nbar{display:none}}
+@media(max-width:820px){header.hero{padding-top:84px}}
+</style></head>
 <body>
-<nav><b>PERCORSI</b>
-  <a href="#inizio">Before every path</a>
-  <a href="#rete">1. Network pentest</a>
-  <a href="#web">2. Web application pentest</a>
-  <a href="#incidente">3. Incident on a Windows PC</a>
-  <a href="#disco">4. Forensic analysis of a disk</a>
-  <a href="#osint">5. OSINT investigation with HORUS</a>
-  <a href="#nis2">6. NIS2 Presidio for an organisation</a>
-  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
-</nav>
+<div class="i18nbar">
+  <a href="../../../index.html">&#8962; Site</a>
+  <a href="../../../manuale.html">Manual</a>
+  <div class="lng"><a href="../it/index.html" data-l="it" hreflang="it">IT</a><span>EN</span><a href="../fr/index.html" data-l="fr" hreflang="fr">FR</a><a href="../es/index.html" data-l="es" hreflang="es">ES</a><a href="../de/index.html" data-l="de" hreflang="de">DE</a></div>
+  <button class="themebtn" id="themeBtn" type="button" title="Light/dark theme" aria-label="Light/dark theme">&#127765;</button>
+</div>
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow">NexusSec OS · Work paths</p>
+  <h1>Work paths</h1>
+  <p>Six typical jobs from start to finish, step by step: which profile to choose, which windows to open, which tools to run and where the results end up. Each path ends with a document to hand over.</p>
+  <p>In the distro: menu → “Work paths” or <code>nxs-percorsi</code>, offline too.</p>
+</header>
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#inizio">Before every path</a></li>
+  <li><a href="#rete">1. Network pentest</a></li>
+  <li><a href="#web">2. Web application pentest</a></li>
+  <li><a href="#incidente">3. Incident on a Windows PC</a></li>
+  <li><a href="#disco">4. Forensic analysis of a disk</a></li>
+  <li><a href="#osint">5. OSINT investigation with HORUS</a></li>
+  <li><a href="#nis2">6. NIS2 Presidio for an organisation</a></li>
+</ol></nav>
 <main>
-<h1>Work paths</h1>
-<p class="sub">Six typical jobs from start to finish, step by step: which profile to choose, which windows to open, which tools to run and where the results end up. Each path ends with a document to hand over.</p>
-<h2 id="inizio">Before every path</h2>
+<section id="inizio">
+  <h2>Before every path</h2>
 <p>Every path starts the same way, so that each command, file and result ends up in the right folder and in the journal.</p>
 <ol class="passi">
   <li>Control Center → <b>Engagements</b> → <b>New client</b> (once per client), then <b>New engagement</b> and <b>Open the engagement</b>. The engagement code appears in the bar; new terminals open in its folder.</li>
@@ -35,7 +125,9 @@
 <tr><td><a href="#disco">4. Forensic analysis of a disk</a></td><td>Digital Forensics</td><td>Case record and report</td></tr>
 <tr><td><a href="#osint">5. OSINT investigation with HORUS</a></td><td>OSINT</td><td>HORUS case file and report</td></tr>
 <tr><td><a href="#nis2">6. NIS2 Presidio for an organisation</a></td><td>any</td><td>Presidio report</td></tr></table>
-<h2 id="rete">1. Network pentest</h2>
+</section>
+<section id="rete">
+  <h2>1. Network pentest</h2>
 <p><b>When:</b> a client asks you to test their internal network or exposed servers. <b>Profile:</b> Red Team (the menu shows the numbered phases).</p>
 <ol class="passi">
   <li><b>Phase 0, before starting</b>: engagement open and scope with the client's networks (see «Before every path»).</li>
@@ -49,7 +141,9 @@
   <li>Close the engagement: report, map, tool files and journal stay sealed.</li>
 </ol>
 <p class="tip">Every launch (menu, terminal or AI Assistant) goes into the <b>Engagement journal</b> with date, command and target: it is the proof of what you did and when.</p>
-<h2 id="web">2. Web application pentest</h2>
+</section>
+<section id="web">
+  <h2>2. Web application pentest</h2>
 <p><b>When:</b> a client's site or portal must be tested before going live or once a year. <b>Profile:</b> Web Pentest.</p>
 <ol class="passi">
   <li>Engagement open; in the scope put the <b>domain</b> (e.g. <code>portal.client.com</code>) and the allowed subdomains.</li>
@@ -60,7 +154,9 @@
   <li><b>Manual tests</b>: <code>burpsuite</code> or <code>caido</code> for login, sessions, permissions between users and forms. Write what you find in the finding's notes.</li>
   <li>Control Center → <b>Pentest report</b> → review the findings → <b>Generate the report</b>. Then close the engagement.</li>
 </ol>
-<h2 id="incidente">3. Incident on a Windows PC</h2>
+</section>
+<section id="incidente">
+  <h2>3. Incident on a Windows PC</h2>
 <p><b>When:</b> an office PC behaves strangely (ransom windows, unusual traffic, antivirus alert) and is <b>still switched on</b>. <b>Profile:</b> Blue Team.</p>
 <ol class="passi">
   <li><b>Do not switch the PC off</b>, and disconnect it from the network only after the collection, if you can wait: processes and connections vanish at shutdown.</li>
@@ -73,7 +169,9 @@
   <li>If you need a copy of the disk, continue with <a href="#disco">path 4</a>. If the organisation falls under NIS2, open <b>NIS2 Presidio</b> → <b>Notifications</b> right away (<a href="#nis2">path 6</a>): the early warning is due within 24 hours.</li>
   <li>Case <b>Report</b> tab → <b>Generate report</b>.</li>
 </ol>
-<h2 id="disco">4. Forensic analysis of a disk</h2>
+</section>
+<section id="disco">
+  <h2>4. Forensic analysis of a disk</h2>
 <p><b>When:</b> you have a disk or USB stick to examine (PC switched off, seizure, employee who left). <b>Profile:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Connect the disk. NexusSec <b>sees it but does not mount it</b> and never writes to it on its own; if you open it, it opens read-only.</li>
@@ -84,7 +182,9 @@
   <li><b>Record</b> tab: every operation is already noted; add your observations with <b>Add to record</b>.</li>
   <li><b>Report</b> tab → <b>Generate report</b>. In a hurry, use <b>Run all (acquire, verify, analyze, report)</b>.</li>
 </ol>
-<h2 id="osint">5. OSINT investigation with HORUS</h2>
+</section>
+<section id="osint">
+  <h2>5. OSINT investigation with HORUS</h2>
 <p><b>When:</b> you must map a company's online presence (attack surface, exposed people, data leaks) or check a source. <b>Profile:</b> OSINT.</p>
 <ol class="passi">
   <li>Engagement open; for a person always write the <b>reason</b>: searching for data about a person is processing of personal data and the reason stays in the journal.</li>
@@ -96,7 +196,9 @@
   <li><b>Report</b> tab: title, analyst and objective, then save the dossier as a self-contained HTML report in <code>~/NexusSec-loot/horus/</code>. Then close the engagement.</li>
 </ol>
 <p class="tip">Sources with a key (Shodan, VirusTotal, WiGLE…) are enabled from Control Center → <b>HORUS data channels</b>. Without keys HORUS uses only the free sources.</p>
-<h2 id="nis2">6. NIS2 Presidio for an organisation</h2>
+</section>
+<section id="nis2">
+  <h2>6. NIS2 Presidio for an organisation</h2>
 <p><b>When:</b> you look after an organisation subject to NIS2 (Italian Legislative Decree 138/2024) and want continuous checks, plus ready drafts if an incident happens. <b>Profile:</b> any.</p>
 <ol class="passi">
   <li>Control Center → <b>NIS2 Presidio</b> → <b>New organisation</b>: name, type of entity (essential or important), contact person.</li>
@@ -106,4 +208,31 @@
   <li>If an incident happens: <b>Notifications</b> tab → <b>New incident</b>. You get drafts already filled in for ACN (early warning within 24 hours, notification within 72 hours, final report within one month) and, if personal data is involved, for the Data Protection Authority (72 hours). Then <b>Record in the breach register</b>.</li>
   <li><b>Report</b> tab → <b>Generate the report</b>: state of the measures, perimeter changes and incidents, to present to management.</li>
 </ol>
-</main></body></html>
+</section>
+</main>
+</div>
+<footer>NexusSec OS — Work paths · <code>github.com/RedRider21/NexusSec-OS</code></footer>
+</div>
+<button id="nxs-totop" aria-label="Back to top" title="Back to top">↑</button>
+<script>
+(function(){
+  var el=document.documentElement;
+  function eff(){ var t=el.getAttribute("data-theme"); if(t) return t;
+    return (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"; }
+  var tb=document.getElementById("themeBtn");
+  if(tb) tb.addEventListener("click",function(){ var t=eff()==="light"?"dark":"light";
+    el.setAttribute("data-theme",t); try{localStorage.setItem("nx_site_theme",t);}catch(e){} });
+  // cambio lingua: ricorda la scelta e tiene la sezione in cui si e'
+  var ls=document.querySelectorAll(".lng a");
+  for(var i=0;i<ls.length;i++) ls[i].addEventListener("click",function(ev){
+    var l=this.getAttribute("data-l");
+    try{ localStorage.setItem("nx_percorsi_lang",l); if(l==="it"||l==="en") localStorage.setItem("nx_site_lang",l); }catch(e){}
+    if(location.hash){ ev.preventDefault(); location.href=this.getAttribute("href")+location.hash; }
+  });
+  var b=document.getElementById("nxs-totop");
+  function t(){ (window.scrollY>400)?b.classList.add("show"):b.classList.remove("show"); }
+  window.addEventListener("scroll",t,{passive:true}); t();
+  b.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+})();
+</script>
+</body></html>
