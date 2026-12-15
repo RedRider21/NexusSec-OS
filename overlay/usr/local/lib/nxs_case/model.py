@@ -103,7 +103,10 @@ class Caso:
 
     # --- creazione / apertura -------------------------------------------
     @classmethod
-    def crea(cls, base, nome, operatore, riferimento="", note=""):
+    def crea(cls, base, nome, operatore, riferimento="", note="", certificabile=False,
+             qualifica="", luogo="", presenti="", tsa=True, tsa_url=None):
+        """certificabile=True: catena firmata e concatenata DALL'APERTURA
+        (nxs_case.certifica). Si sceglie qui e non si cambia piu'."""
         d = os.path.join(base, slug(nome))
         if os.path.exists(d):
             d = "%s-%s" % (d, time.strftime("%H%M%S"))
@@ -119,9 +122,16 @@ class Caso:
             "chiuso": None,
             "sistema": "NexusSec OS",
         }
+        if certificabile:
+            from nxs_case import certifica
+            certifica.attiva(c, qualifica, luogo, presenti, tsa, tsa_url)
         c._salva()
-        c.registra("APERTURA CASO",
-                   "nome=%s operatore=%s riferimento=%s" % (nome, operatore, riferimento or "-"))
+        apertura = "nome=%s operatore=%s riferimento=%s" % (nome, operatore, riferimento or "-")
+        if certificabile:
+            cfg = c.meta["certificabile"]
+            apertura += " tipo=CERTIFICABILE qualifica=%s luogo=%s presenti=%s chiave=%s" % (
+                qualifica or "-", luogo or "-", presenti or "-", cfg["chiave"])
+        c.registra("APERTURA CASO", apertura)
         return c
 
     @classmethod
@@ -155,12 +165,23 @@ class Caso:
     def registro(self):
         return os.path.join(self.dir, "catena-di-custodia.log")
 
-    def registra(self, azione, dettagli=""):
+    def registra(self, azione, dettagli="", file=None):
         """Aggiunge una riga al registro. APPEND-ONLY: non esiste una funzione
-        per cancellare o modificare righe, di proposito."""
+        per cancellare o modificare righe, di proposito. Nei casi
+        certificabili la stessa riga entra anche nella catena firmata e
+        concatenata (`file` = percorsi di cui mettere l'impronta)."""
         riga = "%s\t%s\t%s\n" % (ora_utc(), azione, dettagli.replace("\n", " | "))
         with open(self.registro, "a", encoding="utf-8") as f:
             f.write(riga)
+        if self.meta.get("certificabile"):
+            try:
+                from nxs_case import certifica
+                certifica.aggiungi(self, azione, dettagli.replace("\n", " | "), file)
+            except Exception as e:                      # noqa: BLE001
+                # mai far fallire il lavoro: la verifica segnalera' il passo
+                # mancante nella catena (registro semplice piu' lungo)
+                with open(self.registro, "a", encoding="utf-8") as f:
+                    f.write("%s\tCATENA CERTIFICATA NON AGGIORNATA\t%s\n" % (ora_utc(), str(e)[:200]))
         return riga
 
     def righe_registro(self):
