@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percorsi di lavoro</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERCORSI</b>
+  <a href="#inizio">Prima di ogni percorso</a>
+  <a href="#rete">1. Pentest di rete</a>
+  <a href="#web">2. Pentest di un&#x27;applicazione web</a>
+  <a href="#incidente">3. Incidente su un PC Windows</a>
+  <a href="#disco">4. Analisi forense di un disco</a>
+  <a href="#osint">5. Indagine OSINT con HORUS</a>
+  <a href="#nis2">6. Presidio NIS2 di un ente</a>
+  <p class="lingue"><span>IT</span> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Percorsi di lavoro</h1>
+<p class="sub">Sei lavori tipici dall&#x27;inizio alla fine, passo per passo: quale profilo scegliere, quali finestre aprire, quali strumenti lanciare e dove finiscono i risultati. Ogni percorso si chiude con un documento da consegnare.</p>
+<h2 id="inizio">Prima di ogni percorso</h2>
+<p>Tutti i percorsi cominciano allo stesso modo: così ogni comando, file e risultato finisce nella cartella giusta e nel registro.</p>
+<ol class="passi">
+  <li>Centro di Controllo → <b>Pratiche</b> → <b>Nuovo cliente</b> (una volta sola per cliente), poi <b>Nuova pratica</b> e <b>Apri la pratica</b>. In alto nella barra compare la sigla della pratica; i terminali nuovi si aprono nella sua cartella.</li>
+  <li>Per i lavori su sistemi altrui: Centro di Controllo → <b>Perimetro autorizzato</b>. Scrivi committente, periodo e bersagli consentiti e premi <b>Salva</b>. Un lancio verso un bersaglio fuori perimetro viene segnalato (o bloccato, se lo scegli).</li>
+  <li>Scegli il profilo indicato dal percorso (menu della barra → <b>Profilo: …  (cambia)</b>). Attivare un profilo non installa nulla: ogni strumento si installa la prima volta che lo lanci.</li>
+  <li>A lavoro finito: Pratiche → <b>Chiudi la pratica…</b>. I file diventano di sola lettura e vengono sigillati con le loro impronte SHA-256.</li>
+</ol>
+<table><tr><th>Percorso</th><th>Profilo</th><th>Documento finale</th></tr>
+<tr><td><a href="#rete">1. Pentest di rete</a></td><td>Red Team</td><td>Relazione di pentest + mappa dell'incarico</td></tr>
+<tr><td><a href="#web">2. Pentest di un'applicazione web</a></td><td>Web Pentest</td><td>Relazione di pentest</td></tr>
+<tr><td><a href="#incidente">3. Incidente su un PC Windows</a></td><td>Blue Team</td><td>Relazione del caso + notifiche</td></tr>
+<tr><td><a href="#disco">4. Analisi forense di un disco</a></td><td>Digital Forensics</td><td>Verbale e relazione del caso</td></tr>
+<tr><td><a href="#osint">5. Indagine OSINT con HORUS</a></td><td>OSINT</td><td>Fascicolo e report di HORUS</td></tr>
+<tr><td><a href="#nis2">6. Presidio NIS2 di un ente</a></td><td>qualsiasi</td><td>Rapporto del Presidio</td></tr></table>
+<h2 id="rete">1. Pentest di rete</h2>
+<p><b>Quando:</b> un cliente ti chiede di verificare la sua rete interna o i suoi server esposti. <b>Profilo:</b> Red Team (il menu mostra le fasi numerate).</p>
+<ol class="passi">
+  <li><b>Fase 0, prima di cominciare</b>: pratica aperta e perimetro con le reti del cliente (vedi «Prima di ogni percorso»).</li>
+  <li><b>Fase 1, scopri</b>: elenca host e servizi e salva in formato leggibile dalla relazione:<br>
+    <code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml 192.168.10.0/24</code><br>
+    Per reti grandi prima <code>naabu</code> o <code>masscan</code>, poi nmap solo sugli host vivi.</li>
+  <li><b>Fase 2, entra</b>: prova le credenziali deboli sui servizi trovati (<code>hydra … -o ~/NexusSec-loot/hydra.txt</code>) e gli exploit noti con <code>metasploit</code>. Solo sui bersagli del perimetro.</li>
+  <li><b>Fase 3, Active Directory</b> (se c'è un dominio): <code>netexec</code>, <code>bloodhound-python</code> e <code>certipy</code> per utenti, gruppi, percorsi di attacco e certificati.</li>
+  <li><b>Fase 4 e 5</b>: movimento laterale e password solo se il contratto lo prevede (<code>hashcat</code>/<code>john</code> sugli hash raccolti).</li>
+  <li><b>Fase 6, chiudi</b>: Centro di Controllo → <b>Relazione di pentest</b>. Segna ogni reperto «Confermato» o «Falso positivo», guarda la <b>Mappa dell'incarico</b> e premi <b>Genera la relazione</b>.</li>
+  <li>Chiudi la pratica: relazione, mappa, file degli strumenti e registro restano sigillati.</li>
+</ol>
+<p class="tip">Ogni lancio (menu, terminale o Assistente IA) finisce nel <b>Registro degli incarichi</b> con data, comando e bersaglio: è la prova di cosa hai fatto e quando.</p>
+<h2 id="web">2. Pentest di un&#x27;applicazione web</h2>
+<p><b>Quando:</b> un sito o un portale del cliente va verificato prima della messa in linea o una volta l'anno. <b>Profilo:</b> Web Pentest.</p>
+<ol class="passi">
+  <li>Pratica aperta; nel perimetro metti il <b>dominio</b> (es. <code>portale.cliente.it</code>) e i sottodomini consentiti.</li>
+  <li><b>Ricognizione</b>: <code>subfinder -d cliente.it</code> per i sottodomini, poi <code>httpx -l sottodomini.txt -json -o ~/NexusSec-loot/httpx.json</code> per capire quali rispondono e con quale tecnologia.</li>
+  <li><b>Vulnerabilità note</b>: <code>nuclei -u https://portale.cliente.it -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code> e <code>nikto -h https://portale.cliente.it -Format xml -o ~/NexusSec-loot/nikto.xml</code>.</li>
+  <li><b>Cifratura</b>: <code>sslscan --xml=~/NexusSec-loot/tls.xml portale.cliente.it</code> (protocolli vecchi, certificati, cifrari deboli).</li>
+  <li><b>Contenuti nascosti</b>: <code>ffuf</code> o <code>feroxbuster</code> per pagine e cartelle non collegate; se è WordPress, <code>wpscan --url … -f json -o /loot/wpscan.json</code>.</li>
+  <li><b>Prove a mano</b>: <code>burpsuite</code> o <code>caido</code> per login, sessioni, permessi fra utenti e moduli. Annota quello che trovi nelle note del reperto.</li>
+  <li>Centro di Controllo → <b>Relazione di pentest</b> → rivedi i reperti → <b>Genera la relazione</b>. Poi chiudi la pratica.</li>
+</ol>
+<h2 id="incidente">3. Incidente su un PC Windows</h2>
+<p><b>Quando:</b> un PC dell'ufficio si comporta in modo strano (finestre di riscatto, traffico anomalo, segnalazione dell'antivirus) ed è <b>ancora acceso</b>. <b>Profilo:</b> Blue Team.</p>
+<ol class="passi">
+  <li><b>Non spegnere il PC</b> e scollegalo dalla rete solo dopo la raccolta, se puoi aspettare: processi e connessioni spariscono allo spegnimento.</li>
+  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b> (dentro la pratica aperta) → scheda <b>Primo intervento</b> → <b>Prepara la chiavetta</b>.</li>
+  <li>Sul PC sospetto apri la chiavetta e lancia <code>raccogli.cmd</code> come amministratore (su Linux <code>raccogli.sh</code>). Gli script fanno solo letture e scrivono i risultati sulla chiavetta.</li>
+  <li>Torna su NexusSec → <b>Importa la raccolta</b>. Ogni file viene confrontato con la sua impronta ed entra nella catena di custodia; nel riquadro <b>Da guardare</b> trovi processi da cartelle sospette, avvii automatici nuovi e accessi strani.</li>
+  <li>Scheda <b>Linea temporale</b> → <b>Costruisci la linea temporale</b>: eventi, processi e cronologia dei browser in un solo elenco ordinato.</li>
+  <li>Registri eventi <code>.evtx</code>: fase 2 del Blue Team, <code>hayabusa</code> o <code>chainsaw</code> con le regole Sigma.</li>
+  <li>Indicatori trovati (IP, domini, hash) → <b>Esporta per HORUS (STIX)</b>, per vedere se compaiono nei feed e nei bollettini.</li>
+  <li>Se serve la copia del disco, prosegui con il <a href="#disco">percorso 4</a>. Se l'ente è soggetto NIS2, apri subito <b>Presidio NIS2</b> → <b>Notifiche</b> (<a href="#nis2">percorso 6</a>): il preallarme va mandato entro 24 ore.</li>
+  <li>Scheda <b>Relazione</b> del caso → <b>Genera relazione</b>.</li>
+</ol>
+<h2 id="disco">4. Analisi forense di un disco</h2>
+<p><b>Quando:</b> hai un disco o una chiavetta da esaminare (PC spento, sequestro, dipendente uscito). <b>Profilo:</b> Digital Forensics.</p>
+<ol class="passi">
+  <li>Collega il disco. NexusSec lo <b>vede ma non lo monta</b> e non ci scrive mai da solo; se lo apri, lo apre in sola lettura.</li>
+  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b>: numero, esaminatore e descrizione finiscono nel verbale.</li>
+  <li>Scheda <b>Acquisizione</b>: scegli il disco e conferma. Viene fatta la copia bit a bit con le impronte; poi <b>Verifica</b> ricontrolla gli hash della copia.</li>
+  <li><b>Analisi</b>: partizioni, file (anche cancellati) e cronologia, sempre sulla copia e mai sull'originale. Le immagini E01 vengono aperte in sola lettura.</li>
+  <li><b>Linea temporale</b> per ricostruire cosa è successo e quando; per approfondire, <code>autopsy</code>, <code>bulk-extractor</code> o <code>foremost</code> dal menu del profilo.</li>
+  <li>Scheda <b>Verbale</b>: ogni operazione è già annotata; aggiungi le tue osservazioni con <b>Aggiungi al verbale</b>.</li>
+  <li>Scheda <b>Relazione</b> → <b>Genera relazione</b>. Chi ha fretta può usare <b>Esegui tutto (acquisisci, verifica, analizza, relazione)</b>.</li>
+</ol>
+<h2 id="osint">5. Indagine OSINT con HORUS</h2>
+<p><b>Quando:</b> devi ricostruire la presenza in rete di un'azienda (superficie d'attacco, persone esposte, fughe di dati) o verificare una fonte. <b>Profilo:</b> OSINT.</p>
+<ol class="passi">
+  <li>Pratica aperta; per una persona scrivi sempre il <b>motivo</b>: cercare dati su una persona è un trattamento di dati personali e il motivo resta nel registro.</li>
+  <li>Apri <b>HORUS</b> (icona sul desktop o <code>nxs-horus</code>). Scheda <b>Recon</b>: scrivi il dominio o l'IP dell'azienda nell'<b>Obiettivo</b> e premi <b>Avvia la ricognizione</b>: DNS, certificati, sottodomini, servizi esposti, da tutte le fonti attive. <b>Tutto nel grafo</b> mostra le relazioni.</li>
+  <li>Scheda <b>Social</b>: «Una persona» o «Un gruppo o un'azienda». I risultati sono collegamenti e profili da controllare, non giudizi.</li>
+  <li><b>Pivot</b>: da ogni risultato salti ai dati collegati (stesso indirizzo, stesso certificato, stessa email).</li>
+  <li>Scheda <b>GEOINT</b> per luoghi, foto e mappe; <b>Minacce</b> per sapere quali gruppi colpiscono il settore del cliente.</li>
+  <li><b>Tutto nel fascicolo</b>: risultati, prove (le risposte delle fonti con la loro impronta) e note finiscono nel fascicolo d'indagine, che puoi riaprire e modificare.</li>
+  <li>Scheda <b>Report</b>: titolo, analista e obiettivo, poi salva il dossier come report HTML autonomo in <code>~/NexusSec-loot/horus/</code>. Poi chiudi la pratica.</li>
+</ol>
+<p class="tip">Le fonti con chiave (Shodan, VirusTotal, WiGLE…) si attivano da Centro di Controllo → <b>Canali dati di HORUS</b>. Senza chiave HORUS usa solo le fonti libere.</p>
+<h2 id="nis2">6. Presidio NIS2 di un ente</h2>
+<p><b>Quando:</b> segui un ente o un'azienda soggetta alla NIS2 (D.Lgs. 138/2024) e vuoi un controllo continuo, più le bozze pronte se succede un incidente. <b>Profilo:</b> qualsiasi.</p>
+<ol class="passi">
+  <li>Centro di Controllo → <b>Presidio NIS2</b> → <b>Nuovo ente</b>: nome, tipo di soggetto (essenziale o importante), referente.</li>
+  <li>Scheda <b>Controlli di base</b>: segui le misure una per una; <b>Controlla la rete</b> cerca i dispositivi della rete locale con sole letture (niente password provate, reti pubbliche rifiutate).</li>
+  <li>Scheda <b>Perimetro</b>: aggiungi domini e indirizzi pubblici dell'ente e premi <b>Controlla adesso</b>. Con il controllo automatico acceso, NexusSec lo ripete ogni giorno e ti avvisa solo delle novità (servizi nuovi, certificati in scadenza, vulnerabilità sfruttate).</li>
+  <li>Ogni giorno: HORUS → <b>Bollettini CERT</b> per gli avvisi che riguardano i prodotti dell'ente.</li>
+  <li>Se succede un incidente: scheda <b>Notifiche</b> → <b>Nuovo incidente</b>. Trovi le bozze già compilate per ACN (preallarme entro 24 ore, notifica entro 72 ore, relazione finale entro un mese) e, se ci sono dati personali, per il Garante (72 ore). Poi <b>Annota nel registro delle violazioni</b>.</li>
+  <li>Scheda <b>Rapporto</b> → <b>Genera il rapporto</b>: lo stato delle misure, le novità del perimetro e gli incidenti, da presentare alla direzione.</li>
+</ol>
+</main></body></html>

@@ -39,3 +39,5 @@ th { background: #0b1a28; color: #e6edf3; }
 nav .lingue { margin: 14px 6px 0; font-size: 12px; }
 nav .lingue a, nav .lingue span { display: inline; padding: 2px 4px; }
 nav .lingue span { color: #00e5ff; }
+main a { color: #7fd6ff; }
+main a:hover { color: #c8f5ff; }

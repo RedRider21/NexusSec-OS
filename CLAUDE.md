@@ -570,6 +570,10 @@ ricorrenti su **musl + gcc 15**:
   VERE di nxs_i18n. Manuale offline = copia di main:docs/manuale.html (+
   copertura-arsenale.html) via `build/copia-manuale-offline.sh`: RILANCIARLO
   prima di ogni release se il manuale e' cambiato. Comando `nxs-manuale`.
+  Percorsi di lavoro (2026-12-15): `build/guide/percorsi.py` (6 percorsi,
+  ancore rete/web/incidente/disco/osint/nis2), comando `nxs-percorsi [ancora]`,
+  voce di menu accanto al manuale; copia online su main in `docs/percorsi/`
+  (rigenerarla da quella dell'overlay quando cambia) + capitolo nel manuale.
 - **Perimetro autorizzato (2026-12-13)**: `nxs_profiles/perimetro.py` (stdlib,
   config `~/.config/nxs/perimetro.json` 600; `limite` = `nessuno`/`perimetro`;
   `limite_ia` resta nel file ma dal 14/12 NON conta: per l'IA vale

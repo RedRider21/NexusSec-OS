@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work paths</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERCORSI</b>
+  <a href="#inizio">Before every path</a>
+  <a href="#rete">1. Network pentest</a>
+  <a href="#web">2. Web application pentest</a>
+  <a href="#incidente">3. Incident on a Windows PC</a>
+  <a href="#disco">4. Forensic analysis of a disk</a>
+  <a href="#osint">5. OSINT investigation with HORUS</a>
+  <a href="#nis2">6. NIS2 Presidio for an organisation</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
+</nav>
+<main>
+<h1>Work paths</h1>
+<p class="sub">Six typical jobs from start to finish, step by step: which profile to choose, which windows to open, which tools to run and where the results end up. Each path ends with a document to hand over.</p>
+<h2 id="inizio">Before every path</h2>
+<p>Every path starts the same way, so that each command, file and result ends up in the right folder and in the journal.</p>
+<ol class="passi">
+  <li>Control Center → <b>Engagements</b> → <b>New client</b> (once per client), then <b>New engagement</b> and <b>Open the engagement</b>. The engagement code appears in the bar; new terminals open in its folder.</li>
+  <li>For work on other people's systems: Control Center → <b>Authorised scope</b>. Enter client, period and allowed targets and press <b>Save</b>. A launch against a target outside the scope is flagged (or blocked, if you choose so).</li>
+  <li>Choose the profile named by the path (bar menu → <b>Profile: …  (change)</b>). Activating a profile installs nothing: each tool is installed the first time you launch it.</li>
+  <li>When the job is done: Engagements → <b>Close the engagement…</b>. The files become read-only and are sealed with their SHA-256 fingerprints.</li>
+</ol>
+<table><tr><th>Path</th><th>Profile</th><th>Final document</th></tr>
+<tr><td><a href="#rete">1. Network pentest</a></td><td>Red Team</td><td>Pentest report + engagement map</td></tr>
+<tr><td><a href="#web">2. Web application pentest</a></td><td>Web Pentest</td><td>Pentest report</td></tr>
+<tr><td><a href="#incidente">3. Incident on a Windows PC</a></td><td>Blue Team</td><td>Case report + notifications</td></tr>
+<tr><td><a href="#disco">4. Forensic analysis of a disk</a></td><td>Digital Forensics</td><td>Case record and report</td></tr>
+<tr><td><a href="#osint">5. OSINT investigation with HORUS</a></td><td>OSINT</td><td>HORUS case file and report</td></tr>
+<tr><td><a href="#nis2">6. NIS2 Presidio for an organisation</a></td><td>any</td><td>Presidio report</td></tr></table>
+<h2 id="rete">1. Network pentest</h2>
+<p><b>When:</b> a client asks you to test their internal network or exposed servers. <b>Profile:</b> Red Team (the menu shows the numbered phases).</p>
+<ol class="passi">
+  <li><b>Phase 0, before starting</b>: engagement open and scope with the client's networks (see «Before every path»).</li>
+  <li><b>Phase 1, discover</b>: list hosts and services and save them in a format the report can read:<br>
+    <code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml 192.168.10.0/24</code><br>
+    For large networks use <code>naabu</code> or <code>masscan</code> first, then nmap only on live hosts.</li>
+  <li><b>Phase 2, get in</b>: try weak credentials on the services found (<code>hydra … -o ~/NexusSec-loot/hydra.txt</code>) and known exploits with <code>metasploit</code>. Only on in-scope targets.</li>
+  <li><b>Phase 3, Active Directory</b> (if there is a domain): <code>netexec</code>, <code>bloodhound-python</code> and <code>certipy</code> for users, groups, attack paths and certificates.</li>
+  <li><b>Phases 4 and 5</b>: lateral movement and passwords only if the contract allows it (<code>hashcat</code>/<code>john</code> on the collected hashes).</li>
+  <li><b>Phase 6, close</b>: Control Center → <b>Pentest report</b>. Mark each finding «Confirmed» or «False positive», look at the <b>Engagement map</b> and press <b>Generate the report</b>.</li>
+  <li>Close the engagement: report, map, tool files and journal stay sealed.</li>
+</ol>
+<p class="tip">Every launch (menu, terminal or AI Assistant) goes into the <b>Engagement journal</b> with date, command and target: it is the proof of what you did and when.</p>
+<h2 id="web">2. Web application pentest</h2>
+<p><b>When:</b> a client's site or portal must be tested before going live or once a year. <b>Profile:</b> Web Pentest.</p>
+<ol class="passi">
+  <li>Engagement open; in the scope put the <b>domain</b> (e.g. <code>portal.client.com</code>) and the allowed subdomains.</li>
+  <li><b>Reconnaissance</b>: <code>subfinder -d client.com</code> for subdomains, then <code>httpx -l subdomains.txt -json -o ~/NexusSec-loot/httpx.json</code> to see which ones answer and with which technology.</li>
+  <li><b>Known vulnerabilities</b>: <code>nuclei -u https://portal.client.com -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code> and <code>nikto -h https://portal.client.com -Format xml -o ~/NexusSec-loot/nikto.xml</code>.</li>
+  <li><b>Encryption</b>: <code>sslscan --xml=~/NexusSec-loot/tls.xml portal.client.com</code> (old protocols, certificates, weak ciphers).</li>
+  <li><b>Hidden content</b>: <code>ffuf</code> or <code>feroxbuster</code> for unlinked pages and folders; for WordPress, <code>wpscan --url … -f json -o /loot/wpscan.json</code>.</li>
+  <li><b>Manual tests</b>: <code>burpsuite</code> or <code>caido</code> for login, sessions, permissions between users and forms. Write what you find in the finding's notes.</li>
+  <li>Control Center → <b>Pentest report</b> → review the findings → <b>Generate the report</b>. Then close the engagement.</li>
+</ol>
+<h2 id="incidente">3. Incident on a Windows PC</h2>
+<p><b>When:</b> an office PC behaves strangely (ransom windows, unusual traffic, antivirus alert) and is <b>still switched on</b>. <b>Profile:</b> Blue Team.</p>
+<ol class="passi">
+  <li><b>Do not switch the PC off</b>, and disconnect it from the network only after the collection, if you can wait: processes and connections vanish at shutdown.</li>
+  <li>Control Center → <b>Forensic cases</b> → <b>New case</b> (inside the open engagement) → <b>First response</b> tab → <b>Prepare the USB stick</b>.</li>
+  <li>On the suspicious PC open the stick and run <code>raccogli.cmd</code> as administrator (on Linux <code>raccogli.sh</code>). The scripts only read and write their results to the stick.</li>
+  <li>Back on NexusSec → <b>Import the collection</b>. Each file is checked against its fingerprint and enters the chain of custody; the <b>To look at</b> box shows processes from suspicious folders, new autoruns and strange logons.</li>
+  <li><b>Timeline</b> tab → <b>Build the timeline</b>: events, processes and browser history in one ordered list.</li>
+  <li><code>.evtx</code> event logs: Blue Team phase 2, <code>hayabusa</code> or <code>chainsaw</code> with the Sigma rules.</li>
+  <li>Indicators found (IPs, domains, hashes) → <b>Export for HORUS (STIX)</b>, to see whether they appear in feeds and bulletins.</li>
+  <li>If you need a copy of the disk, continue with <a href="#disco">path 4</a>. If the organisation falls under NIS2, open <b>NIS2 Presidio</b> → <b>Notifications</b> right away (<a href="#nis2">path 6</a>): the early warning is due within 24 hours.</li>
+  <li>Case <b>Report</b> tab → <b>Generate report</b>.</li>
+</ol>
+<h2 id="disco">4. Forensic analysis of a disk</h2>
+<p><b>When:</b> you have a disk or USB stick to examine (PC switched off, seizure, employee who left). <b>Profile:</b> Digital Forensics.</p>
+<ol class="passi">
+  <li>Connect the disk. NexusSec <b>sees it but does not mount it</b> and never writes to it on its own; if you open it, it opens read-only.</li>
+  <li>Control Center → <b>Forensic cases</b> → <b>New case</b>: number, examiner and description go into the record.</li>
+  <li><b>Acquisition</b> tab: choose the disk and confirm. A bit-for-bit copy is made with its fingerprints; then <b>Verify</b> rechecks the hashes of the copy.</li>
+  <li><b>Analysis</b>: partitions, files (deleted ones too) and history, always on the copy and never on the original. E01 images are opened read-only.</li>
+  <li><b>Timeline</b> to reconstruct what happened and when; to go deeper, <code>autopsy</code>, <code>bulk-extractor</code> or <code>foremost</code> from the profile menu.</li>
+  <li><b>Record</b> tab: every operation is already noted; add your observations with <b>Add to record</b>.</li>
+  <li><b>Report</b> tab → <b>Generate report</b>. In a hurry, use <b>Run all (acquire, verify, analyze, report)</b>.</li>
+</ol>
+<h2 id="osint">5. OSINT investigation with HORUS</h2>
+<p><b>When:</b> you must map a company's online presence (attack surface, exposed people, data leaks) or check a source. <b>Profile:</b> OSINT.</p>
+<ol class="passi">
+  <li>Engagement open; for a person always write the <b>reason</b>: searching for data about a person is processing of personal data and the reason stays in the journal.</li>
+  <li>Open <b>HORUS</b> (desktop icon or <code>nxs-horus</code>). <b>Recon</b> tab: type the company's domain or IP in <b>Target</b> and press <b>Start reconnaissance</b>: DNS, certificates, subdomains, exposed services, from all active sources. <b>All to the graph</b> shows the relations.</li>
+  <li><b>Social</b> tab: «A person» or «A group or a company». The results are links and profiles to check, not judgements.</li>
+  <li><b>Pivot</b>: from each result you jump to the linked data (same address, same certificate, same email).</li>
+  <li><b>GEOINT</b> tab for places, photos and maps; <b>Threats</b> to learn which groups target the client's sector.</li>
+  <li><b>All to the case file</b>: results, evidence (the sources' answers with their fingerprint) and notes go into the investigation file, which you can reopen and edit.</li>
+  <li><b>Report</b> tab: title, analyst and objective, then save the dossier as a self-contained HTML report in <code>~/NexusSec-loot/horus/</code>. Then close the engagement.</li>
+</ol>
+<p class="tip">Sources with a key (Shodan, VirusTotal, WiGLE…) are enabled from Control Center → <b>HORUS data channels</b>. Without keys HORUS uses only the free sources.</p>
+<h2 id="nis2">6. NIS2 Presidio for an organisation</h2>
+<p><b>When:</b> you look after an organisation subject to NIS2 (Italian Legislative Decree 138/2024) and want continuous checks, plus ready drafts if an incident happens. <b>Profile:</b> any.</p>
+<ol class="passi">
+  <li>Control Center → <b>NIS2 Presidio</b> → <b>New organisation</b>: name, type of entity (essential or important), contact person.</li>
+  <li><b>Baseline checks</b> tab: go through the measures one by one; <b>Check the network</b> looks for the devices of the local network with read-only checks (no passwords tried, public networks refused).</li>
+  <li><b>Perimeter</b> tab: add the organisation's domains and public addresses and press <b>Check now</b>. With the automatic check on, NexusSec repeats it every day and only tells you about changes (new services, expiring certificates, exploited vulnerabilities).</li>
+  <li>Every day: HORUS → <b>CERT bulletins</b> for the advisories about the organisation's products.</li>
+  <li>If an incident happens: <b>Notifications</b> tab → <b>New incident</b>. You get drafts already filled in for ACN (early warning within 24 hours, notification within 72 hours, final report within one month) and, if personal data is involved, for the Data Protection Authority (72 hours). Then <b>Record in the breach register</b>.</li>
+  <li><b>Report</b> tab → <b>Generate the report</b>: state of the measures, perimeter changes and incidents, to present to management.</li>
+</ol>
+</main></body></html>

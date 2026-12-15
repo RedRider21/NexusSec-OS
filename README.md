@@ -1208,6 +1208,17 @@ guida da sempre. Il **manuale completo** del sito si legge anche senza rete:
 menu → «Manuale di NexusSec» (`nxs-manuale`); la copia si aggiorna con
 `build/copia-manuale-offline.sh` dopo ogni modifica del manuale.
 
+### Percorsi di lavoro
+
+Sei lavori tipici dall'inizio alla fine, a passi numerati, con il profilo da
+scegliere, le finestre e gli strumenti da usare e il documento da consegnare:
+**1. pentest di rete**, **2. pentest di un'applicazione web**, **3. incidente su
+un PC Windows**, **4. analisi forense di un disco**, **5. indagine OSINT con
+HORUS**, **6. Presidio NIS2 di un ente**. Si aprono dal menu → «Percorsi di
+lavoro» o con `nxs-percorsi [rete|web|incidente|disco|osint|nis2]` (lingua
+attiva), sono un capitolo del manuale e si leggono anche online sul sito
+(`percorsi/<lingua>/`). Testi in `build/guide/percorsi.py`.
+
 ## Presidio NIS2 (conformità)
 
 **Presidio NIS2** (`nxs-presidio`, menu Strumenti, barra, Centro di Controllo →

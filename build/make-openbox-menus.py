@@ -93,6 +93,8 @@ TR = {
     "Geopolitica": ("Geopolitics", "Géopolitique", "Geopolítica", "Geopolitik"),
     "Manuale di NexusSec": ("NexusSec manual", "Manuel de NexusSec",
                             "Manual de NexusSec", "NexusSec-Handbuch"),
+    "Percorsi di lavoro": ("Work paths", "Parcours de travail", "Recorridos de trabajo",
+                           "Arbeitswege"),
     "Benvenuto e licenze": ("Welcome and licenses", "Bienvenue et licences",
                             "Bienvenida y licencias", "Willkommen und Lizenzen"),
     "Riavvia Openbox": ("Restart Openbox", "Redémarrer Openbox", "Reiniciar Openbox",

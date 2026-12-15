@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# NexusSec OS - «Percorsi di lavoro» OFFLINE nella lingua attiva (6 lavori tipici
+# passo per passo). Uso: nxs-percorsi [rete|web|incidente|disco|osint|nis2]
+export PYTHONPATH="/usr/local/lib${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -c 'import sys
+from nxs_cc import guida
+sys.exit(0 if guida.apri("percorsi", sys.argv[1] if len(sys.argv) > 1 else None) else 1)' "$@"

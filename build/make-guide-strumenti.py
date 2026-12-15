@@ -20,7 +20,7 @@ SORG = os.path.join(RADICE, "build", "guide")
 DEST = os.path.join(RADICE, "overlay", "usr", "local", "share", "nexussec", "guide")
 CSS_HORUS = os.path.join(RADICE, "overlay", "usr", "local", "lib", "nxs_horus", "web", "guida", "guida.css")
 LINGUE = ("it", "en", "fr", "es", "de")
-APPS = ("presidio", "casi", "perimetro", "relazione")
+APPS = ("presidio", "casi", "perimetro", "relazione", "percorsi")
 
 
 def carica(nome):
@@ -72,7 +72,9 @@ def main():
                       "Guide offline degli strumenti NexusSec (copia dello stile della guida di HORUS)")
     css += ("nav .lingue { margin: 14px 6px 0; font-size: 12px; }\n"
             "nav .lingue a, nav .lingue span { display: inline; padding: 2px 4px; }\n"
-            "nav .lingue span { color: #00e5ff; }\n")
+            "nav .lingue span { color: #00e5ff; }\n"
+            "main a { color: #7fd6ff; }\n"
+            "main a:hover { color: #c8f5ff; }\n")
     open(os.path.join(DEST, "guida.css"), "w", encoding="utf-8").write(css)
     for app in APPS:
         m = carica(app)

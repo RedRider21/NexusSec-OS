@@ -64,6 +64,7 @@
     <menu id="nxs-security"/>
     <separator/>
     <item label="Manuel de NexusSec" icon="/usr/local/share/nexussec/menu-icons/welcome.svg"><action name="Execute"><command>nxs-manuale</command></action></item>
+    <item label="Parcours de travail" icon="/usr/local/share/nexussec/menu-icons/welcome.svg"><action name="Execute"><command>nxs-percorsi</command></action></item>
     <item label="Bienvenue et licences" icon="/usr/local/share/nexussec/menu-icons/welcome.svg"><action name="Execute"><command>nxs-welcome</command></action></item>
     <item label="Redémarrer Openbox" icon="/usr/local/share/nexussec/menu-icons/reload.svg"><action name="Reconfigure"/></item>
     <item label="Déconnexion / Éteindre…" icon="/usr/local/share/nexussec/menu-icons/shutdown.svg"><action name="Execute"><command>nxs-session</command></action></item>
