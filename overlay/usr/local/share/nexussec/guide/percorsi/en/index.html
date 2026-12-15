@@ -77,12 +77,13 @@
 <p><b>When:</b> you have a disk or USB stick to examine (PC switched off, seizure, employee who left). <b>Profile:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Connect the disk. NexusSec <b>sees it but does not mount it</b> and never writes to it on its own; if you open it, it opens read-only.</li>
-  <li>Control Center → <b>Forensic cases</b> → <b>New case</b>: number, examiner and description go into the record.</li>
+  <li>Control Center → <b>Forensic cases</b> → <b>New case</b>: number, examiner and description go into the record. Choose <b>Certifiable case (recommended)</b> right away: the signed chain is valid from the opening and cannot be switched on later.</li>
   <li><b>Acquisition</b> tab: choose the disk and confirm. A bit-for-bit copy is made with its fingerprints; then <b>Verify</b> rechecks the hashes of the copy.</li>
   <li><b>Analysis</b>: partitions, files (deleted ones too) and history, always on the copy and never on the original. E01 images are opened read-only.</li>
   <li><b>Timeline</b> to reconstruct what happened and when; to go deeper, <code>autopsy</code>, <code>bulk-extractor</code> or <code>foremost</code> from the profile menu.</li>
   <li><b>Record</b> tab: every operation is already noted; add your observations with <b>Add to record</b>.</li>
   <li><b>Report</b> tab → <b>Generate report</b>. In a hurry, use <b>Run all (acquire, verify, analyze, report)</b>.</li>
+  <li>Certifiable case: <b>Certification</b> tab → seals, handovers and <b>Package for the expert</b>, verifiable even without NexusSec.</li>
 </ol>
 <h2 id="osint">5. OSINT investigation with HORUS</h2>
 <p><b>When:</b> you must map a company's online presence (attack surface, exposed people, data leaks) or check a source. <b>Profile:</b> OSINT.</p>

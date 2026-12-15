@@ -73,12 +73,13 @@ SEZIONI = {
 <p><b>Quando:</b> hai un disco o una chiavetta da esaminare (PC spento, sequestro, dipendente uscito). <b>Profilo:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Collega il disco. NexusSec lo <b>vede ma non lo monta</b> e non ci scrive mai da solo; se lo apri, lo apre in sola lettura.</li>
-  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b>: numero, esaminatore e descrizione finiscono nel verbale.</li>
+  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b>: numero, esaminatore e descrizione finiscono nel verbale. Scegli subito <b>Caso certificabile (consigliato)</b>: la catena firmata vale dall'apertura e non si attiva dopo.</li>
   <li>Scheda <b>Acquisizione</b>: scegli il disco e conferma. Viene fatta la copia bit a bit con le impronte; poi <b>Verifica</b> ricontrolla gli hash della copia.</li>
   <li><b>Analisi</b>: partizioni, file (anche cancellati) e cronologia, sempre sulla copia e mai sull'originale. Le immagini E01 vengono aperte in sola lettura.</li>
   <li><b>Linea temporale</b> per ricostruire cosa è successo e quando; per approfondire, <code>autopsy</code>, <code>bulk-extractor</code> o <code>foremost</code> dal menu del profilo.</li>
   <li>Scheda <b>Verbale</b>: ogni operazione è già annotata; aggiungi le tue osservazioni con <b>Aggiungi al verbale</b>.</li>
   <li>Scheda <b>Relazione</b> → <b>Genera relazione</b>. Chi ha fretta può usare <b>Esegui tutto (acquisisci, verifica, analizza, relazione)</b>.</li>
+  <li>Caso certificabile: scheda <b>Certificazione</b> → sigilli, consegne e <b>Pacchetto per il perito</b>, verificabile anche senza NexusSec.</li>
 </ol>"""),
 
 ("osint", "5. Indagine OSINT con HORUS", """
@@ -179,12 +180,13 @@ SEZIONI["en"] = [
 <p><b>When:</b> you have a disk or USB stick to examine (PC switched off, seizure, employee who left). <b>Profile:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Connect the disk. NexusSec <b>sees it but does not mount it</b> and never writes to it on its own; if you open it, it opens read-only.</li>
-  <li>Control Center → <b>Forensic cases</b> → <b>New case</b>: number, examiner and description go into the record.</li>
+  <li>Control Center → <b>Forensic cases</b> → <b>New case</b>: number, examiner and description go into the record. Choose <b>Certifiable case (recommended)</b> right away: the signed chain is valid from the opening and cannot be switched on later.</li>
   <li><b>Acquisition</b> tab: choose the disk and confirm. A bit-for-bit copy is made with its fingerprints; then <b>Verify</b> rechecks the hashes of the copy.</li>
   <li><b>Analysis</b>: partitions, files (deleted ones too) and history, always on the copy and never on the original. E01 images are opened read-only.</li>
   <li><b>Timeline</b> to reconstruct what happened and when; to go deeper, <code>autopsy</code>, <code>bulk-extractor</code> or <code>foremost</code> from the profile menu.</li>
   <li><b>Record</b> tab: every operation is already noted; add your observations with <b>Add to record</b>.</li>
   <li><b>Report</b> tab → <b>Generate report</b>. In a hurry, use <b>Run all (acquire, verify, analyze, report)</b>.</li>
+  <li>Certifiable case: <b>Certification</b> tab → seals, handovers and <b>Package for the expert</b>, verifiable even without NexusSec.</li>
 </ol>"""),
 
 ("osint", "5. OSINT investigation with HORUS", """
@@ -274,12 +276,13 @@ SEZIONI["fr"] = [
 <p><b>Quand :</b> vous avez un disque ou une clé à examiner (PC éteint, saisie, salarié parti). <b>Profil :</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Branchez le disque. NexusSec <b>le voit mais ne le monte pas</b> et n'y écrit jamais tout seul ; si vous l'ouvrez, il s'ouvre en lecture seule.</li>
-  <li>Centre de contrôle → <b>Dossiers forensiques</b> → <b>Nouvelle affaire</b> : numéro, examinateur et description vont dans le procès-verbal.</li>
+  <li>Centre de contrôle → <b>Dossiers forensiques</b> → <b>Nouvelle affaire</b> : numéro, examinateur et description vont dans le procès-verbal. Choisissez tout de suite <b>Affaire certifiable (recommandé)</b> : la chaîne signée vaut dès l'ouverture et ne s'active pas après.</li>
   <li>Onglet <b>Acquisition</b> : choisissez le disque et confirmez. Une copie bit à bit est faite avec ses empreintes ; puis <b>Vérification</b> recontrôle les hachages de la copie.</li>
   <li><b>Analyse</b> : partitions, fichiers (même effacés) et historique, toujours sur la copie et jamais sur l'original. Les images E01 sont ouvertes en lecture seule.</li>
   <li><b>Chronologie</b> pour reconstruire ce qui s'est passé et quand ; pour approfondir, <code>autopsy</code>, <code>bulk-extractor</code> ou <code>foremost</code> depuis le menu du profil.</li>
   <li>Onglet <b>Procès-verbal</b> : chaque opération est déjà notée ; ajoutez vos observations avec <b>Ajouter au procès-verbal</b>.</li>
   <li>Onglet <b>Rapport</b> → <b>Générer le rapport</b>. Si vous êtes pressé : <b>Tout exécuter (acquérir, vérifier, analyser, rapport)</b>.</li>
+  <li>Affaire certifiable : onglet <b>Certification</b> → scellés, remises et <b>Paquet pour l'expert</b>, vérifiable même sans NexusSec.</li>
 </ol>"""),
 
 ("osint", "5. Enquête OSINT avec HORUS", """
@@ -369,12 +372,13 @@ SEZIONI["es"] = [
 <p><b>Cuándo:</b> tienes un disco o una memoria USB que examinar (PC apagado, incautación, empleado que se fue). <b>Perfil:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Conecta el disco. NexusSec <b>lo ve pero no lo monta</b> y nunca escribe en él por su cuenta; si lo abres, se abre en solo lectura.</li>
-  <li>Centro de Control → <b>Casos forenses</b> → <b>Nuevo caso</b>: número, examinador y descripción van al acta.</li>
+  <li>Centro de Control → <b>Casos forenses</b> → <b>Nuevo caso</b>: número, examinador y descripción van al acta. Elige enseguida <b>Caso certificable (recomendado)</b>: la cadena firmada vale desde la apertura y no se activa después.</li>
   <li>Pestaña <b>Adquisición</b>: elige el disco y confirma. Se hace la copia bit a bit con sus huellas; luego <b>Verificación</b> vuelve a comprobar los hashes de la copia.</li>
   <li><b>Análisis</b>: particiones, archivos (también borrados) e historial, siempre sobre la copia y nunca sobre el original. Las imágenes E01 se abren en solo lectura.</li>
   <li><b>Línea temporal</b> para reconstruir qué pasó y cuándo; para profundizar, <code>autopsy</code>, <code>bulk-extractor</code> o <code>foremost</code> desde el menú del perfil.</li>
   <li>Pestaña <b>Acta</b>: cada operación ya está anotada; añade tus observaciones con <b>Añadir al acta</b>.</li>
   <li>Pestaña <b>Informe</b> → <b>Generar informe</b>. Si tienes prisa: <b>Ejecutar todo (adquirir, verificar, analizar, informe)</b>.</li>
+  <li>Caso certificable: pestaña <b>Certificación</b> → precintos, entregas y <b>Paquete para el perito</b>, verificable incluso sin NexusSec.</li>
 </ol>"""),
 
 ("osint", "5. Investigación OSINT con HORUS", """
@@ -464,12 +468,13 @@ SEZIONI["de"] = [
 <p><b>Wann:</b> Du hast eine Festplatte oder einen USB-Stick zu untersuchen (ausgeschalteter PC, Beschlagnahme, ausgeschiedener Mitarbeiter). <b>Profil:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Den Datenträger anschließen. NexusSec <b>sieht ihn, hängt ihn aber nicht ein</b> und schreibt nie von selbst darauf; wenn du ihn öffnest, nur lesend.</li>
-  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b>: Nummer, Prüfer und Beschreibung kommen ins Protokoll.</li>
+  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b>: Nummer, Prüfer und Beschreibung kommen ins Protokoll. Wähle gleich <b>Zertifizierbarer Fall (empfohlen)</b>: Die signierte Kette gilt ab der Eröffnung und lässt sich nicht nachträglich einschalten.</li>
   <li>Reiter <b>Erfassung</b>: Datenträger wählen und bestätigen. Es entsteht eine bitgenaue Kopie mit Prüfsummen; danach prüft <b>Verifizierung</b> die Hashes der Kopie erneut.</li>
   <li><b>Analyse</b>: Partitionen, Dateien (auch gelöschte) und Verlauf, immer an der Kopie und nie am Original. E01-Abbilder werden nur lesend geöffnet.</li>
   <li><b>Zeitleiste</b>, um zu rekonstruieren, was wann geschah; zur Vertiefung <code>autopsy</code>, <code>bulk-extractor</code> oder <code>foremost</code> aus dem Profilmenü.</li>
   <li>Reiter <b>Protokoll</b>: Jeder Schritt ist schon vermerkt; eigene Beobachtungen mit <b>Zum Protokoll hinzufügen</b>.</li>
   <li>Reiter <b>Bericht</b> → <b>Bericht erstellen</b>. Wer es eilig hat: <b>Alles ausführen (erfassen, verifizieren, analysieren, Bericht)</b>.</li>
+  <li>Zertifizierbarer Fall: Reiter <b>Zertifizierung</b> → Siegel, Übergaben und <b>Paket für den Gutachter</b>, auch ohne NexusSec prüfbar.</li>
 </ol>"""),
 
 ("osint", "5. OSINT-Ermittlung mit HORUS", """

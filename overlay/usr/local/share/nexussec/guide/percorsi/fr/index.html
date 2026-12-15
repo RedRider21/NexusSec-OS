@@ -77,12 +77,13 @@
 <p><b>Quand :</b> vous avez un disque ou une clé à examiner (PC éteint, saisie, salarié parti). <b>Profil :</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Branchez le disque. NexusSec <b>le voit mais ne le monte pas</b> et n'y écrit jamais tout seul ; si vous l'ouvrez, il s'ouvre en lecture seule.</li>
-  <li>Centre de contrôle → <b>Dossiers forensiques</b> → <b>Nouvelle affaire</b> : numéro, examinateur et description vont dans le procès-verbal.</li>
+  <li>Centre de contrôle → <b>Dossiers forensiques</b> → <b>Nouvelle affaire</b> : numéro, examinateur et description vont dans le procès-verbal. Choisissez tout de suite <b>Affaire certifiable (recommandé)</b> : la chaîne signée vaut dès l'ouverture et ne s'active pas après.</li>
   <li>Onglet <b>Acquisition</b> : choisissez le disque et confirmez. Une copie bit à bit est faite avec ses empreintes ; puis <b>Vérification</b> recontrôle les hachages de la copie.</li>
   <li><b>Analyse</b> : partitions, fichiers (même effacés) et historique, toujours sur la copie et jamais sur l'original. Les images E01 sont ouvertes en lecture seule.</li>
   <li><b>Chronologie</b> pour reconstruire ce qui s'est passé et quand ; pour approfondir, <code>autopsy</code>, <code>bulk-extractor</code> ou <code>foremost</code> depuis le menu du profil.</li>
   <li>Onglet <b>Procès-verbal</b> : chaque opération est déjà notée ; ajoutez vos observations avec <b>Ajouter au procès-verbal</b>.</li>
   <li>Onglet <b>Rapport</b> → <b>Générer le rapport</b>. Si vous êtes pressé : <b>Tout exécuter (acquérir, vérifier, analyser, rapport)</b>.</li>
+  <li>Affaire certifiable : onglet <b>Certification</b> → scellés, remises et <b>Paquet pour l'expert</b>, vérifiable même sans NexusSec.</li>
 </ol>
 <h2 id="osint">5. Enquête OSINT avec HORUS</h2>
 <p><b>Quand :</b> vous devez reconstituer la présence en ligne d'une entreprise (surface d'attaque, personnes exposées, fuites de données) ou vérifier une source. <b>Profil :</b> OSINT.</p>
