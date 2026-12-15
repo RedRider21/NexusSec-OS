@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+     GENERATO da build/make-guide-strumenti.py: modificare build/guide/*.py -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbeitswege</title>
+<link rel="stylesheet" href="../../guida.css"></head>
+<body>
+<nav><b>PERCORSI</b>
+  <a href="#inizio">Vor jedem Arbeitsweg</a>
+  <a href="#rete">1. Netzwerk-Pentest</a>
+  <a href="#web">2. Pentest einer Webanwendung</a>
+  <a href="#incidente">3. Vorfall auf einem Windows-PC</a>
+  <a href="#disco">4. Forensische Analyse eines Datenträgers</a>
+  <a href="#osint">5. OSINT-Ermittlung mit HORUS</a>
+  <a href="#nis2">6. NIS2-Presidio für eine Organisation</a>
+  <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
+</nav>
+<main>
+<h1>Arbeitswege</h1>
+<p class="sub">Sechs typische Aufgaben von Anfang bis Ende, Schritt für Schritt: welches Profil, welche Fenster, welche Werkzeuge und wo die Ergebnisse landen. Jeder Weg endet mit einem Dokument zur Übergabe.</p>
+<h2 id="inizio">Vor jedem Arbeitsweg</h2>
+<p>Alle Arbeitswege beginnen gleich: So landet jeder Befehl, jede Datei und jedes Ergebnis im richtigen Ordner und im Protokoll.</p>
+<ol class="passi">
+  <li>Kontrollzentrum → <b>Aufträge</b> → <b>Neuer Kunde</b> (einmal pro Kunde), dann <b>Neuer Auftrag</b> und <b>Auftrag öffnen</b>. Das Auftragskürzel erscheint in der Leiste; neue Terminals öffnen sich in seinem Ordner.</li>
+  <li>Für Arbeiten an fremden Systemen: Kontrollzentrum → <b>Autorisierter Rahmen</b>. Auftraggeber, Zeitraum und erlaubte Ziele eintragen und <b>Speichern</b> drücken. Ein Start gegen ein Ziel außerhalb des Rahmens wird gemeldet (oder blockiert, wenn du das wählst).</li>
+  <li>Wähle das Profil, das der Arbeitsweg nennt (Menü der Leiste → <b>Profil: …  (ändern)</b>). Ein Profil zu aktivieren installiert nichts: Jedes Werkzeug wird beim ersten Start installiert.</li>
+  <li>Wenn die Arbeit fertig ist: Aufträge → <b>Auftrag abschließen…</b>. Die Dateien werden schreibgeschützt und mit ihren SHA-256-Prüfsummen versiegelt.</li>
+</ol>
+<table><tr><th>Arbeitsweg</th><th>Profil</th><th>Abschlussdokument</th></tr>
+<tr><td><a href="#rete">1. Netzwerk-Pentest</a></td><td>Red Team</td><td>Pentest-Bericht + Auftragskarte</td></tr>
+<tr><td><a href="#web">2. Pentest einer Webanwendung</a></td><td>Web Pentest</td><td>Pentest-Bericht</td></tr>
+<tr><td><a href="#incidente">3. Vorfall auf einem Windows-PC</a></td><td>Blue Team</td><td>Fallbericht + Meldungen</td></tr>
+<tr><td><a href="#disco">4. Forensische Analyse eines Datenträgers</a></td><td>Digital Forensics</td><td>Protokoll und Fallbericht</td></tr>
+<tr><td><a href="#osint">5. OSINT-Ermittlung mit HORUS</a></td><td>OSINT</td><td>HORUS-Akte und Bericht</td></tr>
+<tr><td><a href="#nis2">6. NIS2-Presidio für eine Organisation</a></td><td>beliebig</td><td>Presidio-Bericht</td></tr></table>
+<h2 id="rete">1. Netzwerk-Pentest</h2>
+<p><b>Wann:</b> Ein Kunde bittet dich, sein internes Netz oder seine erreichbaren Server zu prüfen. <b>Profil:</b> Red Team (das Menü zeigt die nummerierten Phasen).</p>
+<ol class="passi">
+  <li><b>Phase 0, vor dem Start</b>: Auftrag geöffnet und Rahmen mit den Netzen des Kunden (siehe „Vor jedem Arbeitsweg“).</li>
+  <li><b>Phase 1, entdecken</b>: Hosts und Dienste auflisten und in einem Format speichern, das der Bericht lesen kann:<br>
+    <code>nmap -sV --script vulners -oX ~/NexusSec-loot/rete.xml 192.168.10.0/24</code><br>
+    Bei großen Netzen zuerst <code>naabu</code> oder <code>masscan</code>, dann nmap nur auf den aktiven Hosts.</li>
+  <li><b>Phase 2, eindringen</b>: schwache Zugangsdaten an den gefundenen Diensten testen (<code>hydra … -o ~/NexusSec-loot/hydra.txt</code>) und bekannte Exploits mit <code>metasploit</code>. Nur an Zielen innerhalb des Rahmens.</li>
+  <li><b>Phase 3, Active Directory</b> (wenn es eine Domäne gibt): <code>netexec</code>, <code>bloodhound-python</code> und <code>certipy</code> für Benutzer, Gruppen, Angriffspfade und Zertifikate.</li>
+  <li><b>Phasen 4 und 5</b>: laterale Bewegung und Passwörter nur, wenn der Vertrag es vorsieht (<code>hashcat</code>/<code>john</code> auf den gesammelten Hashes).</li>
+  <li><b>Phase 6, abschließen</b>: Kontrollzentrum → <b>Pentest-Bericht</b>. Jeden Befund als „Bestätigt“ oder „Falsch positiv“ markieren, die <b>Auftragskarte</b> ansehen und <b>Bericht erstellen</b> drücken.</li>
+  <li>Auftrag abschließen: Bericht, Karte, Werkzeugdateien und Protokoll bleiben versiegelt.</li>
+</ol>
+<p class="tip">Jeder Start (Menü, Terminal oder KI-Assistent) landet mit Datum, Befehl und Ziel im <b>Auftragsprotokoll</b>: Es belegt, was du wann getan hast.</p>
+<h2 id="web">2. Pentest einer Webanwendung</h2>
+<p><b>Wann:</b> Eine Website oder ein Portal des Kunden muss vor dem Start oder einmal im Jahr geprüft werden. <b>Profil:</b> Web Pentest.</p>
+<ol class="passi">
+  <li>Auftrag geöffnet; im Rahmen die <b>Domain</b> (z. B. <code>portal.kunde.de</code>) und die erlaubten Subdomains eintragen.</li>
+  <li><b>Aufklärung</b>: <code>subfinder -d kunde.de</code> für die Subdomains, dann <code>httpx -l subdomains.txt -json -o ~/NexusSec-loot/httpx.json</code>, um zu sehen, welche antworten und mit welcher Technik.</li>
+  <li><b>Bekannte Schwachstellen</b>: <code>nuclei -u https://portal.kunde.de -jsonl -o ~/NexusSec-loot/nuclei.jsonl</code> und <code>nikto -h https://portal.kunde.de -Format xml -o ~/NexusSec-loot/nikto.xml</code>.</li>
+  <li><b>Verschlüsselung</b>: <code>sslscan --xml=~/NexusSec-loot/tls.xml portal.kunde.de</code> (alte Protokolle, Zertifikate, schwache Chiffren).</li>
+  <li><b>Versteckte Inhalte</b>: <code>ffuf</code> oder <code>feroxbuster</code> für nicht verlinkte Seiten und Ordner; bei WordPress <code>wpscan --url … -f json -o /loot/wpscan.json</code>.</li>
+  <li><b>Manuelle Tests</b>: <code>burpsuite</code> oder <code>caido</code> für Anmeldung, Sitzungen, Rechte zwischen Benutzern und Formulare. Notiere deine Funde in den Notizen des Befunds.</li>
+  <li>Kontrollzentrum → <b>Pentest-Bericht</b> → Befunde prüfen → <b>Bericht erstellen</b>. Dann den Auftrag abschließen.</li>
+</ol>
+<h2 id="incidente">3. Vorfall auf einem Windows-PC</h2>
+<p><b>Wann:</b> Ein Büro-PC verhält sich seltsam (Lösegeldfenster, ungewöhnlicher Verkehr, Virenschutzmeldung) und ist <b>noch eingeschaltet</b>. <b>Profil:</b> Blue Team.</p>
+<ol class="passi">
+  <li><b>Den PC nicht ausschalten</b> und erst nach der Sicherung vom Netz trennen, wenn du warten kannst: Prozesse und Verbindungen verschwinden beim Ausschalten.</li>
+  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b> (im geöffneten Auftrag) → Reiter <b>Erstmaßnahmen</b> → <b>USB-Stick vorbereiten</b>.</li>
+  <li>Auf dem verdächtigen PC den Stick öffnen und <code>raccogli.cmd</code> als Administrator ausführen (unter Linux <code>raccogli.sh</code>). Die Skripte lesen nur und schreiben ihre Ergebnisse auf den Stick.</li>
+  <li>Zurück in NexusSec → <b>Sicherung importieren</b>. Jede Datei wird mit ihrer Prüfsumme verglichen und kommt in die Beweiskette; das Feld <b>Zu prüfen</b> zeigt Prozesse aus verdächtigen Ordnern, neue Autostarts und seltsame Anmeldungen.</li>
+  <li>Reiter <b>Zeitleiste</b> → <b>Zeitleiste erstellen</b>: Ereignisse, Prozesse und Browserverlauf in einer geordneten Liste.</li>
+  <li>Ereignisprotokolle <code>.evtx</code>: Blue-Team-Phase 2, <code>hayabusa</code> oder <code>chainsaw</code> mit den Sigma-Regeln.</li>
+  <li>Gefundene Indikatoren (IPs, Domains, Hashes) → <b>Für HORUS exportieren (STIX)</b>, um zu sehen, ob sie in Feeds und Meldungen vorkommen.</li>
+  <li>Wenn du eine Kopie des Datenträgers brauchst, weiter mit <a href="#disco">Arbeitsweg 4</a>. Fällt die Organisation unter NIS2, sofort <b>NIS2-Presidio</b> → <b>Meldungen</b> öffnen (<a href="#nis2">Arbeitsweg 6</a>): Die Frühwarnung ist binnen 24 Stunden fällig.</li>
+  <li>Reiter <b>Bericht</b> des Falls → <b>Bericht erstellen</b>.</li>
+</ol>
+<h2 id="disco">4. Forensische Analyse eines Datenträgers</h2>
+<p><b>Wann:</b> Du hast eine Festplatte oder einen USB-Stick zu untersuchen (ausgeschalteter PC, Beschlagnahme, ausgeschiedener Mitarbeiter). <b>Profil:</b> Digital Forensics.</p>
+<ol class="passi">
+  <li>Den Datenträger anschließen. NexusSec <b>sieht ihn, hängt ihn aber nicht ein</b> und schreibt nie von selbst darauf; wenn du ihn öffnest, nur lesend.</li>
+  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b>: Nummer, Prüfer und Beschreibung kommen ins Protokoll.</li>
+  <li>Reiter <b>Erfassung</b>: Datenträger wählen und bestätigen. Es entsteht eine bitgenaue Kopie mit Prüfsummen; danach prüft <b>Verifizierung</b> die Hashes der Kopie erneut.</li>
+  <li><b>Analyse</b>: Partitionen, Dateien (auch gelöschte) und Verlauf, immer an der Kopie und nie am Original. E01-Abbilder werden nur lesend geöffnet.</li>
+  <li><b>Zeitleiste</b>, um zu rekonstruieren, was wann geschah; zur Vertiefung <code>autopsy</code>, <code>bulk-extractor</code> oder <code>foremost</code> aus dem Profilmenü.</li>
+  <li>Reiter <b>Protokoll</b>: Jeder Schritt ist schon vermerkt; eigene Beobachtungen mit <b>Zum Protokoll hinzufügen</b>.</li>
+  <li>Reiter <b>Bericht</b> → <b>Bericht erstellen</b>. Wer es eilig hat: <b>Alles ausführen (erfassen, verifizieren, analysieren, Bericht)</b>.</li>
+</ol>
+<h2 id="osint">5. OSINT-Ermittlung mit HORUS</h2>
+<p><b>Wann:</b> Du musst die Online-Präsenz eines Unternehmens erfassen (Angriffsfläche, exponierte Personen, Datenlecks) oder eine Quelle prüfen. <b>Profil:</b> OSINT.</p>
+<ol class="passi">
+  <li>Auftrag geöffnet; bei einer Person immer den <b>Grund</b> angeben: Daten über eine Person zu suchen ist eine Verarbeitung personenbezogener Daten, und der Grund bleibt im Protokoll.</li>
+  <li><b>HORUS</b> öffnen (Desktop-Symbol oder <code>nxs-horus</code>). Reiter <b>Recon</b>: Domain oder IP des Unternehmens unter <b>Ziel</b> eingeben und <b>Aufklärung starten</b> drücken: DNS, Zertifikate, Subdomains, erreichbare Dienste aus allen aktiven Quellen. <b>Alles in den Graphen</b> zeigt die Beziehungen.</li>
+  <li>Reiter <b>Social</b>: „Eine Person“ oder „Eine Gruppe oder ein Unternehmen“. Die Ergebnisse sind Links und Profile zum Prüfen, keine Urteile.</li>
+  <li><b>Pivot</b>: Von jedem Ergebnis springst du zu den verknüpften Daten (gleiche Adresse, gleiches Zertifikat, gleiche E-Mail).</li>
+  <li>Reiter <b>GEOINT</b> für Orte, Fotos und Karten; <b>Bedrohungen</b>, um zu sehen, welche Gruppen die Branche des Kunden angreifen.</li>
+  <li><b>Alles in die Akte</b>: Ergebnisse, Belege (die Antworten der Quellen mit Prüfsumme) und Notizen kommen in die Ermittlungsakte, die du wieder öffnen und bearbeiten kannst.</li>
+  <li>Reiter <b>Bericht</b>: Titel, Analyst und Ziel, dann das Dossier als eigenständigen HTML-Bericht in <code>~/NexusSec-loot/horus/</code> speichern. Danach den Auftrag abschließen.</li>
+</ol>
+<p class="tip">Quellen mit Schlüssel (Shodan, VirusTotal, WiGLE…) werden im Kontrollzentrum → <b>HORUS-Datenkanäle</b> aktiviert. Ohne Schlüssel nutzt HORUS nur die freien Quellen.</p>
+<h2 id="nis2">6. NIS2-Presidio für eine Organisation</h2>
+<p><b>Wann:</b> Du betreust eine Organisation, die unter NIS2 fällt (italienisches Gesetzesdekret 138/2024), und willst eine laufende Kontrolle sowie fertige Entwürfe für den Fall eines Vorfalls. <b>Profil:</b> beliebig.</p>
+<ol class="passi">
+  <li>Kontrollzentrum → <b>NIS2-Presidio</b> → <b>Neue Organisation</b>: Name, Art der Einrichtung (wesentlich oder wichtig), Ansprechperson.</li>
+  <li>Reiter <b>Basiskontrollen</b>: die Maßnahmen eine nach der anderen durchgehen; <b>Netz prüfen</b> sucht die Geräte im lokalen Netz nur lesend (keine Passwörter probiert, öffentliche Netze abgelehnt).</li>
+  <li>Reiter <b>Perimeter</b>: Domains und öffentliche Adressen der Organisation eintragen und <b>Jetzt prüfen</b> drücken. Mit eingeschalteter automatischer Prüfung wiederholt NexusSec sie täglich und meldet nur Neues (neue Dienste, ablaufende Zertifikate, ausgenutzte Schwachstellen).</li>
+  <li>Jeden Tag: HORUS → <b>CERT-Meldungen</b> für die Warnungen zu den Produkten der Organisation.</li>
+  <li>Bei einem Vorfall: Reiter <b>Meldungen</b> → <b>Neuer Vorfall</b>. Du findest fertig ausgefüllte Entwürfe für die ACN (Frühwarnung binnen 24 Stunden, Meldung binnen 72 Stunden, Abschlussbericht binnen eines Monats) und, wenn personenbezogene Daten betroffen sind, für die Datenschutzbehörde (72 Stunden). Dann <b>Im Verletzungsregister vermerken</b>.</li>
+  <li>Reiter <b>Bericht</b> → <b>Bericht erstellen</b>: Stand der Maßnahmen, Neuigkeiten im Perimeter und Vorfälle, zur Vorlage bei der Leitung.</li>
+</ol>
+</main></body></html>
