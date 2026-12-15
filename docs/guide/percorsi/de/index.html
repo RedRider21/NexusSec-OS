@@ -175,12 +175,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
 <p><b>Wann:</b> Du hast eine Festplatte oder einen USB-Stick zu untersuchen (ausgeschalteter PC, Beschlagnahme, ausgeschiedener Mitarbeiter). <b>Profil:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Den Datenträger anschließen. NexusSec <b>sieht ihn, hängt ihn aber nicht ein</b> und schreibt nie von selbst darauf; wenn du ihn öffnest, nur lesend.</li>
-  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b>: Nummer, Prüfer und Beschreibung kommen ins Protokoll.</li>
+  <li>Kontrollzentrum → <b>Forensische Fälle</b> → <b>Neuer Fall</b>: Nummer, Prüfer und Beschreibung kommen ins Protokoll. Wähle gleich <b>Zertifizierbarer Fall (empfohlen)</b>: Die signierte Kette gilt ab der Eröffnung und lässt sich nicht nachträglich einschalten.</li>
   <li>Reiter <b>Erfassung</b>: Datenträger wählen und bestätigen. Es entsteht eine bitgenaue Kopie mit Prüfsummen; danach prüft <b>Verifizierung</b> die Hashes der Kopie erneut.</li>
   <li><b>Analyse</b>: Partitionen, Dateien (auch gelöschte) und Verlauf, immer an der Kopie und nie am Original. E01-Abbilder werden nur lesend geöffnet.</li>
   <li><b>Zeitleiste</b>, um zu rekonstruieren, was wann geschah; zur Vertiefung <code>autopsy</code>, <code>bulk-extractor</code> oder <code>foremost</code> aus dem Profilmenü.</li>
   <li>Reiter <b>Protokoll</b>: Jeder Schritt ist schon vermerkt; eigene Beobachtungen mit <b>Zum Protokoll hinzufügen</b>.</li>
   <li>Reiter <b>Bericht</b> → <b>Bericht erstellen</b>. Wer es eilig hat: <b>Alles ausführen (erfassen, verifizieren, analysieren, Bericht)</b>.</li>
+  <li>Zertifizierbarer Fall: Reiter <b>Zertifizierung</b> → Siegel, Übergaben und <b>Paket für den Gutachter</b>, auch ohne NexusSec prüfbar.</li>
 </ol>
 </section>
 <section id="osint">

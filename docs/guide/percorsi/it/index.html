@@ -175,12 +175,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
 <p><b>Quando:</b> hai un disco o una chiavetta da esaminare (PC spento, sequestro, dipendente uscito). <b>Profilo:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Collega il disco. NexusSec lo <b>vede ma non lo monta</b> e non ci scrive mai da solo; se lo apri, lo apre in sola lettura.</li>
-  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b>: numero, esaminatore e descrizione finiscono nel verbale.</li>
+  <li>Centro di Controllo → <b>Casi forensi</b> → <b>Nuovo caso</b>: numero, esaminatore e descrizione finiscono nel verbale. Scegli subito <b>Caso certificabile (consigliato)</b>: la catena firmata vale dall'apertura e non si attiva dopo.</li>
   <li>Scheda <b>Acquisizione</b>: scegli il disco e conferma. Viene fatta la copia bit a bit con le impronte; poi <b>Verifica</b> ricontrolla gli hash della copia.</li>
   <li><b>Analisi</b>: partizioni, file (anche cancellati) e cronologia, sempre sulla copia e mai sull'originale. Le immagini E01 vengono aperte in sola lettura.</li>
   <li><b>Linea temporale</b> per ricostruire cosa è successo e quando; per approfondire, <code>autopsy</code>, <code>bulk-extractor</code> o <code>foremost</code> dal menu del profilo.</li>
   <li>Scheda <b>Verbale</b>: ogni operazione è già annotata; aggiungi le tue osservazioni con <b>Aggiungi al verbale</b>.</li>
   <li>Scheda <b>Relazione</b> → <b>Genera relazione</b>. Chi ha fretta può usare <b>Esegui tutto (acquisisci, verifica, analizza, relazione)</b>.</li>
+  <li>Caso certificabile: scheda <b>Certificazione</b> → sigilli, consegne e <b>Pacchetto per il perito</b>, verificabile anche senza NexusSec.</li>
 </ol>
 </section>
 <section id="osint">

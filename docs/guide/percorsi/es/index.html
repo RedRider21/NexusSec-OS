@@ -175,12 +175,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 60px;color:var(--muted);f
 <p><b>Cuándo:</b> tienes un disco o una memoria USB que examinar (PC apagado, incautación, empleado que se fue). <b>Perfil:</b> Digital Forensics.</p>
 <ol class="passi">
   <li>Conecta el disco. NexusSec <b>lo ve pero no lo monta</b> y nunca escribe en él por su cuenta; si lo abres, se abre en solo lectura.</li>
-  <li>Centro de Control → <b>Casos forenses</b> → <b>Nuevo caso</b>: número, examinador y descripción van al acta.</li>
+  <li>Centro de Control → <b>Casos forenses</b> → <b>Nuevo caso</b>: número, examinador y descripción van al acta. Elige enseguida <b>Caso certificable (recomendado)</b>: la cadena firmada vale desde la apertura y no se activa después.</li>
   <li>Pestaña <b>Adquisición</b>: elige el disco y confirma. Se hace la copia bit a bit con sus huellas; luego <b>Verificación</b> vuelve a comprobar los hashes de la copia.</li>
   <li><b>Análisis</b>: particiones, archivos (también borrados) e historial, siempre sobre la copia y nunca sobre el original. Las imágenes E01 se abren en solo lectura.</li>
   <li><b>Línea temporal</b> para reconstruir qué pasó y cuándo; para profundizar, <code>autopsy</code>, <code>bulk-extractor</code> o <code>foremost</code> desde el menú del perfil.</li>
   <li>Pestaña <b>Acta</b>: cada operación ya está anotada; añade tus observaciones con <b>Añadir al acta</b>.</li>
   <li>Pestaña <b>Informe</b> → <b>Generar informe</b>. Si tienes prisa: <b>Ejecutar todo (adquirir, verificar, analizar, informe)</b>.</li>
+  <li>Caso certificable: pestaña <b>Certificación</b> → precintos, entregas y <b>Paquete para el perito</b>, verificable incluso sin NexusSec.</li>
 </ol>
 </section>
 <section id="osint">
