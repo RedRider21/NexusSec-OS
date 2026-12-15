@@ -163,6 +163,8 @@ VIEW_MAP = {
     "relazione": lambda *_a: __import__("nxs_cc.relazione_view", fromlist=["x"]).open_relazione(),
     "report": lambda *_a: __import__("nxs_cc.relazione_view", fromlist=["x"]).open_relazione(),
     "scope": lambda *_a: __import__("nxs_cc.perimetro_view", fromlist=["x"]).open_perimetro(),
+    "purple": lambda *_a: __import__("nxs_cc.purple_view", fromlist=["x"]).open_purple(),
+    "purpleteam": lambda *_a: __import__("nxs_cc.purple_view", fromlist=["x"]).open_purple(),
     "canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
     "horus-canali": lambda *_a: __import__("nxs_cc.horus_canali", fromlist=["x"]).open_horus_canali(),
 }
@@ -284,6 +286,7 @@ def build_window() -> Gtk.Window:
             T("x-office-address-book-symbolic", "pratiche", "pratiche", "pratica commessa cliente incarico perimetro scope relazione report registro pentest red blue forense nis2"),
             T("folder-documents-symbolic", "cases", "casi"),
             T("security-high-symbolic", "presidio", "presidio", "nis2 acn csirt gdpr garante perimetro conformita incidente"),
+            T("emblem-system-symbolic", "purple", "purple", "attacco difesa rilevamento sigma suricata red blue soc ATT&CK copertura hayabusa"),
         ]),
     ]
     blocchi = []

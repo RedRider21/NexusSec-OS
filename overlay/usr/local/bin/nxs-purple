@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Daniele Deplano (RedRider21). Parte di NexusSec OS.
+# NexusSec OS - Purple team: attacco controllato + verifica dei rilevamenti.
+export PYTHONPATH="/usr/local/lib${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -c 'from nxs_cc.purple_view import open_purple
+import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk
+from nxs_cc.common import apply_css; apply_css()
+w=open_purple(); w.connect("destroy", Gtk.main_quit); Gtk.main()'
