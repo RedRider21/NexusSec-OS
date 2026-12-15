@@ -13,5 +13,8 @@ mkdir -p "$DEST"
 for f in manuale.html copertura-arsenale.html favicon-32.png; do
   git show "main:docs/$f" > "$DEST/$f"
 done
+# I Percorsi di lavoro nella distro stanno in share/nexussec/guide/ (accanto a
+# manuale/), non in manuale/guide/: si corregge il percorso dei collegamenti.
+sed -i 's#href="guide/percorsi/#href="../guide/percorsi/#g' "$DEST/manuale.html"
 chmod 644 "$DEST"/*
 ls -l "$DEST"
