@@ -60,6 +60,15 @@ SEZIONI = {
 ("relazione", "Relazione", """
 <p><b>«Genera relazione»</b> scrive un file HTML autonomo nella cartella del caso: dati del caso, reperti con le impronte, catena di custodia completa, primo intervento (elementi da guardare e verifica delle impronte), eventi segnati della linea temporale, analisi e strumenti con le versioni. Si apre nel browser e si stampa in PDF.</p>
 <p>I testi dei reperti (catena di custodia, elementi da guardare, eventi) sono in <b>italiano</b> in tutte le lingue: sono atti del caso.</p>"""),
+('certificazione', 'Caso certificabile', """
+<p>Il <b>tipo di caso</b> si sceglie <b>all'apertura</b> (dialogo «Nuovo caso», o «Nuova pratica» forense) e non si cambia più: una catena di custodia vale solo se non ha buchi.</p>
+<ul>
+  <li><b>Caso certificabile</b> (consigliato): dal primo istante ogni passo entra nella <b>catena certificata</b>, concatenato all'impronta del precedente e <b>firmato</b> con la chiave della postazione (Ed25519). Con Internet si aggiunge la <b>marca temporale</b> RFC 3161; senza rete le marche restano «in attesa» e si aggiungono dopo.</li>
+  <li><b>Caso di lavoro</b>: registro e impronte, senza firme né marche (triage, esercitazioni).</li>
+</ul>
+<p>Nella scheda <b>«Certificazione»</b>: «Verifica integrità» (catena, firme, file, marche), «Aggiungi sigillo / foto», «Registra una consegna» (ricevuta da stampare e firmare a mano; la scansione firmata si aggiunge con «Allega»), «Verbale di acquisizione» e <b>«Pacchetto per il perito»</b>: uno zip verificabile da chiunque <b>senza NexusSec</b> (istruzioni in COME-VERIFICARE.txt, con sha256sum e openssl).</p>
+<p>Un caso di lavoro che diventa importante <b>non si promuove</b>: «Apri un caso certificabile collegato» crea un nuovo caso in cui il vecchio entra come <b>attività preliminare documentata</b> (non certificata); il reperto originale si riacquisisce da lì.</p>
+<p>NexusSec aiuta a rispettare ISO/IEC 27037 e L. 48/2008; la validità come prova la valuta sempre il giudice.</p>"""),
 ("glossario", "Glossario (sigle)", """
 <div class="sigla" id="e01"><b>E01</b>: formato d'immagine forense (Expert Witness): copia esatta del disco con impronte e dati del caso dentro.</div>
 <div class="sigla" id="impronta"><b>Impronta (SHA-256)</b>: un codice calcolato dal contenuto di un file; se cambia anche un solo byte, cambia tutta.<span class="es">Esempio: 9f2c…41ab</span></div>
@@ -114,6 +123,15 @@ SEZIONI = {
 ("relazione", "Report", """
 <p><b>“Generate report”</b> writes a self-contained HTML file in the case folder: case data, evidence with fingerprints, full chain of custody, first response (items to look at and fingerprint check), marked timeline events, analysis and tools with their versions. It opens in the browser and prints to PDF.</p>
 <p>The evidence texts (chain of custody, items to look at, events) are in <b>Italian</b> in every language: they are records of the case.</p>"""),
+('certificazione', 'Certifiable case', """
+<p>The <b>case type</b> is chosen <b>when the case is opened</b> («New case» dialog, or a forensic «New engagement») and never changes: a chain of custody is only worth something if it has no gaps.</p>
+<ul>
+  <li><b>Certifiable case</b> (recommended): from the first moment every step goes into the <b>certified chain</b>, chained to the previous one's hash and <b>signed</b> with the workstation key (Ed25519). With Internet an RFC 3161 <b>timestamp</b> is added; offline, timestamps stay «pending» and are added later.</li>
+  <li><b>Working case</b>: record and hashes, no signatures or timestamps (triage, exercises).</li>
+</ul>
+<p>In the <b>«Certification»</b> tab: «Verify integrity» (chain, signatures, files, timestamps), «Add seal / photo», «Record a handover» (receipt to print and sign by hand; the signed scan is added with «Attach»), «Acquisition report» and <b>«Package for the expert»</b>: a zip anyone can verify <b>without NexusSec</b> (instructions in COME-VERIFICARE.txt, with sha256sum and openssl).</p>
+<p>A working case that becomes important is <b>not promoted</b>: «Open a linked certifiable case» creates a new case where the old one enters as <b>documented preliminary activity</b> (not certified); the original exhibit is acquired again from there.</p>
+<p>NexusSec helps you comply with ISO/IEC 27037 and Italian Law 48/2008; validity as evidence is always assessed by the court.</p>"""),
 ("glossario", "Glossary (acronyms)", """
 <div class="sigla" id="e01"><b>E01</b>: forensic image format (Expert Witness): an exact copy of the disk with fingerprints and case data inside.</div>
 <div class="sigla" id="impronta"><b>Fingerprint (SHA-256)</b>: a code computed from a file's content; if even one byte changes, the whole code changes.<span class="es">Example: 9f2c…41ab</span></div>
@@ -168,6 +186,15 @@ SEZIONI = {
 ("relazione", "Rapport", """
 <p><b>« Générer le rapport »</b> écrit un fichier HTML autonome dans le dossier de l'affaire : données de l'affaire, pièces avec leurs empreintes, chaîne de traçabilité complète, première intervention (éléments à examiner et vérification des empreintes), événements marqués de la chronologie, analyse et outils avec leurs versions. Il s'ouvre dans le navigateur et s'imprime en PDF.</p>
 <p>Les textes des pièces (chaîne de traçabilité, éléments à examiner, événements) sont en <b>italien</b> dans toutes les langues : ce sont des actes de l'affaire.</p>"""),
+('certificazione', 'Affaire certifiable', """
+<p>Le <b>type d'affaire</b> se choisit <b>à l'ouverture</b> (boîte « Nouvelle affaire », ou « Nouveau dossier » forensique) et ne change plus : une chaîne de possession ne vaut que si elle n'a pas de trous.</p>
+<ul>
+  <li><b>Affaire certifiable</b> (recommandé) : dès le premier instant chaque étape entre dans la <b>chaîne certifiée</b>, chaînée à l'empreinte de la précédente et <b>signée</b> avec la clé du poste (Ed25519). Avec Internet s'ajoute l'<b>horodatage</b> RFC 3161 ; hors ligne, les horodatages restent « en attente » et s'ajoutent après.</li>
+  <li><b>Affaire de travail</b> : registre et empreintes, sans signatures ni horodatages (tri, exercices).</li>
+</ul>
+<p>Dans l'onglet <b>« Certification »</b> : « Vérifier l'intégrité » (chaîne, signatures, fichiers, horodatages), « Ajouter scellé / photo », « Enregistrer une remise » (reçu à imprimer et signer à la main ; le scan signé s'ajoute avec « Joindre »), « Procès-verbal d'acquisition » et <b>« Paquet pour l'expert »</b> : un zip vérifiable par tous <b>sans NexusSec</b> (instructions dans COME-VERIFICARE.txt, avec sha256sum et openssl).</p>
+<p>Une affaire de travail qui devient importante <b>n'est pas promue</b> : « Ouvrir une affaire certifiable liée » crée une nouvelle affaire où l'ancienne entre comme <b>activité préliminaire documentée</b> (non certifiée) ; la pièce originale est acquise de nouveau depuis là.</p>
+<p>NexusSec aide à respecter l'ISO/IEC 27037 et la loi italienne 48/2008 ; la validité comme preuve est toujours appréciée par le juge.</p>"""),
 ("glossario", "Glossaire (sigles)", """
 <div class="sigla" id="e01"><b>E01</b> : format d'image forensique (Expert Witness) : copie exacte du disque contenant les empreintes et les données de l'affaire.</div>
 <div class="sigla" id="impronta"><b>Empreinte (SHA-256)</b> : un code calculé à partir du contenu d'un fichier ; si un seul octet change, tout le code change.<span class="es">Exemple : 9f2c…41ab</span></div>
@@ -222,6 +249,15 @@ SEZIONI = {
 ("relazione", "Informe", """
 <p><b>«Generar informe»</b> escribe un archivo HTML autónomo en la carpeta del caso: datos del caso, evidencias con sus huellas, cadena de custodia completa, primera intervención (elementos para revisar y verificación de huellas), eventos marcados de la línea temporal, análisis y herramientas con sus versiones. Se abre en el navegador y se imprime en PDF.</p>
 <p>Los textos de las evidencias (cadena de custodia, elementos para revisar, eventos) están en <b>italiano</b> en todos los idiomas: son actas del caso.</p>"""),
+('certificazione', 'Caso certificable', """
+<p>El <b>tipo de caso</b> se elige <b>al abrirlo</b> (diálogo «Nuevo caso», o «Nuevo expediente» forense) y no se cambia: una cadena de custodia solo vale si no tiene huecos.</p>
+<ul>
+  <li><b>Caso certificable</b> (recomendado): desde el primer instante cada paso entra en la <b>cadena certificada</b>, encadenado a la huella del anterior y <b>firmado</b> con la clave del puesto (Ed25519). Con Internet se añade el <b>sello de tiempo</b> RFC 3161; sin red los sellos quedan «pendientes» y se añaden después.</li>
+  <li><b>Caso de trabajo</b>: registro y huellas, sin firmas ni sellos (triaje, ejercicios).</li>
+</ul>
+<p>En la pestaña <b>«Certificación»</b>: «Verificar integridad» (cadena, firmas, archivos, sellos), «Añadir precinto / foto», «Registrar una entrega» (recibo para imprimir y firmar a mano; el escaneo firmado se añade con «Adjuntar»), «Acta de adquisición» y <b>«Paquete para el perito»</b>: un zip que cualquiera puede verificar <b>sin NexusSec</b> (instrucciones en COME-VERIFICARE.txt, con sha256sum y openssl).</p>
+<p>Un caso de trabajo que se vuelve importante <b>no se promueve</b>: «Abrir un caso certificable vinculado» crea un caso nuevo donde el anterior entra como <b>actividad preliminar documentada</b> (no certificada); la evidencia original se vuelve a adquirir desde allí.</p>
+<p>NexusSec ayuda a cumplir ISO/IEC 27037 y la Ley italiana 48/2008; la validez como prueba la valora siempre el juez.</p>"""),
 ("glossario", "Glosario (siglas)", """
 <div class="sigla" id="e01"><b>E01</b>: formato de imagen forense (Expert Witness): copia exacta del disco con huellas y datos del caso dentro.</div>
 <div class="sigla" id="impronta"><b>Huella (SHA-256)</b>: un código calculado a partir del contenido de un archivo; si cambia un solo byte, cambia todo el código.<span class="es">Ejemplo: 9f2c…41ab</span></div>
@@ -276,6 +312,15 @@ SEZIONI = {
 ("relazione", "Bericht", """
 <p><b>„Bericht erstellen“</b> schreibt eine eigenständige HTML-Datei in den Fallordner: Falldaten, Beweisstücke mit Fingerabdrücken, vollständige Beweismittelkette, Erstmaßnahmen (zu prüfende Einträge und Prüfung der Fingerabdrücke), markierte Ereignisse der Zeitleiste, Analyse und Werkzeuge mit Versionen. Sie öffnet sich im Browser und lässt sich als PDF drucken.</p>
 <p>Die Texte der Beweisstücke (Beweismittelkette, zu prüfende Einträge, Ereignisse) sind in allen Sprachen <b>italienisch</b>: sie sind Akten des Falls.</p>"""),
+('certificazione', 'Zertifizierbarer Fall', """
+<p>Die <b>Fallart</b> wird <b>beim Eröffnen</b> gewählt (Dialog „Neuer Fall“ oder forensischer „Neuer Auftrag“) und nie mehr geändert: Eine Beweismittelkette zählt nur ohne Lücken.</p>
+<ul>
+  <li><b>Zertifizierbarer Fall</b> (empfohlen): ab dem ersten Moment kommt jeder Schritt in die <b>zertifizierte Kette</b>, mit der Prüfsumme des vorherigen verkettet und mit dem Arbeitsplatzschlüssel <b>signiert</b> (Ed25519). Mit Internet kommt ein RFC-3161-<b>Zeitstempel</b> dazu; offline bleiben die Zeitstempel „ausstehend“ und werden später ergänzt.</li>
+  <li><b>Arbeitsfall</b>: Protokoll und Prüfsummen, ohne Signaturen und Zeitstempel (Triage, Übungen).</li>
+</ul>
+<p>Im Reiter <b>„Zertifizierung“</b>: „Integrität prüfen“ (Kette, Signaturen, Dateien, Zeitstempel), „Siegel / Foto hinzufügen“, „Übergabe erfassen“ (Quittung zum Ausdrucken und handschriftlich Unterschreiben; der unterschriebene Scan kommt mit „Anhängen“ dazu), „Sicherungsprotokoll“ und <b>„Paket für den Gutachter“</b>: ein Zip, das jeder <b>ohne NexusSec</b> prüfen kann (Anleitung in COME-VERIFICARE.txt, mit sha256sum und openssl).</p>
+<p>Ein Arbeitsfall, der wichtig wird, wird <b>nicht hochgestuft</b>: „Verknüpften zertifizierbaren Fall eröffnen“ legt einen neuen Fall an, in den der alte als <b>dokumentierte Vorarbeit</b> (nicht zertifiziert) eingeht; das Original-Beweisstück wird von dort neu gesichert.</p>
+<p>NexusSec hilft, ISO/IEC 27037 und das italienische Gesetz 48/2008 einzuhalten; über die Beweiskraft entscheidet stets das Gericht.</p>"""),
 ("glossario", "Glossar (Abkürzungen)", """
 <div class="sigla" id="e01"><b>E01</b>: forensisches Abbildformat (Expert Witness): exakte Kopie der Festplatte mit Fingerabdrücken und Falldaten darin.</div>
 <div class="sigla" id="impronta"><b>Fingerabdruck (SHA-256)</b>: ein aus dem Inhalt einer Datei berechneter Code; ändert sich ein einziges Byte, ändert sich der ganze Code.<span class="es">Beispiel: 9f2c…41ab</span></div>

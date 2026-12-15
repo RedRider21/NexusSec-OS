@@ -14,6 +14,7 @@
   <a href="#tempo">Linea temporale</a>
   <a href="#verbale">Verbale</a>
   <a href="#relazione">Relazione</a>
+  <a href="#certificazione">Caso certificabile</a>
   <a href="#glossario">Glossario (sigle)</a>
   <a href="#regole">Regole</a>
   <p class="lingue"><span>IT</span> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
@@ -58,6 +59,15 @@
 <h2 id="relazione">Relazione</h2>
 <p><b>«Genera relazione»</b> scrive un file HTML autonomo nella cartella del caso: dati del caso, reperti con le impronte, catena di custodia completa, primo intervento (elementi da guardare e verifica delle impronte), eventi segnati della linea temporale, analisi e strumenti con le versioni. Si apre nel browser e si stampa in PDF.</p>
 <p>I testi dei reperti (catena di custodia, elementi da guardare, eventi) sono in <b>italiano</b> in tutte le lingue: sono atti del caso.</p>
+<h2 id="certificazione">Caso certificabile</h2>
+<p>Il <b>tipo di caso</b> si sceglie <b>all'apertura</b> (dialogo «Nuovo caso», o «Nuova pratica» forense) e non si cambia più: una catena di custodia vale solo se non ha buchi.</p>
+<ul>
+  <li><b>Caso certificabile</b> (consigliato): dal primo istante ogni passo entra nella <b>catena certificata</b>, concatenato all'impronta del precedente e <b>firmato</b> con la chiave della postazione (Ed25519). Con Internet si aggiunge la <b>marca temporale</b> RFC 3161; senza rete le marche restano «in attesa» e si aggiungono dopo.</li>
+  <li><b>Caso di lavoro</b>: registro e impronte, senza firme né marche (triage, esercitazioni).</li>
+</ul>
+<p>Nella scheda <b>«Certificazione»</b>: «Verifica integrità» (catena, firme, file, marche), «Aggiungi sigillo / foto», «Registra una consegna» (ricevuta da stampare e firmare a mano; la scansione firmata si aggiunge con «Allega»), «Verbale di acquisizione» e <b>«Pacchetto per il perito»</b>: uno zip verificabile da chiunque <b>senza NexusSec</b> (istruzioni in COME-VERIFICARE.txt, con sha256sum e openssl).</p>
+<p>Un caso di lavoro che diventa importante <b>non si promuove</b>: «Apri un caso certificabile collegato» crea un nuovo caso in cui il vecchio entra come <b>attività preliminare documentata</b> (non certificata); il reperto originale si riacquisisce da lì.</p>
+<p>NexusSec aiuta a rispettare ISO/IEC 27037 e L. 48/2008; la validità come prova la valuta sempre il giudice.</p>
 <h2 id="glossario">Glossario (sigle)</h2>
 <div class="sigla" id="e01"><b>E01</b>: formato d'immagine forense (Expert Witness): copia esatta del disco con impronte e dati del caso dentro.</div>
 <div class="sigla" id="impronta"><b>Impronta (SHA-256)</b>: un codice calcolato dal contenuto di un file; se cambia anche un solo byte, cambia tutta.<span class="es">Esempio: 9f2c…41ab</span></div>

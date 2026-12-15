@@ -14,6 +14,7 @@
   <a href="#tempo">Línea temporal</a>
   <a href="#verbale">Acta</a>
   <a href="#relazione">Informe</a>
+  <a href="#certificazione">Caso certificable</a>
   <a href="#glossario">Glosario (siglas)</a>
   <a href="#regole">Reglas</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <span>ES</span> <a href="../de/index.html">DE</a></p>
@@ -58,6 +59,15 @@
 <h2 id="relazione">Informe</h2>
 <p><b>«Generar informe»</b> escribe un archivo HTML autónomo en la carpeta del caso: datos del caso, evidencias con sus huellas, cadena de custodia completa, primera intervención (elementos para revisar y verificación de huellas), eventos marcados de la línea temporal, análisis y herramientas con sus versiones. Se abre en el navegador y se imprime en PDF.</p>
 <p>Los textos de las evidencias (cadena de custodia, elementos para revisar, eventos) están en <b>italiano</b> en todos los idiomas: son actas del caso.</p>
+<h2 id="certificazione">Caso certificable</h2>
+<p>El <b>tipo de caso</b> se elige <b>al abrirlo</b> (diálogo «Nuevo caso», o «Nuevo expediente» forense) y no se cambia: una cadena de custodia solo vale si no tiene huecos.</p>
+<ul>
+  <li><b>Caso certificable</b> (recomendado): desde el primer instante cada paso entra en la <b>cadena certificada</b>, encadenado a la huella del anterior y <b>firmado</b> con la clave del puesto (Ed25519). Con Internet se añade el <b>sello de tiempo</b> RFC 3161; sin red los sellos quedan «pendientes» y se añaden después.</li>
+  <li><b>Caso de trabajo</b>: registro y huellas, sin firmas ni sellos (triaje, ejercicios).</li>
+</ul>
+<p>En la pestaña <b>«Certificación»</b>: «Verificar integridad» (cadena, firmas, archivos, sellos), «Añadir precinto / foto», «Registrar una entrega» (recibo para imprimir y firmar a mano; el escaneo firmado se añade con «Adjuntar»), «Acta de adquisición» y <b>«Paquete para el perito»</b>: un zip que cualquiera puede verificar <b>sin NexusSec</b> (instrucciones en COME-VERIFICARE.txt, con sha256sum y openssl).</p>
+<p>Un caso de trabajo que se vuelve importante <b>no se promueve</b>: «Abrir un caso certificable vinculado» crea un caso nuevo donde el anterior entra como <b>actividad preliminar documentada</b> (no certificada); la evidencia original se vuelve a adquirir desde allí.</p>
+<p>NexusSec ayuda a cumplir ISO/IEC 27037 y la Ley italiana 48/2008; la validez como prueba la valora siempre el juez.</p>
 <h2 id="glossario">Glosario (siglas)</h2>
 <div class="sigla" id="e01"><b>E01</b>: formato de imagen forense (Expert Witness): copia exacta del disco con huellas y datos del caso dentro.</div>
 <div class="sigla" id="impronta"><b>Huella (SHA-256)</b>: un código calculado a partir del contenido de un archivo; si cambia un solo byte, cambia todo el código.<span class="es">Ejemplo: 9f2c…41ab</span></div>

@@ -14,6 +14,7 @@
   <a href="#tempo">Chronologie</a>
   <a href="#verbale">Procès-verbal</a>
   <a href="#relazione">Rapport</a>
+  <a href="#certificazione">Affaire certifiable</a>
   <a href="#glossario">Glossaire (sigles)</a>
   <a href="#regole">Règles</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <span>FR</span> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
@@ -58,6 +59,15 @@
 <h2 id="relazione">Rapport</h2>
 <p><b>« Générer le rapport »</b> écrit un fichier HTML autonome dans le dossier de l'affaire : données de l'affaire, pièces avec leurs empreintes, chaîne de traçabilité complète, première intervention (éléments à examiner et vérification des empreintes), événements marqués de la chronologie, analyse et outils avec leurs versions. Il s'ouvre dans le navigateur et s'imprime en PDF.</p>
 <p>Les textes des pièces (chaîne de traçabilité, éléments à examiner, événements) sont en <b>italien</b> dans toutes les langues : ce sont des actes de l'affaire.</p>
+<h2 id="certificazione">Affaire certifiable</h2>
+<p>Le <b>type d'affaire</b> se choisit <b>à l'ouverture</b> (boîte « Nouvelle affaire », ou « Nouveau dossier » forensique) et ne change plus : une chaîne de possession ne vaut que si elle n'a pas de trous.</p>
+<ul>
+  <li><b>Affaire certifiable</b> (recommandé) : dès le premier instant chaque étape entre dans la <b>chaîne certifiée</b>, chaînée à l'empreinte de la précédente et <b>signée</b> avec la clé du poste (Ed25519). Avec Internet s'ajoute l'<b>horodatage</b> RFC 3161 ; hors ligne, les horodatages restent « en attente » et s'ajoutent après.</li>
+  <li><b>Affaire de travail</b> : registre et empreintes, sans signatures ni horodatages (tri, exercices).</li>
+</ul>
+<p>Dans l'onglet <b>« Certification »</b> : « Vérifier l'intégrité » (chaîne, signatures, fichiers, horodatages), « Ajouter scellé / photo », « Enregistrer une remise » (reçu à imprimer et signer à la main ; le scan signé s'ajoute avec « Joindre »), « Procès-verbal d'acquisition » et <b>« Paquet pour l'expert »</b> : un zip vérifiable par tous <b>sans NexusSec</b> (instructions dans COME-VERIFICARE.txt, avec sha256sum et openssl).</p>
+<p>Une affaire de travail qui devient importante <b>n'est pas promue</b> : « Ouvrir une affaire certifiable liée » crée une nouvelle affaire où l'ancienne entre comme <b>activité préliminaire documentée</b> (non certifiée) ; la pièce originale est acquise de nouveau depuis là.</p>
+<p>NexusSec aide à respecter l'ISO/IEC 27037 et la loi italienne 48/2008 ; la validité comme preuve est toujours appréciée par le juge.</p>
 <h2 id="glossario">Glossaire (sigles)</h2>
 <div class="sigla" id="e01"><b>E01</b> : format d'image forensique (Expert Witness) : copie exacte du disque contenant les empreintes et les données de l'affaire.</div>
 <div class="sigla" id="impronta"><b>Empreinte (SHA-256)</b> : un code calculé à partir du contenu d'un fichier ; si un seul octet change, tout le code change.<span class="es">Exemple : 9f2c…41ab</span></div>

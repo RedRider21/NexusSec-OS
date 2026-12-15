@@ -14,6 +14,7 @@
   <a href="#tempo">Timeline</a>
   <a href="#verbale">Record</a>
   <a href="#relazione">Report</a>
+  <a href="#certificazione">Certifiable case</a>
   <a href="#glossario">Glossary (acronyms)</a>
   <a href="#regole">Rules</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <span>EN</span> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <a href="../de/index.html">DE</a></p>
@@ -58,6 +59,15 @@
 <h2 id="relazione">Report</h2>
 <p><b>“Generate report”</b> writes a self-contained HTML file in the case folder: case data, evidence with fingerprints, full chain of custody, first response (items to look at and fingerprint check), marked timeline events, analysis and tools with their versions. It opens in the browser and prints to PDF.</p>
 <p>The evidence texts (chain of custody, items to look at, events) are in <b>Italian</b> in every language: they are records of the case.</p>
+<h2 id="certificazione">Certifiable case</h2>
+<p>The <b>case type</b> is chosen <b>when the case is opened</b> («New case» dialog, or a forensic «New engagement») and never changes: a chain of custody is only worth something if it has no gaps.</p>
+<ul>
+  <li><b>Certifiable case</b> (recommended): from the first moment every step goes into the <b>certified chain</b>, chained to the previous one's hash and <b>signed</b> with the workstation key (Ed25519). With Internet an RFC 3161 <b>timestamp</b> is added; offline, timestamps stay «pending» and are added later.</li>
+  <li><b>Working case</b>: record and hashes, no signatures or timestamps (triage, exercises).</li>
+</ul>
+<p>In the <b>«Certification»</b> tab: «Verify integrity» (chain, signatures, files, timestamps), «Add seal / photo», «Record a handover» (receipt to print and sign by hand; the signed scan is added with «Attach»), «Acquisition report» and <b>«Package for the expert»</b>: a zip anyone can verify <b>without NexusSec</b> (instructions in COME-VERIFICARE.txt, with sha256sum and openssl).</p>
+<p>A working case that becomes important is <b>not promoted</b>: «Open a linked certifiable case» creates a new case where the old one enters as <b>documented preliminary activity</b> (not certified); the original exhibit is acquired again from there.</p>
+<p>NexusSec helps you comply with ISO/IEC 27037 and Italian Law 48/2008; validity as evidence is always assessed by the court.</p>
 <h2 id="glossario">Glossary (acronyms)</h2>
 <div class="sigla" id="e01"><b>E01</b>: forensic image format (Expert Witness): an exact copy of the disk with fingerprints and case data inside.</div>
 <div class="sigla" id="impronta"><b>Fingerprint (SHA-256)</b>: a code computed from a file's content; if even one byte changes, the whole code changes.<span class="es">Example: 9f2c…41ab</span></div>

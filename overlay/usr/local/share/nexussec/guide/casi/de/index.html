@@ -14,6 +14,7 @@
   <a href="#tempo">Zeitleiste</a>
   <a href="#verbale">Protokoll</a>
   <a href="#relazione">Bericht</a>
+  <a href="#certificazione">Zertifizierbarer Fall</a>
   <a href="#glossario">Glossar (Abkürzungen)</a>
   <a href="#regole">Regeln</a>
   <p class="lingue"><a href="../it/index.html">IT</a> <a href="../en/index.html">EN</a> <a href="../fr/index.html">FR</a> <a href="../es/index.html">ES</a> <span>DE</span></p>
@@ -58,6 +59,15 @@
 <h2 id="relazione">Bericht</h2>
 <p><b>„Bericht erstellen“</b> schreibt eine eigenständige HTML-Datei in den Fallordner: Falldaten, Beweisstücke mit Fingerabdrücken, vollständige Beweismittelkette, Erstmaßnahmen (zu prüfende Einträge und Prüfung der Fingerabdrücke), markierte Ereignisse der Zeitleiste, Analyse und Werkzeuge mit Versionen. Sie öffnet sich im Browser und lässt sich als PDF drucken.</p>
 <p>Die Texte der Beweisstücke (Beweismittelkette, zu prüfende Einträge, Ereignisse) sind in allen Sprachen <b>italienisch</b>: sie sind Akten des Falls.</p>
+<h2 id="certificazione">Zertifizierbarer Fall</h2>
+<p>Die <b>Fallart</b> wird <b>beim Eröffnen</b> gewählt (Dialog „Neuer Fall“ oder forensischer „Neuer Auftrag“) und nie mehr geändert: Eine Beweismittelkette zählt nur ohne Lücken.</p>
+<ul>
+  <li><b>Zertifizierbarer Fall</b> (empfohlen): ab dem ersten Moment kommt jeder Schritt in die <b>zertifizierte Kette</b>, mit der Prüfsumme des vorherigen verkettet und mit dem Arbeitsplatzschlüssel <b>signiert</b> (Ed25519). Mit Internet kommt ein RFC-3161-<b>Zeitstempel</b> dazu; offline bleiben die Zeitstempel „ausstehend“ und werden später ergänzt.</li>
+  <li><b>Arbeitsfall</b>: Protokoll und Prüfsummen, ohne Signaturen und Zeitstempel (Triage, Übungen).</li>
+</ul>
+<p>Im Reiter <b>„Zertifizierung“</b>: „Integrität prüfen“ (Kette, Signaturen, Dateien, Zeitstempel), „Siegel / Foto hinzufügen“, „Übergabe erfassen“ (Quittung zum Ausdrucken und handschriftlich Unterschreiben; der unterschriebene Scan kommt mit „Anhängen“ dazu), „Sicherungsprotokoll“ und <b>„Paket für den Gutachter“</b>: ein Zip, das jeder <b>ohne NexusSec</b> prüfen kann (Anleitung in COME-VERIFICARE.txt, mit sha256sum und openssl).</p>
+<p>Ein Arbeitsfall, der wichtig wird, wird <b>nicht hochgestuft</b>: „Verknüpften zertifizierbaren Fall eröffnen“ legt einen neuen Fall an, in den der alte als <b>dokumentierte Vorarbeit</b> (nicht zertifiziert) eingeht; das Original-Beweisstück wird von dort neu gesichert.</p>
+<p>NexusSec hilft, ISO/IEC 27037 und das italienische Gesetz 48/2008 einzuhalten; über die Beweiskraft entscheidet stets das Gericht.</p>
 <h2 id="glossario">Glossar (Abkürzungen)</h2>
 <div class="sigla" id="e01"><b>E01</b>: forensisches Abbildformat (Expert Witness): exakte Kopie der Festplatte mit Fingerabdrücken und Falldaten darin.</div>
 <div class="sigla" id="impronta"><b>Fingerabdruck (SHA-256)</b>: ein aus dem Inhalt einer Datei berechneter Code; ändert sich ein einziges Byte, ändert sich der ganze Code.<span class="es">Beispiel: 9f2c…41ab</span></div>
