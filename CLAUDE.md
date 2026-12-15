@@ -572,8 +572,10 @@ ricorrenti su **musl + gcc 15**:
   prima di ogni release se il manuale e' cambiato. Comando `nxs-manuale`.
   Percorsi di lavoro (2026-12-15): `build/guide/percorsi.py` (6 percorsi,
   ancore rete/web/incidente/disco/osint/nis2), comando `nxs-percorsi [ancora]`,
-  voce di menu accanto al manuale; copia online su main in `docs/percorsi/`
-  (rigenerarla da quella dell'overlay quando cambia) + capitolo nel manuale.
+  voce di menu accanto al manuale; versione ONLINE su main in
+  `docs/guide/percorsi/<lingua>/` con l'aspetto del manuale (indice laterale,
+  lingue+tema in alto, pulsante in cima): `python3 build/make-percorsi-web.py
+  <worktree-main>/docs` a ogni modifica dei testi + capitolo 12 nel manuale.
 - **Perimetro autorizzato (2026-12-13)**: `nxs_profiles/perimetro.py` (stdlib,
   config `~/.config/nxs/perimetro.json` 600; `limite` = `nessuno`/`perimetro`;
   `limite_ia` resta nel file ma dal 14/12 NON conta: per l'IA vale
